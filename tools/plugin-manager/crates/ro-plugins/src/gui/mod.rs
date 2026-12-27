@@ -51,12 +51,13 @@ const KEY_SEEN: &str = "seen_clients";
 const KEY_LANGUAGE: &str = "language";
 #[cfg(windows)]
 const KEY_PREWARM: &str = "automatic_live_preview";
-/// Preview workers kept at most, the visible ones included: one for each kind of scene (room, hud, login, items; about
-/// 300 to 450 MiB each), and two more for the side without the plugin. Those of plugins that need a worker of their own
-/// come on top, while memory allows.
+/// Preview workers kept at most, the visible ones included: a pair for each kind of scene (room, hud, login; about 300 to
+/// 450 MiB each), one for each side of a before/after. Those of plugins that need a worker of their own come on top,
+/// while memory allows.
 #[cfg(windows)]
 const WORKERS: usize = 6;
-/// Free memory needed to start the worker of a plugin that needs its own, and below which those not in use are stopped.
+/// Free memory needed to start the second worker of a pair or that of a plugin that needs its own, and below which the
+/// latter are stopped while not in use.
 #[cfg(windows)]
 const OWN_WORKER_START: u64 = 4 << 30;
 #[cfg(windows)]
@@ -505,9 +506,10 @@ struct App {
     /// or settings changed since.
     #[cfg(windows)]
     groups: Option<Vec<(String, String, String)>>,
-    /// The groups of the plugins that no worker of `groups` can show (another renderer, a restart-only plugin).
+    /// The groups of the plugins that no worker of `groups` can show (another renderer, a restart-only plugin), and
+    /// whether it is that of the side without the plugin.
     #[cfg(windows)]
-    own_groups: Vec<(String, String, String)>,
+    own_groups: Vec<(String, String, String, bool)>,
     /// Since when nothing was started, selected or clicked.
     #[cfg(windows)]
     quiet: Instant,
@@ -1657,7 +1659,7 @@ impl App {
             }
         }
         // Out of the pool before the old worker goes in, or a full pool could drop the very worker needed now.
-        let found = self.pool.iter().position(|(worker, _)| worker.takes(&group));
+        let found = self.find_worker(|worker| worker.takes(&group));
         if let Some(i) = found { self.pool[i].0.set_low_priority(false); }
         let ready = found.filter(|&i| self.pool[i].0.ready()).map(|i| self.pool.remove(i).0);
         if let Some(mut old) = old && old.park() { self.pool_insert(old); }
@@ -1665,6 +1667,12 @@ impl App {
             Some(mut worker) => { self.live = Some(worker.retarget(&self.exe, next).map_err(|next| (next, false))?); Ok(()) }
             None => Err((next, found.is_some())),
         }
+    }
+
+    /// A hidden worker that `fits`: a ready one if there is any.
+    #[cfg(windows)]
+    fn find_worker(&self, fits: impl Fn(&preview::Preview) -> bool) -> Option<usize> {
+        (0..self.pool.len()).filter(|&i| fits(&self.pool[i].0)).min_by_key(|&i| !self.pool[i].0.ready())
     }
 
     #[cfg(windows)]
@@ -1684,9 +1692,8 @@ impl App {
     /// (one that asks for the renderer it already runs on) and is not.
     #[cfg(windows)]
     fn is_own(&self, worker: &preview::Preview) -> bool {
-        let takes = |groups: &[(String, String, String)]| groups.iter().any(|(group, ..)| worker.takes(group));
-        self.groups.as_ref().is_some_and(|groups| !takes(groups))
-            && (takes(&self.own_groups) || self.spare.as_ref().is_some_and(|(.., group)| worker.takes(group)))
+        self.groups.as_ref().is_some_and(|groups| !groups.iter().any(|(group, ..)| worker.takes(group)))
+            && (self.own_groups.iter().any(|(group, ..)| worker.takes(group)) || self.spare.as_ref().is_some_and(|(.., group)| worker.takes(group)))
     }
 
     /// Settings of an `unload = "restart"` plugin only show in a new process. Finds the edit to keep one ready for: the
@@ -1727,7 +1734,8 @@ impl App {
         }
         let worker = self.spare.as_ref().and_then(|(.., group)| self.pool.iter().find(|(p, _)| p.takes(group))).and_then(|(p, _)| p.worker_pid());
         if let Some(old) = std::mem::replace(&mut self.spare_worker, worker).filter(|&old| worker != Some(old)) {
-            let wanted = |p: &preview::Preview| self.groups.iter().flatten().chain(&self.own_groups).any(|(group, ..)| p.takes(group));
+            let wanted = |p: &preview::Preview| self.groups.iter().flatten().map(|(group, ..)| group)
+                .chain(self.own_groups.iter().map(|(group, ..)| group)).any(|group| p.takes(group));
             if let Some(i) = self.pool.iter().position(|(p, _)| p.worker_pid() == Some(old) && !wanted(p)) { self.retire(i); }
         }
     }
@@ -1742,7 +1750,7 @@ impl App {
     }
 
     /// Keeps at most [`WORKERS`], not counting those of `own_groups`: first out are those of no known group (settings
-    /// changed since) and one of two that fit the same group, then the least recently used; the hovered plugin's last of
+    /// changed since) and one of three that fit the same group, then the least recently used; the hovered plugin's last of
     /// all, and never the one just added.
     #[cfg(windows)]
     fn trim_pool(&mut self) {
@@ -1752,11 +1760,11 @@ impl App {
             if counted.len() < 2 || counted.len() + self.live.iter().chain(&self.other).filter(|p| !self.is_own(p)).count() <= WORKERS { break; }
             let common = |p: &preview::Preview| groups.iter().any(|(group, ..)| p.takes(group));
             let hovered = |p: &preview::Preview| self.hovered.as_ref().and_then(|(_, _, group)| group.as_deref()).is_some_and(|group| p.takes(group));
-            let twice = |p: &preview::Preview| groups.iter().any(|(group, ..)| p.takes(group) && self.pool.iter().filter(|(other, _)| other.takes(group)).count() > 1);
+            let surplus = |p: &preview::Preview| groups.iter().any(|(group, ..)| p.takes(group) && self.workers().filter(|other| other.takes(group)).count() > 2);
             let out = counted[..counted.len() - 1].iter().copied()
                 .min_by_key(|&i| {
                     let worker = &self.pool[i].0;
-                    (hovered(worker), common(worker) && !twice(worker), self.pool[i].1)
+                    (hovered(worker), common(worker) && !surplus(worker), self.pool[i].1)
                 }).unwrap();
             let (mut worker, _) = self.pool.remove(out);
             worker.stop();
@@ -1764,8 +1772,14 @@ impl App {
         }
     }
 
-    /// Starts the hidden workers one at a time: for the plugin the pointer rests on when no worker fits it, then for
-    /// each kind of scene, so that selecting a plugin is a swap in place. Once the window is idle and memory allows, also
+    /// Every worker: visible or hidden, ready or starting.
+    #[cfg(windows)]
+    fn workers(&self) -> impl Iterator<Item = &preview::Preview> {
+        self.live.iter().chain(&self.other).chain(self.pool.iter().map(|(p, _)| p))
+    }
+
+    /// Starts the hidden workers one at a time: for the plugin the pointer rests on when no worker fits it, then two for
+    /// each kind of scene, so that selecting a plugin swaps both sides in place. Once the window is idle and memory allows, also
     /// for each plugin that needs a worker of its own, at low priority; those never hold up the others. The spare for the
     /// selected plugin's next edit ([`App::find_spare`]) comes before them.
     #[cfg(windows)]
@@ -1785,7 +1799,7 @@ impl App {
         let group_of = |name: &str, scene: &str| preview::Preview::scene(name, scene, &BTreeMap::new()).ok().and_then(|mut p| p.group(&snapshot.found, &self.exe));
         if self.groups.is_none() {
             let mut groups: Vec<(String, String, String)> = Vec::new();
-            for kind in ["room|", "hud|", "login|", "items|"] {
+            for kind in ["room|", "hud|", "login|"] {
                 // The first live plugin whose group two plugins share: not one with a companion or renderer of its own.
                 let mut seen: Vec<(String, String, String)> = Vec::new();
                 for m in snapshot.found.values().filter(|m| m.live) {
@@ -1795,11 +1809,17 @@ impl App {
                     seen.push((group, m.name.clone(), scene));
                 }
             }
-            let mut own: Vec<(String, String, String)> = Vec::new();
+            let mut own: Vec<(String, String, String, bool)> = Vec::new();
             for m in snapshot.found.values().filter(|m| !m.live) {
                 let Some(scene) = live_scene(m) else { continue };
-                let Some(group) = group_of(&m.name, &scene) else { continue };
-                if !groups.iter().chain(&own).any(|(known, ..)| *known == group) { own.push((group, m.name.clone(), scene)); }
+                for without in [false, true] {
+                    if without && !preview::compares(m) { continue; }
+                    let Some(mut p) = preview::Preview::scene(&m.name, &scene, &BTreeMap::new()).ok() else { continue };
+                    if without { p = p.without_plugin(); }
+                    let Some(group) = p.group(&snapshot.found, &self.exe) else { continue };
+                    if groups.iter().any(|(known, ..)| *known == group) || own.iter().any(|(known, ..)| *known == group) { continue; }
+                    own.push((group, m.name.clone(), scene.clone(), without));
+                }
             }
             self.groups = Some(groups);
             self.own_groups = own;
@@ -1818,16 +1838,21 @@ impl App {
             let group = group.get_or_insert_with(|| group_of(name, &scene).unwrap_or_default());
             if !group.is_empty() && !ready(group) { target = Some((name.clone(), scene)); }
         }
+        let count = |group: &str| self.workers().filter(|p| p.takes(group)).count();
         if target.is_none() {
             let groups = self.groups.as_ref().unwrap();
             // Replace a worker of no common group, never one the user would come back to or is pointing at.
             let hovered = self.hovered.as_ref().and_then(|(_, _, group)| group.as_deref());
-            let mut counted = self.pool.iter().map(|(p, _)| p).chain(&self.live).chain(&self.other).filter(|p| !self.is_own(p));
-            let room = counted.clone().count() < WORKERS
+            let mut counted = self.workers().filter(|p| !self.is_own(p));
+            let room = self.workers().filter(|p| !self.is_own(p)).count() < WORKERS
                 || counted.any(|p| !groups.iter().any(|(group, ..)| p.takes(group)) && !hovered.is_some_and(|group| p.takes(group)));
-            target = groups.iter().find(|(group, ..)| room && !ready(group)).map(|(_, name, scene)| (name.clone(), scene.clone()));
+            // One of each kind first, then the second of each pair.
+            let wanted = |most: usize| groups.iter().find(|(group, ..)| count(group) < most);
+            target = wanted(1).or_else(|| wanted(2).filter(|_| preview::free_memory() >= OWN_WORKER_START)).filter(|_| room)
+                .map(|(_, name, scene)| (name.clone(), scene.clone()));
         }
         let mut low = false;
+        let mut without = false;
         let mut spare = None;
         if target.is_none() && !own_starting && let Some((name, key, value, group)) = &self.spare
             && !ready(group) && preview::free_memory() >= OWN_WORKER_START {
@@ -1835,12 +1860,13 @@ impl App {
             low = spare.is_some();
         }
         if target.is_none() && spare.is_none() && self.quiet.elapsed() >= OWN_WORKER_IDLE && !own_starting && preview::free_memory() >= OWN_WORKER_START {
-            target = self.own_groups.iter().find(|(group, ..)| !ready(group)).map(|(_, name, scene)| (name.clone(), scene.clone()));
-            low = target.is_some();
+            if let Some((_, name, scene, other_side)) = self.own_groups.iter().find(|(group, ..)| count(group) == 0) {
+                (target, low, without) = (Some((name.clone(), scene.clone())), true, *other_side);
+            }
         }
         let next = match (spare, target) {
             (Some(spare), _) => Ok(spare),
-            (None, Some((name, scene))) => preview::Preview::scene(&name, &scene, &BTreeMap::new()),
+            (None, Some((name, scene))) => preview::Preview::scene(&name, &scene, &BTreeMap::new()).map(|p| if without { p.without_plugin() } else { p }),
             (None, None) => return,
         };
         let started = next.map_err(std::io::Error::other)
@@ -1874,8 +1900,9 @@ impl App {
         if let Some(mut other) = self.other.take() && other.park() { self.pool_insert(other); }
     }
 
-    /// Keeps the second client on the visible one's scene, without the plugin. It starts once that one is on screen, so it
-    /// never holds up a selection or an edit; until it is ready the preview shows the plugin alone.
+    /// Keeps the second client on the visible one's scene, without the plugin. A ready worker switches together with the
+    /// visible one; a new one starts once that is on screen, so it never holds up a selection or an edit. Until it is
+    /// ready the preview shows the plugin alone.
     #[cfg(windows)]
     fn update_other(&mut self, frame: &eframe::Frame, ctx: &egui::Context) {
         if let Some(other) = &mut self.other {
@@ -1888,7 +1915,8 @@ impl App {
         };
         let plugin = self.snapshot.as_ref().zip(self.selected.as_ref()).and_then(|(s, name)| s.found.get(name));
         if live.alone() || !plugin.is_some_and(preview::compares) { return self.park_other(); }
-        if !live.ready() || live.updating() || self.other.as_ref().is_some_and(preview::Preview::starting) { return; }
+        if live.unstarted() || live.failed() || live.reload_pending() || self.other.as_ref().is_some_and(preview::Preview::starting) { return; }
+        let settled = live.ready() && !live.updating();
         let next = live.twin(self.other.as_mut()).or_else(|| if self.other.as_ref().is_some_and(preview::Preview::unstarted) { live.twin(None) } else { None });
         let Some(mut next) = next else {
             // Its size no longer fits, as in a resized window: another one takes its place.
@@ -1904,7 +1932,11 @@ impl App {
                 Err(refused) => { next = refused; self.other = Some(worker); }
             }
         }
-        let found = self.pool.iter().position(|(worker, _)| fits(worker));
+        let found = self.find_worker(fits);
+        if found.is_none() && !settled {
+            ctx.request_repaint_after(Duration::from_millis(15));
+            return;
+        }
         if found.is_some_and(|i| !self.pool[i].0.ready()) {
             self.pool[found.unwrap()].0.set_low_priority(false);
             ctx.request_repaint_after(Duration::from_millis(30));
@@ -3140,13 +3172,14 @@ impl eframe::App for App {
             if let Some(i) = self.pool.iter().position(|(worker, _)| self.is_own(worker)) && preview::free_memory() < OWN_WORKER_STOP {
                 self.retire(i);
             }
+            self.trim_pool();  // the visible worker may have been started since
+            self.prewarm_workers(_frame);
+            // After it, for the worker it has just started: an untouched window draws no frame by itself.
             if self.pool.iter().any(|(worker, _)| !worker.ready()) {
                 ctx.request_repaint_after(Duration::from_millis(100));
             } else if !self.pool.is_empty() {
                 ctx.request_repaint_after(Duration::from_secs(1));
             }
-            self.trim_pool();  // the visible worker may have been started since
-            self.prewarm_workers(_frame);
         }
         if game != self.game || files_changed {
             self.game = game;

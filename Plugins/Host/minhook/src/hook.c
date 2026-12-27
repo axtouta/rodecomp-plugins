@@ -27,7 +27,6 @@
  */
 
 #include <windows.h>
-#include <tlhelp32.h>
 #include <limits.h>
 
 #include "../include/MinHook.h"
@@ -260,67 +259,69 @@ static VOID ProcessThreadIPs(HANDLE hThread, UINT pos, UINT action)
 }
 
 //-------------------------------------------------------------------------
+static BOOL AddThread(PFROZEN_THREADS pThreads, DWORD threadId)
+{
+    if (pThreads->pItems == NULL)
+    {
+        pThreads->capacity = INITIAL_THREAD_CAPACITY;
+        pThreads->pItems
+            = (LPDWORD)HeapAlloc(g_hHeap, 0, pThreads->capacity * sizeof(DWORD));
+        if (pThreads->pItems == NULL)
+            return FALSE;
+    }
+    else if (pThreads->size >= pThreads->capacity)
+    {
+        LPDWORD p = (LPDWORD)HeapReAlloc(
+            g_hHeap, 0, pThreads->pItems, pThreads->capacity * 2 * sizeof(DWORD));
+        if (p == NULL)
+            return FALSE;
+
+        pThreads->capacity *= 2;
+        pThreads->pItems = p;
+    }
+    pThreads->pItems[pThreads->size++] = threadId;
+    return TRUE;
+}
+
+//-------------------------------------------------------------------------
+// rodecomp: a Toolhelp snapshot lists the threads of every process, about 100 ms on a busy system. NtGetNextThread
+// walks this process's own.
 static BOOL EnumerateThreads(PFROZEN_THREADS pThreads)
 {
-    BOOL succeeded = FALSE;
+    typedef LONG (NTAPI *NtGetNextThread_t)(HANDLE, HANDLE, ACCESS_MASK, ULONG, ULONG, PHANDLE);
+    const LONG noMoreEntries = (LONG)0x8000001A;
+    NtGetNextThread_t next
+        = (NtGetNextThread_t)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtGetNextThread");
+    HANDLE hThread = NULL;
+    BOOL succeeded = next != NULL;
 
-    HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-    if (hSnapshot != INVALID_HANDLE_VALUE)
+    while (succeeded)
     {
-        THREADENTRY32 te;
-        te.dwSize = sizeof(THREADENTRY32);
-        if (Thread32First(hSnapshot, &te))
+        HANDLE hNext = NULL;
+        LONG status = next(GetCurrentProcess(), hThread, THREAD_QUERY_LIMITED_INFORMATION, 0, 0, &hNext);
+        if (hThread != NULL)
+            CloseHandle(hThread);
+        hThread = NULL;
+        if (status == noMoreEntries)
+            break;
+
+        succeeded = status >= 0;
+        if (succeeded)
         {
-            succeeded = TRUE;
-            do
-            {
-                if (te.dwSize >= (FIELD_OFFSET(THREADENTRY32, th32OwnerProcessID) + sizeof(DWORD))
-                    && te.th32OwnerProcessID == GetCurrentProcessId()
-                    && te.th32ThreadID != GetCurrentThreadId())
-                {
-                    if (pThreads->pItems == NULL)
-                    {
-                        pThreads->capacity = INITIAL_THREAD_CAPACITY;
-                        pThreads->pItems
-                            = (LPDWORD)HeapAlloc(g_hHeap, 0, pThreads->capacity * sizeof(DWORD));
-                        if (pThreads->pItems == NULL)
-                        {
-                            succeeded = FALSE;
-                            break;
-                        }
-                    }
-                    else if (pThreads->size >= pThreads->capacity)
-                    {
-                        LPDWORD p;
-                        pThreads->capacity *= 2;
-                        p = (LPDWORD)HeapReAlloc(
-                            g_hHeap, 0, pThreads->pItems, pThreads->capacity * sizeof(DWORD));
-                        if (p == NULL)
-                        {
-                            succeeded = FALSE;
-                            break;
-                        }
-
-                        pThreads->pItems = p;
-                    }
-                    pThreads->pItems[pThreads->size++] = te.th32ThreadID;
-                }
-
-                te.dwSize = sizeof(THREADENTRY32);
-            } while (Thread32Next(hSnapshot, &te));
-
-            if (succeeded && GetLastError() != ERROR_NO_MORE_FILES)
-                succeeded = FALSE;
-
-            if (!succeeded && pThreads->pItems != NULL)
-            {
-                HeapFree(g_hHeap, 0, pThreads->pItems);
-                pThreads->pItems = NULL;
-            }
+            DWORD threadId = GetThreadId(hNext);
+            hThread = hNext;
+            if (threadId != 0 && threadId != GetCurrentThreadId())
+                succeeded = AddThread(pThreads, threadId);
         }
-        CloseHandle(hSnapshot);
     }
 
+    if (hThread != NULL)
+        CloseHandle(hThread);
+    if (!succeeded && pThreads->pItems != NULL)
+    {
+        HeapFree(g_hHeap, 0, pThreads->pItems);
+        pThreads->pItems = NULL;
+    }
     return succeeded;
 }
 

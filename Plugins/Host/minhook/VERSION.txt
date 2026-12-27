@@ -1,2 +1,3 @@
 MinHook v1.3.4 (https://github.com/TsudaKageyu/minhook, commit c3fcafdc10146beb5919319d0683e44e3c30d537),
-unmodified: include/, src/ and LICENSE.txt. Compiled into RoPluginHost.dll by scripts/build.py.
+include/, src/ and LICENSE.txt. One change: src/hook.c lists the process's own threads (NtGetNextThread)
+instead of the whole system's. Compiled into RoPluginHost.dll by scripts/build.py.

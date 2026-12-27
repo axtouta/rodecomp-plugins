@@ -1,12 +1,13 @@
 name = "ClientFixes"
 category = "Character"
-version = "1.1.2"
+version = "1.1.3"
 unload = "live"
 description = "Fixes for small client bugs: item descriptions with an unclosed bracket and the Tetra Vortex black screen."
 
 [[preview]]
 type = "live"
 scene = "character_hud"
+example = { ItemDescBrackets = true, TetraVortexBlack = true }
 
 [settings.ItemDescBrackets]
 type = "bool"

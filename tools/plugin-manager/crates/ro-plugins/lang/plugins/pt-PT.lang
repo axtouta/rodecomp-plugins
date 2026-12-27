@@ -896,6 +896,20 @@ SkillAttackAnimation.SonicBlow.description=Repor a animação do atacante de Son
 SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Repor a animação do atacante de Arrow Vulcan.
 
+# SmartEffects
+SmartEffects.description=Atenua alguns efeitos de golpes e bónus consoante a personagem que os recebe. Não altera efeitos de monstros, efeitos desconhecidos nem indicadores obrigatórios. Todos os grupos começam a 100 %. Reduza a percentagem de um grupo para atenuar os efeitos.
+SmartEffects.Self.label=A minha personagem (%)
+SmartEffects.Party.label=Membros do grupo (%)
+SmartEffects.Party.description=O grupo tem prioridade sobre o clã.
+SmartEffects.Guild.label=Membros do clã (%)
+SmartEffects.Guild.description=Utiliza a lista de membros do clã disponível no cliente.
+SmartEffects.Others.label=Outros jogadores (%)
+SmartEffects.ReduceFlash.label=Suavizar clarões aditivos
+SmartEffects.ReduceFlash.description=Reduz a intensidade RGB das camadas aditivas atenuadas em mais 25 %.
+SmartEffects.Adaptive.label=Opacidade adaptativa
+SmartEffects.Adaptive.description=Atenua ainda mais os efeitos dos outros jogadores quando os FPS ficam abaixo do objetivo. Continua a desenhar os efeitos.
+SmartEffects.TargetFPS.label=Objetivo de FPS
+
 # SmoothSprites
 SmoothSprites.description=Suaviza as animações de personagens e monstros com fotogramas adicionais. Ativado por predefinição.
 SmoothSprites.SmoothSprites.label=Animações de personagens suaves

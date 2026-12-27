@@ -760,6 +760,15 @@ namespace {
       Village(game, step);
       return 2600;
     }
+    if (Is(plugin, "SmartEffects")) {
+      Frame(45, 240, 16);
+      if (!step) Village(game, 0);
+      // The same buff on the player and a bystander makes Self and Others comparable.
+      player.LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
+        actor->LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      return 2200;
+    }
     if (Is(plugin, "PostProcessing")) {
       if (Edited("Sharpen")) Frame(45, 100, 30);  // the joints of the paving
       if (Edited("LightDiffusion")) {

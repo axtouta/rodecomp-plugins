@@ -1,0 +1,60 @@
+name = "SmartEffects"
+category = "Graphics"
+version = "1.0.0"
+unload = "live"
+description = "Dim selected hit and buff visuals by the player they are attached to. Monsters, unknown effects and forced indicators are left alone. All groups start at full strength. Lower a percentage to dim that group."
+
+[[preview]]
+type = "live"
+scene = "village"
+example = { Self = 25, Party = 25, Guild = 25, Others = 25, ReduceFlash = true }
+
+[settings.Self]
+type = "int"
+label = "My character (%)"
+default = 100
+min = 10
+max = 100
+
+[settings.Party]
+type = "int"
+label = "Party members (%)"
+description = "Party takes priority over guild."
+default = 100
+min = 10
+max = 100
+
+[settings.Guild]
+type = "int"
+label = "Guild members (%)"
+description = "Uses the guild roster available to the client."
+default = 100
+min = 10
+max = 100
+
+[settings.Others]
+type = "int"
+label = "Other players (%)"
+default = 100
+min = 10
+max = 100
+
+[settings.ReduceFlash]
+type = "bool"
+label = "Soften additive flashes"
+description = "Reduce RGB intensity by another 25% on dimmed additive animation layers."
+default = false
+
+[settings.Adaptive]
+type = "bool"
+label = "Adaptive opacity"
+description = "Dim other players further when measured FPS falls below the target. Does not skip rendering."
+default = false
+
+[settings.TargetFPS]
+when = { Adaptive = true }
+type = "int"
+label = "Target FPS"
+default = 60
+min = 15
+max = 240

@@ -896,6 +896,20 @@ SkillAttackAnimation.SonicBlow.description=Restore Sonic Blow's attacker animati
 SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Restore Arrow Vulcan's attacker animation.
 
+# SmartEffects
+SmartEffects.description=Dim selected hit and buff visuals by the player they are attached to. Monsters, unknown effects and forced indicators are left alone. All groups start at full strength. Lower a percentage to dim that group.
+SmartEffects.Self.label=My character (%)
+SmartEffects.Party.label=Party members (%)
+SmartEffects.Party.description=Party takes priority over guild.
+SmartEffects.Guild.label=Guild members (%)
+SmartEffects.Guild.description=Uses the guild roster available to the client.
+SmartEffects.Others.label=Other players (%)
+SmartEffects.ReduceFlash.label=Soften additive flashes
+SmartEffects.ReduceFlash.description=Reduce RGB intensity by another 25% on dimmed additive animation layers.
+SmartEffects.Adaptive.label=Adaptive opacity
+SmartEffects.Adaptive.description=Dim other players further when measured FPS falls below the target. Does not skip rendering.
+SmartEffects.TargetFPS.label=Target FPS
+
 # SmoothSprites
 SmoothSprites.description=Smooths character and monster animations with extra frames. On by default.
 SmoothSprites.SmoothSprites.label=Smooth character animations

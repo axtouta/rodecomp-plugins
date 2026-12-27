@@ -1,12 +1,13 @@
 name = "ChatWindowStyle"
 category = "Chat"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
 description = "Colour and opacity of the chat windows' backgrounds, and keeping the chat input focused when clicking the world."
 
 [[preview]]
 type = "live"
 scene = "chat"
+example = { MainColor = "1e4b8c", MainAlpha = 180, DetachedColor = "1e4b8c", DetachedAlpha = 180, WhisperColor = "1e4b8c", WhisperAlpha = 180 }
 
 [settings.MainColor]
 type = "string"

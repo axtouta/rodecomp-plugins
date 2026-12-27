@@ -1,12 +1,15 @@
 name = "CustomShields"
 category = "Character"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
-description = "Shield sprite types come from Lua (Lua Files\\DataInfo\\ShieldTable and ShieldTable_F, which define ShieldNameTable, ShieldMapTable, Max_Shield, ReqShieldName / GetShieldID / ValidateShieldID) instead of the four built-in types."
+description = "Lets a server add new shield looks for characters, beyond the four the game has."
+# Technical: Shield sprite types come from Lua (Lua Files\DataInfo\ShieldTable and ShieldTable_F, which define
+# ShieldNameTable, ShieldMapTable, Max_Shield, ReqShieldName / GetShieldID / ValidateShieldID) instead of the four
+# built-in types.
 
 [[preview]]
 type = "live"
-scene = "character_hud"
+scene = "portrait"
 
 [dependencies]
 LuaFiles = "^1.3.0"

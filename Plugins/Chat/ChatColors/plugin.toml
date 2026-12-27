@@ -1,12 +1,13 @@
 name = "ChatColors"
 category = "Chat"
-version = "1.2.0"
+version = "1.2.1"
 unload = "live"
 description = "Recolours chat lines in the chat window: GM/announcement, guild, party (others and yourself) and public (others and yourself) messages. Each colour is RRGGBB hex; the defaults are the game's own colours."
 
 [[preview]]
 type = "live"
 scene = "chat"
+example = { Guild = "ff8cff", Party = "66ccff", Public = "ffd24a" }
 
 [settings.GM]
 type = "string"

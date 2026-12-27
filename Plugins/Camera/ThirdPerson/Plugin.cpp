@@ -24,6 +24,9 @@
 // - CGameMode::ProcessInput (hooked): free walking with the W A S D key positions (scan codes: Z Q S D on AZERTY)
 //   relative to the camera, MM_REQUEST_MOVE for each new cell; standing still, the character turns where the camera
 //   looks (Face: MM_CHANGE_DIRECTION, as /bangbang) 2 s after its last fight, unless Shift orbits.
+// - CGameMode::ProcessGroundClick and SendMsg (hooked, SendMsg virtual): WalkWhileHeld. A move request made by a ground
+//   click is remembered; once the button is up and the walk to that cell has begun, the character is asked to walk to
+//   the next cell on its way instead. A request from anywhere else, an attack, a skill or an NPC click ends the memory.
 // - CGameActor::ProcessState (hooked, virtual): the server's route is dropped while walking freely.
 // - CPc::Render (hooked, virtual): the character's own sprite is left out with the eye under 12 units from its head
 //   (shown again past 16).
@@ -76,6 +79,7 @@
 #include <limits>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -101,9 +105,10 @@ namespace {
   bool g_face;
   bool g_aimPull;
   bool g_mouseSmooth;
+  bool g_walkWhileHeld;
   struct Settings {
     float fov, mouseSpeed, sight;
-    bool shoulder, face, aimPull, mouseSmooth;
+    bool shoulder, face, walkWhileHeld, aimPull, mouseSmooth;
   } g_initial;
 
   struct State {
@@ -133,7 +138,7 @@ namespace {
     behind::Look heldLook;
     float heldDistance = behind::kBehindDistance;
     // Mouse.
-    bool looking = false, parked = false, clipped = false;
+    bool looking = false, focused = false, parked = false, clipped = false;
     POINT parkedAt{};
     int putX = 0, putY = 0;
     std::uint32_t aimed = 0, locked = 0;
@@ -162,11 +167,23 @@ namespace {
   DWORD g_lastRequest;
   LARGE_INTEGER g_lastFrame;
 
+  // WalkWhileHeld: the walk a ground click asked for.
+  constexpr DWORD kWalkBeginsMs = 2000;  // no answer after this long: the server refused it
+  struct ClickWalk {
+    bool clicking = false;  // inside ProcessGroundClick
+    bool queued = false;    // the click came during an attack: the game sends its request afterwards
+    bool asked = false;
+    int column = 0, row = 0;
+    DWORD at = 0;
+  } g_clickWalk;
+
   void (CView::*g_viewUpdate)();
   void (WorldViewSpatial::*g_collect)(float, float, const float*, WorldSpatialTree&);
   void (CMouse::*g_mouseUpdate)();
   bool (UIWindowMgr::*g_processKeyDown)(int, int, int);
   void (CGameMode::*g_processInput)();
+  int (CGameMode::*g_processGroundClick)(int);
+  decltype(&CGameMode::SendMsg) g_sendMsg;
   void (CGameMode::*g_processRightButtonDrag)();
   void (CGameMode::*g_processMouseWheel)(int);
   void (CGameMode::*g_initializeCamera)();
@@ -480,6 +497,8 @@ namespace {
     const RendererViewport& v = g_renderer->viewport;
     g.looking = g.active && mode && GetKeyState(VK_MENU) >= 0 && v.width > 0 && v.height > 0;
     const bool focus = GameHasFocus();
+    // The cursor moved elsewhere meanwhile: that is no turn of the view.
+    if (std::exchange(g.focused, focus) != focus) g.parked = false;
     if (!g.looking) {
       if (g.clipped) {
         ClipCursor(nullptr);
@@ -678,6 +697,31 @@ namespace {
     }
   }
 
+  // The button is up: the click's walk ends on the next cell.
+  void EndClickWalk(CGameMode& mode) {
+    if (!g_clickWalk.asked || g_mouse.buttons[0] == MOUSE_BUTTON_PRESSED || g_mouse.buttons[0] == MOUSE_BUTTON_HELD ||
+        g_mouse.buttons[0] == MOUSE_BUTTON_DOUBLE_CLICKED) return;
+    CPlayer* player = mode.scene->player;
+    if (!player || player->render.state != ST_MOVE || player->destinationCellX != g_clickWalk.column ||
+        player->destCellY != g_clickWalk.row) {
+      if (GetTickCount() - g_clickWalk.at > kWalkBeginsMs) g_clickWalk.asked = false;
+      return;
+    }
+    g_clickWalk.asked = false;
+    std::uint32_t tick;
+    float x, y;
+    const int from = player->route.NextPoint(g_session.GetServerTime(), &tick, &x, &y);
+    if (from < 0) return;  // arriving
+    // Past the middle of a step the character already stands on the cell it enters, and a request for the cell one
+    // stands on changes nothing: then the one after it.
+    int column, row, subColumn, subRow;
+    mode.WorldSubcell(player->placement.position.x, player->placement.position.z, column, row, subColumn, subRow);
+    const auto& points = player->route.points;
+    std::size_t next = static_cast<std::size_t>(from) + 1;
+    if (next < points.size() && points[next].x == column && points[next].y == row) ++next;
+    if (next + 1 < points.size()) mode.SendMsg(MM_REQUEST_MOVE, points[next].x, points[next].y, 0, 0);
+  }
+
   // ---- hooks ----------------------------------------------------------------------------------------------------
   struct ViewHook : CView {
     void UpdateDetour() {
@@ -712,7 +756,10 @@ namespace {
       }
       g.shownKnown = true;
       g.ownOut = behind::OwnOut(g.behindNow, g.ownOut);
-      this->camera.yaw = this->camera.desiredYaw = g.shown.yaw;
+      // Looking exactly along one of the map's axes, as each map starts, the game's PickScreenTerrain can find no cell
+      // (WorldRayQuery::Intersects) and a click on the ground does nothing: a hundredth of a degree aside there.
+      const bool alongAxis = std::fabs(std::remainder(g.shown.yaw, 90.0f)) < 0.005f;
+      this->camera.yaw = this->camera.desiredYaw = alongAxis ? g.shown.yaw + 0.01f : g.shown.yaw;
       this->camera.pitch = this->camera.desiredPitch = kHeldPitch;
       (this->*g_viewUpdate)();
       g.keptYaw = this->camera.desiredYaw;
@@ -859,6 +906,36 @@ namespace {
         FaceTheView(*this);
       }
       (this->*g_processInput)();
+      if (this->scene) EndClickWalk(*this);
+    }
+
+    int ProcessGroundClickDetour(int handled) {
+      CPlayer* player = this->scene ? this->scene->player : nullptr;
+      if (!g_walkWhileHeld || !g.active || !player) return (this->*g_processGroundClick)(handled);
+      const bool waiting = player->isPreengageStateOfMove != 0;
+      g_clickWalk.clicking = true;
+      const int result = (this->*g_processGroundClick)(handled);
+      g_clickWalk.clicking = false;
+      if (!waiting && player->isPreengageStateOfMove != 0) g_clickWalk.queued = true;
+      return result;
+    }
+
+    int SendMsgDetour(int event, int a, int b, int c, int d) {
+      switch (event) {
+      case MM_REQUEST_MOVE:
+        g_clickWalk.asked = g_clickWalk.clicking || g_clickWalk.queued;
+        g_clickWalk.queued = false;
+        g_clickWalk.column = a;
+        g_clickWalk.row = b;
+        g_clickWalk.at = GetTickCount();
+        break;
+      case MM_REQUEST_ACT:
+      case MM_USE_SKILL:
+      case MM_CONTACTNPC:
+        g_clickWalk.asked = g_clickWalk.queued = false;
+        break;
+      }
+      return (this->*g_sendMsg)(event, a, b, c, d);
     }
 
     void ProcessRightButtonDragDetour() {
@@ -883,6 +960,7 @@ namespace {
       g.held = false;
       g.on = true;
       g.sights.clear();
+      g_clickWalk = {};
     }
   };
 
@@ -901,6 +979,11 @@ namespace {
      [](CGameMode&, int v) { g_shoulder = v != 0; }},
     {L"Turn to where you look", ControlKind::Toggle, nullptr, 0, 1, [](CGameMode&) { return int(g_face); },
      [](CGameMode&, int v) { g_face = v != 0; }},
+    {L"Walk only while the button is held", ControlKind::Toggle, nullptr, 0, 1, [](CGameMode&) { return int(g_walkWhileHeld); },
+     [](CGameMode&, int v) {
+       g_walkWhileHeld = v != 0;
+       g_clickWalk = {};
+     }},
     {L"Pull the aim onto monsters", ControlKind::Toggle, nullptr, 0, 1, [](CGameMode&) { return int(g_aimPull); },
      [](CGameMode&, int v) { g_aimPull = v != 0; }},
     {L"Smooth mouse turning", ControlKind::Toggle, nullptr, 0, 1, [](CGameMode&) { return int(g_mouseSmooth); },
@@ -911,6 +994,7 @@ namespace {
        g_sight = g_initial.sight;
        g_shoulder = g_initial.shoulder;
        g_face = g_initial.face;
+       g_walkWhileHeld = g_initial.walkWhileHeld;
        g_aimPull = g_initial.aimPull;
        g_mouseSmooth = g_initial.mouseSmooth;
      }},
@@ -925,7 +1009,7 @@ namespace {
 RO_PLUGIN_EXPORT const gamecontrol::ExtensionPanel* GameControl_GetPanelV1() { return &panel; }
 
 RO_PLUGIN_EXPORT bool PreviewSettingV1(CGameMode* game, const char* key, int value, bool reset) {
-  static constexpr const char* keys[] = {"FovBehind", "Mouse", "Sight", "Shoulder", "Face", "AimPull", "MouseSmooth"};
+  static constexpr const char* keys[] = {"FovBehind", "Mouse", "Sight", "Shoulder", "Face", "WalkWhileHeld", "AimPull", "MouseSmooth"};
   // controls[0] is the on/off toggle, not a setting; the rest follow the manifest order, then the restore action.
   const gamecontrol::PanelControl (&settings)[std::size(keys) + 1] =
       *reinterpret_cast<const gamecontrol::PanelControl (*)[std::size(keys) + 1]>(&controls[1]);
@@ -945,6 +1029,7 @@ RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {
   sky::Uninstall();
   g = State{};
   g_walking = false;
+  g_clickWalk = {};
   g_requestedColumn = g_requestedRow = -1;
   g_lastRequest = 0;
   g_lastFrame = {};
@@ -962,11 +1047,12 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   g_sight = static_cast<float>(host->SettingInt(kName, "Sight"));
   g_shoulder = host->SettingBool(kName, "Shoulder");
   g_face = host->SettingBool(kName, "Face");
+  g_walkWhileHeld = host->SettingBool(kName, "WalkWhileHeld");
   g_aimPull = host->SettingBool(kName, "AimPull");
   g_mouseSmooth = host->SettingBool(kName, "MouseSmooth");
-  g_initial = {g_fov, g_mouseSpeed, g_sight, g_shoulder, g_face, g_aimPull, g_mouseSmooth};
-  host->Log("%s: field of view %.0f, mouse %.0f %%, sight %.0f, %s, face %d, aim pull %d, mouse smoothing %d", kName, g_fov,
-            g_mouseSpeed * 100.0f, g_sight, g_shoulder ? "over the shoulder" : "centred", g_face, g_aimPull, g_mouseSmooth);
+  g_initial = {g_fov, g_mouseSpeed, g_sight, g_shoulder, g_face, g_walkWhileHeld, g_aimPull, g_mouseSmooth};
+  host->Log("%s: field of view %.0f, mouse %.0f %%, sight %.0f, %s, face %d, walk while held %d, aim pull %d, mouse smoothing %d", kName, g_fov,
+            g_mouseSpeed * 100.0f, g_sight, g_shoulder ? "over the shoulder" : "centred", g_face, g_walkWhileHeld, g_aimPull, g_mouseSmooth);
   return ro::HookVirtual<&CView::Update>(host, &ViewHook::UpdateDetour, g_viewUpdate, kName) &&
          ro::Hook(host, &WorldViewSpatial::Collect, &SpatialHook::CollectDetour, g_collect, kName) &&
          ro::Hook(host, &CMouse::Update, &MouseHook::UpdateDetour, g_mouseUpdate, kName) &&
@@ -976,6 +1062,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::HookVirtual<&CPc::Render>(host, &PcHook::RenderDetour, g_pcRender, kName) &&
          ro::HookVirtual<&CRenderObject::PrepareSprite>(host, &SpriteHook::PrepareSpriteDetour, g_prepareSprite, kName) &&
          ro::Hook(host, &CGameMode::ProcessInput, &GameModeHook::ProcessInputDetour, g_processInput, kName) &&
+         ro::Hook(host, &CGameMode::ProcessGroundClick, &GameModeHook::ProcessGroundClickDetour, g_processGroundClick, kName) &&
+         ro::HookVirtual<&CGameMode::SendMsg>(host, &GameModeHook::SendMsgDetour, g_sendMsg, kName) &&
          ro::Hook(host, &CGameMode::ProcessRightButtonDrag, &GameModeHook::ProcessRightButtonDragDetour, g_processRightButtonDrag, kName) &&
          ro::Hook(host, &CGameMode::ProcessMouseWheel, &GameModeHook::ProcessMouseWheelDetour, g_processMouseWheel, kName) &&
          ro::Hook(host, &CGameMode::InitializeCamera, &GameModeHook::InitializeCameraDetour, g_initializeCamera, kName);

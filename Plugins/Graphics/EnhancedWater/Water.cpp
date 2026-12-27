@@ -435,8 +435,8 @@ namespace enhanced {
     }
 
     // Projects each quad's corners exactly as VSWater does. The shader samples the copy at the pixel it shades,
-    // displaced by at most 0.06 * bendScale * (|RayX.xyz| + |RayX.y|) in uv (normalised `bending`), and likewise
-    // down the screen. Two extra pixels cover bilinear filtering and rasterisation rounding.
+    // displaced by at most 0.06 * 3 (nearest view) * bendScale * (|RayX.xyz| + |RayX.y|) in uv (normalised `bending`),
+    // and likewise down the screen. Two extra pixels cover bilinear filtering and rasterisation rounding.
     void ReadBounds(WaterFrame& water, const QuadMap& quads) {
       water.readWhole = false;
       float left = 1e30f, top = 1e30f, right = -1e30f, bottom = -1e30f;
@@ -467,7 +467,7 @@ namespace enhanced {
       const auto reach = [&](const float* axis, float size) {
         const float scale = size * size;  // RayX = axis * width; the uv offset becomes pixels by * width again
         const float length = std::sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
-        return 0.06f * std::max(water.bendScale, 0.0f) * (length + std::abs(axis[1])) * scale + 2.0f;
+        return 0.18f * std::max(water.bendScale, 0.0f) * (length + std::abs(axis[1])) * scale + 2.0f;
       };
       const float padX = reach(water.right, width), padY = reach(water.down, height);
       water.readLeft = static_cast<int>(std::floor(left - padX));

@@ -1,11 +1,12 @@
 name = "EffectParticlePool"
 category = "Performance"
-version = "1.4.7"
+version = "1.4.8"
 unload = "restart"
 description = "Keeps the game smooth when many skills start at once (a crowd of monsters casting together): the memory of skill effects and their particles is kept and reused instead of being given back to Windows and requested again for each one. Nothing changes on screen."
 
 [[preview]]
-type = "runtime"
+type = "live"
+scene = "lab"
 
 [dependencies]
 OptimizeSwitch = "^2.0.0"

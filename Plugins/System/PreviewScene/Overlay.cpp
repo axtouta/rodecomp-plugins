@@ -3,6 +3,7 @@
 #include "Overlay.h"
 #include "OverlayApi.h"
 #include "RoPlugin.h"
+#include "ScreenshotDemo.h"
 #include "WindowDemo.h"
 
 #include "Client/Input/Mouse.h"
@@ -89,6 +90,7 @@ namespace {
         const HMODULE module = GetModuleHandleA(provider);
         auto get = module ? reinterpret_cast<GetOverlay>(GetProcAddress(module, kOverlayExport)) : nullptr;
         if (!get && FramesWindow(provider)) get = &WindowOverlay;
+        if (ShowsPicture(provider)) get = &PictureOverlay;
         Overlay overlay{};
         g_shown = 0;
         for (int i = 0; get && i < kMaxOverlays && get(i, g_renderer->viewport.width, g_renderer->viewport.height, &overlay); ++i) {

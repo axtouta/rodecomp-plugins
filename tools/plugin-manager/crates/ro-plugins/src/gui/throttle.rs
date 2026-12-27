@@ -25,6 +25,7 @@ pub fn install(builder: &mut eframe::EventLoopBuilder<eframe::UserEvent>) {
         // SAFETY: winit passes the MSG it just took off the queue, valid for the duration of the call.
         let msg = unsafe { &*msg.cast::<MSG>() };
         match msg.message {
+            0x02A3 if std::env::var_os("RO_PLUGINS_TEST_POINTER").is_some() => true, // TEMPORARY TEST AID: WM_MOUSELEAVE
             WM_TIMER if msg.wParam == TIMER_ID => {
                 // SAFETY: the timer was set on this window by the code below.
                 unsafe { KillTimer(msg.hwnd, TIMER_ID) };

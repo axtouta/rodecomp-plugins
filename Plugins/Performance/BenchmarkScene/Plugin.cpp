@@ -23,6 +23,8 @@
 #include "Contents/Map/MapInfoMgr.h"
 #include "Contents/World/World.h"
 #include "Network/Packets/NoticeEnums.h"
+#include "Render/Drawing/SpriteGeometry.h"
+#include "Render/Projection/RendererViewport.h"
 #include "Render/Renderer.h"
 #include "Resource/Sprites/ActionResource.h"
 #include "Resource/World/TerrainResource.h"
@@ -36,6 +38,7 @@
 namespace {
   constexpr char kName[] = "BenchmarkScene";
   float yaw, distance, pitch, pan;
+  ULONGLONG panStart;  // 0: with the first frame
   bool fixYaw, fixDistance, fixPitch;
   bool interactive, hideHud, freeCamera, scripted;
   bool showBars;  // HealthBars' preview: its bars are game windows, drawn even without the HUD
@@ -43,6 +46,7 @@ namespace {
   struct Commanded { unsigned rotation, zoom, tilt; } commanded;
   constexpr Commanded kNothing = {~0u, ~0u, ~0u};
   float moveX, moveZ;  // the look-at point's distance from the player
+  float aimSide, aimLift;  // the scene's own: to the right on screen, and up
   int dragged = -1;    // the button of a drag that began on the world
   char sceneId[160];
   decltype(&CMapInfoMgr::DrawMapName) mapName;
@@ -116,10 +120,13 @@ namespace {
     if (!std::strcmp(id, sceneId)) return;
     std::memcpy(sceneId, id, sizeof(id));
     commanded = kNothing;
-    moveX = moveZ = 0;
+    moveX = moveZ = aimSide = aimLift = 0;
     pan = 0;
     Read("RO_BENCH_PAN", pan);
   }
+
+  // Where a pixel's share of the view (0.16 / (height / 480)) equals its depth on the ground: 0.16 * 480 / (2 tan 7.5).
+  constexpr float kTrueDistance = 291.7f;
 
   struct View : CView {
     // Raise the look-at point for attack scripts. The native camera targets the player's feet and would
@@ -130,8 +137,24 @@ namespace {
         camera.desiredTarget.z += moveZ;
         camera.desiredTarget.y = scene->terrain->Height(camera.desiredTarget.x, camera.desiredTarget.z);
       }
-      if (scripted && !freeCamera) camera.desiredTarget.y -= 16.0f;
+      if (!freeCamera) {
+        const float turn = camera.yaw * 0.01745329f;
+        camera.desiredTarget.x += aimSide * std::cos(turn);
+        camera.desiredTarget.z -= aimSide * std::sin(turn);
+        camera.desiredTarget.y -= scripted ? 16.0f : aimLift;
+      }
       (this->*smooth)();
+      // The game leans sprites (g_tangent) and lays their round shadows on the ground (g_cotangent) by a fixed depth per
+      // pixel. That is the ground's own slope at kTrueDistance only; the game's camera, never nearer than 230, stays
+      // close to it. Nearer, a shadow would rise through the sprite above it and sink into the ground behind.
+      if (interactive && !freeCamera && camera.distance < kTrueDistance) {
+        const float nearer = camera.distance / kTrueDistance;
+        g_tangent *= nearer;
+        g_cotangent *= nearer;
+        // The margin that keeps a sprite before its shadow, in reciprocal depth: the same few world units as there.
+        g_cameraScaleX /= nearer;
+        g_cameraScaleY /= nearer;
+      }
     }
     void Orbit(int dx, int dy) {
       // Take over from the automatic turn where it is.
@@ -162,8 +185,8 @@ namespace {
     void UpdateDetour() {
       if (freeCamera) return (this->*update)();
       if (fixYaw || pan) {
-        static const auto start = GetTickCount64();
-        float angle = static_cast<float>(std::fmod(yaw + pan * ((GetTickCount64() - start) * 0.001), 360.0));
+        if (!panStart) panStart = GetTickCount64();
+        float angle = static_cast<float>(std::fmod(yaw + pan * ((GetTickCount64() - panStart) * 0.001), 360.0));
         if (angle < 0) angle += 360;
         camera.yaw = camera.desiredYaw = angle;
       }
@@ -286,6 +309,13 @@ RO_PLUGIN_EXPORT bool BenchmarkScene_ViewV1(unsigned rotation, unsigned zoom, un
   return true;
 }
 
+// Where a scene's view looks: units to the right of the player's feet and above them. The game centres the feet, which
+// fills half of a wide, short view with ground.
+RO_PLUGIN_EXPORT void BenchmarkScene_AimV1(float side, float lift) {
+  aimSide = side;
+  aimLift = lift;
+}
+
 // The next View applies in full, whatever the user dragged since the last one. A camera plugin's scene gets the camera
 // its map starts with.
 RO_PLUGIN_EXPORT void BenchmarkScene_ResetViewV1() {
@@ -297,6 +327,20 @@ RO_PLUGIN_EXPORT void BenchmarkScene_ResetViewV1() {
   game->camera->camera.yaw = game->camera->camera.desiredYaw = 0;
   game->InitializeCamera();
 }
+
+// The interactive view as it is now, or a new one: yaw, distance, pitch and the two moves. PreviewScene keeps the two
+// clients of a before/after preview on the same view with it. False when the scene's plugin owns the camera.
+RO_PLUGIN_EXPORT bool BenchmarkScene_StateV1(float (&values)[5], bool set) {
+  if (!interactive || freeCamera) return false;
+  float* const fields[] = {&yaw, &distance, &pitch, &moveX, &moveZ};
+  if (set && values[0] != yaw) pan = 0;  // the user turned the other client's view
+  for (int i = 0; i < 5; ++i) (set ? *fields[i] : values[i]) = set ? values[i] : *fields[i];
+  if (set) fixYaw = fixDistance = fixPitch = true;
+  return true;
+}
+
+// The automatic turn starts over from `start` (GetTickCount64), so that two clients turn together.
+RO_PLUGIN_EXPORT void BenchmarkScene_TurnFromV1(ULONGLONG start) { panStart = start; }
 
 // PreviewScene calls this for each world, before its first frame. `on`: the scene's plugin owns the camera.
 RO_PLUGIN_EXPORT void BenchmarkScene_FreeCameraV1(bool on) {

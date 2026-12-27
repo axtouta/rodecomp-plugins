@@ -1,13 +1,18 @@
 name = "ClientInfo"
 category = "Login"
-version = "1.5.7"
+version = "1.5.8"
 unload = "restart"
-description = "Reads clientinfo.xml at start-up instead of Gravity's built-in kRO configuration: server address and port, langtype as the service type, GM (admin and yellow) lists, loading screens, and a list of up to 8 servers to pick from; plus the login tweaks that go with it. The file is opened like any client file, so Data/CustomPaths' ClientInfo setting renames it."
+description = "Connects the game to your server instead of the official Korean one, with its address, language, GM names and loading screens. It can also offer a list of up to 8 servers, and has settings for the login screen."
+# Technical: Reads clientinfo.xml at start-up instead of Gravity's built-in kRO configuration: server address and
+# port, langtype as the service type, GM (admin and yellow) lists, loading screens, and a list of up to 8 servers to
+# pick from; plus the login tweaks that go with it. The file is opened like any client file, so Data/CustomPaths'
+# ClientInfo setting renames it.
 libs = ["ws2_32.lib"]
 
 [[preview]]
 type = "live"
 scene = "login"
+compare = false
 
 [settings.ServerList]
 type = "bool"

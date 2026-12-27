@@ -27,7 +27,7 @@ CamAngle.Range.description=Cuánto puede inclinar la cámara Shift+arrastrar con
 FixWheelZoom.description=Hace que cada giro de la rueda del ratón acerque o aleje la cámara (o la incline con Shift): el juego ignora muchos pasos de la rueda, sobre todo con muchos fotogramas por segundo o al girarla rápido.
 
 # FreeIndoorCamera
-FreeIndoorCamera.description=Ignora indoorRswTable.txt: los mapas listados allí usan la cámara de exterior (rotación libre, zoom e inclinación de exterior) en lugar de la cámara fija de interior.
+FreeIndoorCamera.description=Permite girar, acercar e inclinar la cámara dentro de los edificios con la misma libertad que al aire libre, en lugar de la vista interior fija.
 
 # ThirdPerson
 ThirdPerson.description=Una cámara detrás de tu personaje, como en la mayoría de los juegos online en 3D. Mueve el ratón para mirar alrededor (mantén Alt para usar el cursor), mantén Shift para girar alrededor de tu personaje, camina con las teclas en la posición W A S D (Z Q S D en AZERTY), rueda del ratón para el zoom, Tab para fijar un monstruo. Ctrl+Shift+V vuelve a la cámara propia del juego.
@@ -41,6 +41,8 @@ ThirdPerson.Shoulder.label=Sobre el hombro
 ThirdPerson.Shoulder.description=Pone a tu personaje a la izquierda del centro de la pantalla en lugar de en el medio.
 ThirdPerson.Face.label=Girar hacia donde miras
 ThirdPerson.Face.description=Estando de pie, tu personaje se gira hacia donde mira la cámara, y los demás jugadores también lo ven. Activado por defecto.
+ThirdPerson.WalkWhileHeld.label=Caminar solo con el botón pulsado
+ThirdPerson.WalkWhileHeld.description=Tu personaje se detiene al soltar el botón del ratón. Desactivado, se camina como en el juego: un clic lleva hasta la mira. Activado por defecto.
 ThirdPerson.AimPull.label=Atraer la puntería hacia los monstruos
 ThirdPerson.AimPull.description=Los clics van a un monstruo un poco más lejos del centro de la pantalla, y al fijado desde aún más lejos.
 ThirdPerson.MouseSmooth.label=Giro suave del ratón
@@ -145,7 +147,7 @@ ClientFixes.TetraVortexBlack.label=Sin pantalla negra de Tetra Vortex
 ClientFixes.TetraVortexBlack.description=Tetra Vortex ya no cubre la pantalla con sus imágenes oscuras.
 
 # CompanionSkills
-CompanionSkills.description=Qué habilidades cuentan como de homúnculo, de mercenario o de apoyo de jugador lo decide Lua (Lua Files\\SkillInfoz\\SkillType y SkillType_F, que definen IsHomunSkill / IsMercenarySkill / IsPlayerSkill) en lugar de los rangos de id fijos del cliente.
+CompanionSkills.description=Permite que un servidor decida qué habilidades cuentan como de homúnculo, de mercenario o de apoyo del jugador, para que las que añada funcionen como las oficiales.
 CompanionSkills.HomunSkills.label=Habilidades de homúnculo personalizadas
 CompanionSkills.HomunSkills.description=CSession::IsHomunculusSkill consulta IsHomunSkill(id) de Lua.
 CompanionSkills.MercenarySkills.label=Habilidades de mercenario personalizadas
@@ -154,19 +156,19 @@ CompanionSkills.PlayerSkills.label=Habilidades de apoyo de jugador personalizada
 CompanionSkills.PlayerSkills.description=IsSupportSkill, la lista del cliente de habilidades que se lanzan sobre aliados (elección de objetivo, inversión con Shift), consulta IsPlayerSkill(id) de Lua.
 
 # CustomHomunculi
-CustomHomunculi.description=Los ids de homúnculo de 6001 hasta MaxId toman los nombres de sus sprites de ReqJobName del Lua jobName, como los monstruos, cuentan como homúnculos/mercenarios y cargan sus sprites de la carpeta homun, así que los tipos de homúnculo personalizados funcionan.
+CustomHomunculi.description=Permite que un servidor añada sus propios tipos de homúnculo y mercenario, con su nombre y su aspecto.
 CustomHomunculi.MaxId.label=Id de homúnculo más alto
 CustomHomunculi.MaxId.description=Último id leído de ReqJobName y aceptado como homúnculo.
 
 # CustomJobs
-CustomJobs.description=Permite que un servidor añada sus propias clases de personaje, definidas en archivos Lua (Lua Files\\JobInfo: PCIds, PCPaths, PCPals, PCHands, PCImfs, PCNames, PCFuncs): sus nombres, sprites de cuerpo, escudo y arma, posiciones de cabeza, paletas de tinte y tamaño de bebé. Los mismos archivos también pueden renombrar las clases oficiales.
+CustomJobs.description=Permite que un servidor añada sus propias clases de jugador, con su nombre, aspecto, armas, posición de la cabeza, colores de tinte y tamaño de bebé, y cambie el nombre de las oficiales.
 CustomJobs.Enabled.label=Clases personalizadas
 CustomJobs.Enabled.description=Lee los archivos de clases y los aplica. Desactivado: solo las clases propias del juego.
 CustomJobs.HideLoadFailures.label=Ocultar mensajes de archivos que faltan
 CustomJobs.HideLoadFailures.description=Evita las líneas "Resource File Loading fail" en el chat cuando falta un archivo de sprite, de posición de cabeza o de paleta (por ejemplo, para una clase personalizada sin sus propios archivos).
 
 # CustomShields
-CustomShields.description=Los tipos de sprite de escudo vienen de Lua (Lua Files\\DataInfo\\ShieldTable y ShieldTable_F, que definen ShieldNameTable, ShieldMapTable, Max_Shield, ReqShieldName / GetShieldID / ValidateShieldID) en lugar de los cuatro tipos integrados.
+CustomShields.description=Permite que un servidor añada nuevos aspectos de escudo para los personajes, además de los cuatro del juego.
 CustomShields.ShieldOnTop.label=Escudo dibujado encima
 CustomShields.ShieldOnTop.description=Dibuja el escudo delante de los demás sprites del personaje (cuerpo, pelo, accesorios de cabeza, prenda).
 
@@ -244,7 +246,7 @@ ChatColors.PublicSelf.label=Color del chat público (tú)
 ChatColors.PublicSelf.description=Color RRGGBB de tu propio chat público.
 
 # ChatFilters
-ChatFilters.description=Quita ruido del chat en el cliente: el filtro de palabrotas de manner.txt y los falsos avisos de nombres parecidos en los susurros.
+ChatFilters.description=Desactiva los filtros de chat del propio juego: el de palabrotas y los avisos falsos de nombre parecido en los susurros.
 ChatFilters.NoSwearFilter.label=Desactivar el filtro de palabrotas
 ChatFilters.NoSwearFilter.description=manner.txt nunca se carga, así que no se censura ninguna palabra. Activado por defecto.
 ChatFilters.NoLookalikeWarning.label=Sin aviso de nombres parecidos
@@ -394,7 +396,7 @@ DataTweaks.CpsUncompress.label=Descomprimir con cps.dll
 DataTweaks.CpsUncompress.description=Usa cps.dll de la carpeta del cliente para descomprimir los datos del juego, para servidores cuyos datos lo necesitan. Desactivado: la descompresión propia del juego.
 
 # GrfsEmbedded
-GrfsEmbedded.description=Qué archivos GRF carga el juego en lugar de su único data.grf: las entradas [Data] de DATA.INI o la lista Archives.
+GrfsEmbedded.description=Permite que el juego cargue varios archivos GRF en lugar de uno solo, en el orden que elijas.
 GrfsEmbedded.Source.label=Archivos de
 GrfsEmbedded.Source.description=De qué archivos GRF lee el juego sus archivos.
 GrfsEmbedded.Source.DataIni.label=DATA.INI
@@ -413,7 +415,7 @@ KafraArchives.description=Permite que el juego lea archivos .kafra, un reempaque
 ReadDataFolderFirst.description=Lee los archivos sueltos de la carpeta data antes que los archivos GRF, para probar y personalizar sin reempaquetar. Los archivos sueltos pasan la comprobación de archivos del cliente, que si no cerraría el juego con "The client file has been tampered with".
 
 # SkipLoading
-SkipLoading.description=Omite cargar la lista SignBoard, System\\Towninfo.lub, ViewPointTable.txt y/o el script de carteles de mapa, evitando errores cuando faltan esos archivos.
+SkipLoading.description=Permite que el juego arranque sin algunos de sus archivos de datos, para que un cliente que no los tiene no muestre errores.
 SkipLoading.SignBoard.label=Omitir la lista SignBoard
 SkipLoading.SignBoard.description=La lista SignBoard nunca se carga al iniciar: la falta de archivos Lua de carteles no causa errores y no se muestra ningún cartel.
 SkipLoading.TownInfo.label=Omitir Towninfo.lub
@@ -489,8 +491,8 @@ Critters.PollenAmount.label=Cantidad de polen
 Critters.PollenAmount.description=Cuánto polen flota en el aire.
 
 # DamageDigits
-DamageDigits.description=Personaliza los dígitos de daño, K y M. Puedes incluir la curación en el modo Por tipo de golpe.
-DamageDigits.Style.label=Dígitos de daño
+DamageDigits.description=Dígitos nuevos para el daño (también K y M), la curación y la recuperación de SP. La curación sigue en verde y el SP en azul.
+DamageDigits.Style.label=Dígitos de daño y recuperación
 DamageDigits.Style.Original.label=Original
 DamageDigits.Style.Original.description=Usa los dígitos del juego.
 DamageDigits.Style.Prism.label=Prisma
@@ -502,7 +504,7 @@ DamageDigits.Style.Candy.description=Dígitos redondeados con acabado brillante.
 DamageDigits.Style.Storm.label=Tormenta
 DamageDigits.Style.Storm.description=Dígitos angulares con reflejo metálico.
 DamageDigits.Style.Custom.label=Por tipo de golpe
-DamageDigits.Style.Custom.description=Elige un diseño para cada tipo de golpe y la curación.
+DamageDigits.Style.Custom.description=Elige un diseño para cada tipo de golpe y uno para la recuperación de HP y SP.
 DamageDigits.HitStyle.label=Golpes normales
 DamageDigits.HitStyle.Original.label=Original
 DamageDigits.HitStyle.Original.description=Usa los dígitos del juego.
@@ -894,11 +896,6 @@ SkillAttackAnimation.SonicBlow.description=Restaura la animación del atacante d
 SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Restaura la animación del atacante de Arrow Vulcan.
 
-# SmoothMapAnimations
-SmoothMapAnimations.description=Suaviza el movimiento de los objetos de los mapas. Activado por defecto.
-SmoothMapAnimations.SmoothAnimations.label=Animaciones del mapa fluidas
-SmoothMapAnimations.SmoothAnimations.description=Los objetos animados del mapa (molinos, banderas, norias) se mueven con fluidez a tu velocidad de fotogramas en lugar de a pequeños saltos. Los objetos de mapa antiguos mantienen la animación del juego.
-
 # SmoothSprites
 SmoothSprites.description=Suaviza las animaciones de personajes y monstruos con fotogramas adicionales. Activado por defecto.
 SmoothSprites.SmoothSprites.label=Animaciones de personajes fluidas
@@ -1178,7 +1175,7 @@ CustomUI.Opacity.label=Opacidad de las ventanas
 CustomUI.Opacity.description=Opacidad del fondo de las ventanas, de 0.3 (translúcido) a 1 (opaco).
 
 # DisableDoram
-DisableDoram.description=Desactiva la raza Doram en la pantalla de creación de personaje, como si MakeableRace.Doram de ExternalSettings del servidor fuera false.
+DisableDoram.description=Quita la raza Doram de la pantalla de creación de personaje.
 
 # ExpBars
 ExpBars.description=Barras de experiencia: niveles máximos por clase que deciden cuándo se oculta una barra de Basic Info, los números de experiencia dibujados sobre esas barras y una barra opcional a todo lo ancho en la parte inferior de la pantalla.
@@ -1205,7 +1202,7 @@ FlagEmotes.Flags.label=Bandera por atajo
 FlagEmotes.Flags.description=Nombres de constantes de emoticono (p. ej. ET_FLAG, ET_INDONESIA_FLAG, ET_PH_FLAG, ET_MY_FLAG, ET_SI_FLAG, ET_BR_FLAG, ET_INDIA_FLAG, ET_FLAG8, ET_FLAG9) para los atajos de bandera 1, 2, ...; una entrada vacía o ausente mantiene la del juego. rodecomp ya activa las banderas en todos los tipos de servicio.
 
 # Fonts
-Fonts.description=Cambia la fuente, la altura, el grosor y el juego de caracteres de las fuentes del sistema del juego y la página de códigos de texto del cliente, y hace que las fuentes personalizadas oficiales (RixSquirrel, RixLoveangel, ...) funcionen desde archivos TrueType con el juego de caracteres del tipo de servicio.
+Fonts.description=Cambia la fuente, el tamaño, el grosor y el alfabeto de los textos del juego, y hace que las fuentes personalizadas oficiales funcionen fuera de Corea.
 Fonts.FontName.label=Fuente
 Fonts.FontName.description=Nombre de la fuente con la que se crean todas las fuentes del sistema, p. ej. Arial. Vacío mantiene la fuente del juego. Windows usa una fuente compatible si a esta le falta el juego de caracteres.
 Fonts.HeightMode.label=Altura de fuente
@@ -1371,7 +1368,7 @@ KoreanNotices.PlayTimeNotice.label=Aviso de tiempo de juego cada hora
 KoreanNotices.PlayTimeNotice.description=Cada hora completa tras iniciar sesión, el juego muestra un aviso en coreano "han pasado %d horas", sea cual sea el idioma del servidor. Desactivado lo quita.
 
 # KoreanText
-KoreanText.description=Dibuja el cartel con el nombre del mapa al entrar (nombre del mapa y línea de región de mapInfo_true.lub) con una fuente y página de códigos coreanas cuando su texto está en coreano, así los tipos de servicio no coreanos muestran Hangul en lugar de caracteres latinos ilegibles.
+KoreanText.description=Muestra bien los nombres de mapa en coreano en el cartel que ves al entrar en un mapa, en lugar de letras ilegibles.
 
 # MenuButtons
 MenuButtons.description=Muestra los botones de Campo de batalla y de reclutamiento de grupo, oculta los botones elegidos del menú bajo las barras de HP/SP y añade botones propios.
@@ -1475,7 +1472,7 @@ ShortcutWindow.RepeatHeldKeys.label=Repetir atajos mientras se mantiene una tecl
 ShortcutWindow.RepeatHeldKeys.description=Mantener pulsada una tecla de atajo (F1-F9 y las demás) vuelve a usar el atajo a la velocidad de repetición del teclado, en lugar de solo una vez por pulsación. Los atajos de ventanas (Alt+E y similares) también se repiten, así que mantenlos pulsados poco tiempo.
 
 # TextDrawHooks
-TextDrawHooks.description=Plugin base: gestiona los hooks de UIWindow::DrawTextAt y UIWindow::DrawRightAlignedText y permite a los plugins que dependen de él reescribir u omitir el texto (y la posición) que dibuja una ventana.
+TextDrawHooks.description=Lo necesitan otros plugins que cambian los textos de las ventanas del juego. Por sí solo no hace nada.
 
 # TranslateText
 TranslateText.description=Muestra en inglés las pocas palabras coreanas que lleva el propio juego: algunos títulos de ventana y botones, la ventana de denuncia de programas ilegales, el aviso de tiempo de juego de cada hora y la fecha de borrado del personaje.
@@ -1566,7 +1563,7 @@ CharCreation.SecondHairLimit.label=Peinados de la segunda raza
 CharCreation.SecondHairLimit.description=Peinados que se pueden elegir para la segunda raza; 6 es el del cliente.
 
 # ClientInfo
-ClientInfo.description=Lee clientinfo.xml al iniciar en lugar de la configuración kRO integrada de Gravity: dirección y puerto del servidor, langtype como tipo de servicio, listas de GM (admin y yellow), pantallas de carga y una lista de hasta 8 servidores para elegir; además de los ajustes de inicio de sesión que la acompañan. El archivo se abre como cualquier archivo del cliente, así que el ajuste ClientInfo de Data/CustomPaths le cambia el nombre.
+ClientInfo.description=Conecta el juego a tu servidor en lugar del oficial coreano, con su dirección, idioma, nombres de GM y pantallas de carga. También puede ofrecer una lista de hasta 8 servidores y tiene ajustes para la pantalla de inicio de sesión.
 ClientInfo.ServerList.label=Lista de servidores con Cancelar
 ClientInfo.ServerList.description=Con dos o más entradas <connection>, Cancelar en la ventana de inicio de sesión abre una lista de ellas (nombre mostrado, colores ^RRGGBB, descripción emergente <balloon>); al elegir una se carga esa entrada (dirección, puerto, langtype, listas de GM, pantallas de carga) y se vuelve a la ventana de inicio de sesión. Una lista de servidores de personajes con 0 o más de 8 servidores también se reemplaza por esta lista.
 ClientInfo.ServerListFirst.label=Lista de servidores antes del inicio de sesión
@@ -1812,7 +1809,7 @@ VSync.Enabled.label=Sincronización vertical
 VSync.Enabled.description=Activada, como en el juego: cada fotograma espera al refresco de la pantalla, así que la tasa de fotogramas se detiene en la frecuencia del monitor. Desactivada: los fotogramas se muestran en cuanto se dibujan, con más fotogramas por segundo y menos retraso de entrada, pero la imagen puede cortarse (tearing).
 
 # AllowMultipleInstances
-AllowMultipleInstances.description=Permite ejecutar varios clientes del juego a la vez ignorando la comprobación de instancia única "MutexInit" al iniciar.
+AllowMultipleInstances.description=Permite abrir varios clientes del juego a la vez.
 
 # DebugTools
 DebugTools.description=Herramientas para desarrolladores de servidores: un comando /crash, abrir cualquier ventana por número, registros de ping y de recursos, una línea de chat para los paquetes que el cliente no conoce y un contador de FPS. Todo desactivado por defecto.
@@ -1863,7 +1860,7 @@ PreviewScene.description=Muestra escenas sin conexión en tiempo real en el gest
 RelaunchOnRestart.description=Cuando un cambio en Game Settings necesita reiniciar (resolución, modo ventana) y pulsas OK, el cliente se vuelve a iniciar con los mismos argumentos en lugar de abrir la dirección web de reinicio.
 
 # ServiceFixes
-ServiceFixes.description=Hace que cualquier tipo de servicio se comporte como el cliente coreano: ExternalSettings coreano, sin decodificar las cadenas de mensajes y guardando siempre los indicadores de servicio.
+ServiceFixes.description=Hace que el juego siga las mismas reglas que el cliente coreano, sea cual sea la región de tu servidor.
 ServiceFixes.KoreanExternalSettings.label=Cargar el ExternalSettings coreano
 ServiceFixes.KoreanExternalSettings.description=Siempre carga Lua Files\\service_korea\\ExternalSettings_kr*, sea cual sea el tipo de servicio.
 ServiceFixes.NoMessageRot.label=No decodificar las cadenas de mensajes

@@ -58,14 +58,11 @@
 ?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z 419b3ede2da61589
 ?SetAction@CGameActor@@UAEXHHH@Z aefffd37933be90b
 ?SetClairvoyance@CGameMode@@QAEXE@Z 21932bafca99dbb8
-?SetSprShield@CPc@@UAEXH@Z 37ad037ca996cca6
-?SetSprWeapon2@CPc@@UAEX_J@Z 0165e6cf957fa29e
-?SetSprWeapon@CPc@@UAEX_J@Z 534b1c48cdb16bd3
 ?SpawnMovingActor@CGameMode@@QAEXEIIFFFHFF_JFIFFFFFFHFFHEEPBEEEFFHHEV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@F@Z 30e20e915c62d2e4
 ?SpawnStandingActor@CGameMode@@QAEXEIIFFFHFF_JFFFFFFFHFFHEEPBEEEFFHHEV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@F@Z c73bb873c36224b5
 ?SpawnStateActor@CGameMode@@QAEXEIIFFFHFF_JFFFFFFFHFFHEEPBEEEEFFHHEV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@F@Z 6906b9f9861e0d2f
 ?Update@CGameMode@@UAEXXZ 9a15bbf484e8afc4
-# source 7cbdf940d4bb77e4
+# source 1139cc0c3250556a
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@PBD@std@@V?$_Vector_val@U?$_Simple_types@PBD@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0M@?$_Compressed_pair@U?$equal_to@PAVC3dActor@@@std@@M$00@std@@QAE@U_Zero_then_variadic_args_t@1@$$QAM@Z affa44c6a98090e0
@@ -99,7 +96,6 @@
 @ ??$Address@P8CPc@@AEXH@Z@ro@@YAPAXP8CPc@@AEXH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CPc@@AEXHPBD@Z@ro@@YAPAXP8CPc@@AEXHPBD@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CPc@@AEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@ro@@YAPAXP8CPc@@AEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@Z 93e56a5b52f24625
-@ ??$Address@P8CPc@@AEX_J@Z@ro@@YAPAXP8CPc@@AEX_J@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CPlayer@@AEXPAVCGameObject@@_J111111@Z@ro@@YAPAXP8CPlayer@@AEXPAVCGameObject@@_J111111@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CRenderObject@@AEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@ro@@YAPAXP8CRenderObject@@AEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CSession@@AEHPBD@Z@ro@@YAPAXP8CSession@@AEHPBD@Z@Z 93e56a5b52f24625
@@ -339,7 +335,7 @@
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _GameControl_GetPanelV1 7fa6cfcf30750eef
 @ _GameControl_PanelSettingsV1 230ab829f9fc6a1e
-@ _RoPlugin_Init fb1267089acad558
+@ _RoPlugin_Init da95a7d803d2a059
 @ _RoPlugin_Shutdown 8bb05462d807986b
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vsnprintf_l 35357b6c05e7a4b6
@@ -442,10 +438,7 @@
 @ static:??$HookVirtual@$MP8CGameMode@@AEHHHHHH@Z1??_91@$BBI@AEP8ModeHook@?A@@AEHHHHHH@Z@ro@@YA_NPBURoHostApi@@P8ModeHook@?A@@AEHHHHHH@ZAAP8CGameMode@@AEHHHHHH@ZPBD@Z 31f0c9d6e86feff2
 @ static:??$HookVirtual@$MP8CGameMode@@AEXXZ1??_91@$BBA@AEP8ModeHook@?A@@AEXXZ@ro@@YA_NPBURoHostApi@@P8ModeHook@?A@@AEXXZAAP8CGameMode@@AEXXZPBD@Z 70506a27bdb2a17b
 @ static:??$HookVirtual@$MP8CNpc@@AEXH@Z1??_91@$BM@AEP8IntravisionNpcHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8IntravisionNpcHook@?A@@AEXH@ZAAP8CNpc@@AEXH@ZPBD@Z 86961e6e900677e3
-@ static:??$HookVirtual@$MP8CPc@@AEXH@Z1??_91@$BHA@AEP8PcHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8PcHook@?A@@AEXH@ZAAP8CPc@@AEXH@ZPBD@Z e5babb14ebb0699c
 @ static:??$HookVirtual@$MP8CPc@@AEXH@Z1??_91@$BM@AEP8IntravisionPcHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8IntravisionPcHook@?A@@AEXH@ZAAP8CPc@@AEXH@ZPBD@Z 1e23acdee8408420
-@ static:??$HookVirtual@$MP8CPc@@AEX_J@Z1??_91@$BFM@AEP8PcHook@?A@@AEX0@Z@ro@@YA_NPBURoHostApi@@P8PcHook@?A@@AEX_J@ZAAP8CPc@@AEX1@ZPBD@Z c5e1c7bf844a9240
-@ static:??$HookVirtual@$MP8CPc@@AEX_J@Z1??_91@$BGA@AEP8PcHook@?A@@AEX0@Z@ro@@YA_NPBURoHostApi@@P8PcHook@?A@@AEX_J@ZAAP8CPc@@AEX1@ZPBD@Z 59d222942fa5c83e
 @ static:??$HookVirtual@$MP8CPlayer@@AEXPAVCGameObject@@_J111111@Z1??_91@$B7AEP8PlayerMoveHook@?A@@AEX01111111@Z@ro@@YA_NPBURoHostApi@@P8PlayerMoveHook@?A@@AEXPAVCGameObject@@_J222222@ZAAP8CPlayer@@AEX12222222@ZPBD@Z dd7a91cfab53a8b0
 @ static:??$HookVirtual@$MP8UIEmblemWnd@@AEXXZ1??_91@$BFA@AEP8EmblemWndHook@?A@@AEXXZ@ro@@YA_NPBURoHostApi@@P8EmblemWndHook@?A@@AEXXZAAP8UIEmblemWnd@@AEXXZPBD@Z 78cf7f0c1dcaa40d
 @ static:??$HookVirtual@$MP8UISwapBitmapButton@@AEXXZ1??_91@$BFA@AEP8SwapButtonHook@?A@@AEXXZ@ro@@YA_NPBURoHostApi@@P8SwapButtonHook@?A@@AEXXZAAP8UISwapBitmapButton@@AEXXZPBD@Z 335e81ea387db707
@@ -469,9 +462,6 @@
 @ static:??$With@HV<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@@?A@@YA?A_PAAHHV<lambda_1>@?1??SendMsgDetour@ActorHook@0@QAEXPAVCGameObject@@_J222222@Z@@Z 70df128bd6c1c093
 @ static:??$With@IV<lambda_1>@?1??LoadEquipAction@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipAction@PcHook@0@QAEXHPBD@Z@@Z c6222b15aac6f785
 @ static:??$With@IV<lambda_1>@?1??LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipSprite@PcHook@0@QAEXHPBD@Z@@Z 44fe16027d62ac6e
-@ static:??$With@IV<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprShieldDetour@PcHook@0@QAEXH@Z@@Z 0098f497c0c868e4
-@ static:??$With@IV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@0@QAEX_J@Z@@Z a5654a4c77b37725
-@ static:??$With@IV<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeaponDetour@PcHook@0@QAEX_J@Z@@Z 4d74e760a85b5298
 @ static:??$WithIntravision@V<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@?A@@YAXV<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@Z e8bdab514875d027
 @ static:??$WithIntravision@V<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@?A@@YAXV<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@Z 07b157e70146420d
 @ static:??$WithIntravision@V<lambda_1>@?1??RenderDetour@IntravisionNpcHook@?A@@QAEXH@Z@@?A@@YAXV<lambda_1>@?1??RenderDetour@IntravisionNpcHook@0@QAEXH@Z@@Z a2a3b43db4062d1d
@@ -533,9 +523,6 @@
 @ static:??0<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@QAE@AAPAVCWorld@@PAU23@AAPAV4@AA_J555555@Z 593f13eb4e183768
 @ static:??0<lambda_1>@?1??SendMsgDetour@ModeHook@?A@@QAEHHHHHH@Z@QAE@PAU23@AAH1111@Z 973d189e079a456d
 @ static:??0<lambda_1>@?1??SendMsgDetour@PlayerMoveHook@?A@@QAEXPAVCGameObject@@_J111111@Z@QAE@PAU23@AAPAV4@AA_J444444@Z 369c5535e11421e4
-@ static:??0<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@QAE@PAU23@AAH@Z bd32e9d837d43420
-@ static:??0<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@QAE@PAU23@AA_J@Z bd32e9d837d43420
-@ static:??0<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@QAE@PAU23@AA_J@Z bd32e9d837d43420
 @ static:??0<lambda_1>@?1??UpdateDetour@ModeHook@?A@@QAEXXZ@QAE@PAU23@@Z e8f6a3b3591e8dbb
 @ static:??0<lambda_1>@?6???R0?1??UpdateDetour@ModeHook@?A@@QAEXXZ@QBE@XZ@QAE@PAU23@@Z e8f6a3b3591e8dbb
 @ static:??0?$_Alloc_construct_ptr@V?$allocator@U?$_List_node@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@PAX@std@@@std@@@std@@QAE@AAV?$allocator@U?$_List_node@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@PAX@std@@@1@@Z 38e3e992b9c11bf4
@@ -605,9 +592,6 @@
 @ static:??1Restore@?1???$With@HV<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@@?A@@YA?A_PAAHHV<lambda_1>@?1??SendMsgDetour@ActorHook@1@QAEXPAVCGameObject@@_J222222@Z@@Z@QAE@XZ 073267bc70e746db
 @ static:??1Restore@?1???$With@IV<lambda_1>@?1??LoadEquipAction@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipAction@PcHook@1@QAEXHPBD@Z@@Z@QAE@XZ 073267bc70e746db
 @ static:??1Restore@?1???$With@IV<lambda_1>@?1??LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipSprite@PcHook@1@QAEXHPBD@Z@@Z@QAE@XZ 073267bc70e746db
-@ static:??1Restore@?1???$With@IV<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprShieldDetour@PcHook@1@QAEXH@Z@@Z@QAE@XZ 073267bc70e746db
-@ static:??1Restore@?1???$With@IV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@1@QAEX_J@Z@@Z@QAE@XZ 073267bc70e746db
-@ static:??1Restore@?1???$With@IV<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeaponDetour@PcHook@1@QAEX_J@Z@@Z@QAE@XZ 073267bc70e746db
 @ static:??1_Clear_guard@?$_Hash@V?$_Umap_traits@PAVC3dActor@@UModelState@?A@@V?$_Uhash_compare@PAVC3dActor@@U?$hash@PAVC3dActor@@@std@@U?$equal_to@PAVC3dActor@@@3@@std@@V?$allocator@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@5@$0A@@std@@@std@@QAE@XZ 6bbca38fbcc583dc
 @ static:??1_Range_eraser@?$_Hash@V?$_Umap_traits@PAVC3dActor@@UModelState@?A@@V?$_Uhash_compare@PAVC3dActor@@U?$hash@PAVC3dActor@@@std@@U?$equal_to@PAVC3dActor@@@3@@std@@V?$allocator@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@5@$0A@@std@@@std@@QAE@XZ dee1a61a434d61f9
 @ static:??8?$_List_const_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@std@@@std@@@std@@QBE_NABV01@@Z 0a7cdf859787700b
@@ -668,9 +652,6 @@
 @ static:??R<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@QBE@XZ db244caa4ec9a0ab
 @ static:??R<lambda_1>@?1??SendMsgDetour@ModeHook@?A@@QAEHHHHHH@Z@QBE@XZ 9539ed8828ad2d70
 @ static:??R<lambda_1>@?1??SendMsgDetour@PlayerMoveHook@?A@@QAEXPAVCGameObject@@_J111111@Z@QBE@XZ 2639333e09631286
-@ static:??R<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@QBE@XZ 44366f711064bfa8
-@ static:??R<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@QBE@XZ 829392c33b3c0f60
-@ static:??R<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@QBE@XZ 4a06ffd122b46b15
 @ static:??R<lambda_1>@?1??UpdateDetour@ModeHook@?A@@QAEXXZ@QBE@XZ f52c4b07bd6bd364
 @ static:??R<lambda_1>@?6???R0?1??UpdateDetour@ModeHook@?A@@QAEXXZ@QBE@XZ@QBE@XZ 812320c51b6ff5ca
 @ static:??R<lambda_20>@?A@@QBE@AAVCGameMode@@H@Z db65ea00a7cb3c94
@@ -691,6 +672,7 @@
 @ static:?ChangePaletteNames@?A@@YAXHH@Z 67984fb4347e80b2
 @ static:?Current@?A@@YA?AUBaseline@1@XZ d16fce1a594784b7
 @ static:?DrawSpriteEffects@IntravisionObjectHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z 5d45ebbbe9e0aa4f
+@ static:?EquipAccount@PcHook@?A@@QBEIH@Z 576070fc8d89139a
 @ static:?ExecuteTalkTypeDetour@WalkCommandHook@?A@@QAEXHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 1b2b06710c623fc9
 @ static:?FollowDelay@?A@@YAHXZ 3a4c896ea88e858f
 @ static:?FriendDifferent@SessionHook@?A@@QAEHPBD@Z 7941d5780665b7d6
@@ -702,8 +684,8 @@
 @ static:?HookEmblemCallers@?A@@YA_NPBURoHostApi@@@Z e16c8bff3bec3302
 @ static:?InitResourceNameTables@SessionHook@?A@@QAEXXZ 3a029ee7958e63da
 @ static:?LeaderLeave@?A@@YA_NPAVCGameMode@@@Z 2c143fa696340915
-@ static:?LoadEquipAction@PcHook@?A@@QAEXHPBD@Z e5739ae739be8967
-@ static:?LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z 4c3fe27f1a723973
+@ static:?LoadEquipAction@PcHook@?A@@QAEXHPBD@Z 235835f4d44a13fa
+@ static:?LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z 5e957151fb493a71
 @ static:?LostDelay@?A@@YAHXZ 4886570793943c21
 @ static:?MarkOccludedDetour@ModelHook@?A@@QAEXPBM@Z 8fface14a6fdac8e
 @ static:?MarkWorldOcclusionDetour@ModeHook@?A@@QAEXXZ 8cf7c5fd9e450f5e
@@ -744,9 +726,6 @@
 @ static:?SendMsgDetour@PlayerMoveHook@?A@@QAEXPAVCGameObject@@_J111111@Z 86479d429720a09f
 @ static:?SetFollowDelay@?A@@YAXH@Z 9f69a2a2eb5e8afe
 @ static:?SetLostDelay@?A@@YAXH@Z e52ebc34ecccb33e
-@ static:?SetSprShieldDetour@PcHook@?A@@QAEXH@Z 8335f5504bac75f2
-@ static:?SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z 912981c560bd4d3c
-@ static:?SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z 51720e1113f2e1ec
 @ static:?SetSwapDelay@?A@@YAXH@Z 13fb99f4844a9196
 @ static:?SetWalkDelay@?A@@YAXI@Z 7e3fea383782c994
 @ static:?SwapDelay@?A@@YAHXZ 818eea477e05a9b3
@@ -822,9 +801,6 @@
 @ static:__ehhandler$??$With@HV<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@@?A@@YA?A_PAAHHV<lambda_1>@?1??SendMsgDetour@ActorHook@0@QAEXPAVCGameObject@@_J222222@Z@@Z 1daad382c3c2fd7b
 @ static:__ehhandler$??$With@IV<lambda_1>@?1??LoadEquipAction@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipAction@PcHook@0@QAEXHPBD@Z@@Z c118e8d2c42e44b5
 @ static:__ehhandler$??$With@IV<lambda_1>@?1??LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipSprite@PcHook@0@QAEXHPBD@Z@@Z c118e8d2c42e44b5
-@ static:__ehhandler$??$With@IV<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprShieldDetour@PcHook@0@QAEXH@Z@@Z c118e8d2c42e44b5
-@ static:__ehhandler$??$With@IV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@0@QAEX_J@Z@@Z c118e8d2c42e44b5
-@ static:__ehhandler$??$With@IV<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeaponDetour@PcHook@0@QAEX_J@Z@@Z c118e8d2c42e44b5
 @ static:__ehhandler$??$WithIntravision@V<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@?A@@YAXV<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@Z 773965cd19940bbd
 @ static:__ehhandler$??$WithIntravision@V<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@?A@@YAXV<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@Z 773965cd19940bbd
 @ static:__ehhandler$??$WithIntravision@V<lambda_1>@?1??RenderDetour@IntravisionNpcHook@?A@@QAEXH@Z@@?A@@YAXV<lambda_1>@?1??RenderDetour@IntravisionNpcHook@0@QAEXH@Z@@Z 773965cd19940bbd
@@ -910,9 +886,6 @@
 @ static:__ehhandler$?SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z 2234f96ec93124cb
 @ static:__ehhandler$?SendMsgDetour@ModeHook@?A@@QAEHHHHHH@Z f56f333faae0b21b
 @ static:__ehhandler$?SendMsgDetour@PlayerMoveHook@?A@@QAEXPAVCGameObject@@_J111111@Z e4a3f710f8593830
-@ static:__ehhandler$?SetSprShieldDetour@PcHook@?A@@QAEXH@Z c118e8d2c42e44b5
-@ static:__ehhandler$?SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z c118e8d2c42e44b5
-@ static:__ehhandler$?SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z c118e8d2c42e44b5
 @ static:__ehhandler$?UpdateDetour@ModeHook@?A@@QAEXXZ 3a8ba8e0711eed1a
 @ static:__ehhandler$?_Bump_erased@_Range_eraser@?$_Hash@V?$_Umap_traits@PAVC3dActor@@UModelState@?A@@V?$_Uhash_compare@PAVC3dActor@@U?$hash@PAVC3dActor@@@std@@U?$equal_to@PAVC3dActor@@@3@@std@@V?$allocator@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@5@$0A@@std@@@std@@QAEXXZ 2a69b55f23d4da86
 @ static:__ehhandler$?_Forced_rehash@?$_Hash@V?$_Umap_traits@PAVC3dActor@@UModelState@?A@@V?$_Uhash_compare@PAVC3dActor@@U?$hash@PAVC3dActor@@@std@@U?$equal_to@PAVC3dActor@@@3@@std@@V?$allocator@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@5@$0A@@std@@@std@@IAEXI@Z f2015e4046521fcb
@@ -954,9 +927,6 @@
 @ static:__unwindfunclet$??$With@HV<lambda_1>@?1??SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z@@?A@@YA?A_PAAHHV<lambda_1>@?1??SendMsgDetour@ActorHook@0@QAEXPAVCGameObject@@_J222222@Z@@Z$1 1daad382c3c2fd7b
 @ static:__unwindfunclet$??$With@IV<lambda_1>@?1??LoadEquipAction@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipAction@PcHook@0@QAEXHPBD@Z@@Z$0 c118e8d2c42e44b5
 @ static:__unwindfunclet$??$With@IV<lambda_1>@?1??LoadEquipSprite@PcHook@?A@@QAEXHPBD@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??LoadEquipSprite@PcHook@0@QAEXHPBD@Z@@Z$0 c118e8d2c42e44b5
-@ static:__unwindfunclet$??$With@IV<lambda_1>@?1??SetSprShieldDetour@PcHook@?A@@QAEXH@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprShieldDetour@PcHook@0@QAEXH@Z@@Z$0 c118e8d2c42e44b5
-@ static:__unwindfunclet$??$With@IV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeapon2Detour@PcHook@0@QAEX_J@Z@@Z$0 c118e8d2c42e44b5
-@ static:__unwindfunclet$??$With@IV<lambda_1>@?1??SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z@@?A@@YA?A_PAAIIV<lambda_1>@?1??SetSprWeaponDetour@PcHook@0@QAEX_J@Z@@Z$0 c118e8d2c42e44b5
 @ static:__unwindfunclet$??$WithIntravision@V<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@?A@@YAXV<lambda_1>@?1??ApplyLayerEffects@IntravisionPcHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@HPBUtagRECT@@MMMMMMPBIPBUSpriteRleImage@@PAHHH@Z@@Z$0 773965cd19940bbd
 @ static:__unwindfunclet$??$WithIntravision@V<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@?A@@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@?A@@YAXV<lambda_1>@?1??DrawSpriteEffects@IntravisionObjectHook@0@QAEXPAUSpriteQuad@@PBUSpriteFrameCell@@PBUtagRECT@@MMMPBIPBUSpriteRleImage@@PAHI@Z@@Z$0 773965cd19940bbd
 @ static:__unwindfunclet$??$WithIntravision@V<lambda_1>@?1??RenderDetour@IntravisionNpcHook@?A@@QAEXH@Z@@?A@@YAXV<lambda_1>@?1??RenderDetour@IntravisionNpcHook@0@QAEXH@Z@@Z$0 773965cd19940bbd
@@ -1056,9 +1026,6 @@
 @ static:__unwindfunclet$?SendMsgDetour@ActorHook@?A@@QAEXPAVCGameObject@@_J111111@Z$1 2234f96ec93124cb
 @ static:__unwindfunclet$?SendMsgDetour@ModeHook@?A@@QAEHHHHHH@Z$0 f56f333faae0b21b
 @ static:__unwindfunclet$?SendMsgDetour@PlayerMoveHook@?A@@QAEXPAVCGameObject@@_J111111@Z$0 e4a3f710f8593830
-@ static:__unwindfunclet$?SetSprShieldDetour@PcHook@?A@@QAEXH@Z$0 c118e8d2c42e44b5
-@ static:__unwindfunclet$?SetSprWeapon2Detour@PcHook@?A@@QAEX_J@Z$0 c118e8d2c42e44b5
-@ static:__unwindfunclet$?SetSprWeaponDetour@PcHook@?A@@QAEX_J@Z$0 c118e8d2c42e44b5
 @ static:__unwindfunclet$?UpdateDetour@ModeHook@?A@@QAEXXZ$0 3a8ba8e0711eed1a
 @ static:__unwindfunclet$?UpdateDetour@ModeHook@?A@@QAEXXZ$1 3a8ba8e0711eed1a
 @ static:__unwindfunclet$?_Forced_rehash@?$_Hash@V?$_Umap_traits@PAVC3dActor@@UModelState@?A@@V?$_Uhash_compare@PAVC3dActor@@U?$hash@PAVC3dActor@@@std@@U?$equal_to@PAVC3dActor@@@3@@std@@V?$allocator@U?$pair@QAVC3dActor@@UModelState@?A@@@std@@@5@$0A@@std@@@std@@IAEXI@Z$0 f2015e4046521fcb

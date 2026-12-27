@@ -1,8 +1,10 @@
 name = "ServiceFixes"
 category = "System"
-version = "1.0.3"
+version = "1.0.4"
 unload = "restart"
-description = "Makes any service type behave like the Korean client: Korean ExternalSettings, no message-string decoding, service flags always stored."
+description = "Makes the game follow the same rules as the Korean client, whatever region your server uses."
+# Technical: Makes any service type behave like the Korean client: Korean ExternalSettings, no message-string
+# decoding, service flags always stored.
 
 [[preview]]
 type = "runtime"

@@ -21,13 +21,17 @@ float4 PS(Varying i) : SV_Target {
   // Positive strength marks a hit. Two opposite slopes magnify the leading edge and
   // compress the trailing edge. Only blend the annulus so nearby waves can overlap.
   if (i.params.w > 0.0) {
-    float d = (r - phase) * 7.0;
-    opacity = saturate(1.0 - d*d) * (1.0 - phase);
-    shift = p * (d * i.params.w / max(0.01, r));
+    float d = (r - phase) * 4.5;
+    float inside = saturate(1.0 - d*d);
+    // As for the haze: the bend fades, not the bent copy.
+    opacity = saturate(4.0 * inside) * saturate(4.0 * (1.0 - r));
+    shift = p * (d * inside * (1.0 - phase) * i.params.w / max(0.01, r));
   } else {
-    opacity = saturate(1.0 - r*r) * -i.params.w;
+    // The bend itself fades out towards the edge. Fading a copy bent all over instead would show everything twice.
+    float inside = saturate(1.0 - r*r);
+    opacity = saturate(4.0 * inside);
     float wave = sin(14.0*p.y + phase + 2.0*sin(p.x*7.0 + phase*0.4));
-    shift = float2(wave, 0.45*cos(p.x*12.0 - phase*0.7));
+    shift = float2(wave, 0.45*cos(p.x*12.0 - phase*0.7)) * (inside * -i.params.w);
   }
   if (opacity < 0.005) discard;
   return float4(tex2Dlod(Scene, float4(i.coords.xy + i.params.xy*shift, 0.0, 0.0)).rgb, opacity);
@@ -48,10 +52,12 @@ Varying VS(float4 coords : TEXCOORD0, float4 tint : TEXCOORD1) {
 }
 float4 PS(Varying i) : SV_Target {
   float f = saturate(1.0 - abs(i.p.x) - abs(i.p.y));
-  return float4((i.tint.rgb + f*f*0.6) * (f * i.tint.w), 0.0);
+  float amount = saturate(1.6 * f * i.tint.w);
+  // Covers what is behind as much as it shines: light alone turns white and vanishes on pale ground.
+  return float4((i.tint.rgb + f*f*0.6) * amount, amount * 0.85);
 }
 technique Sparks {
-  pass { VertexShader = VS; PixelShader = PS; BlendEnable = true; SrcBlend = INVDESTCOLOR; DestBlend = ONE; RenderTargetWriteMask = 7; }
+  pass { VertexShader = VS; PixelShader = PS; BlendEnable = true; SrcBlend = ONE; DestBlend = INVSRCALPHA; RenderTargetWriteMask = 7; }
 }
 )";
 }

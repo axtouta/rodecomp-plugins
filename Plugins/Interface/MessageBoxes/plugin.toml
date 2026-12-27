@@ -1,6 +1,6 @@
 name = "MessageBoxes"
 category = "Interface"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
 description = "Changes the client's own message boxes: a beep instead, none at all, or a forced icon."
 libs = ["user32.lib"]
@@ -8,6 +8,7 @@ libs = ["user32.lib"]
 [[preview]]
 type = "live"
 scene = "interface"
+example = { Mode = "None" }
 
 [settings.Mode]
 type = "enum"

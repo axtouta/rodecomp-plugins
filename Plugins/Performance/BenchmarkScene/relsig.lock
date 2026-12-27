@@ -15,7 +15,7 @@
 ?Render@CView@@UAEXXZ 37903a80aaf08814
 ?Smooth@CView@@QAEXXZ 4034158ac26b2635
 ?Update@CView@@UAEXXZ 37b3e3e9f3122455
-# source 658f291182dcf764
+# source 0246c937595c9fc9
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?RABMABM@?$less@X@std@@QBE_NABM0@Z 35c0aba5c941a6bf
 @ ??$Address@P8CGameMode@@AEXH@Z@ro@@YAPAXP8CGameMode@@AEXH@Z@Z 93e56a5b52f24625
@@ -127,6 +127,7 @@
 @ ?category@error_condition@std@@QBEABVerror_category@2@XZ 78e4fbf1d9d96d3d
 @ ?conv_error_category@jsoncons@@YAABVerror_category@std@@XZ b6c007cc5d7c60f3
 @ ?copy@?$_Char_traits@DH@std@@SAPADQADQBDI@Z 2f26f7fb0496d803
+@ ?cos@@YAMM@Z fcb7210a3d4b70a2
 @ ?deallocate@?$allocator@D@std@@QAEXQADI@Z c85411fd1da3ed4b
 @ ?default_error_condition@error_category@std@@UBE?AVerror_condition@2@H@Z f4ceec2f672b9a63
 @ ?empty@?$vector@UActionAnimation@@V?$allocator@UActionAnimation@@@std@@@std@@QBE_NXZ f646931cca4daa52
@@ -147,19 +148,25 @@
 @ ?move@?$_Char_traits@DH@std@@SAPADQADQBDI@Z 09c5a94a1667395b
 @ ?name@conv_error_category_impl@detail@jsoncons@@UBEPBDXZ f680dd51a44f082e
 @ ?pow@@YAMMM@Z 6834a994573839a7
+@ ?sin@@YAMM@Z a344ea4819f607e1
 @ ?size@?$vector@UActionFrame@@V?$allocator@UActionFrame@@@std@@@std@@QBEIXZ 53604de77ba85d99
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _BenchmarkScene_FreeCameraV1 a6accc67984e1a50
+@ _BenchmarkScene_AimV1 4a87350adbe85587
+@ _BenchmarkScene_FreeCameraV1 e30598d24895ff36
 @ _BenchmarkScene_ResetViewV1 74f89af631b0ed33
+@ _BenchmarkScene_StateV1 5cd965d55b87cc5f
+@ _BenchmarkScene_TurnFromV1 d525c38536c92a0e
 @ _BenchmarkScene_ViewV1 fd6726834affd2a2
-@ _RoPlugin_Init 2ced7523c4990431
+@ _RoPlugin_Init c1517bcbc47f7ab3
 @ _RoPlugin_Shutdown a1e928dac7d269cb
+@ _cosf fcb7210a3d4b70a2
 @ _fabsf 840e1bbeeb6ca6a6
 @ _fmodf 436f43de9520038b
 @ _hypotf 2cc8a02e7846c395
 @ _powf 6834a994573839a7
+@ _sinf a344ea4819f607e1
 @ _wmemcpy 5bcc5c06d718b520
 @ static:??$Hook@P8CGameMode@@AEXH@ZP8Mode@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8CGameMode@@AEXH@ZP8Mode@?A@@AEXH@ZAAP82@AEXH@ZPBD@Z 3b9af102a5b8e0b1
 @ static:??$Hook@P8CGameMode@@AEXXZP8Mode@?A@@AEXXZ@ro@@YA_NPBURoHostApi@@P8CGameMode@@AEXXZP8Mode@?A@@AEXXZAAP82@AEXXZPBD@Z 3b9af102a5b8e0b1
@@ -176,18 +183,18 @@
 @ static:?DrawMapNameDetour@MapInfoHook@?A@@QAEXXZ 1eec8edfc8ad2cde
 @ static:?MiniMapDetour@Mode@?A@@QAEXXZ 43552ce98a068515
 @ static:?MouseDetour@Windows@?A@@QAEHXZ a5a1f72f0e366059
-@ static:?Move@View@?A@@QAEXHH@Z c6d2ab66091584f7
+@ static:?Move@View@?A@@QAEXHH@Z b5002b1df561d656
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Orbit@View@?A@@QAEXHH@Z 4dc4cba9eac34fd9
 @ static:?Read@?A@@YA_NPBDAAM@Z 4cada86337022046
 @ static:?ReadCount@?A@@YA_NPBDAAI@Z 236869572bb0ef73
-@ static:?ReadScene@?A@@YAXXZ 4c6e3693638e80e5
+@ static:?ReadScene@?A@@YAXXZ fb372e1706ac8c94
 @ static:?RenderDetour@View@?A@@QAEXXZ 7997574a5fdb338d
 @ static:?RightDragDetour@Mode@?A@@QAEXXZ 7fc23ccba6ae5446
-@ static:?SmoothDetour@View@?A@@QAEXXZ fbdfc2274f1b7c87
+@ static:?SmoothDetour@View@?A@@QAEXXZ 88db2020e7d98e6f
 @ static:?Status@?A@@YAX_N@Z ce1045627abc6dfb
-@ static:?UpdateDetour@View@?A@@QAEXXZ 11d71f5f7cd30d3c
-@ static:?WheelDetour@Mode@?A@@QAEXH@Z 0447a36d5d107ec9
+@ static:?UpdateDetour@View@?A@@QAEXXZ 9b0ec1ed8a745172
+@ static:?WheelDetour@Mode@?A@@QAEXH@Z d2d04443573e327f
 @ static:?WindowsDetour@Windows@?A@@QAEXXZ 9952107a1487db6a
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??0bad_alloc@std@@AAE@QBD@Z c224bd148281feab
@@ -201,7 +208,6 @@
 @ static:__ehhandler$??_Gbad_alloc@std@@UAEPAXI@Z 1e676d94890876ae
 @ static:__ehhandler$??_Gbad_array_new_length@std@@UAEPAXI@Z 07e7236f23239636
 @ static:__ehhandler$??_Gexception@std@@UAEPAXI@Z 2a69b55f23d4da86
-@ static:__ehhandler$?UpdateDetour@View@?A@@QAEXXZ 6745315e1780a35a
 @ static:__ehhandler$?_Tidy_deallocate@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ 2a69b55f23d4da86
 @ static:__ehhandler$?_Tidy_init@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ 181c3af07ec6dfac
 @ static:__ehhandler$?conv_error_category@jsoncons@@YAABVerror_category@std@@XZ 7c89924b3103d654
@@ -218,6 +224,5 @@
 @ static:__unwindfunclet$??_Gbad_alloc@std@@UAEPAXI@Z$0 1e676d94890876ae
 @ static:__unwindfunclet$??_Gbad_array_new_length@std@@UAEPAXI@Z$0 07e7236f23239636
 @ static:__unwindfunclet$??_Gbad_array_new_length@std@@UAEPAXI@Z$1 07e7236f23239636
-@ static:__unwindfunclet$?UpdateDetour@View@?A@@QAEXXZ$0 6745315e1780a35a
 @ static:__unwindfunclet$?conv_error_category@jsoncons@@YAABVerror_category@std@@XZ$0 7c89924b3103d654
 @ static:__unwindfunclet$?message@conv_error_category_impl@detail@jsoncons@@UBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z$0 32bae3fe61cd8606

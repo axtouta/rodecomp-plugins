@@ -263,7 +263,7 @@
 ?WorldCell@CGameMode@@QBEXMMAAH0@Z ac7d8db4dd1ee394
 ?WriteChatToFile@UIChatRoomWnd@@QAEXXZ 81f95128cc817c11
 ?WriteChatToFile@UIWhisperWnd@@QAEXXZ 8d652eb65fdee3ea
-# source 493030826275bf26
+# source 534493283f4a6002
 @ ??$?0$$CBV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@?$key_value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@jsoncons@@QAE@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QBV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@1@@Z adb3ac68e183e96f
 @ ??$?0$$CBV?$basic_string_view@DU?$char_traits@D@std@@@std@@@?$key_value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@jsoncons@@QAE@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QBV?$basic_string_view@DU?$char_traits@D@std@@@3@@Z eb11191694e91eae
 @ ??$?0$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$Z$$V@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@Z eb0fbca3e53da888
@@ -3681,7 +3681,7 @@
 @ ??$size@D$03@std@@YAIAAY03$$CBD@Z 8c605ff4a58f7de0
 @ ??$size@H$09@std@@YAIAAY09$$CBH@Z a36a742b361a486b
 @ ??$size@PAVUIBitmapButton@@$0BE@@std@@YAIAAY0BE@QAVUIBitmapButton@@@Z 815a215266882d7b
-@ ??$size@PB_W$0O@@std@@YAIAAY0O@QB_W@Z ed04cf11d06a0e0a
+@ ??$size@PB_W$0N@@std@@YAIAAY0N@QB_W@Z f0fc71e6c8091a91
 @ ??$size@UParameter@gamecontrol@@$0M@@std@@YAIAAY0M@$$CBUParameter@gamecontrol@@@Z c6ab822fa607b477
 @ ??$size@U_Unpack_index@?1??_Multiply_by_power_of_ten@std@@YA_NAAU_Big_integer_flt@3@I@Z@$0CG@@std@@YAIAAY0CG@$$CBU_Unpack_index@?1??_Multiply_by_power_of_ten@0@YA_NAAU_Big_integer_flt@0@I@Z@@Z 73ebee894c231a82
 @ ??$size@_W$0BAA@@std@@YAIAAY0BAA@$$CB_W@Z 6f69ad945e784970
@@ -5698,7 +5698,7 @@
 @ ?ChooseWarp@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 554799e2026eb88e
 @ ?ClanInfo@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z ba6bb4de9ce7d132
 @ ?ClanWindow@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 094b9b09cbcf4ef4
-@ ?ClockImageChanged@gamecontrol@@YAX_NPB_WIPBXI@Z 89f3baf1bee186a3
+@ ?ClockImageChanged@gamecontrol@@YAX_NPB_WIPBXI@Z 66eeaed524a97051
 @ ?CloseExplorer@gamecontrol@@YAXXZ abf0595d3cdf0a3d
 @ ?CloseInspection@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 0d9b45c6816737a5
 @ ?CollectionState@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 43de43ebf94b74e6
@@ -9023,7 +9023,7 @@
 @ _PreviewOverlayInputV1 a43364d17289135c
 @ _PreviewOverlayV1 2d1970ab99efbfcc
 @ _PreviewSettingV1 0ec1a020ec16877f
-@ _RoPlugin_Init 284584a700d5726c
+@ _RoPlugin_Init 9cb62984cdc42e6f
 @ _RtlSecureZeroMemory 6e3beda188c0c49e
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vfprintf_l 26e6e44f47eeb0ec
@@ -9834,10 +9834,10 @@
 @ static:?GameReady@?A@gamecontrol@@YA_NPBVCGameMode@@@Z 3ed17ab9a931066d
 @ static:?GetAsyncKeyStateDetour@?A@gamecontrol@@YGFH@Z 9b4b196f8b0068c4
 @ static:?GetKeyStateDetour@?A@gamecontrol@@YGFH@Z 16b73b2609d1da78
-@ static:?GetSystemTimeAsFileTimeDetour@?A@gamecontrol@@YGXPAU_FILETIME@@@Z 38060f9cae28d926
-@ static:?GetSystemTimePreciseAsFileTimeDetour@?A@gamecontrol@@YGXPAU_FILETIME@@@Z d7ea1c258d56484c
-@ static:?GetTickCount64Detour@?A@gamecontrol@@YG_KXZ e4efd1ac9a02dd04
-@ static:?GetTickCountDetour@?A@gamecontrol@@YGKXZ e6aa984339e54857
+@ static:?GetSystemTimeAsFileTimeDetour@?A@gamecontrol@@YGXPAU_FILETIME@@@Z 86c5517cd206079b
+@ static:?GetSystemTimePreciseAsFileTimeDetour@?A@gamecontrol@@YGXPAU_FILETIME@@@Z 04f2b0104a2ddd5c
+@ static:?GetTickCount64Detour@?A@gamecontrol@@YG_KXZ bf1d4ccc16bcd226
+@ static:?GetTickCountDetour@?A@gamecontrol@@YGKXZ 30db21c2e8dde5f3
 @ static:?Glyph@?A@gamecontrol@@YAXPAUHDC__@@UtagRECT@@_WKPAUHFONT__@@@Z 7a675e3a73d063ed
 @ static:?GuildSkill@?A@gamecontrol@@YAABVCSkillInfo@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z a963c7bf57369cb2
 @ static:?HasNext@?A@gamecontrol@@YA_NABVUISerachStoreInfoWnd@@@Z ae77a66657749f3e
@@ -9854,7 +9854,7 @@
 @ static:?Inbox@?A@gamecontrol@@YAAAVUIRodexInboxWnd@@_N@Z 1521c3901c153f24
 @ static:?Index@?A@gamecontrol@@YAIABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@PBD@Z 8401c88b622de6b7
 @ static:?Index@?A@gamecontrol@@YAIV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z 0fe69407b5761ef4
-@ static:?InitClockImages@?A@gamecontrol@@YAXXZ ba893092fd4c70d4
+@ static:?InitClockImages@?A@gamecontrol@@YAXXZ 4a4139cf8e7dc603
 @ static:?InsertNode@?A@gamecontrol@@YAPAU_TREEITEM@@PAU3@V?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 58b070426710e588
 @ static:?Inspect@?A@gamecontrol@@YAXABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 110832dbd92b1095
 @ static:?InstancePath@?A@gamecontrol@@YA?AV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@K@Z 9a144eefa296045a
@@ -9984,7 +9984,7 @@
 @ static:?Propose@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV34@_N@Z 4c148684979930ab
 @ static:?Push@?A@gamecontrol@@YA_NUtagRECT@@W4Action@12@HH_N@Z d408966a53324cec
 @ static:?Px@?A@gamecontrol@@YAHH@Z 84ac44453d43bb7b
-@ static:?QueryPerformanceCounterDetour@?A@gamecontrol@@YGHPAT_LARGE_INTEGER@@@Z 648fabedaf6940f0
+@ static:?QueryPerformanceCounterDetour@?A@gamecontrol@@YGHPAT_LARGE_INTEGER@@@Z b34008ba8008e30f
 @ static:?Quest@?A@gamecontrol@@YAABURenewQuestInfo@@I_N@Z 0241642cc634b946
 @ static:?QuestEntry@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@IABURenewQuestInfo@@_N1@Z a00fd24c8be0b811
 @ static:?QuestId@?A@gamecontrol@@YAIABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 67f98ab11a270a0a
@@ -10096,7 +10096,7 @@
 @ static:?ShopProduct@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@ABUITEM_INFO@@_N@Z a1c22141bcd39ecf
 @ static:?ShopWindow@?A@gamecontrol@@YAPAVUIStylingShopWnd@@XZ 7fc19ef7126ad8ad
 @ static:?ShortcutBar@?A@gamecontrol@@YAAAVUIShortCutWnd@@XZ a85f1851acc819e1
-@ static:?ShowFileTime@?A@gamecontrol@@YAXPAU_FILETIME@@PBX@Z 5a4b7b5e5ffad672
+@ static:?ShowFileTime@?A@gamecontrol@@YAXPAU_FILETIME@@PBX@Z c6114762c3824fe3
 @ static:?ShowRows@?A@gamecontrol@@YAXV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 31bd658a019404a8
 @ static:?Sidebar@?A@gamecontrol@@YAXPAUHDC__@@@Z 4dec2b96d0128465
 @ static:?Sit@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV34@@Z 3455a7a69f04282f
@@ -10134,7 +10134,7 @@
 @ static:?TextArgument@?A@gamecontrol@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@PBDI@Z 908a57b54c879cb2
 @ static:?TextWidth@?A@gamecontrol@@YAHPAUHDC__@@PB_WPAUHFONT__@@@Z 598ec20d91068f24
 @ static:?Throttled@?A@gamecontrol@@YAX_NPBD@Z ac8966bb15ae50c7
-@ static:?TimeGetTimeDetour@?A@gamecontrol@@YGKXZ e09c0969d2ee4fe5
+@ static:?TimeGetTimeDetour@?A@gamecontrol@@YGKXZ 30680faa7ae9f8d7
 @ static:?TitleBar@?A@gamecontrol@@YAXPAUHDC__@@@Z 5502f5dc856561b3
 @ static:?ToJson@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@ABVnode@v3@toml@@@Z efeb60090d13f307
 @ static:?Toggle@?A@gamecontrol@@YAXPAUHWND__@@@Z a3699189f658813e

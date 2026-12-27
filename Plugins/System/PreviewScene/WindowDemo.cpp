@@ -3,6 +3,8 @@
 // overlays and inspector.
 #include "WindowDemo.h"
 #include "CameraDemo.h"
+#include "ChatDemo.h"
+#include "LiveInfo.h"
 #include "OverlayApi.h"
 #include "RoPlugin.h"
 #include "../GameControl/ExtensionApi.h"
@@ -43,10 +45,6 @@ namespace {
   }
   bool DragsEdges(const char* plugin) { return Is(plugin, "LiveResolution") && (Edited("DragResize") || Edited("DragShape")); }
 
-  void Message(const char* title, const char* text) {
-    g_windowMgr.AddMessageBox(text, 0, true, 0, 0, title, 360, 140, nullptr, false);
-  }
-
   // A real graphics-page change (another resolution), then the confirmation the client asks before applying it.
   // LiveResolution's LookupMessage hook replaces the restart warning only for a change it can apply live.
   void Resolution() {
@@ -54,7 +52,7 @@ namespace {
     const std::string restart = LookupMessage(MSI_GRAPHIC_SETTING_WARNING_RESTART);
     auto* settings = static_cast<CUIGameSettingsUI*>(g_windowMgr.EnsureWindow(WID_GAMESETTINGSUI));
     if (!settings || !settings->m_graphicsPage || !settings->m_graphicsPage->m_graphics) {
-      Message("Graphics", "The client did not open its settings window.");
+      g_host->Log("PreviewScene: the client did not open its settings window");
       return;
     }
     settings->m_tab->SelectIndex(3);  // Graphics
@@ -62,33 +60,56 @@ namespace {
     graphics.m_pendingMode.width = graphics.m_mode.width == 1280 ? 1024 : 1280;
     graphics.m_pendingMode.height = graphics.m_mode.width == 1280 ? 768 : 720;
     char change[64];
-    std::snprintf(change, sizeof(change), "%d x %d  >  %d x %d", graphics.m_mode.width, graphics.m_mode.height,
+    std::snprintf(change, sizeof(change), "%d x %d > %d x %d", graphics.m_mode.width, graphics.m_mode.height,
                   graphics.m_pendingMode.width, graphics.m_pendingMode.height);
-    const std::string text = std::string("New resolution: ") + change + "\n\n^808080The game alone asks:\n" + restart +
-                             "\n\n^0000FFWith this plugin it asks:\n" + LookupMessage(MSI_GRAPHIC_SETTING_WARNING_RESTART);
-    // Beside each other, so that neither covers the other.
-    settings->Move((std::max)(0, (g_renderer->viewport.width - settings->geometry.width - 16 - 380) / 2), settings->geometry.y);
-    g_windowMgr.AddMessageBox(text.c_str(), 0, true, 0, 0, "Graphics", 380, 230, nullptr, false);
-    g_windowMgr.rendered.back()->Move(settings->geometry.x + settings->geometry.width + 16, settings->geometry.y);
+    const char* question = LookupMessage(MSI_GRAPHIC_SETTING_WARNING_RESTART);
+    LiveInfo("resolution.change", change);
+    LiveInfo("resolution.apply", restart == question ? "@resolution.restart" : "@resolution.now");
+    // Beside each other, or one under the other in a narrow scene, so that neither covers the other.
+    constexpr int boxWidth = 380, boxHeight = 130, gap = 16;
+    const int width = g_renderer->viewport.width, height = g_renderer->viewport.height;
+    const bool beside = width >= settings->geometry.width + gap + boxWidth;
+    g_windowMgr.AddMessageBox(question, 0, true, 0, 0, "Graphics", boxWidth, boxHeight, nullptr, false);
+    auto* box = g_windowMgr.rendered.back();
+    if (beside) {
+      settings->Move((width - settings->geometry.width - gap - boxWidth) / 2, settings->geometry.y);
+      box->Move(settings->geometry.x + settings->geometry.width + gap, settings->geometry.y);
+    } else {
+      settings->Move((std::max)(0, (width - settings->geometry.width) / 2), (std::max)(0, (height - settings->geometry.height - gap - boxHeight) / 2));
+      box->Move((std::max)(0, (width - boxWidth) / 2), settings->geometry.y + settings->geometry.height + gap);
+    }
   }
 
-  // What the plugin makes of resolutions a player may have saved: the function it applies at each start.
+  // The game's own rule for a saved resolution (CSession::LoadOptionInfo).
+  void GameLimit(int* width, int* height) {
+    if (*height >= 664) return;
+    *width = 1024;
+    *height = 768;
+  }
+
+  // What becomes of resolutions a player may have saved: the function the plugin applies at each start.
   void Limits() {
     const HMODULE module = GetModuleHandleA("MinResolution.dll");
-    const auto limit = module ? reinterpret_cast<void (*)(int*, int*)>(GetProcAddress(module, "MinResolution_Limit")) : nullptr;
-    if (!limit) return;
-    std::string text = "Saved resolution > the game starts at";
-    constexpr int saved[][2] = {{800, 600}, {800, 720}, {1920, 1080}, {3840, 2160}, {16000, 12000}};
-    for (const auto& size : saved) {
-      int width = size[0], height = size[1];
-      limit(&width, &height);
-      const bool changed = width != size[0] || height != size[1];
-      char line[96];
-      std::snprintf(line, sizeof(line), "\n^000000%d x %d  >  %s%d x %d%s", size[0], size[1], changed ? "^FF0000" : "^808080", width,
-                    height, changed ? "  (changed)" : "");
-      text += line;
+    const auto plugin = module ? reinterpret_cast<void (*)(int*, int*)>(GetProcAddress(module, "MinResolution_Limit")) : nullptr;
+    std::string text;
+    const auto result = [&text, limit = plugin ? plugin : &GameLimit](int width, int height) {
+      int startWidth = width, startHeight = height;
+      limit(&startWidth, &startHeight);
+      text = startWidth == width && startHeight == height ? "@limit.same" :
+        "@limit.start:" + std::to_string(startWidth) + " x " + std::to_string(startHeight);
+      return text.c_str();
+    };
+    LiveInfo("limit.small", result(800, 600));
+    LiveInfo("limit.narrow", result(800, 720));
+    LiveInfo("limit.hd", result(1920, 1080));
+    LiveInfo("limit.uhd", result(3840, 2160));
+    LiveInfo("limit.huge", result(16000, 12000));
+    // The resolution the next start would use, where the player reads it.
+    if (auto* settings = static_cast<CUIGameSettingsUI*>(g_windowMgr.EnsureWindow(WID_GAMESETTINGSUI))) {
+      settings->m_tab->SelectIndex(3);  // Graphics
+      settings->Move((std::max)(0, (g_renderer->viewport.width - settings->geometry.width) / 2),
+                     (std::max)(0, (g_renderer->viewport.height - settings->geometry.height) / 2));
     }
-    g_windowMgr.AddMessageBox(text.c_str(), 0, true, 0, 0, "Resolution", 420, 200, nullptr, false);
   }
 
   // ---- MapDebug, through the actions it offers to tools: a terrain overlay with the model boxes, then the inspector. ----
@@ -110,6 +131,7 @@ namespace {
     const HMODULE module = GetModuleHandleA("MapDebug.dll");
     const auto get = module ? reinterpret_cast<gamecontrol::GetExtensionV2>(GetProcAddress(module, "GameControl_GetExtensionV2")) : nullptr;
     if (!get) return;
+    LiveInfo("map.layer", phase == 2 ? "@map.height" : "@map.water");
     const gamecontrol::ExtensionV2& extension = *get();
     for (const Action& action : phases[phase]) {
       for (unsigned i = 0; i < extension.actionCount; ++i) {
@@ -122,42 +144,57 @@ namespace {
   }
 
   // ---- DebugTools: a chat line sent as Enter does, and a packet number looked up as the connection does. ----
-  void ShowChat() {
-    if (auto* chat = g_windowMgr.EnsureWindow(WID_CHATWND)) chat->Show(1);
-  }
   void Type(const char* text) {
     if (g_windowMgr.chatWnd) g_windowMgr.chatWnd->m_chatEdit->SetText(text);
   }
   constexpr int kHotkeyGuide = WID_HOTKEYGUIDEWND;
 
-  // What the manager never lets a preview do.
-  const char* NotShown() {
-    if (Edited("CrashCommand")) return "/crash makes the game crash on purpose.\nThe preview does not run it.";
-    if (Edited("PingLog")) return "The game writes PingLog.txt in the client folder.\nNothing changes on screen, and the preview writes no log.";
-    if (Edited("ResourceLog")) return "The game writes resources.log in the client folder.\nNothing changes on screen, and the preview writes no log.";
-    return nullptr;
+  // What the plugin has written to resources.log, which it keeps in the preview's private folder.
+  int ListedFiles() {
+    char path[MAX_PATH];
+    const DWORD length = GetEnvironmentVariableA("RO_PREVIEW_STATE", path, sizeof(path));
+    constexpr char name[] = "\\resources.log";
+    if (!length || length + sizeof(name) > sizeof(path)) return 0;
+    std::strcpy(path + length, name);
+    std::FILE* file = std::fopen(path, "rb");
+    if (!file) return 0;
+    int lines = 0;
+    for (int c; (c = std::fgetc(file)) != EOF;) lines += c == '\n';
+    std::fclose(file);
+    return lines;
   }
 
   void Tools(CGameMode& mode, unsigned elapsedMs) {
     static unsigned previous, begin, step;
     if (elapsedMs < previous) begin = step = 0;
     previous = elapsedMs;
-    if (const char* reason = NotShown()) {
-      if (!step && elapsedMs >= 300) {
-        ++step;
-        Message("DebugTools", reason);
+    if (Edited("PingLog")) {
+      const bool on = g_host->PluginVersion("DebugTools") && g_host->SettingBool("DebugTools", "PingLog");
+      LiveInfo("tool.effect", on ? "@tool.ping" : "@tool.nothing");
+      return;
+    }
+    if (Edited("ResourceLog")) {
+      if (elapsedMs >= begin) {
+        LiveInfo("tool.listed", ListedFiles());
+        begin = elapsedMs + 500;
       }
       return;
     }
-    const bool window = Edited("MakeWindowCommand"), packet = Edited("PacketErrors");
-    if ((!window && !packet) || UserInControl()) return;
+    const bool window = Edited("MakeWindowCommand"), packet = Edited("PacketErrors"), crash = Edited("CrashCommand");
+    if ((!window && !packet && !crash) || UserInControl()) return;
     const unsigned now = elapsedMs - begin;
     char command[32];
     std::snprintf(command, sizeof(command), "/makewindow %d", kHotkeyGuide);
     if (step == 0 && now >= 200) {
       ++step;
-      ShowChat();
-      if (window) Type(command);
+      if (!begin) OpenChatWindow();
+      if (window) {
+        LiveInfo("hint.keys.window", "");
+        Type(command);
+      } else if (crash) {
+        LiveInfo("command.typed", "/crash");
+        Type("/crash");
+      }
     } else if (step == 1 && now >= 900) {
       ++step;
       if (window) {
@@ -166,12 +203,20 @@ namespace {
         g_session.GetTalkType(command, &type, parts);
         mode.ExecuteTalkType(type, parts);
         Type("");
+      } else if (crash) {
+        // The plugin takes the command, or the game does not know it.
+        constexpr int kCrash = -2;  // DebugTools' own
+        std::string parts[3];
+        int type = 0;
+        g_session.GetTalkType("/crash", &type, parts);
+        LiveInfo("tool.effect", type == kCrash ? "@tool.crashes" : "@tool.unknown");
+        Type("");
       } else {
         static int id = 0x7F00;  // the plugin reports each number once
         ++id;
-        char line[80];
-        std::snprintf(line, sizeof(line), "Preview: the server sends packet 0x%04X", id);
-        g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line), 0xFFFFFF, 0, 0, 0);
+        char number[16];
+        std::snprintf(number, sizeof(number), "0x%04X", id);
+        LiveInfo("tool.packet", number);
         g_packetLengths.Lookup(id);
       }
     } else if (step == 2 && now >= 4500) {
@@ -327,6 +372,7 @@ namespace {
     const int moveX = edge == WMSZ_BOTTOM ? 0 : static_cast<int>(gameWidth * 0.38 * progress);
     const int moveY = edge == WMSZ_RIGHT ? 0 : static_cast<int>(kGameHeight * (edge == WMSZ_BOTTOM ? 0.38 : 0.05) * progress);
     SIZE shown{};
+    bool follows = false;
     Capture(viewportWidth, viewportHeight, [&](HWND window) {
       RECT outer, extra{};
       GetWindowRect(window, &outer);
@@ -338,7 +384,8 @@ namespace {
       const HWND game = hWnd;
       hWnd = window;
       const LRESULT hit = WindowProc(window, WM_NCHITTEST, 0, MAKELPARAM(grip.x, grip.y));
-      if (hit >= HTLEFT && hit <= HTBOTTOMRIGHT) {
+      follows = hit >= HTLEFT && hit <= HTBOTTOMRIGHT;
+      if (follows) {
         rect.right += moveX;
         rect.bottom += moveY;
         WindowProc(window, WM_SIZING, edge, reinterpret_cast<LPARAM>(&rect));
@@ -348,6 +395,7 @@ namespace {
                static_cast<LONG>((rect.bottom - (extra.bottom - extra.top)) * scale) + GetSystemMetrics(SM_CYCAPTION)};
       return shown;
     });
+    LiveInfo("frame.edge", follows ? "@frame.follows" : "@frame.fixed");
     // The desktop around the window, its frame, and a hole where the game shows.
     drag.width = viewportWidth;
     drag.height = viewportHeight;
@@ -381,7 +429,7 @@ void InitWindowDemo(const RoHostApi* host) { g_host = host; }
 bool FramesWindow(const char* plugin) { return Is(plugin, "WindowFrame") || Is(plugin, "WindowIcon") || DragsEdges(plugin); }
 
 bool WindowOverlay(int index, int viewportWidth, int viewportHeight, Overlay* out) {
-  if (DragsEdges("LiveResolution") && GetModuleHandleA("LiveResolution.dll")) {
+  if (DragsEdges("LiveResolution")) {
     if (index) return false;
     DrawDrag(viewportWidth, viewportHeight);
     *out = {0, 0, viewportWidth, viewportHeight, drag.image.data(), viewportWidth, drag.revision};

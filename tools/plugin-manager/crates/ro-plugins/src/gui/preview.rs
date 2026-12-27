@@ -19,19 +19,23 @@ use std::time::{Duration, Instant};
 
 use eframe::egui;
 use windows_sys::Win32::Foundation::{HWND, RECT};
-use windows_sys::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, RGN_DIFF, SetWindowRgn};
+use windows_sys::Win32::Graphics::Gdi::{
+    BITMAPINFO, BITMAPINFOHEADER, CombineRgn, CreateCompatibleBitmap, CreateCompatibleDC, CreateRectRgn, DIB_RGB_COLORS, DeleteDC, DeleteObject,
+    GetDC, GetDIBits, RGN_DIFF, ReleaseDC, SelectObject, SetWindowRgn,
+};
+use windows_sys::Win32::Storage::Xps::PrintWindow;
 use windows_sys::Win32::System::JobObjects::{
     AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
     JobObjectExtendedLimitInformation, SetInformationJobObject,
 };
 use windows_sys::Win32::System::SystemServices::SS_BLACKRECT;
-use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+use windows_sys::Win32::System::SystemInformation::{GetTickCount, GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows_sys::Win32::System::Threading::{
     BELOW_NORMAL_PRIORITY_CLASS, CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW, NORMAL_PRIORITY_CLASS, SetPriorityClass, WaitForSingleObject,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     ClipCursor, CreateWindowExW, DestroyWindow, GW_CHILD, GetForegroundWindow, GetParent, GetWindow, GetWindowRect, GetWindowThreadProcessId, PostMessageW,
-    SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, WM_CLOSE, WS_CHILD, WS_CLIPCHILDREN,
+    PW_RENDERFULLCONTENT, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowPos, WM_CLOSE, WS_CHILD, WS_CLIPCHILDREN,
     WS_CLIPSIBLINGS, WS_VISIBLE, IsWindowVisible, ShowWindow, SW_HIDE, SW_SHOWNOACTIVATE,
 };
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -62,10 +66,69 @@ pub(super) struct Preview {
     camera: Camera,
     restart: bool,
     pub(super) closing_window: bool,
+    /// The last frame painted the loading scene's place.
+    held_painted: bool,
     comparison: Option<Drafts>,
-    resume: bool,
+    /// The scene's steps start over at their end.
     looping: bool,
     limits: (u32, u32),
+    /// Where the scene was last drawn, for the live info beside it.
+    scene_rect: egui::Rect,
+    /// The scene runs without the previewed plugin, and whether the user asked for that.
+    without: bool,
+    show_without: bool,
+    /// The last picture of this plugin's scene, shown while it loads again.
+    held: Option<egui::TextureHandle>,
+    /// Before/after: the same scene without the plugin runs in a second client at the same place. `split` is where the
+    /// divider stands (0 to 1) while both are on screen: this one right of it, that one left. `partner` is the `id` of
+    /// the other when the two were told of each other, `twin_of` that of the preview the second one was made for.
+    id: u64,
+    twin_of: u64,
+    partner: Option<u64>,
+    split: Option<f32>,
+    /// When the last edit was made (GetTickCount), and for the second client, the last one it followed.
+    edit_tick: u32,
+    /// The worker was given the plugin's example values.
+    shows_example: bool,
+    /// The plugin has a before and after to show (`compare` in its manifest).
+    compares: bool,
+}
+
+/// Whether `plugin`'s live scene is worth seeing without it.
+pub(super) fn compares(plugin: &manifest::Manifest) -> bool {
+    plugin.previews.iter().any(|p| matches!(p, manifest::Preview::Live { compare: true, .. }))
+}
+
+/// Half the gap between the two clients, and half the handle's size, in points.
+const GAP: f32 = 3.0;
+const HANDLE: Vec2 = Vec2::new(13.0, 20.0);
+
+fn next_id() -> u64 {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// A rectangle in the window's pixels: x, y, width, height.
+fn pixels(rect: egui::Rect, scale: f32) -> [i32; 4] {
+    let (x, y) = ((rect.left() * scale).round() as i32, (rect.top() * scale).round() as i32);
+    [x, y, (rect.right() * scale).round() as i32 - x, (rect.bottom() * scale).round() as i32 - y]
+}
+
+/// What the divider at `split` cuts out of the client right (`after`) or left of it, in the container's pixels.
+fn cut([_, _, width, height]: [i32; 4], split: f32, scale: f32, after: bool) -> [[i32; 4]; 2] {
+    let middle = (width as f32 * split).round() as i32;
+    let gap = (GAP * scale).ceil() as i32;
+    let handle = [(HANDLE.x * scale).ceil() as i32, (HANDLE.y * scale).ceil() as i32];
+    let side = if after { [0, 0, (middle + gap).min(width), height] } else { [(middle - gap).max(0), 0, width, height] };
+    [side, [(middle - handle[0]).max(0), height / 2 - handle[1], (middle + handle[0]).min(width), height / 2 + handle[1]]]
+}
+
+/// The live info's width. The scene stays centred whether it has any, so both margins keep it free.
+const INFO_WIDTH: f32 = 240.0;
+
+/// The size a new scene is rendered at in an area of `size`: a wide one leaves room for the live info.
+pub(super) fn scene_size(size: Vec2) -> Vec2 {
+    if size.x >= 1000.0 { Vec2::new(size.x - 2.0 * INFO_WIDTH, size.y) } else { size }
 }
 
 /// How long an edit rests before the scene loads again for it.
@@ -139,6 +202,12 @@ fn setting_scene(plugin: &str, key: &str) -> Option<&'static str> {
 }
 
 impl Preview {
+    /// The renderer it must run on; None: the player's, or the game's own when it runs without a previewed renderer.
+    fn backend(&self) -> Option<&'static str> {
+        let name = self.provider.as_deref()?;
+        if self.without && name.starts_with("Renderer") { None } else { backend(name) }
+    }
+
     pub(super) fn worker_pid(&self) -> Option<u32> { self.session.as_ref().map(|session| session.child.id()) }
 
     /// What a worker for this preview would fix at startup (see [`Plan`]), from the client's manifests. The start or
@@ -151,12 +220,21 @@ impl Preview {
     /// Whether this worker can take a preview of `group` in place, once it is ready.
     pub(super) fn takes(&self, group: &str) -> bool { self.session.as_ref().is_some_and(|session| session.takes(group)) }
 
+    /// The size this scene is drawn at when the panel gives a plain scene `size` pixels. The native inventory and chat
+    /// windows have fixed pixel sizes: fit the complete frame into the panel instead of constructing a clipped UI at
+    /// the panel's (often very short) height. Login scenes always render at the player's resolution (Session::start).
+    fn drawn_size(&self, size: Vec2) -> Vec2 {
+        if self.initial.hud { size.max(Vec2::new(1024.0, 680.0)).round() } else { size.round() }
+    }
+
+    /// Whether this worker draws at another size than one started now would: the window was resized since.
+    pub(super) fn stale(&self, size: Vec2) -> bool {
+        self.replay.is_some() && self.session.as_ref().is_some_and(|session| session.embedded && session.surface != self.drawn_size(size))
+    }
+
     pub(super) fn prewarm(&mut self, frame: &eframe::Frame, exe: &Path, size: Vec2) -> io::Result<()> {
-        // The native inventory and chat windows have fixed pixel sizes. Fit the complete frame into the panel
-        // instead of constructing a clipped UI at the panel's (often very short) height. Login scenes always
-        // render at the player's resolution (Session::start).
-        let size = if self.camera.hud { size.max(Vec2::new(1024.0, 680.0)) } else { size };
-        let bounds = [0, 0, size.x.round() as i32, size.y.round() as i32];
+        let size = self.drawn_size(size);
+        let bounds = [0, 0, size.x as i32, size.y as i32];
         self.session = Some(Session::start(frame, exe, bounds, self, true)?);
         Ok(())
     }
@@ -176,11 +254,17 @@ impl Preview {
         }
         match session.update(session.bounds, false) {
             Ok(closed) => !closed,
-            Err(error) => { eprintln!("Preview preparation: {error}"); false }
+            Err(error) => {
+                eprintln!("Preview preparation: {error}");
+                self.failure = Some(error.to_string());
+                false
+            }
         }
     }
 
     pub(super) fn ready(&self) -> bool { self.session.as_ref().is_some_and(|s| s.embedded) }
+
+    pub(super) fn failed(&self) -> bool { self.failure.is_some() }
 
     /// Ends the worker without waiting for it. To be dropped once [`Preview::stopped`]: dropping it earlier waits.
     pub(super) fn stop(&mut self) {
@@ -198,6 +282,116 @@ impl Preview {
     /// Whether the plugin takes edits in the running game (its PreviewSettingV1).
     pub(super) fn applies_settings(&self) -> bool { self.session.as_ref().is_some_and(|s| s.control.flags & 64 != 0) }
 
+    /// Whether it plays without the plugin itself, so that there is nothing to compare it with.
+    pub(super) fn alone(&self) -> bool { self.without || self.show_without }
+
+    /// Whether its worker is on its way: started or switched, and not ready yet.
+    pub(super) fn starting(&self) -> bool { self.session.as_ref().is_some_and(|session| !session.embedded) }
+
+    /// Moves a hidden worker's start or switch along; one that fails leaves why in `failure`.
+    pub(super) fn pump(&mut self) {
+        if !self.starting() || self.idle() { return; }
+        // After a refused switch it can start anew.
+        if self.session.take().is_some_and(|session| session.switching) { self.failure = None; }
+        else { self.failure.get_or_insert_with(|| t!("preview.window_timeout").into()); }
+    }
+
+    /// Not started, and not to be tried again for the same preview.
+    pub(super) fn decline(&mut self, reason: String) { self.failure = Some(reason); }
+
+    /// The values the scene runs with instead of `plugin`'s defaults, until the user edits or changes a setting.
+    fn example<'a>(&self, plugin: &'a manifest::Manifest) -> &'a [(String, Value)] {
+        let untouched = self.provider.as_deref() == Some(plugin.name.as_str()) && self.focus_setting.is_none()
+            && !self.drafts.keys().any(|(name, _)| *name == plugin.name) && !plugin.settings.iter().any(settings::Setting::is_changed);
+        plugin.previews.iter().find_map(|p| match p { manifest::Preview::Live { example, .. } if untouched => Some(example.as_slice()), _ => None }).unwrap_or_default()
+    }
+
+    /// The scenes with the game's windows, and the login screens: drawn for a whole game window, so they need the room.
+    pub(super) fn height(&self, available: f32) -> f32 {
+        let share = if self.replay.is_none() { 0.66 } else if self.initial.hud { 0.56 } else { 0.42 };
+        (available * share).clamp(145.0, if share > 0.5 { 900.0 } else { 440.0 })
+    }
+
+    pub(super) fn surface(&self) -> Vec2 { self.session.as_ref().map_or(Vec2::ZERO, |session| session.surface) }
+
+    /// The same scene without the plugin, when `other` does not show that yet.
+    pub(super) fn twin(&self, other: Option<&mut Self>) -> Option<Self> {
+        if let Some(other) = other {
+            if other.twin_of == self.id { return None; }
+            // Another value of the same setting: nothing changes without the plugin.
+            if other.failure.is_none() && other.provider == self.provider && other.replay == self.replay && other.focus_setting == self.focus_setting {
+                other.twin_of = self.id;
+                other.edit_tick = self.edit_tick;
+                return None;
+            }
+        }
+        let mut twin = Self::scene(self.provider.as_deref()?, self.scene_name(), &self.drafts).ok()?;
+        twin.focus_setting = self.focus_setting.clone();
+        twin.camera = self.session.as_ref().map_or(self.camera, |session| session.control.camera);
+        (twin.without, twin.show_without, twin.twin_of, twin.edit_tick) = (true, true, self.id, self.edit_tick);
+        Some(twin)
+    }
+
+    /// Tells two ready clients of each other, and the second one of the last edit. False when they draw at different
+    /// sizes, as after a resized window: the second one must then start again.
+    pub(super) fn pair(&mut self, other: &mut Self) -> bool {
+        let (id, other_id) = (self.id, other.id);
+        let (Some(mine), Some(theirs)) = (&mut self.session, &mut other.session) else { return true };
+        if !mine.embedded || !theirs.embedded { return true; }
+        if mine.surface != theirs.surface { return false; }
+        if self.partner != Some(other_id) || other.partner != Some(id) {
+            let (Some(left), Some(right)) = (theirs.container.game(theirs.child.id()), mine.container.game(mine.child.id())) else { return true };
+            // SAFETY: no arguments. Window handles fit in 32 bits, for any two processes.
+            let tick = unsafe { GetTickCount() };
+            mine.control.pair = Some([left as usize as u32, tick, 0]);
+            theirs.control.pair = Some([right as usize as u32, tick, 1]);
+            (self.partner, other.partner) = (Some(other_id), Some(id));
+        } else if other.edit_tick != self.edit_tick && !mine.control.requires_restart {
+            other.edit_tick = self.edit_tick;
+            other.focus_setting = self.focus_setting.clone();
+            theirs.control.focus = other.focus_setting.clone().filter(|key| key.len() < 40).map(|key| (key, self.edit_tick));
+        }
+        true
+    }
+
+    /// The second client has gone: this one plays alone again.
+    pub(super) fn unpair(&mut self) {
+        self.split = None;
+        if self.partner.take().is_some() && let Some(session) = &mut self.session { session.control.pair = Some([0; 3]); }
+    }
+
+    /// Puts the second client where `first` drew the scene, left of the divider.
+    fn follow(&mut self, ctx: &egui::Context, first: &Self, split: f32) {
+        self.keep_playing();
+        let Some(session) = &mut self.session else { return };
+        let scale = ctx.pixels_per_point();
+        let mut bounds = pixels(first.scene_rect, scale);
+        if split <= 0.0 || !session.embedded {
+            if !session.hidden {
+                // SAFETY: our own STATIC. A hidden container suspends the game in it.
+                unsafe { ShowWindow(session.container.0, SW_HIDE) };
+                session.hidden = true;
+            }
+            bounds = session.bounds;
+        } else {
+            let mut holes = overlays(ctx, scale, bounds);
+            if split < 1.0 { holes.extend(cut(bounds, split, scale, false)); }
+            session.clip(holes, bounds);
+            if session.hidden {
+                session.reveal(bounds);
+                self.partner = None;  // a hidden client stood still: both start over (pair)
+            }
+        }
+        match session.update(bounds, false) {
+            Ok(_) => ctx.request_repaint_after(session.next_poll.saturating_duration_since(Instant::now())),
+            Err(error) => {
+                eprintln!("Preview without the plugin: {error}");
+                if self.session.take().is_some_and(|session| !session.switching) { self.failure = Some(error.to_string()); }
+                ctx.request_repaint();
+            }
+        }
+    }
+
     pub(super) fn hide(&mut self) {
         if let Some(session) = self.session.as_mut().filter(|s| !s.hidden) {
             unsafe { ShowWindow(session.container.0, SW_HIDE) };
@@ -205,7 +399,9 @@ impl Preview {
         }
     }
 
+    /// The renderer in use, for the plugins it is about.
     pub(super) fn renderer_label(&self, ui: &mut egui::Ui) {
+        if !self.provider.as_deref().is_some_and(|name| name.starts_with("Renderer")) { return; }
         if let Some(session) = self.session.as_ref().filter(|s| s.embedded)
             && let Some(label) = ["", "DX7", "DX9", "DX12", "OpenGL", "Vulkan"].get((session.control.flags >> 8) as usize)
             && !label.is_empty() {
@@ -228,6 +424,7 @@ impl Preview {
             match Self::scene(&plugin.name, scene, &self.drafts) {
                 Ok(mut next) => {
                     next.comparison = self.comparison.take();
+                    (next.without, next.show_without) = (self.show_without, self.show_without);
                     *self = next;
                     ui.ctx().request_repaint();
                 }
@@ -236,14 +433,31 @@ impl Preview {
         }
     }
 
-    pub(super) fn inline(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, exe: &Path, size: Vec2) -> bool {
+    /// The scene, or while it loads the last picture of it, with the controls under it. `other`: the client without the
+    /// plugin, on screen left of the divider at `split` once both are ready. `pixels`: see [`Preview::drawn_size`].
+    /// False on a failure.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn inline(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, exe: &Path, size: Vec2, pixels: Vec2, plugin: &manifest::Manifest,
+                         mut other: Option<&mut Self>, split: &mut f32) -> bool {
+        self.compares = compares(plugin);
+        let both = self.ready() && other.as_ref().is_some_and(|other| other.ready() && other.partner == Some(self.id));
+        self.split = both.then_some(*split);
+        if !both && let Some(other) = other.as_mut() { other.hide(); }
         if let Some(error) = &self.failure {
             ui.colored_label(theme::RED, error);
-            if ui.button(t!("preview.retry")).clicked() { self.failure = None; ui.ctx().request_repaint(); }
+            // One of the two can fail alone, such as the game's own renderer: the other stays in reach.
+            let retry = ui.horizontal(|ui| {
+                self.comparison_switch(ui);
+                ui.button(t!("preview.retry")).clicked()
+            }).inner;
+            if retry || self.without != self.show_without {
+                (self.failure, self.plan, self.without) = (None, None, self.show_without);
+                ui.ctx().request_repaint();
+            }
             return false;
         }
         if self.session.is_none() {
-            if let Err(error) = self.prewarm(frame, exe, size * ui.ctx().pixels_per_point()) {
+            if let Err(error) = self.prewarm(frame, exe, pixels) {
                 self.failure = Some(t!("preview.start_error", error = error));
                 ui.ctx().request_repaint();
                 return false;
@@ -253,17 +467,218 @@ impl Preview {
             if !self.idle() {
                 // After a refused switch, the next frame starts a new worker.
                 let refused = self.session.take().is_some_and(|session| session.switching);
-                if !refused { self.failure = Some(t!("preview.window_timeout").into()); }
+                if refused { self.failure = None; } else { self.failure.get_or_insert_with(|| t!("preview.window_timeout").into()); }
             }
             ui.ctx().request_repaint_after(Duration::from_millis(15));
-            return false;
+            let painted = self.loading(ui, size);
+            // The container covers the picture: hidden once a frame with the picture under it is on screen.
+            if painted { self.hide(); }
+            return true;
         }
-        ui.allocate_ui(size, |ui| { self.show(ui, frame, exe, false); });
+        self.held_painted = false;
+        let area = ui.allocate_ui(size, |ui| { self.show(ui, frame, exe, false); }).response.rect;
+        if both { self.divider(ui, split); }
+        if let Some(other) = other.as_mut() { other.follow(ui.ctx(), self, if both { *split } else { 0.0 }); }
         if self.closing_window && self.session.is_none() {
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
         }
-        self.transport(ui);
+        let mut margin = area;
+        margin.min.x = self.scene_rect.right() + 16.0;
+        let beside = margin.width() >= INFO_WIDTH - 40.0;
+        if beside { self.info_panel(&mut ui.new_child(egui::UiBuilder::new().max_rect(margin)), plugin, other.as_deref().filter(|_| both)); }
+        if !beside {
+            let example = self.example_rows(plugin);
+            if !example.is_empty() {
+                let rows: Vec<String> = example.into_iter().map(|(label, value)| format!("{label}: {value}")).collect();
+                ui.label(RichText::new(format!("{}  {}", t!("preview.example"), rows.join(" · "))).color(theme::MUTED));
+            }
+        }
+        self.split = both.then_some(*split);
+        let before = self.split;
+        self.transport(ui, !beside);
+        if let Some(moved) = self.split.filter(|_| self.split != before) {
+            *split = moved;
+            ui.ctx().request_repaint();
+        }
+        if self.session.as_ref().is_some_and(|session| session.control.reset_view)
+            && let Some(session) = other.as_mut().and_then(|other| other.session.as_mut()) {
+            session.control.camera = self.initial;
+            session.control.reset_view = true;
+        }
         true
+    }
+
+    /// The line between the two clients. Their windows leave this gap, so the pointer reaches it.
+    fn divider(&self, ui: &mut egui::Ui, split: &mut f32) {
+        let scene = self.scene_rect;
+        let at = egui::pos2(egui::lerp(scene.x_range(), *split), scene.center().y);
+        let line = egui::Rect::from_center_size(at, Vec2::new(GAP * 2.0, scene.height()));
+        let handle = egui::Rect::from_center_size(at, HANDLE * 2.0);
+        let id = ui.id().with("divider");
+        let drag = ui.interact(line, id, egui::Sense::click_and_drag()).union(ui.interact(handle, id.with("handle"), egui::Sense::click_and_drag()))
+            .on_hover_cursor(egui::CursorIcon::ResizeHorizontal);
+        if drag.double_clicked() { *split = 0.5; }
+        else if drag.dragged() && let Some(pointer) = drag.interact_pointer_pos() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
+            // Never against the edge: the handle would be out of reach there.
+            *split = ((pointer.x - scene.left()) / scene.width()).clamp(0.02, 0.98);
+        }
+        if *split <= 0.0 || *split >= 1.0 { return; }
+        let color = if drag.hovered() || drag.dragged() { theme::ACCENT } else { theme::TEXT };
+        ui.painter().rect_filled(line, 0.0, theme::CHROME);
+        ui.painter().vline(at.x, scene.y_range(), egui::Stroke::new(2.0, color));
+        ui.painter().rect_filled(handle.shrink(1.0), 6.0, color);
+        ui.painter().text(at, egui::Align2::CENTER_CENTER, icon::ARROWS_HORIZONTAL, egui::FontId::proportional(18.0), theme::CHROME);
+    }
+
+    /// Holds the scene's place while it loads. Whether the same was already painted in the frame before.
+    pub(super) fn loading(&mut self, ui: &mut egui::Ui, size: Vec2) -> bool {
+        let (area, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+        if let Some(held) = &self.held {
+            let full = held.size_vec2();
+            let rect = egui::Rect::from_center_size(area.center(), full * (size / full).min_elem());
+            ui.painter().image(held.id(), rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+            self.scene_rect = rect;
+        } else {
+            // Painted, not placed: a widget there would pull the controls up to it.
+            egui::Spinner::new().paint_at(ui, egui::Rect::from_center_size(area.center(), Vec2::splat(28.0)));
+        }
+        self.transport(ui, false);
+        std::mem::replace(&mut self.held_painted, true)
+    }
+
+    /// Keeps a picture of the scene for `next`, which shows the same plugin again: both clients', as on screen.
+    fn hold(&self, ctx: &egui::Context, next: &mut Self, other: Option<&Self>) {
+        let picture = |preview: &Self| preview.session.as_ref().filter(|session| session.embedded && !session.hidden).and_then(|session| session.container.picture());
+        let image = match (picture(self), other.and_then(picture)) {
+            (Some(mut image), Some(left)) if image.size == left.size => {
+                let width = image.size[0];
+                let middle = ((width as f32 * self.split.unwrap_or(0.0)) as usize).min(width);
+                for (row, from) in image.pixels.chunks_exact_mut(width).zip(left.pixels.chunks_exact(width)) {
+                    row[..middle].copy_from_slice(&from[..middle]);
+                }
+                Some(image)
+            }
+            (image, left) => image.or(left),
+        };
+        next.scene_rect = self.scene_rect;
+        next.held = image.map(|image| ctx.load_texture("preview scene", image, egui::TextureOptions::LINEAR)).or_else(|| self.held.clone());
+    }
+
+    pub(super) fn show_without(&mut self, without: bool) {
+        self.show_without = without;
+        self.edited = None;
+    }
+
+    /// With the plugin or without it: the manager's own choice of what to show, not the plugin's Enabled switch. With
+    /// both clients on screen it moves the divider; else it loads the scene again.
+    fn comparison_switch(&mut self, ui: &mut egui::Ui) {
+        if self.provider.is_none() || !self.compares { return; }
+        if let Some(split) = &mut self.split {
+            egui::Frame::new().fill(theme::FIELD).corner_radius(8).inner_margin(3).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                ui.spacing_mut().interact_size.y = 28.0;
+                // In the order of the picture: without the plugin on the left.
+                for (label, hint, at, chosen) in [
+                    (t!("preview.without"), t!("preview.without_hint"), 1.0, *split >= 1.0),
+                    (t!("preview.compare"), t!("preview.divider_hint"), 0.5, *split > 0.0 && *split < 1.0),
+                    (t!("preview.with"), "", 0.0, *split <= 0.0),
+                ] {
+                    let text = RichText::new(label).color(if chosen { theme::TEXT } else { theme::MUTED });
+                    let button = ui.selectable_label(chosen, text);
+                    let button = if hint.is_empty() { button } else { button.on_hover_text(hint) };
+                    if button.clicked() && !chosen { *split = at; }
+                }
+            });
+            return;
+        }
+        let before = self.show_without;
+        egui::Frame::new().fill(theme::FIELD).corner_radius(8).inner_margin(3).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            ui.spacing_mut().interact_size.y = 28.0;
+            let label = |text: &str, chosen: bool| RichText::new(text).color(if chosen { theme::TEXT } else { theme::MUTED });
+            let without = self.show_without;
+            ui.selectable_value(&mut self.show_without, false, label(t!("preview.with"), !without));
+            ui.selectable_value(&mut self.show_without, true, label(t!("preview.without"), without)).on_hover_text(t!("preview.without_hint"));
+        });
+        if self.show_without != before {
+            self.edited = None;
+            ui.ctx().request_repaint();
+        }
+    }
+
+    /// Each setting of the example with its value, as the settings list writes them.
+    fn example_rows(&self, plugin: &manifest::Manifest) -> Vec<(String, String)> {
+        self.example(plugin).iter().filter_map(|(key, value)| {
+            let setting = plugin.setting(key)?;
+            let text = match (&setting.kind, value) {
+                (_, Value::Bool(on)) => (if *on { t!("live.yes") } else { t!("live.no") }).to_owned(),
+                (settings::Kind::Enum(choices), Value::Str(text)) => choices.iter().find(|choice| choice.value == *text).map_or_else(|| text.clone(), |choice| {
+                    let key = format!("{}.{key}.{}.label", plugin.name, crate::i18n::choice_key(&choice.value));
+                    crate::i18n::plugin_text(&key, &choice.label).to_owned()
+                }),
+                (_, Value::Str(text)) => text.clone(),
+                (_, Value::List(items)) => items.iter().map(|item| item.as_str().map_or_else(|| item.to_string(), str::to_owned)).collect::<Vec<_>>().join(", "),
+                _ => value.to_string(),
+            };
+            Some((super::setting_text(&plugin.name, key, "label", &setting.label).to_owned(), text))
+        }).collect()
+    }
+
+    /// What the scene reports (PreviewScene's LiveInfo): hints first, then each label with its value.
+    /// `other`: the client without the plugin, whose value is given too where it differs.
+    fn info_panel(&self, ui: &mut egui::Ui, plugin: &manifest::Manifest, other: Option<&Self>) {
+        let Some(session) = &self.session else { return };
+        ui.spacing_mut().item_spacing.y = 2.0;
+        if let Some(tilt) = session.control.info.iter().find(|(key, _)| key == "camera.tilt").and_then(|(_, value)| value.parse::<f32>().ok()) {
+            let number = |key: &str| match self.drafts.get(&(plugin.name.clone(), key.to_owned())).or_else(|| plugin.setting(key).map(|s| s.current())) {
+                Some(Value::Float(v)) => Some(*v as f32),
+                _ => None,
+            };
+            // Without the plugin: the game's own.
+            let (start, range) = if self.without { (Some(45.0), Some(20.0)) } else { (number("Pitch").map(|pitch| -pitch), number("Range")) };
+            tilt_gauge(ui, tilt, start, range);
+            ui.add_space(8.0);
+        }
+        let example = self.example_rows(plugin);
+        if !example.is_empty() {
+            ui.label(RichText::new(t!("preview.example")).size(12.5).color(theme::ACCENT)).on_hover_text(t!("preview.example_hint"));
+            for (label, value) in example {
+                ui.label(RichText::new(format!("{label}: {value}")).color(theme::TEXT));
+            }
+            ui.add_space(14.0);
+        }
+        for (key, _) in session.control.info.iter().filter(|(key, _)| key.starts_with("hint.")) {
+            ui.label(RichText::new(hint_icon(key)).size(28.0).color(theme::ACCENT));
+            ui.label(RichText::new(crate::i18n::live(key)).color(theme::TEXT));
+            ui.add_space(14.0);
+        }
+        for (key, value) in session.control.info.iter().filter(|(key, _)| !key.starts_with("hint.")) {
+            let unit = if key == "camera.tilt" { "°" } else { "" };
+            ui.label(RichText::new(crate::i18n::live(key)).size(12.5).color(theme::MUTED));
+            ui.label(RichText::new(crate::i18n::live_value(value) + unit).size(16.0).color(theme::TEXT));
+            if let Some((_, without)) = other.and_then(|other| other.session.as_ref())
+                .and_then(|session| session.control.info.iter().find(|(name, without)| name == key && without != value)) {
+                ui.label(RichText::new(format!("{}: {}{unit}", t!("preview.without"), crate::i18n::live_value(without))).size(12.5).color(theme::MUTED));
+            }
+            ui.add_space(10.0);
+        }
+    }
+
+    /// The same in one line, for a window too narrow for the panel.
+    fn info_line(&self, ui: &mut egui::Ui) {
+        let Some(session) = self.session.as_ref().filter(|session| !session.control.info.is_empty()) else { return };
+        ui.horizontal_wrapped(|ui| {
+            for (key, value) in &session.control.info {
+                if key.starts_with("hint.") {
+                    ui.label(RichText::new(format!("{}  {}", hint_icon(key), crate::i18n::live(key))).color(theme::ACCENT));
+                } else {
+                    ui.label(RichText::new(crate::i18n::live(key)).color(theme::MUTED));
+                    ui.label(RichText::new(crate::i18n::live_value(value)).color(theme::TEXT));
+                }
+                ui.add_space(10.0);
+            }
+        });
     }
 
     /// The scene that shows the edited setting, when it is not the current one.
@@ -276,7 +691,8 @@ impl Preview {
 
     /// Whether the last edit shows only once the plugin loads again, or in another scene.
     fn needs_reload(&self) -> bool {
-        !self.restart && (self.session.as_ref().is_some_and(|s| s.control.requires_restart) || self.other_scene().is_some())
+        !self.restart && (self.session.as_ref().is_some_and(|s| s.control.requires_restart) || self.other_scene().is_some()
+            || self.without != self.show_without)
     }
 
     /// Whether every edit is on screen: applied live, or loaded again.
@@ -287,7 +703,7 @@ impl Preview {
 
     /// The preview to show instead, with the edited settings, once the edits that need the plugin loaded again (or
     /// another scene) have rested. The caller finds it a worker.
-    pub(super) fn reload_due(&mut self, ctx: &egui::Context) -> Option<Self> {
+    pub(super) fn reload_due(&mut self, ctx: &egui::Context, twin: Option<&Self>) -> Option<Self> {
         if !self.ready() || !self.needs_reload() { return None; }
         let rest = self.edited.map_or(Duration::ZERO, |edited| RELOAD_AFTER.saturating_sub(edited.elapsed()));
         if !rest.is_zero() {
@@ -302,11 +718,13 @@ impl Preview {
             Err(error) => { self.failure = Some(error); return None; }
         };
         next.focus_setting = self.focus_setting.clone();
+        next.edit_tick = self.edit_tick;
         if other.is_none() {
-            // Same scene: keep the user's view and playback.
+            // Same scene: keep the user's view.
             if let Some(session) = &self.session { next.camera = session.control.camera; }
-            (next.looping, next.resume) = (self.looping, self.resume);
         }
+        (next.without, next.show_without) = (self.show_without, self.show_without);
+        self.hold(ctx, &mut next, twin);
         ctx.request_repaint();
         Some(next)
     }
@@ -314,12 +732,19 @@ impl Preview {
     pub(super) fn change(&mut self, name: &str, setting: &settings::Setting, value: &Value) {
         let key = setting.key.as_str();
         if self.provider.as_deref() != Some(name) { return; }
+        // The first edit replaces the example values, which the running plugin still has: load it again.
+        let example = std::mem::take(&mut self.shows_example);
         self.focus_setting = Some(key.to_owned());
+        // An edit shows only with the plugin.
+        self.show_without = false;
+        // SAFETY: no arguments.
+        self.edit_tick = unsafe { GetTickCount() };
         // A switch or a choice is final at the first click.
         self.edited = (!matches!(setting.kind, settings::Kind::Bool | settings::Kind::Enum(_))).then(Instant::now);
         self.drafts.insert((name.to_owned(), key.to_owned()), value.clone());
         let Some(session) = &mut self.session else { return };
-        session.control.apply(setting_wire(name, setting, value));
+        session.control.tick = self.edit_tick;
+        session.control.apply(setting_wire(name, setting, value).filter(|_| !example));
     }
 
     /// Moves this worker to `next` (another plugin or scene) without a new process when the host can swap the
@@ -353,7 +778,8 @@ impl Preview {
     pub(super) fn new(replay: Option<String>, landscape: Vec<String>) -> Self {
         let initial = Camera::from_environment();
         Self { replay, landscape, timeline: String::new(), session: None, plan: None, failure: None, provider: None, focus_setting: None, edited: None, drafts: Drafts::new(), initial, camera: initial,
-            restart: false, closing_window: false, comparison: None, resume: false, looping: false, limits: (100, 800) }
+            restart: false, closing_window: false, comparison: None, looping: false, limits: (100, 800), scene_rect: egui::Rect::NOTHING,
+            without: false, show_without: false, held: None, held_painted: false, id: next_id(), twin_of: 0, partner: None, split: None, edit_tick: 0, shows_example: false, compares: true }
     }
 
     pub(super) fn scene(name: &str, scene: &str, drafts: &Drafts) -> Result<Self, String> {
@@ -375,13 +801,14 @@ impl Preview {
         let initial = script.camera;
         Self { replay: Some(format!("{}.rrf", script.name)), landscape: script.landscape, timeline: script.timeline,
             session: None, plan: None, failure: None, provider: Some(name.to_owned()), focus_setting: None, edited: None, drafts: drafts.clone(), initial, camera: initial,
-            restart: false, closing_window: false, comparison: None, resume: script.playback != "paused", looping: script.playback == "loop",
-            limits: script.limits }
+            restart: false, closing_window: false, comparison: None, looping: script.playback == "loop",
+            limits: script.limits, scene_rect: egui::Rect::NOTHING, without: false, show_without: false, held: None, held_painted: false,
+            id: next_id(), twin_of: 0, partner: None, split: None, edit_tick: 0, shows_example: false, compares: true }
     }
 
     pub(super) fn workspace(&mut self, ui: &mut egui::Ui, frame: &eframe::Frame, exe: &Path, plugin: Option<&manifest::Manifest>) -> bool {
         let mut exit = false;
-        if let Some(next) = self.reload_due(ui.ctx()) {
+        if let Some(next) = self.reload_due(ui.ctx(), None) {
             *self = match self.retarget(exe, next) { Ok(next) | Err(next) => next };
         }
         let narrow = ui.available_width() < 790.0;
@@ -412,7 +839,7 @@ impl Preview {
             });
         }
         egui::Panel::bottom("preview_transport").frame(egui::Frame::new().fill(theme::CHROME).inner_margin(Margin::symmetric(14, 10)))
-            .show(ui, |ui| self.transport(ui));
+            .show(ui, |ui| self.transport(ui, true));
         egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::BG).inner_margin(12)).show(ui, |ui| {
             self.show(ui, frame, exe, exit || (!ui.ctx().egui_wants_keyboard_input() && ui.input(|i| i.key_pressed(egui::Key::Escape))))
         }).inner
@@ -493,6 +920,8 @@ impl Preview {
                 if value == previous { continue; }
                 self.focus_setting = Some(setting.key.clone());
                 self.edited = (!matches!(setting.kind, settings::Kind::Bool | settings::Kind::Enum(_))).then(Instant::now);
+                // SAFETY: no arguments.
+                controls.tick = unsafe { GetTickCount() };
                 controls.apply(setting_wire(&plugin.name, setting, &value));
                 self.drafts.insert(id, value);
             }
@@ -512,39 +941,23 @@ impl Preview {
         }
     }
 
-    fn transport(&mut self, ui: &mut egui::Ui) {
+    /// A plugin's scene always plays, and starts over at the end of its recording.
+    fn keep_playing(&mut self) {
+        if self.provider.is_none() { return; }
+        let Some(control) = self.session.as_mut().map(|session| &mut session.control) else { return };
+        if control.flags & 3 != 3 || control.queued != 0 || control.pending.is_some() { return; }
+        if control.flags & 32 != 0 { control.queued = 5; } else if control.flags & 4 == 0 { control.queued = 3; }
+    }
+
+    /// Under the scene: how to use it, and what it reports when `info` asks for that here.
+    fn transport(&mut self, ui: &mut egui::Ui, info: bool) {
+        self.keep_playing();
+        if info { self.info_line(ui); }
         ui.spacing_mut().interact_size.y = 34.0;
         ui.horizontal_wrapped(|ui| {
-            if let Some(session) = &mut self.session {
-                if session.control.flags & 3 == 3 {
-                    let playing = session.control.flags & 4 != 0;
-                    let action = if playing { t!("preview.pause") } else { t!("preview.play") };
-                    if ui.add(theme::primary(action).min_size(Vec2::new(80.0, 34.0))).clicked() {
-                        session.control.queued = if playing { 4 } else { 3 };
-                        self.resume = !playing;
-                    }
-                    if ui.button(t!("preview.restart")).clicked() {
-                        session.control.queued = 5;
-                        self.resume = playing;
-                    }
-                    if ui.checkbox(&mut self.looping, t!("preview.loop")).changed() && !self.timeline.is_empty() {
-                        self.resume = playing;
-                        self.restart = true;
-                    }
-                    if session.control.flags & 32 != 0 {
-                        if (self.looping || session.control.queued == 3) && session.control.pending.is_none() {
-                            session.control.queued = 5;
-                            self.resume = true;
-                        } else if !self.looping { self.resume = false; }
-                    } else if self.resume && !playing && session.control.queued == 0 && session.control.pending.is_none() {
-                        session.control.queued = 3;
-                    }
-                }
-            }
+            self.comparison_switch(ui);
             if let Some(session) = self.session.as_mut().filter(|s| s.control.flags & 9 == 9) {
-                ui.separator();
-                ui.checkbox(&mut session.control.camera.hud, "HUD");
-                if ui.button(t!("preview.reset")).clicked() {
+                if self.provider.as_deref().is_some_and(owns_camera) && ui.button(t!("preview.reset")).clicked() {
                     session.control.camera = self.initial;
                     session.control.reset_view = true;
                 }
@@ -554,7 +967,9 @@ impl Preview {
                     _ => t!("preview.gestures"),
                 };
                 let size = ui.painter().layout_no_wrap(hint.into(), egui::TextStyle::Body.resolve(ui.style()), theme::MUTED).size();
-                if ui.available_size_before_wrap().x > size.x + 24.0 { ui.weak(hint); }
+                // Not beside the scene's own, more exact hint.
+                let hinted = session.control.info.iter().any(|(key, _)| key.starts_with("hint."));
+                if !hinted && ui.available_size_before_wrap().x > size.x + 24.0 { ui.weak(hint); }
             } else if self.failure.is_none() && !self.session.as_ref().is_some_and(|s| s.embedded) {
                 ui.spinner();
                 ui.weak(t!("preview.starting"));
@@ -587,10 +1002,13 @@ impl Preview {
             let fit = (rect.size() / size).min_elem();
             if fit > 0.0 { rect = egui::Rect::from_center_size(rect.center(), size * fit); }
         }
+        self.scene_rect = rect;
+        // Under the game's window, for the moment until Windows has drawn that.
+        if let Some(held) = &self.held {
+            ui.painter().image(held.id(), rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+        }
         let scale = ui.ctx().pixels_per_point();
-        let x = (rect.left() * scale).round() as i32;
-        let y = (rect.top() * scale).round() as i32;
-        let bounds = [x, y, (rect.right() * scale).round() as i32 - x, (rect.bottom() * scale).round() as i32 - y];
+        let bounds = pixels(rect, scale);
         if self.session.is_none() {
             if close || bounds[2] <= 0 || bounds[3] <= 0 {
                 return close;
@@ -607,18 +1025,21 @@ impl Preview {
         let session = self.session.as_mut().unwrap();
         // The game's window is above everything egui paints: leave holes where menus, lists and tooltips are.
         if session.gestures.focused() && egui::Popup::is_any_open(ui.ctx()) { egui::Popup::close_all(ui.ctx()); }
-        let holes = overlays(ui.ctx(), scale, bounds);
+        let mut holes = overlays(ui.ctx(), scale, bounds);
         // An overlay's rectangle is known only after the frame that shows or closes it.
         if !holes.is_empty() { ui.ctx().request_repaint_after(Duration::from_millis(50)); }
+        if let Some(split) = self.split.filter(|split| *split > 0.0) { holes.extend(cut(bounds, split, scale, true)); }
         session.clip(holes, bounds);
-        if session.hidden {
-            session.hidden = false;
-            session.next_poll = Instant::now();
-            // SAFETY: position the manager-owned container before revealing it, without taking focus.
-            unsafe {
-                SetWindowPos(session.container.0, null_mut(), x, y, bounds[2], bounds[3], SWP_NOACTIVATE | SWP_NOZORDER);
-                ShowWindow(session.container.0, SW_SHOWNOACTIVATE);
+        // Only the client without the plugin is on screen: this one rests.
+        if self.split.is_some_and(|split| split >= 1.0) && !close {
+            if !session.hidden {
+                // SAFETY: our own STATIC.
+                unsafe { ShowWindow(session.container.0, SW_HIDE) };
+                session.hidden = true;
             }
+        } else if session.hidden {
+            session.reveal(bounds);
+            self.partner = None;
         }
         if !self.restart || self.replay == session.replay { self.camera = session.control.camera; }
         match session.update(bounds, close || self.restart) {
@@ -662,6 +1083,41 @@ impl Preview {
     }
 }
 
+fn hint_icon(key: &str) -> &'static str {
+    match key.split('.').nth(1) {
+        Some("wheel") => icon::MOUSE_SCROLL,
+        Some("keys") => icon::KEYBOARD,
+        _ => icon::MOUSE,
+    }
+}
+
+/// CamAngle seen from the side, in degrees above the ground: the camera now, the angle a map starts at, and how far
+/// Shift + right-drag can go from the game's 45.
+fn tilt_gauge(ui: &mut egui::Ui, tilt: f32, start: Option<f32>, range: Option<f32>) {
+    const RADIUS: f32 = 104.0;
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(200.0, RADIUS + 34.0), egui::Sense::hover());
+    let painter = ui.painter();
+    // Room on the left for a camera past straight down, which a wide range allows.
+    let feet = egui::pos2(rect.left() + 58.0, rect.bottom() - 14.0);
+    let at = |degrees: f32, radius: f32| feet + Vec2::angled(-degrees.to_radians()) * radius;
+    painter.hline(rect.left()..=rect.right(), feet.y, egui::Stroke::new(1.0, theme::MUTED));
+    painter.text(feet, egui::Align2::CENTER_BOTTOM, icon::PERSON_SIMPLE, egui::FontId::proportional(26.0), theme::SOFT);
+    if let Some(range) = range {
+        let (low, high) = ((45.0 - range).max(0.0), 45.0 + range);
+        let arc = |radius: f32| (0..=24).map(move |i| at(low + (high - low) * i as f32 / 24.0, radius));
+        painter.add(egui::Shape::line(arc(RADIUS).collect(), egui::Stroke::new(8.0, theme::ACCENT.gamma_multiply(0.35))));
+        for (end, align) in [(low, egui::Align2::LEFT_CENTER), (high, egui::Align2::LEFT_BOTTOM)] {
+            painter.line_segment([at(end, 34.0), at(end, RADIUS)], egui::Stroke::new(1.0, theme::ACCENT.gamma_multiply(0.6)));
+            painter.text(at(end, RADIUS + 8.0), align, format!("{end:.0}°"), egui::FontId::proportional(12.0), theme::MUTED);
+        }
+    }
+    if let Some(start) = start {
+        painter.extend(egui::Shape::dashed_line(&[at(start, 34.0), at(start, RADIUS)], egui::Stroke::new(1.0, theme::SOFT), 4.0, 4.0));
+    }
+    painter.line_segment([at(tilt, 30.0), at(tilt, RADIUS - 12.0)], egui::Stroke::new(2.0, theme::TEXT));
+    painter.text(at(tilt, RADIUS), egui::Align2::CENTER_CENTER, icon::VIDEO_CAMERA, egui::FontId::proportional(20.0), theme::TEXT);
+}
+
 /// Plugins whose subject is the camera: their preview keeps the game's own camera and mouse controls.
 fn owns_camera(name: &str) -> bool {
     matches!(name, "CamAngle" | "FixWheelZoom" | "FreeIndoorCamera" | "ThirdPerson" | "Zoom")
@@ -697,6 +1153,36 @@ impl Container {
             )
         };
         if hwnd.is_null() { Err(io::Error::last_os_error()) } else { Ok(Self(hwnd)) }
+    }
+
+    /// What the game shows in it now.
+    fn picture(&self) -> Option<egui::ColorImage> {
+        let mut client = RECT::default();
+        // SAFETY: our own window; every handle made here is released here, and the buffer has the size the header gives.
+        unsafe {
+            if GetWindowRect(self.0, &mut client) == 0 { return None; }
+            let (width, height) = (client.right - client.left, client.bottom - client.top);
+            if width <= 0 || height <= 0 { return None; }
+            let window = GetDC(self.0);
+            let memory = CreateCompatibleDC(window);
+            let bitmap = CreateCompatibleBitmap(window, width, height);
+            let old = SelectObject(memory, bitmap);
+            let printed = PrintWindow(self.0, memory, PW_RENDERFULLCONTENT) != 0;
+            SelectObject(memory, old);
+            let mut info: BITMAPINFO = std::mem::zeroed();
+            info.bmiHeader = BITMAPINFOHEADER { biSize: size_of::<BITMAPINFOHEADER>() as u32, biWidth: width, biHeight: -height, biPlanes: 1, biBitCount: 32, ..std::mem::zeroed() };
+            let mut pixels = vec![0u8; width as usize * height as usize * 4];
+            let rows = GetDIBits(memory, bitmap, 0, height as u32, pixels.as_mut_ptr().cast(), &mut info, DIB_RGB_COLORS);
+            DeleteObject(bitmap);
+            DeleteDC(memory);
+            ReleaseDC(self.0, window);
+            if !printed || rows != height { return None; }
+            for pixel in pixels.chunks_exact_mut(4) {
+                pixel.swap(0, 2);
+                pixel[3] = 255;
+            }
+            Some(egui::ColorImage::from_rgba_unmultiplied([width as usize, height as usize], &pixels))
+        }
     }
 
     fn game(&self, pid: u32) -> Option<HWND> {
@@ -800,17 +1286,21 @@ impl Plan {
         use std::hash::{DefaultHasher, Hash, Hasher};
         let (selected, night) = selected_manifests(found, dir, preview)?;
         let name = preview.provider.as_deref().unwrap_or_default();
-        let category = selected.get(name).map_or("", |m| m.category.as_str());
+        let category = found.get(name).map_or("", |m| m.category.as_str());
+        let example = found.get(name).map(|plugin| preview.example(plugin)).unwrap_or_default();
         let mut fixed = DefaultHasher::new();
+        (name == "VSync").hash(&mut fixed);  // every other preview runs with it off (snapshot)
         for plugin in selected.values().filter(|m| !m.live) {
             (&plugin.name, plugin.version.to_string()).hash(&mut fixed);
             for setting in &plugin.settings {
                 // With the edits: the host refuses to reload such a plugin, so an edited one needs a worker of its own.
-                let value = preview.drafts.get(&(plugin.name.clone(), setting.key.clone())).unwrap_or_else(|| setting.current());
+                let value = preview.drafts.get(&(plugin.name.clone(), setting.key.clone()))
+                    .or_else(|| example.iter().find(|(key, _)| plugin.name == name && *key == setting.key).map(|(_, value)| value))
+                    .unwrap_or_else(|| setting.current());
                 (&setting.key, format!("{value:?}")).hash(&mut fixed);
             }
         }
-        let wiring = format!("{}|{}|{:x}", kind(preview, category), backend(name).unwrap_or_default(), fixed.finish());
+        let wiring = format!("{}|{}|{:x}", kind(preview, category), preview.backend().unwrap_or_default(), fixed.finish());
         Ok(Self { selected, night, wiring })
     }
 }
@@ -855,6 +1345,7 @@ fn environment(dir: &Path, preview: &Preview, state: &Path) -> io::Result<Vec<(&
     set("RO_PREVIEW_STEPS", Some(preview.timeline.clone().into()));
     set("RO_PREVIEW_REPEAT", (preview.looping && !preview.timeline.is_empty()).then(|| "1".into()));
     set("RO_PREVIEW_CLIP_MS", None);
+    set("RO_PREVIEW_WITHOUT", preview.without.then(|| "1".into()));
     let provider = preview.provider.as_deref();
     set("RO_PREVIEW_FREE_CAMERA", provider.filter(|n| owns_camera(n)).map(|_| "1".into()));
     set("RO_BENCH_PAN", provider.filter(|n| matches!(*n, "RendererCore" | "RendererDX12" | "RendererOpenGL" | "RendererVulkan")).map(|_| "8".into()));
@@ -862,7 +1353,9 @@ fn environment(dir: &Path, preview: &Preview, state: &Path) -> io::Result<Vec<(&
     if let Some(name) = provider {
         let replays = state.join("Replay");
         if !replays.is_dir() { fs::create_dir(&replays)?; }
-        let manifest = manifest::Manifest::read(&state.join("plugins").join(format!("{name}.toml"))).map_err(io::Error::other)?;
+        // The snapshot has the edits; without the plugin it does not hold it.
+        let folder = if preview.without { dir } else { state };
+        let manifest = manifest::Manifest::read(&folder.join("plugins").join(format!("{name}.toml"))).map_err(io::Error::other)?;
         if name == "GrfSlashCommand" && let Some(Value::Str(text)) = manifest.setting("Command").map(|s| s.current()) {
             command = Some(OsString::from(text));
             if let Some(Value::Str(file)) = manifest.setting("Grf").map(|s| s.current()) { grf = Some(dir.join(file).into_os_string()); }
@@ -898,7 +1391,7 @@ fn selected_manifests(found: &manifest::Manifests, dir: &Path, preview: &Preview
         || (requested == "Critters" && matches!(preview.focus_setting.as_deref(), Some("NightFireflies" | "Embers")));
     if preview.provider.is_some() {
         let disabled = manifest::read_disabled(&plugins);
-        let backend = backend(&requested);
+        let backend = preview.backend();
         let companions: &[&str] = match requested.as_str() {
             "MinResolution" => &["LiveResolution"],
             // The game's own frame has no system menu, so Windows draws no title bar icon without WindowFrame.
@@ -917,6 +1410,9 @@ fn selected_manifests(found: &manifest::Manifests, dir: &Path, preview: &Preview
             if !found.contains_key(name) { return Err(io::Error::other(t!("preview.missing_plugin", name = name))); }
             selected.extend(resolve::requirements(found, name));
         }
+        // Off (see snapshot): it would hold every frame rate at the screen's, and PreviewScene paces the scenes itself. In
+        // all previews, not only those that compare frame rates: a worker cannot change it later.
+        if found.contains_key("VSync") { selected.extend(resolve::requirements(found, "VSync")); }
         for driver in ["RendererDX12", "RendererOpenGL", "RendererVulkan"] {
             if found.contains_key(driver) && (!manifest::is_disabled(&disabled, driver) || backend == Some(driver)) {
                 selected.extend(resolve::requirements(found, driver));
@@ -949,18 +1445,27 @@ fn selected_manifests(found: &manifest::Manifests, dir: &Path, preview: &Preview
             .ok_or_else(|| io::Error::other(t!("preview.missing_plugin", name = name)))?;
         selected.extend(resolve::requirements(found, &plugin.name));
     }
+    if preview.without {
+        // Also what cannot run without it, and for a renderer the other ones: the game then draws by itself.
+        let renderer = requested.starts_with("Renderer");
+        selected.retain(|name| !resolve::requirements(found, name).contains(&requested) && !(renderer && name.starts_with("Renderer")));
+    }
     let selected: manifest::Manifests = found.iter().filter(|(name, _)| selected.contains(*name)).map(|(name, m)| (name.clone(), m.clone())).collect();
     Ok((selected, night))
 }
 
-fn snapshot(dir: &Path, preview: &Preview, plan: Plan, state: &Path) -> io::Result<String> {
+fn snapshot(dir: &Path, preview: &mut Preview, plan: Plan, state: &Path) -> io::Result<String> {
     let plugins = dir.join("plugins");
     let Plan { selected, night, .. } = plan;
+    let uncapped = preview.provider.as_deref().is_some_and(|name| name != "VSync");
     let predicted = resolve::predict_from(&selected, &manifest::stems(&plugins, "dll"), &[]);
     let only = selected.keys().map(String::as_str).collect::<Vec<_>>().join(",");
     if only.len() >= 8192 || !only.is_ascii() {
         return Err(io::Error::other(t!("preview.selection")));
     }
+    let example: Drafts = preview.provider.as_ref().and_then(|name| selected.get(name)).into_iter()
+        .flat_map(|plugin| preview.example(plugin).iter().map(|(key, value)| ((plugin.name.clone(), key.clone()), value.clone()))).collect();
+    preview.shows_example = !example.is_empty();
     let destination = state.join("plugins");
     // A switch updates the snapshot: only the manifests of this selection remain, and most of them are the same.
     fs::create_dir_all(&destination)?;
@@ -982,6 +1487,9 @@ fn snapshot(dir: &Path, preview: &Preview, plan: Plan, state: &Path) -> io::Resu
                 manifest::Manifest::read(&target).map_err(io::Error::other)?.write_value(key, Some(&value)).map_err(io::Error::other)?;
             }
         }
+        if uncapped && name == "VSync" {
+            manifest::Manifest::read(&target).map_err(io::Error::other)?.write_value("Enabled", Some(&toml_edit::value(false))).map_err(io::Error::other)?;
+        }
         if preview.provider.is_none() && std::env::var("RO_PREVIEW_VARIANT_PLUGIN").as_deref() == Ok(name.as_str()) {
             let key = std::env::var("RO_PREVIEW_VARIANT_KEY").map_err(io::Error::other)?;
             let value = std::env::var("RO_PREVIEW_VARIANT_VALUE").map_err(io::Error::other)?;
@@ -991,16 +1499,9 @@ fn snapshot(dir: &Path, preview: &Preview, plan: Plan, state: &Path) -> io::Resu
             }
             manifest.write_value(&key, Some(&toml_edit::value(value))).map_err(io::Error::other)?;
         }
-        // Never write the installed game's logs from a demo. GameControl starts no server in a preview, whatever Enabled says.
-        let disabled: &[&str] = match name.as_str() {
-            "DebugTools" => &["CrashCommand", "PingLog", "ResourceLog"],
-            _ => &[],
-        };
-        for key in disabled {
-            manifest::Manifest::read(&target).map_err(io::Error::other)?.write_value(key, Some(&toml_edit::value(false))).map_err(io::Error::other)?;
-        }
-        for ((owner, key), value) in &preview.drafts {
-            if owner == &name && !disabled.contains(&key.as_str()) {
+        // Plugins themselves keep a preview harmless: DebugTools writes no log there, GameControl starts no server.
+        for ((owner, key), value) in preview.drafts.iter().chain(&example) {
+            if owner == &name {
                 let manifest = manifest::Manifest::read(&target).map_err(io::Error::other)?;
                 // The host reloads a plugin whose settings text changed: an edit back to the same value changes nothing.
                 if manifest.setting(key).is_some_and(|setting| setting.current() == value) { continue; }
@@ -1040,12 +1541,18 @@ impl Camera {
     }
 }
 
-// One outstanding 64-byte request and a 24-byte reply on inherited pipes. Never send pointers across
-// the manager/client bitness boundary. The peer validates commands in PreviewScene::PumpPreview.
+// One outstanding 64-byte request and a 512-byte reply (six words, then the live info rows) on inherited pipes. Never
+// send pointers across the manager/client bitness boundary. The peer validates commands in PreviewScene::PumpPreview.
 #[derive(Default)]
 struct Control {
     seq: u32,
     pending: Option<(u32, Instant)>,
+    /// Pair: the other client's window (0: none), the tick both play from, and 1 for the client without the plugin.
+    pair: Option<[u32; 3]>,
+    /// Focus: the setting edited in the other client, and when.
+    focus: Option<(String, u32)>,
+    /// When the last of `changes` was made.
+    tick: u32,
     flags: u32,
     queued: u32,
     camera: Camera,
@@ -1056,10 +1563,13 @@ struct Control {
     requires_restart: bool,
     /// The worker rejected a Switch: the caller replaces it with a new worker.
     switch_failed: bool,
+    /// The scene's live info rows: key and value.
+    info: Vec<(String, String)>,
 }
 
 impl Control {
-    const VERSION: u32 = 0x52500002;
+    const VERSION: u32 = 0x52500003;
+    const REPLY: usize = 512;
 
     fn send(&mut self, child: &mut Child, command: u32) -> io::Result<()> {
         self.seq = self.seq.wrapping_add(1);
@@ -1069,6 +1579,13 @@ impl Control {
             let (key, value) = self.changes.pop_first().unwrap();
             bytes[24..24 + key.len()].copy_from_slice(key.as_bytes());
             words[3] = value as u32;
+            words[4] = self.tick;
+        }
+        if command == 11 { words[3..].copy_from_slice(&self.pair.take().unwrap()); }
+        if command == 12 {
+            let (key, tick) = self.focus.take().unwrap();
+            bytes[24..24 + key.len()].copy_from_slice(key.as_bytes());
+            words[4] = tick;
         }
         if command == 7 {
             let view = self.camera;
@@ -1097,13 +1614,19 @@ impl Control {
         self.flags & 9 == 9 && (self.reset_view || self.sent_camera != Some(self.camera))
     }
 
+    /// Whether something waits to be sent.
+    fn waiting(&self) -> bool {
+        self.queued != 0 || self.camera_changed() || !self.changes.is_empty() || self.pair.is_some() || self.focus.is_some()
+    }
+
     fn poll(&mut self, child: &mut Child) -> io::Result<()> {
         if self.pending.is_some() {
             self.receive(child)?;
-            if self.pending.is_some() || (self.queued == 0 && !self.camera_changed() && self.changes.is_empty()) { return Ok(()); }
+            if self.pending.is_some() || !self.waiting() { return Ok(()); }
         }
         let next = if self.seq == 0 { 1 } else if self.flags & 1 == 0 { 2 } else if self.queued != 0 { std::mem::take(&mut self.queued) }
-            else if self.camera_changed() { 7 } else if !self.changes.is_empty() && self.flags & 1 != 0 { 8 } else { 2 };
+            else if self.camera_changed() { 7 } else if self.pair.is_some() { 11 } else if self.focus.is_some() { 12 }
+            else if !self.changes.is_empty() { 8 } else { 2 };
         self.send(child, next)
     }
 
@@ -1116,13 +1639,13 @@ impl Control {
             if unsafe { PeekNamedPipe(pipe.as_raw_handle(), null_mut(), 0, null_mut(), &mut available, null_mut()) } == 0 {
                 return Err(io::Error::last_os_error());
             }
-            if available < 24 {
+            if available < Self::REPLY as u32 {
                 if sent.elapsed() >= START_TIMEOUT {
                     return Err(io::Error::other(t!("preview.control_timeout")));
                 }
                 return Ok(());
             }
-            let mut bytes = [0; 24];
+            let mut bytes = [0; Self::REPLY];
             pipe.read_exact(&mut bytes)?;
             let mut words = [0u32; 6];
             for (word, raw) in words.iter_mut().zip(bytes.chunks_exact(4)) {
@@ -1134,6 +1657,10 @@ impl Control {
                 return Err(io::Error::other(t!("preview.protocol")));
             }
             self.flags = words[4];
+            let rows = String::from_utf8_lossy(&bytes[24..]);
+            self.info.clear();
+            self.info.extend(rows.trim_end_matches('\0').lines().filter_map(|row| row.split_once('\t'))
+                .map(|(key, value)| (key.to_owned(), value.to_owned())));
             if command == 5 { self.sent_camera = None; }
             self.pending = None;
         }
@@ -1262,6 +1789,7 @@ impl Session {
         self.control.sent_camera = None;
         self.control.reset_view = false;
         self.control.changes.clear();
+        (self.control.pair, self.control.focus) = (None, None);
         self.control.requires_restart = false;
         self.control.send(&mut self.child, 10)?;
         // The scene being left was ready; only a reply from now on can say that the next one is.
@@ -1273,6 +1801,17 @@ impl Session {
         self.started = Instant::now();
         self.next_poll = self.started;
         Ok(true)
+    }
+
+    /// Shows the container at `bounds`, without taking the focus.
+    fn reveal(&mut self, [x, y, width, height]: [i32; 4]) {
+        self.hidden = false;
+        self.next_poll = Instant::now();
+        // SAFETY: the manager-owned container, positioned before it is shown.
+        unsafe {
+            SetWindowPos(self.container.0, null_mut(), x, y, width, height, SWP_NOACTIVATE | SWP_NOZORDER);
+            ShowWindow(self.container.0, SW_SHOWNOACTIVATE);
+        }
     }
 
     /// Cuts `holes` out of the container, and so out of the game's window in it.
@@ -1295,7 +1834,7 @@ impl Session {
     /// True when shutdown is complete or the grace period expired. Never wait on the game's UI thread here.
     fn update(&mut self, bounds: [i32; 4], close: bool) -> io::Result<bool> {
         let now = Instant::now();
-        if !close && self.control.queued == 0 && self.control.changes.is_empty() && !self.control.camera_changed() && now < self.next_poll && self.bounds == bounds {
+        if !close && !self.control.waiting() && now < self.next_poll && self.bounds == bounds {
             return Ok(false);
         }
         if let Some(status) = self.child.try_wait()? {
@@ -1305,6 +1844,7 @@ impl Session {
             let log = fs::read_to_string(self.state.path().join("RoPluginHost.log")).unwrap_or_default();
             // The host's crash line names the module that faulted; it outranks any earlier failure.
             let reason = log.lines().rev().find(|line| line.starts_with("RoPluginHost: crashed:"))
+                .or_else(|| log.lines().find_map(|line| line.strip_prefix("PreviewScene: message box ")))
                 .or_else(|| log.lines().rev().find(|line| line.contains("failed") || line.contains("not found") ||
                     line.contains("invalid recording") || line.contains("incompatible") || line.contains("cannot ")))
                 .unwrap_or(t!("preview.no_log"));

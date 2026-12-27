@@ -1,6 +1,6 @@
 name = "CaseInsensitiveSearch"
 category = "Interface"
-version = "1.2.0"
+version = "1.2.1"
 unload = "live"
 description = "Item name searches ignore upper/lower case in the storage search window and the Cash Shop."
 libs = ["shlwapi.lib"]
@@ -8,6 +8,8 @@ libs = ["shlwapi.lib"]
 [[preview]]
 type = "live"
 scene = "interface"
+example = { Storage = true, CashShop = true }
+compare = false
 
 [settings.Storage]
 type = "bool"

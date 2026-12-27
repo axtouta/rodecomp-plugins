@@ -61,7 +61,7 @@ to the corresponding plugin's settings file.
 
 - `PostProcessing`: sharpening, bloom, vignette, tilt-shift and colour grading.
 - `WeatherEffects`: weather presets, rain and snow. `EnhancedWater` reflects the active weather and sky.
-- `SmoothMapAnimations` and `SmoothSprites`: GameControl groups both switches under **Graphics** (`GraphicsCore` in MCP), one for moving map objects and one for characters and monsters.
+- `SmoothSprites`: its switch for characters and monsters is under **Graphics** in GameControl (`GraphicsCore` in MCP).
 - `DeathGrayscale`: fade to grey on death, stay in colour, or always use grey.
 - `RealTimeShadows`: use the map's own light or follow `DayNightCycle` when active.
 - `DayNightCycle`: choose Real time or Fast cycle in the manager. `LitWindows` needs this cycle to light buildings at dusk.
@@ -227,24 +227,30 @@ with `conflicts with X`, and its dependents with it. A plugin turned off in `dis
 
 Select a plugin to see its preview. Drag the comparison divider, hold Shift for the original or double-click to
 centre it. Use actual client captures for visual settings, not schematic artwork. For plugins that do not draw
-anything, **Last game session** reports the host's measured initialization time and registered hooks and
-replacements. These are startup diagnostics, not a frame-rate benchmark or a simulation of unsaved changes.
+anything, **Technical details** reports the host's measured initialization time and registered hooks and
+replacements from the last game session. These are startup diagnostics, not a frame-rate benchmark or a simulation of
+unsaved changes.
 MP4 playback needs `ffmpeg` and `ffprobe` on PATH (not bundled); audio examples use WAV. On Windows, the pinned
 **Live** tab embeds a separate matched client. Close the game first. Install PreviewScene and BenchmarkScene for
 offline scenes and camera controls. The manager creates a temporary local replay. The developer rooms are included;
 outdoor scenes require the matching client assets. An edited setting shows at once, or after the scene has loaded again
-by itself.
+by itself. The preview always runs the plugin, even one that is turned off. A second client plays the same scene without
+the plugin at the same place: drag the line between the two, or choose **Without it**, **Before / after** or **With the
+plugin**. Both follow the same mouse and keyboard input. What the scene measures or suggests is written beside it, or
+under it in a narrow window.
 
 The Windows manager automatically loads supported scenes in the right panel after a short selection delay.
 Switch off **Automatic live previews** in the gear menu to use only static media. Settings below the pinned view
 use the normal manager save behavior. The standalone developer command keeps changes temporary.
 
-The manager keeps up to four preview clients running, the visible one included, each using 300 to 450 MiB: one for
-rooms, one for scenes with the game's windows, one for login screens and one for scenes with items. It starts them
-hidden, one after the other, once it opens. Hidden scenes stop rendering. All of them are closed before starting the
+The manager keeps up to six preview clients running, the visible ones included, each using 300 to 450 MiB: one for
+rooms, one for scenes with the game's windows, one for login screens, one for scenes with items, and two more for the
+side without the plugin. It starts them hidden, one after the other, once it opens; the second client of a scene starts
+once the first is on screen, unless less than 2 GiB of memory are free. Vertical sync is off in all of them, so that
+frame rates can be compared. Hidden scenes stop rendering. All of them are closed before starting the
 game or changing installed files. Selecting a plugin swaps it into the client for its kind of scene, without a new
 process, when every plugin that leaves or joins is `unload = "live"`. A plugin that is `unload = "restart"`, or that
-needs another renderer, has a client of its own, which comes on top of the four. The manager starts these at low priority,
+needs another renderer, has a client of its own, which comes on top of the six. The manager starts these at low priority,
 one at a time, after three seconds without input while at least 4 GiB of memory are free, and stops the ones not in use
 when less than 2 GiB are. Resting the pointer on such a plugin in the list starts its client at once. The normal game
 archive remains the default.
@@ -292,7 +298,7 @@ scene = "town"
 | `animated-comparison` | `before`, `after` (matching MP4 dimensions) |
 | `audio` | `before`, `after` (WAV) |
 | `benchmark` | `source` (JSON, at most 64 KiB): `hardware`, `conditions` and `measurements` with `metric`, `unit`, numeric `before` and `after` |
-| `live` | `scene`, a key from `previews/scenes.toml` compiled into the manager |
+| `live` | `scene`, a key from `previews/scenes.toml` compiled into the manager; optional `example`, a table of setting values for a plugin that does nothing at its defaults (`example = { Shift = 2 }`). The preview runs with them, and says so, until the user changes a setting. Optional `compare = false` leaves out the second client and the before/after slider, for a plugin without a visible before and after |
 | `runtime` | No fields. Reads the last normal game's status, without running a plugin or opening a connection. |
 
 Use `python scripts/previews.py --validate --strict` to check coverage. MP4 files must be smaller than 5,000,000
@@ -313,6 +319,11 @@ A plugin whose interface is a Windows popup in the real game exports `PreviewOve
 nothing floats over the manager. Export `PreviewOverlayInputV1` beside it to receive the mouse over those pixels and,
 once the scene has been clicked, the keyboard. Login scenes render at the client's configured resolution and are
 fitted into the panel.
+
+A scene never explains itself in the game's chat. `preview::LiveInfo("key", value)`
+(`Plugins/System/PreviewScene/LiveInfo.h`) sends a row to the manager, which shows it with the text `live.<key>` of its
+language files; `hint.wheel`, `hint.mouse` and `hint.keys` suggest an input. Scenes must also run without the previewed
+plugin's DLL, and must not imitate its effect.
 
 ### Scripted developer rooms
 
@@ -340,7 +351,7 @@ at most 32 events in strictly increasing `at_ms` order, from 0 to 59000. Times f
 
 These are local visual events, not server combat calculations. The player swings and the game displays the
 specified hit. Leave time between hits for the impact animation. The native recorder creates a temporary replay
-on launch. A single pass ends 1.6 seconds after the last scripted event (60 seconds without events). Looping
+on launch. A single pass ends 1.6 seconds after the last scripted event (an hour without events). Looping
 scripts repeat in the loaded world so that the target stays visible between attacks.
 
 ## Plugin manager

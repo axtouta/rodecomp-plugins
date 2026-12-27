@@ -61,6 +61,18 @@ playback = "play"
 min_distance = 150
 max_distance = 480
 
+[portrait]
+map = "ro_lab"
+x = 20
+y = 20
+rotation = 0
+distance = 150
+tilt = 24
+hud = false
+playback = "play"
+min_distance = 100
+max_distance = 480
+
 [character_hud]
 map = "ro_lab"
 x = 20
@@ -220,14 +232,14 @@ max_distance = 480
 
 [windows]
 map = "ro_lab_houses"
-x = 20
-y = 20
+x = 40
+y = 40
 rotation = 45
-distance = 285
+distance = 300
 tilt = 18
 hud = false
 playback = "play"
-min_distance = 150
+min_distance = 100
 max_distance = 480
 
 [grove]
@@ -251,7 +263,7 @@ distance = 285
 tilt = 38
 min_distance = 150
 max_distance = 480
-hud = true
+hud = false
 playback = "loop"
 
 [[sound.steps]]
@@ -292,8 +304,8 @@ max_distance = 480
 
 [village]
 map = "ro_lab_town"
-x = 20
-y = 20
+x = 40
+y = 40
 rotation = 45
 distance = 330
 tilt = 22
@@ -328,14 +340,14 @@ max_distance = 480
 
 [lagoon]
 map = "ro_lab_bay"
-x = 20
-y = 20
+x = 40
+y = 40
 rotation = 45
-distance = 285
+distance = 400
 tilt = 30
 hud = false
 playback = "play"
-min_distance = 150
+min_distance = 100
 max_distance = 480
 
 [wood]
@@ -374,14 +386,26 @@ playback = "play"
 min_distance = 150
 max_distance = 480
 
-[harbor]
-map = "ro_lab_dock"
-x = 20
-y = 20
+[park]
+map = "ro_lab_park"
+x = 64
+y = 64
 rotation = 45
-distance = 330
-tilt = 16
+distance = 480
+tilt = 22
 hud = false
 playback = "play"
-min_distance = 150
+min_distance = 100
+max_distance = 600
+
+[reeds]
+map = "ro_lab_reed"
+x = 40
+y = 40
+rotation = 45
+distance = 230
+tilt = 30
+hud = false
+playback = "play"
+min_distance = 100
 max_distance = 480

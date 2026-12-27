@@ -1,10 +1,11 @@
 // Replaces Korean words left hard-coded in the exe (window captions, buttons, the macro report window, the play-time
 // notice, the character deletion date) with English when the UI draws them (WARP TranslateClient rewrites the same
 // CP949 literals in the exe's data). They are used by some twenty functions, so the plugin works at the one place
-// they all end up: a TextDrawHooks rewriter on UIWindow::DrawTextAt / DrawRightAlignedText. A table entry is a CP949
-// pattern where "%d" matches a run of digits; the replacement's "%d"s take those numbers in order, which covers the
-// texts the game formats before drawing ("%d년 %d월 ..." becomes "2026/12/1 ..."). Text without a byte >= 0x80
-// cannot hold Korean and is passed on untouched, so ordinary draws cost one scan.
+// they all end up: a TextDrawHooks rewriter on UIWindow::DrawTextAt / DrawRightAlignedText / DrawShadowedText (the
+// play-time notice and tooltips). A table entry is a CP949 pattern where "%d" matches a run of digits; the
+// replacement's "%d"s take those numbers in order, which covers the texts the game formats before drawing
+// ("%d년 %d월 ..." becomes "2026/12/1 ..."). Text without a byte >= 0x80 cannot hold Korean and is passed on
+// untouched, so ordinary draws cost one scan.
 #include "RoPlugin.h"
 #include "TextDrawHooksApi.h"
 

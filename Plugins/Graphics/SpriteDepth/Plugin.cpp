@@ -1,6 +1,8 @@
 // DrawQuad scopes GraphicsCore's world submission to an upright actor. BuildSpriteQuad covers
 // characters built as draw lists instead. Change only projected Z: the native alpha test owns
 // the silhouette and the original RHW still orders equipment and controls texture interpolation.
+// The game's round shadows (both DrawShadow, hooked) keep the depth of the ground they lie on: upright, one would stand
+// in front of the feet and darken the sprite up to a straight line.
 #include "RoPlugin.h"
 #include "GraphicsCoreApi.h"
 #include "Client/Mode/CGameMode.h"
@@ -28,6 +30,9 @@ namespace {
   decltype(&SpriteLayerRenderer::Render) renderLayers;
   const SpriteLayerRenderer* activeLayers;
   decltype(&CRenderObject::DrawSprite) drawSprite;
+  decltype(&CRenderObject::DrawShadow) drawShadow;
+  decltype(&CCharacterRender::DrawShadow) drawCharacterShadow;
+  bool inShadow;
   decltype(&CRenderObject::PrepareSprite) prepareSprite;
   struct Animation {
     const CRenderObject* actor;
@@ -173,18 +178,31 @@ namespace {
       return drawn;
     }
 
+    void Shadow(int matrix, float scale) {
+      inShadow = true;
+      (this->*drawShadow)(matrix, scale);
+      inShadow = false;
+    }
+
     void Draw(const SpriteQuad& quad, const std::uint32_t* palette, int blend, float dx, float dy, int layer) {
       const Cell previous = current;
-      current = {render.shadowVisible && !render.flatDepth && !render.isLieOnGround ? this : nullptr, layer};
+      current = {!inShadow && render.shadowVisible && !render.flatDepth && !render.isLieOnGround ? this : nullptr, layer};
       (this->*drawQuad)(quad, palette, blend, dx, dy, layer);
       current = previous;
     }
   };
 
   struct Character : CCharacterRender {
+    RenderPrimitive* Shadow(const float* view, float scale) const {
+      inShadow = true;
+      auto* primitive = (this->*drawCharacterShadow)(view, scale);
+      inShadow = false;
+      return primitive;
+    }
+
     RenderPrimitive* Build(const SpriteQuad& quad, const std::uint32_t* palette, int blend, float dx, float dy) const {
       auto* primitive = (this->*buildQuad)(quad, palette, blend, dx, dy);
-      if (primitive && blend != 5 && enhanced::GraphicsCore_InWorldRender()) {
+      if (primitive && !inShadow && blend != 5 && enhanced::GraphicsCore_InWorldRender()) {
         // Draw lists encode priority in RHW instead of passing a layer index.
         // Subtract the unlayered projection so the old billboard tilt isn't restored.
         const float z = 1.0f / renderBounds.offset;
@@ -200,6 +218,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   return ro::Hook(host, &SpriteLayerRenderer::Render, &Layers::DrawLayers, renderLayers, kName) &&
          ro::Hook(host, &CRenderObject::DrawSprite, &Actor::Sprite, drawSprite, kName) &&
          ro::HookVirtual<&CRenderObject::PrepareSprite>(host, &Actor::Prepare, prepareSprite, kName) &&
+         ro::Hook(host, &CRenderObject::DrawShadow, &Actor::Shadow, drawShadow, kName) &&
+         ro::Hook(host, &CCharacterRender::DrawShadow, &Character::Shadow, drawCharacterShadow, kName) &&
          ro::Hook(host, &CRenderObject::DrawQuad, &Actor::Draw, drawQuad, kName) &&
          ro::Hook(host, &CCharacterRender::BuildSpriteQuad, &Character::Build, buildQuad, kName) &&
          enhanced::GraphicsCore_RegisterSpriteDepth(Submit);

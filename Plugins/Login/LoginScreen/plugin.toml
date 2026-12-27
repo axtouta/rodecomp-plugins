@@ -1,12 +1,14 @@
 name = "LoginScreen"
 category = "Login"
-version = "1.2.0"
+version = "1.2.1"
 unload = "live"
 description = "Login flow tweaks: Sign Up opens the registration page directly, the Replay button always shows on Service Select, and a ban/disconnect notice returns to the login window instead of closing the client."
 
 [[preview]]
 type = "live"
 scene = "login"
+example = { CancelToLogin = true }
+compare = false
 
 [settings.DirectRegister]
 type = "bool"

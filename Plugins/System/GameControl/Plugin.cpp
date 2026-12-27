@@ -64,11 +64,11 @@
 // game_freeze_clock pins every clock the game and the graphics plugins animate with, through ro::HookSystem:
 //   winmm!timeGetTime          the game's clock: GetSkipFrameCount (frame steps for effects, actors, water, camera),
 //                              actor motion, SmoothSprites, RendererDX12's FPS counter;
-//   kernel32!GetTickCount      map animations (SmoothMapAnimations, the game's startTick), ThirdPerson, MagicPowerGlow;
+//   kernel32!GetTickCount      map animations (the game's startTick), ThirdPerson, MagicPowerGlow;
 //   kernel32!GetTickCount64    GraphicsCore post effects, RealTimeShadows, EffectParticlePool;
 //   kernel32!QueryPerformanceCounter
 //                              std::chrono::steady_clock (CharacterParticleBundle, LitWindows, WeatherEffects,
-//                              GraphicsCore FrameMeasure), EnhancedWater ripples, SmoothMapAnimations' fine clock;
+//                              GraphicsCore FrameMeasure), EnhancedWater ripples;
 //   kernel32!GetSystemTimeAsFileTime, GetSystemTimePreciseAsFileTime
 //                              DayNightCycle, and _Xtime_get_ticks behind CTimeScheduler (timed schedules).
 // GetLocalTime/GetSystemTime are left alone: the game reads them for chat timestamps, file names and date checks, not
@@ -185,7 +185,7 @@ namespace {
   constexpr const wchar_t* kClockPlugins[] = {
     L"GraphicsCore.dll", L"DayNightCycle.dll", L"EnhancedWater.dll", L"Grass.dll", L"Trees.dll",
     L"WeatherEffects.dll", L"Foliage.dll", L"LitWindows.dll", L"TorchFire.dll", L"Critters.dll",
-    L"SmoothSprites.dll", L"SmoothMapAnimations.dll", L"SimulationClock.dll", L"BenchmarkScene.dll"};
+    L"SmoothSprites.dll", L"SimulationClock.dll", L"BenchmarkScene.dll"};
   // One slot per image, (size << 32) | base, 0 when it is not loaded. Plugins load and unload while the game runs,
   // so the loader notification (ClockImageChanged) keeps each slot current; one 64-bit value per slot lets any thread
   // read a range without tearing. Trivially destructible: timer hooks still run during CRT destruction.

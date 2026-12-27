@@ -27,7 +27,7 @@ CamAngle.Range.description=How far Shift+right-drag may tilt the camera from -45
 FixWheelZoom.description=Makes every turn of the mouse wheel zoom the camera (or tilt it with Shift): the game ignores many wheel notches, especially at high frame rates or when spinning the wheel quickly.
 
 # FreeIndoorCamera
-FreeIndoorCamera.description=Ignores indoorRswTable.txt: maps listed there get the outdoor camera (free rotation, outdoor zoom and pitch) instead of the fixed indoor one.
+FreeIndoorCamera.description=Lets you turn, zoom and tilt the camera inside buildings as freely as outdoors, instead of the fixed indoor view.
 
 # ThirdPerson
 ThirdPerson.description=A camera behind your character, as in most 3D online games. Move the mouse to look around (hold Alt to use the cursor), hold Shift to look around your character, walk with the keys in the W A S D position (Z Q S D on AZERTY), mouse wheel to zoom, Tab to lock onto a monster. Ctrl+Shift+V switches back to the game's own camera.
@@ -41,6 +41,8 @@ ThirdPerson.Shoulder.label=Over the shoulder
 ThirdPerson.Shoulder.description=Puts your character to the left of the screen's centre instead of in the middle.
 ThirdPerson.Face.label=Turn to where you look
 ThirdPerson.Face.description=While standing, your character turns toward where the camera looks, and other players see it too. On by default.
+ThirdPerson.WalkWhileHeld.label=Walk only while the button is held
+ThirdPerson.WalkWhileHeld.description=Your character stops when you let go of the mouse button. Off keeps the game's own click-to-walk: one click walks all the way to the crosshair. On by default.
 ThirdPerson.AimPull.label=Pull the aim onto monsters
 ThirdPerson.AimPull.description=Clicks go to a monster a little further from the screen's centre, and to the locked one from further still.
 ThirdPerson.MouseSmooth.label=Smooth mouse turning
@@ -145,7 +147,7 @@ ClientFixes.TetraVortexBlack.label=No Tetra Vortex black screen
 ClientFixes.TetraVortexBlack.description=Tetra Vortex no longer covers the screen with its dark images.
 
 # CompanionSkills
-CompanionSkills.description=Which skills count as homunculus, mercenary or player support skills comes from Lua (Lua Files\\SkillInfoz\\SkillType and SkillType_F, which define IsHomunSkill / IsMercenarySkill / IsPlayerSkill) instead of the client's fixed id ranges.
+CompanionSkills.description=Lets a server decide which skills count as homunculus, mercenary or player support skills, so skills it adds work like the official ones.
 CompanionSkills.HomunSkills.label=Custom homunculus skills
 CompanionSkills.HomunSkills.description=CSession::IsHomunculusSkill asks Lua's IsHomunSkill(id).
 CompanionSkills.MercenarySkills.label=Custom mercenary skills
@@ -154,19 +156,19 @@ CompanionSkills.PlayerSkills.label=Custom player support skills
 CompanionSkills.PlayerSkills.description=IsSupportSkill, the client's list of skills cast on allies (target picking, Shift inversion), asks Lua's IsPlayerSkill(id).
 
 # CustomHomunculi
-CustomHomunculi.description=Homunculus ids from 6001 up to MaxId get their sprite names from the jobName Lua's ReqJobName, like monsters, and count as homunculi/mercenaries, and load their sprites from the homun folder, so custom homunculus types work.
+CustomHomunculi.description=Lets a server add its own homunculus and mercenary types, with their own names and looks.
 CustomHomunculi.MaxId.label=Highest homunculus id
 CustomHomunculi.MaxId.description=Last id read from ReqJobName and accepted as a homunculus.
 
 # CustomJobs
-CustomJobs.description=Lets a server add its own player jobs, defined in Lua files (Lua Files\\JobInfo: PCIds, PCPaths, PCPals, PCHands, PCImfs, PCNames, PCFuncs): their names, body, shield and weapon sprites, head positions, dye palettes and baby size. The same files can also rename official jobs.
+CustomJobs.description=Lets a server add its own player jobs, with their names, looks, weapons, head positions, dye colours and baby size, and rename the official ones.
 CustomJobs.Enabled.label=Custom jobs
 CustomJobs.Enabled.description=Reads the job files and applies them. Off: only the game's own jobs.
 CustomJobs.HideLoadFailures.label=Hide missing-file messages
 CustomJobs.HideLoadFailures.description=Stops the "Resource File Loading fail" lines in chat when a sprite, head position or palette file is missing (for example for a custom job without its own files).
 
 # CustomShields
-CustomShields.description=Shield sprite types come from Lua (Lua Files\\DataInfo\\ShieldTable and ShieldTable_F, which define ShieldNameTable, ShieldMapTable, Max_Shield, ReqShieldName / GetShieldID / ValidateShieldID) instead of the four built-in types.
+CustomShields.description=Lets a server add new shield looks for characters, beyond the four the game has.
 CustomShields.ShieldOnTop.label=Shield drawn on top
 CustomShields.ShieldOnTop.description=Draws the shield in front of the character's other sprites (body, hair, headgear, garment).
 
@@ -244,7 +246,7 @@ ChatColors.PublicSelf.label=Public chat colour (yourself)
 ChatColors.PublicSelf.description=RRGGBB colour of your own public chat.
 
 # ChatFilters
-ChatFilters.description=Turns off client-side chat noise: the manner.txt swear filter and the bogus look-alike name warnings on whispers.
+ChatFilters.description=Turns off the game's own chat filters: the swear word filter and the false look-alike name warnings on whispers.
 ChatFilters.NoSwearFilter.label=Disable the swear filter
 ChatFilters.NoSwearFilter.description=manner.txt is never loaded, so no word is censored. On by default.
 ChatFilters.NoLookalikeWarning.label=No look-alike name warning
@@ -394,7 +396,7 @@ DataTweaks.CpsUncompress.label=Decompress with cps.dll
 DataTweaks.CpsUncompress.description=Uses cps.dll from the client folder to decompress game data, for servers whose data needs it. Off: the game's own decompression.
 
 # GrfsEmbedded
-GrfsEmbedded.description=Which GRF archives the game loads in place of its single data.grf: DATA.INI's [Data] entries, or the Archives list.
+GrfsEmbedded.description=Lets the game load several GRF archives instead of a single one, in the order you choose.
 GrfsEmbedded.Source.label=Archives from
 GrfsEmbedded.Source.description=Which GRF archives the game reads its files from.
 GrfsEmbedded.Source.DataIni.label=DATA.INI
@@ -413,7 +415,7 @@ KafraArchives.description=Lets the game read .kafra archives, a much smaller rep
 ReadDataFolderFirst.description=Reads loose files from the data folder before the GRF archives, for testing and customising without repacking. Loose files are accepted by the client's file check, which would otherwise close the game with "The client file has been tampered with".
 
 # SkipLoading
-SkipLoading.description=Skips loading the SignBoard list, System\\Towninfo.lub, ViewPointTable.txt and/or the map sign script, avoiding errors when those files are missing.
+SkipLoading.description=Lets the game start without some of its data files, so that a client that lacks them shows no error.
 SkipLoading.SignBoard.label=Skip the SignBoard list
 SkipLoading.SignBoard.description=The SignBoard list is never loaded at launch: missing signboard Lua files cause no errors and no signboards are shown.
 SkipLoading.TownInfo.label=Skip Towninfo.lub
@@ -489,8 +491,8 @@ Critters.PollenAmount.label=Amount of pollen
 Critters.PollenAmount.description=How much pollen floats in the air.
 
 # DamageDigits
-DamageDigits.description=Style damage digits, K and M. Optionally style healing in By hit type mode.
-DamageDigits.Style.label=Damage digits
+DamageDigits.description=New digits for damage (K and M too), healing and SP recovery. Healing stays green and SP blue.
+DamageDigits.Style.label=Damage and recovery digits
 DamageDigits.Style.Original.label=Original
 DamageDigits.Style.Original.description=Use the game’s own digits.
 DamageDigits.Style.Prism.label=Prism
@@ -502,7 +504,7 @@ DamageDigits.Style.Candy.description=Rounded digits with a glossy finish.
 DamageDigits.Style.Storm.label=Storm
 DamageDigits.Style.Storm.description=Angular digits with a metallic reflection.
 DamageDigits.Style.Custom.label=By hit type
-DamageDigits.Style.Custom.description=Choose a different style for each hit type and healing.
+DamageDigits.Style.Custom.description=Choose a style for each hit type, and one for HP and SP recovery.
 DamageDigits.HitStyle.label=Normal hits
 DamageDigits.HitStyle.Original.label=Original
 DamageDigits.HitStyle.Original.description=Use the game’s own digits.
@@ -894,11 +896,6 @@ SkillAttackAnimation.SonicBlow.description=Restore Sonic Blow's attacker animati
 SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Restore Arrow Vulcan's attacker animation.
 
-# SmoothMapAnimations
-SmoothMapAnimations.description=Smooths moving objects on maps. On by default.
-SmoothMapAnimations.SmoothAnimations.label=Smooth map animations
-SmoothMapAnimations.SmoothAnimations.description=Animated map objects (windmills, flags, water wheels) move smoothly at your frame rate instead of in small steps. Older map objects keep the game's animation.
-
 # SmoothSprites
 SmoothSprites.description=Smooths character and monster animations with extra frames. On by default.
 SmoothSprites.SmoothSprites.label=Smooth character animations
@@ -1178,7 +1175,7 @@ CustomUI.Opacity.label=Window opacity
 CustomUI.Opacity.description=Opacity of window backgrounds, from 0.3 (see-through) to 1 (solid).
 
 # DisableDoram
-DisableDoram.description=Disables the Doram race on the character creation screen, as if the server's ExternalSettings MakeableRace.Doram were false.
+DisableDoram.description=Removes the Doram race from the character creation screen.
 
 # ExpBars
 ExpBars.description=Experience bars: per-job max levels deciding when a Basic Info bar is hidden, the experience numbers drawn on those bars, and an optional full-width bar at the bottom of the screen.
@@ -1205,7 +1202,7 @@ FlagEmotes.Flags.label=Flag per hotkey
 FlagEmotes.Flags.description=Emoticon constant names (e.g. ET_FLAG, ET_INDONESIA_FLAG, ET_PH_FLAG, ET_MY_FLAG, ET_SI_FLAG, ET_BR_FLAG, ET_INDIA_FLAG, ET_FLAG8, ET_FLAG9) for flag hotkeys 1, 2, ...; an empty or missing entry keeps the game's. rodecomp already enables the flags on every service type.
 
 # Fonts
-Fonts.description=Changes the face, height, weight and charset of the game's system fonts and the client's text codepage, and makes the official custom fonts (RixSquirrel, RixLoveangel, ...) work from TrueType files with the service type's charset.
+Fonts.description=Changes the font, size, weight and alphabet of the game's texts, and makes the official custom fonts work outside Korea.
 Fonts.FontName.label=Font face
 Fonts.FontName.description=Face name every system font is created with, e.g. Arial. Empty keeps the game's face. Windows falls back to a compatible font when it lacks the charset.
 Fonts.HeightMode.label=Font height
@@ -1371,7 +1368,7 @@ KoreanNotices.PlayTimeNotice.label=Hourly play-time notice
 KoreanNotices.PlayTimeNotice.description=Every full hour after login the game shows a Korean "%d hours have passed" notice, whatever the server language. Off removes it.
 
 # KoreanText
-KoreanText.description=Draws the map-name banner shown on map entry (map name and region line from mapInfo_true.lub) with a Korean font and codepage when its text is Korean, so non-Korean service types show Hangul instead of garbled Latin characters.
+KoreanText.description=Shows Korean map names correctly in the banner you see when entering a map, instead of garbled letters.
 
 # MenuButtons
 MenuButtons.description=Shows the Battleground and party booking buttons, hides chosen buttons of the menu below the HP/SP bars and adds buttons of your own.
@@ -1475,7 +1472,7 @@ ShortcutWindow.RepeatHeldKeys.label=Repeat shortcuts while a key is held
 ShortcutWindow.RepeatHeldKeys.description=Holding a shortcut key (F1-F9 and the others) uses the shortcut again at the keyboard's repeat rate, instead of only once per press. Window hotkeys (Alt+E and the like) repeat too, so hold them briefly.
 
 # TextDrawHooks
-TextDrawHooks.description=Base plugin: owns the UIWindow::DrawTextAt and UIWindow::DrawRightAlignedText hooks and lets dependent plugins rewrite or skip the text (and position) a window draws.
+TextDrawHooks.description=Needed by other plugins that change the texts in the game's windows. It does nothing by itself.
 
 # TranslateText
 TranslateText.description=Shows in English the few Korean words built into the game itself: some window titles and buttons, the illegal-program report window, the hourly play-time notice and the character deletion date.
@@ -1566,7 +1563,7 @@ CharCreation.SecondHairLimit.label=Second race hair styles
 CharCreation.SecondHairLimit.description=Hair styles selectable for the second race; 6 is the client's.
 
 # ClientInfo
-ClientInfo.description=Reads clientinfo.xml at start-up instead of Gravity's built-in kRO configuration: server address and port, langtype as the service type, GM (admin and yellow) lists, loading screens, and a list of up to 8 servers to pick from; plus the login tweaks that go with it. The file is opened like any client file, so Data/CustomPaths' ClientInfo setting renames it.
+ClientInfo.description=Connects the game to your server instead of the official Korean one, with its address, language, GM names and loading screens. It can also offer a list of up to 8 servers, and has settings for the login screen.
 ClientInfo.ServerList.label=Server list on Cancel
 ClientInfo.ServerList.description=With two or more <connection> entries, Cancel in the login window opens a list of them (display name, ^RRGGBB colours, <balloon> tooltip); picking one loads that entry (address, port, langtype, GM lists, loading screens) and returns to the login window. A char-server list of 0 or more than 8 servers is replaced by this list too.
 ClientInfo.ServerListFirst.label=Server list before login
@@ -1812,7 +1809,7 @@ VSync.Enabled.label=Vertical sync
 VSync.Enabled.description=On, as the game does: each frame waits for the screen's refresh, so the frame rate stops at the monitor's refresh rate. Off: frames are shown as soon as they are drawn, for a higher frame rate and less input lag, but the picture can tear.
 
 # AllowMultipleInstances
-AllowMultipleInstances.description=Allows several game clients to run at the same time by ignoring the single-instance "MutexInit" check at startup.
+AllowMultipleInstances.description=Lets you run several game clients at the same time.
 
 # DebugTools
 DebugTools.description=Tools for server developers: a /crash command, opening any window by number, ping and resource logs, a chat line for packets the client does not know, and an FPS counter. All off by default.
@@ -1863,7 +1860,7 @@ PreviewScene.description=Shows live offline scenes inside the plugin manager. In
 RelaunchOnRestart.description=When a Game Settings change needs a restart (resolution, window mode) and you press OK, the client starts itself again with the same arguments instead of opening the restart web address.
 
 # ServiceFixes
-ServiceFixes.description=Makes any service type behave like the Korean client: Korean ExternalSettings, no message-string decoding, service flags always stored.
+ServiceFixes.description=Makes the game follow the same rules as the Korean client, whatever region your server uses.
 ServiceFixes.KoreanExternalSettings.label=Load the Korean ExternalSettings
 ServiceFixes.KoreanExternalSettings.description=Always loads Lua Files\\service_korea\\ExternalSettings_kr*, whatever the service type.
 ServiceFixes.NoMessageRot.label=Do not decode message strings

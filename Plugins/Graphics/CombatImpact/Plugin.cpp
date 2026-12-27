@@ -85,8 +85,9 @@ namespace impact {
         const float size = scale * (hit.critical ? 1.45f : 1.f);
         const float fade = 1.f - t;
         if (g_waves) {
-          const float r = 11.f * size;
-          Quad(frame.distort, 0,0,1,0,r,r,{size*iw, size*ih, .08f + .92f*t, .85f});
+          const float r = 14.f * size;
+          // The shader's slope is 4.5 per radius: from 14 / 4.5 on, the picture would fold over itself.
+          Quad(frame.distort, 0,0,1,0,r,r,{size*iw, size*ih, .08f + .92f*t, 2.8f});
         }
         if (hit.critical && t < .55f) {
           const float glow = (1.f - t/.55f);
@@ -101,7 +102,7 @@ namespace impact {
           const float angle = hit.rotation + i*2.4f;
           const float c = std::cos(angle), s = std::sin(angle);
           const float reach = (1.f + (1.f-fade*fade)*(5.f + (i*3 % 5))) * size;
-          const float halfWidth = std::max(.9f, size*.39f*fade);
+          const float halfWidth = std::max(1.2f, size*.6f*fade);
           Quad(frame.sparks, reach*c, reach*s + size*3.f*t*t, c,s, size*(.4f + 1.65f*fade), halfWidth,
                {1.f, hit.critical ? .72f : .45f, .12f, fade});
         }
@@ -135,7 +136,7 @@ namespace impact {
         if (!screen.Project(spell.p, view)) continue;
         const float r = spell.radius * screen.scale;
         const float phase = static_cast<float>(now % 62832) * .01f + spell.p.x*.5f;
-        screen.Quad(frame.distort,0,0,1,0,r*.78f,r,{screen.iw*r*.048f,screen.ih*r*.048f,phase,-spell.opacity*.78f});
+        screen.Quad(frame.distort,0,0,1,0,r*.78f,r,{screen.iw*r*.09f,screen.ih*r*.09f,phase,-spell.opacity});
       }
       for (unsigned i = 0; i < g_count;) {
         auto& hit = g_hits[i];

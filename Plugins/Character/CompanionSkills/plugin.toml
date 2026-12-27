@@ -1,8 +1,11 @@
 name = "CompanionSkills"
 category = "Character"
-version = "1.1.1"
+version = "1.1.2"
 unload = "live"
-description = "Which skills count as homunculus, mercenary or player support skills comes from Lua (Lua Files\\SkillInfoz\\SkillType and SkillType_F, which define IsHomunSkill / IsMercenarySkill / IsPlayerSkill) instead of the client's fixed id ranges."
+description = "Lets a server decide which skills count as homunculus, mercenary or player support skills, so skills it adds work like the official ones."
+# Technical: Which skills count as homunculus, mercenary or player support skills comes from Lua (Lua
+# Files\SkillInfoz\SkillType and SkillType_F, which define IsHomunSkill / IsMercenarySkill / IsPlayerSkill) instead of
+# the client's fixed id ranges.
 
 [[preview]]
 type = "live"

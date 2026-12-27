@@ -1,6 +1,6 @@
 name = "CharacterTweaks"
 category = "Character"
-version = "1.5.2"
+version = "1.5.3"
 unload = "live"
 libs = ["winmm.lib"]
 description = "Character and gameplay rules: GM sprite, GvG damage, resurrection button, quick switch / walk / auto-follow delays, party leave, guild while in a clan, look-alike name warnings, model culling, Intravision, battleground emblems."

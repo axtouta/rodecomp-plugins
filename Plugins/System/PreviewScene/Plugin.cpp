@@ -14,6 +14,7 @@
 #include "LoginDemo.h"
 #include "Overlay.h"
 #include "PerformanceDemo.h"
+#include "ScreenshotDemo.h"
 #include "Startup.h"
 #include "WindowDemo.h"
 #include "Archive/GPakUpdate.h"
@@ -26,6 +27,10 @@
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Camera/Camera.h"
 #include "Contents/World/World.h"
+#include "Contents/Actors/ActorEnums.h"
+#include "Contents/Actors/Pc.h"
+#include "Contents/Actors/Skill.h"
+#include "Contents/Skills/ClientSkills.h"
 #include "Contents/Sound/SoundConfiguration.h"
 #include "Contents/Sound/SoundMgr.h"
 #include "UI/Window/UIEnums.h"
@@ -37,7 +42,10 @@
 #include "Contents/Items/NeoPackageItemMgr.h"
 #include "Contents/Items/SelectPackageItemMgr.h"
 #include "Contents/Messenger/EquipmentPropertiesMgr.h"
+#include "Contents/Actors/RenderObject.h"
+#include "Render/Primitives/SpriteQuad.h"
 #include "Contents/World/WorldModelLoading.h"
+#include "LiveInfo.h"
 #include "Resource/ResourceMgr.h"
 #include "Client/Application/Launcher.h"
 #include "Client/Application/Registry.h"
@@ -59,7 +67,11 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <vector>
 #include <windows.h>
+#include <dwmapi.h>
 
 extern char s_hourlyBannerState;
 extern int s_hourlyBannerAlpha;
@@ -117,6 +129,21 @@ namespace {
       (this->*g_setSize)(columns, rows);
       if (g_configuredScreenWidth > 0 && g_configuredScreenHeight > 0)
         this->viewport.uiScaleX = this->viewport.uiScaleY * (g_configuredScreenWidth * 480.0f) / (g_configuredScreenHeight * 640.0f);
+    }
+  };
+  // The game leans a sprite's upper edge toward the camera by its height in pixels (1 / ((top - y) * g_tangent + depth)).
+  // At the game's own distances the two edges are almost as near. The preview's camera comes closer: there the upper edge
+  // of a tall sprite is several times nearer than the lower one, and the perspective squeezes the picture flat (a torch's
+  // flame looks as if it lay on its side). The edges are kept close to each other.
+  decltype(&CRenderObject::DrawQuad) g_drawQuad;
+  struct NearSprite : CRenderObject {
+    void DrawQuadDetour(const SpriteQuad& quad, const std::uint32_t* palette, int blend, float offsetX, float offsetY, int depthOffset) {
+      constexpr float kMostLean = 1.2f;
+      if (quad.bottomRhw <= 0.0f || (quad.topRhw > 0.0f && quad.topRhw <= quad.bottomRhw * kMostLean))
+        return (this->*g_drawQuad)(quad, palette, blend, offsetX, offsetY, depthOffset);
+      SpriteQuad kept = quad;
+      kept.topRhw = quad.bottomRhw * kMostLean;
+      (this->*g_drawQuad)(kept, palette, blend, offsetX, offsetY, depthOffset);
     }
   };
   struct SessionProfile : CSession {
@@ -177,6 +204,21 @@ namespace {
   bool InCategory(const char* name) { return std::strcmp(g_category, name) == 0; }
   using Scenario = void (*)(CGameMode*, const char*, unsigned);
   Scenario g_demo;
+  // The game's volumes while Mute holds them at 0.
+  struct Volumes { int effects, positional, music; };
+  bool g_muted;
+  Volumes g_volumes;
+  // Silent while hidden, and while the other client of a before/after pair is on screen and plays the same sounds.
+  void Mute(bool on) {
+    if (!g_soundMgr || on == g_muted) return;
+    g_muted = on;
+    if (on) g_volumes = {g_soundMgr->sampleVolume, g_soundMgr->volume3D, g_soundMgr->targetVolume};
+    const Volumes next = on ? Volumes{} : g_volumes;
+    g_soundMgr->SetSampleVolume(next.effects);
+    g_soundMgr->Set3DVolume(next.positional);
+    g_soundMgr->SetTargetVolume(next.music);
+    g_soundMgr->SetVolume(next.music);
+  }
   void MixerDemo(CGameMode* game, const char*, unsigned elapsed) {
     static int previous = -1;
     const int phase = static_cast<int>(elapsed / 3500);
@@ -188,26 +230,50 @@ namespace {
     const auto focus = sound ? reinterpret_cast<Focus>(GetProcAddress(sound, "PreviewAudioFocusV1")) : nullptr;
     const bool active = phase % 2 == 0;
     if (focus) focus(active);
-    char text[180];
+    if (!g_soundMgr || !g_soundMgr->driver) {
+      preview::LiveInfo("sound.output", "@sound.none");
+      return;
+    }
     const char* bgm = g_session.GetBgmFileName(game->mapName);
-    if (g_soundMgr && g_soundMgr->driver) {
-      std::snprintf(text, sizeof(text), "%s | %d Hz | SFX %d | 3D %d | BGM: %.48s", active ? "Active" : "Background",
-                    g_soundMgr->rate, g_soundMgr->sampleVolume, g_soundMgr->volume3D, bgm && *bgm ? bgm : "off");
-    } else std::snprintf(text, sizeof(text), "Audio output unavailable");
-    g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0x00FFFF, 0, 0, 0);
+    char rate[24];
+    std::snprintf(rate, sizeof(rate), "%d Hz", g_soundMgr->rate);
+    preview::LiveInfo("sound.window", active ? "@sound.front" : "@sound.background");
+    preview::LiveInfo("sound.rate", rate);
+    preview::LiveInfo("sound.effects", g_muted ? g_volumes.effects : g_soundMgr->sampleVolume);
+    preview::LiveInfo("sound.positional", g_muted ? g_volumes.positional : g_soundMgr->volume3D);
+    preview::LiveInfo("sound.music", bgm && *bgm ? bgm : "@sound.off");
   }
   decltype(&PumpApplicationMessages) g_pump;
   bool g_sceneReady;
+  // Pumps since the scene became ready, up to 2: then a whole frame of it was drawn between two of them. The manager
+  // is told "ready" only then, so that it never reveals the game's loading screen.
+  int g_scenePumps;
   bool g_loadingWorld;
   ULONGLONG g_nextFrame;
   bool g_connected;
   DWORD g_sequence;
   HANDLE g_input, g_output;
 
-  // One outstanding request: six little-endian words plus a fixed key, six words back. Anonymous pipes are inherited
-  // exclusively by the preview child. Never wait for input in the game loop.
-  constexpr DWORD kProtocol = 0x52500002;
-  enum Command : DWORD { Hello = 1, Status, Play, Pause, Restart, Shutdown, View, Setting, Restore, Switch };
+  // One outstanding request: six little-endian words plus a fixed key; six words and the live info rows back. Anonymous
+  // pipes are inherited exclusively by the preview child. Never wait for input in the game loop.
+  constexpr DWORD kProtocol = 0x52500003;
+  struct Reply {
+    DWORD words[6];
+    char info[488];
+  };
+  enum Command : DWORD { Hello = 1, Status, Play, Pause, Restart, Shutdown, View, Setting, Restore, Switch, Pair, Focus };
+  // Before/after: the manager shows a second client, without the plugin, at the same place, and cuts both at a divider.
+  // Pair gives each the other's window (0: alone again) and the tick both start their demo from. The one the user acts
+  // on sends its input to the other as kMirror + the message, and its view as kMirrorView + the value's index.
+  constexpr UINT kMirror = WM_APP, kMirrorView = WM_APP + 0x400, kMirrorControl = kMirrorView + 5, kMirrorStart = kMirrorControl + 1;
+  HWND g_peer;
+  bool g_without;  // this is the client without the plugin
+  bool g_leads;    // the user's last input came to this client's own window
+  float g_sentView[5];
+  vector3d g_startPosition;  // the player's place and facing when the scene opened
+  float g_startAngle;
+  using ViewState = bool (*)(float (&)[5], bool);
+  ViewState g_viewState;
   // A Switch arrives with the new environment in RO_PREVIEW_SWITCH (a file the manager wrote in the state directory):
   // lines KEY=VALUE for the RO_PREVIEW_* / RO_BENCH_* variables, then PLUGINS=<names>. It is applied while the game
   // is between modes (the replay restart path), so no plugin detour is on the stack when the host unloads it.
@@ -244,10 +310,10 @@ namespace {
   bool g_mouseLeft;  // the cursor left the scene (ParkMouse)
   bool g_engaged;    // the user clicked into the scene and has not left it since
   // ThirdPerson holds the Windows cursor while the game is in front.
-  bool HoldsCursor() { return IsDemo("ThirdPerson"); }
+  bool HoldsCursor() { return IsDemo("ThirdPerson") && GetModuleHandleW(L"ThirdPerson.dll"); }
   // What these change happens between the game's 15.6 ms clock steps: the usual frame cap would hide it.
   bool NeedsEveryFrame() {
-    return preview::FpsCounterShown() || IsDemo("SmoothMapAnimations") || IsDemo("SmoothSprites") || IsDemo("FixCameraShakeFps");
+    return preview::FpsCounterShown() || IsDemo("ThirdPerson") || IsDemo("SmoothSprites") || IsDemo("FixCameraShakeFps");
   }
   // Ends what the click began: the plugins see the game in the background again (ForegroundWindow). The cursor is
   // freed here as well, since a hidden or closing scene runs no further frame of the plugin that clipped it.
@@ -255,6 +321,7 @@ namespace {
     if (!g_engaged) return;
     g_engaged = false;
     if (!HoldsCursor()) return;
+    if (GetCapture() == hWnd) ReleaseCapture();
     ClipCursor(nullptr);
     SetCursor(LoadCursorA(nullptr, IDC_ARROW));
   }
@@ -353,16 +420,60 @@ namespace {
     g_mouse.SetY(-100);
   }
 
+  // GetTickCount's value at a moment of the last 49 days, on GetTickCount64's scale. Every client reads the same clock.
+  ULONGLONG SinceTick(DWORD tick) { return GetTickCount64() - (GetTickCount() - tick); }
+
+  // Both clients of a pair begin with the world as the map opened it: one of them has already played part of its scene.
+  // The demo then spawns its actors again.
+  void ResetWorld(CGameMode& game) {
+    CWorld* world = game.scene;
+    if (!world || !world->player) return;
+    std::vector<CGameActor*> others;
+    for (CGameActor* actor : world->actors)
+      if (actor && actor != world->player) others.push_back(actor);
+    for (CGameActor* actor : others) actor->SendMsg(nullptr, AM_OUTOFSIGHT, 0, 0, 0, 0, 0, 0);
+    std::vector<std::uint32_t> units;
+    for (CSkill* unit : world->skills)
+      if (unit) units.push_back(unit->skillAid);
+    for (const std::uint32_t unit : units) world->RemoveSkill(unit);
+    CPlayer& player = *world->player;
+    player.SetState(ST_STAND, true);
+    player.damageDest = {g_startPosition.x, g_startPosition.z};
+    player.placement.position = g_startPosition;
+    player.render.angle = g_startAngle;
+  }
+
+  void MirrorInput(UINT message, WPARAM wParam, LPARAM lParam) {
+    if (IsDemo("ThirdPerson")) return;  // it holds the cursor, and its view has nothing in common with the game's
+    g_leads = true;
+    if (g_peer) PostMessageA(g_peer, kMirror + message, wParam, lParam);
+  }
+
+  // A drag can begin one frame later in the other client: the view itself is sent, not only the input that turns it.
+  void MirrorView() {
+    float view[5];
+    if (!g_peer || !g_leads || !g_viewState || !g_viewState(view, false)) return;
+    for (int i = 0; i < 5; ++i) {
+      if (view[i] == g_sentView[i]) continue;
+      g_sentView[i] = view[i];
+      LPARAM bits;
+      std::memcpy(&bits, &view[i], sizeof(bits));
+      PostMessageA(g_peer, kMirrorView + i, 0, bits);
+    }
+  }
+
   // A live edit of another setting: the demo starts over with the events that show that one. A graphics demo starts over
-  // for each new value too, so that every value shows the same events. List items arrive as "<Key>.<index>".
-  void FocusSetting(const char* key) {
+  // for each new value too, so that every value shows the same events. List items arrive as "<Key>.<index>". `tick`:
+  // when the edit was made, from which both clients of a pair play.
+  void FocusSetting(const char* key, DWORD tick) {
     char name[40], current[40] = "";
     std::snprintf(name, sizeof(name), "%.*s", static_cast<int>(std::strcspn(key, ".")), key);
     const bool same = GetEnvironmentVariableA("RO_PREVIEW_SETTING", current, sizeof(current)) < sizeof(current) && !std::strcmp(name, current);
     if (same && !InCategory("Graphics")) return;
     if (!same) SetEnvironmentVariableA("RO_PREVIEW_SETTING", name);
+    preview::ClearLiveInfo();
     preview::InstallGraphicsDemo(g_host);
-    g_demoStart = GetTickCount64();
+    g_demoStart = SinceTick(tick);
   }
 
   // The windows every map opens. A scene starts without them and its demo shows the ones its plugin changes. Hidden,
@@ -372,18 +483,15 @@ namespace {
     if (IsDemo("CustomUI") || IsDemo("Fonts")) return;  // these change every window
     for (int id : {WID_BASICINFOWND, WID_SHORTCUTWND, WID_QUIKSLOTWND, WID_QUESTDISPLAY, WID_NCASH_CALLWND, WID_MENUICONWND})
       g_windowMgr.ShowWindowsWithId(id, 0);
-    if (!InCategory("Chat") && !IsDemo("SoundSettings")) g_windowMgr.ShowWindowsWithId(WID_CHATWND, 0);
+    if (!InCategory("Chat")) g_windowMgr.ShowWindowsWithId(WID_CHATWND, 0);
   }
 
   void PumpPreview() {
-    static bool drawn = true;
-    if (!g_sceneReady) drawn = false;
-    else if (!drawn) {  // the first pump since the scene became ready: one frame was drawn in between
-      drawn = true;
-      Stage("first frame");
-    }
+    if (!g_sceneReady) g_scenePumps = 0;
+    else if (g_scenePumps < 2 && ++g_scenePumps == 2) Stage("first frame");
     g_pump();
     ParkMouse();
+    MirrorView();
     if (g_switchLeaving) LeaveForSwitch();
     if (g_loadingWorld && (!hObject || WaitForSingleObject(hObject, 0) == WAIT_OBJECT_0)) {
       auto* game = g_modeMgr.GetGameMode();
@@ -391,11 +499,15 @@ namespace {
         g_loadingWorld = false;
         g_sceneReady = true;
         HideDefaultWindows();
+        if (const CPlayer* player = game->scene->player) {
+          g_startPosition = player->placement.position;
+          g_startAngle = player->render.angle;
+        }
         // Input from here on. Created disabled: that also rejected WinMain's unconditional SetFocus(hWnd).
         EnableWindow(hWnd, TRUE);
         ShowWindow(hWnd, SW_SHOWNOACTIVATE);
         g_demoStart = GetTickCount64();
-        if (InCategory("Chat") || IsDemo("SoundSettings")) preview::ResetChatDemo();
+        if (InCategory("Chat")) preview::ResetChatDemo();
         Stage("scene ready");
         g_host->Log("%s: replay models published", kName);
         if (g_switchStarted) {
@@ -405,8 +517,9 @@ namespace {
         if (g_clipMs && !g_captureAt) g_captureAt = GetTickCount64() + 1200;
       }
     }
-    while (g_sceneReady && !g_modalImmediate && !IsWindowVisible(g_container)) {
+    while (g_scenePumps == 2 && g_sceneReady && !g_modalImmediate && !IsWindowVisible(g_container)) {
       if (!ValidContainer()) { g_modalImmediate = 1; return; }
+      Mute(true);
       // No rendering or simulation while parked. Still handle the manager's handshake and shutdown.
       DWORD bytes = 0;
       if (!PeekNamedPipe(g_input, nullptr, 0, nullptr, &bytes, nullptr) || bytes >= 64) break;
@@ -417,13 +530,22 @@ namespace {
     // its next events first (a renderer's would load a whole crowd).
     const bool playing = g_sceneReady && !g_modalImmediate && IsWindowVisible(g_container);
     if (playing) {
+      Mute(g_without && g_peer && IsWindowVisible(g_peer));
       // Bound preview work. Take window messages as they come, without an early frame for each: the game ignores a
       // wheel notch in a frame that starts within 15 ms of the previous one (CGameMode::ProcessMouseWheel).
       for (ULONGLONG now; !g_modalImmediate && !preview::PerformanceTiming() && (now = GetTickCount64()) < g_nextFrame;) {
         MsgWaitForMultipleObjects(0, nullptr, FALSE, static_cast<DWORD>(g_nextFrame - now), QS_ALLINPUT);
         g_pump();
       }
-      g_nextFrame = GetTickCount64() + (IsIconic(GetAncestor(g_container, GA_ROOT)) ? 200 : NeedsEveryFrame() ? 0 : 33);
+      const bool minimized = IsIconic(GetAncestor(g_container, GA_ROOT)) != 0;
+      // Vertical sync is off in previews. A scene about smooth motion follows the screen; one that compares frame rates
+      // runs free.
+      if (!minimized && NeedsEveryFrame() && !preview::FpsCounterShown()) DwmFlush();
+      // On a common grid of the PC's clock, so that both clients of a pair draw the same moments, with the same random
+      // numbers from the game's rand().
+      const ULONGLONG now = GetTickCount64();
+      g_nextFrame = minimized ? now + 200 : NeedsEveryFrame() ? now : (now / 33 + 1) * 33;
+      std::srand(static_cast<unsigned>(now / 33));
     }
     if (playing && !g_modalImmediate) {
       // The game's Korean age rating and play time banner appears when the PC's clock reaches a full hour. Only
@@ -468,7 +590,8 @@ namespace {
     if (count == sizeof(request) && request[2] == Switch && !g_sceneReady) return;
     if (!ReadFile(g_input, request, sizeof(request), &count, nullptr) || count != sizeof(request) ||
         request[0] != kProtocol || request[1] != g_sequence + 1 ||
-        (request[2] != View && request[2] != Setting && (request[3] || request[4] || request[5])) ||
+        (request[2] != View && request[2] != Setting && request[2] != Pair && request[2] != Focus &&
+         (request[3] || request[4] || request[5])) ||
         (!g_connected && request[2] != Hello)) {
       g_host->Log("%s: invalid control message", kName);
       g_modalImmediate = 1;
@@ -479,19 +602,50 @@ namespace {
     DWORD error = 0;
     if (command == Hello && !g_connected) {
       g_connected = true;
-      g_host->Log("%s: control protocol 2 connected", kName);
+      g_host->Log("%s: control protocol 3 connected", kName);
     } else if (command == Setting || command == Restore) {
       const char* key = reinterpret_cast<const char*>(request + 6);
       CGameMode* game = g_sceneReady && g_recording[0] ? g_modeMgr.GetGameMode() : nullptr;
-      if (!game || request[4] || request[5] || key[39]) error = 1;
+      if (!game || request[5] || key[39]) error = 1;
       else {
         const bool reset = command == Restore;
         const int value = static_cast<int>(request[3]);
         bool applied = g_setting && g_setting(game, key, value, reset);
         if (g_graphicsSetting && (reset || !applied)) applied = g_graphicsSetting(g_provider, key, value, reset) || applied;
         if (!applied) error = 1;
-        else if (!reset) FocusSetting(key);
+        else if (!reset) FocusSetting(key, request[4]);
       }
+    } else if (command == Pair) {
+      // request[5]: this is the client without the plugin. The other one gives it the view it has now.
+      g_peer = reinterpret_cast<HWND>(static_cast<std::uintptr_t>(request[3]));
+      g_without = request[5] != 0;
+      g_leads = !g_without;
+      std::fill(std::begin(g_sentView), std::end(g_sentView), NAN);
+      if (g_peer && g_leads) PostMessageA(g_peer, kMirrorControl, preview::UserInControl(), preview::UserHasView());
+      const bool restarts = InCategory("Graphics") || InCategory("Performance") || InCategory("Character") || InCategory("Audio");
+      // The other scenes show windows, which starting over would open twice: both go on from the earlier start instead,
+      // and the later one catches up.
+      if (g_peer && !restarts) PostMessageA(g_peer, kMirrorStart, 0, static_cast<LPARAM>(static_cast<DWORD>(g_demoStart)));
+      if (g_peer && restarts) {
+        // Explicitly: the shared start can be earlier than this client's own, and its clock then does not go back.
+        preview::ClearLiveInfo();
+        preview::InstallGraphicsDemo(g_host);
+        preview::StartPerformanceDemo();
+        preview::StartCharacterDemo(g_provider);
+        if (auto* game = g_recording[0] ? g_modeMgr.GetGameMode() : nullptr) ResetWorld(*game);
+        g_demoStart = SinceTick(request[4]);
+        if (g_recording[0]) {
+          g_nextStep = 0;  // the scripted steps too
+          g_cycleStart = Replay::Instance().elapsed - static_cast<int>(GetTickCount() - request[4]);
+        }
+        using TurnFrom = void (*)(ULONGLONG);
+        const HMODULE bench = GetModuleHandleW(L"BenchmarkScene.dll");
+        if (const auto turn = bench ? reinterpret_cast<TurnFrom>(GetProcAddress(bench, "BenchmarkScene_TurnFromV1")) : nullptr) turn(g_demoStart);
+      }
+    } else if (command == Focus) {
+      const char* key = reinterpret_cast<const char*>(request + 6);
+      if (key[39]) error = 1;
+      else if (g_sceneReady) FocusSetting(key, request[4]);
     } else if (command == View) {
       // Tilt, with bit 30 for Reset view and bit 31 for the HUD.
       const bool reset = (request[5] & 0x40000000) != 0;
@@ -510,10 +664,13 @@ namespace {
         g_host->Log("%s: switch rejected, scene ready %d, last error %lu", kName, g_sceneReady, GetLastError());
       } else {
         ReleaseInput();
+        g_peer = nullptr;
+        Mute(false);
         g_switchPending = g_switchLeaving = true;
         g_switchStarted = GetTickCount64();
+        // The window stays: it shows the last frame until the manager has put a picture of it in its place.
         g_sceneReady = false;
-        ShowWindow(hWnd, SW_HIDE);
+        g_scenePumps = 0;
       }
     } else if (command >= Play && command <= Restart && g_recording[0] && g_sceneReady) {
       CGameMode* game = g_modeMgr.GetGameMode();
@@ -527,14 +684,15 @@ namespace {
     } else if (command != Status) {
       error = 1;
     }
-    const DWORD flags = (g_sceneReady ? 1u : 0u) | (g_recording[0] ? 2u : 0u) | (g_setView ? 8u : 0u) |
+    const DWORD flags = (g_sceneReady && g_scenePumps == 2 ? 1u : 0u) | (g_recording[0] ? 2u : 0u) | (g_setView ? 8u : 0u) |
                         (g_setting || g_graphicsSetting ? 16u : 0u) | (g_setting ? 64u : 0u) |
                         (static_cast<DWORD>(g_activeBackend) << 8) |
                         (g_recording[0] && g_sceneReady && Replay::Instance().header.duration > 0 &&
                          Replay::Instance().elapsed >= Replay::Instance().header.duration ? 32u : 0u) |
                         (g_recording[0] && Replay::Instance().state == REPLAY_STATE_PLAYING ? 4u : 0u);
-    DWORD reply[] = {kProtocol, g_sequence, command, GetCurrentProcessId(), flags, error};
-    if (!WriteFile(g_output, reply, sizeof(reply), &count, nullptr) || count != sizeof(reply)) g_modalImmediate = 1;
+    Reply reply{{kProtocol, g_sequence, command, GetCurrentProcessId(), flags, error}};
+    preview::WriteLiveInfo(reply.info, sizeof(reply.info));
+    if (!WriteFile(g_output, &reply, sizeof(reply), &count, nullptr) || count != sizeof(reply)) g_modalImmediate = 1;
   }
 
   template <class T>
@@ -560,16 +718,23 @@ namespace {
   // in front when the user clicked into it, still has the keyboard there, and the manager is.
   HWND WINAPI ForegroundWindow() {
     const HWND front = g_foreground();
-    return g_engaged && front && front == GetAncestor(g_container, GA_ROOT) && GetFocus() == hWnd ? hWnd : front;
+    if (!g_engaged || !front || front != GetAncestor(g_container, GA_ROOT)) return front;
+    const HWND focus = GetFocus();
+    return focus && (focus == hWnd || focus == g_peer) ? hWnd : front;
   }
 
   // The game's mouse, from its own window messages. Not through WindowProc: it ends in DefWindowProc, which hands the
   // wheel to the parent, and the manager gives wheel messages over the preview to this window.
-  void MouseInput(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+  // `mirrored`: the input of the other client of a pair, whose window has the capture, the focus and the cursor.
+  void MouseInput(HWND window, UINT message, WPARAM wParam, LPARAM lParam, bool mirrored) {
     if (message != WM_MOUSEMOVE) preview::TakeCameraControl();
-    if (message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN) {
+    if (message == WM_MOUSEWHEEL) preview::WheelTurned(GET_WHEEL_DELTA_WPARAM(wParam));
+    if (mirrored) {
+      if (message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN) g_engaged = true;
+    } else if (message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN) {
       if (GetFocus() != window) SetFocus(window);
-      g_engaged = true;
+      // The click that takes the mouse does only that: the crosshair is far ahead, and the character would run there.
+      if (!std::exchange(g_engaged, true) && HoldsCursor()) return;
       SetCapture(window);  // the game captures left drags only; a camera drag also leaves this small window
     }
     // Where this event happened, rather than where the cursor is by now, in the game's pixels: the manager shrinks a
@@ -584,16 +749,57 @@ namespace {
     }
     const bool overlay = sized && preview::OverlayMouse(message, wParam, point.x, point.y);
     // The game draws its cursor over the overlays too: it always gets the moves.
-    if (!overlay || message == WM_MOUSEMOVE) g_mouse.Message(window, message, wParam, lParam);
-    if ((message == WM_RBUTTONUP || (overlay && message == WM_LBUTTONUP)) && GetCapture() == window && !g_mouse.pendingButtons[0]) ReleaseCapture();
+    if (mirrored) {
+      // CMouse::Message without its SetCapture and ReleaseCapture: the windows share one input queue.
+      if (g_mouse.active != 1) {
+        g_mouse.Reset();
+        g_mouse.active = 1;
+      }
+      if (!overlay) {
+        if (message == WM_MOUSEWHEEL) g_mouse.pendingWheel = GET_WHEEL_DELTA_WPARAM(wParam);
+        else if (message == WM_LBUTTONDOWN || message == WM_LBUTTONUP) g_mouse.pendingButtons[0] = message == WM_LBUTTONDOWN;
+        else if (message == WM_RBUTTONDOWN || message == WM_RBUTTONUP) g_mouse.pendingButtons[1] = message == WM_RBUTTONDOWN;
+      }
+    } else {
+      if (!overlay || message == WM_MOUSEMOVE) g_mouse.Message(window, message, wParam, lParam);
+      if ((message == WM_RBUTTONUP || (overlay && message == WM_LBUTTONUP)) && GetCapture() == window && !g_mouse.pendingButtons[0]) ReleaseCapture();
+    }
     if (message == WM_MOUSEWHEEL) return;
     if (sized) {
       g_mouse.pendingX = point.x;
       g_mouse.pendingY = point.y;
     }
     g_mouseLeft = false;
+    if (mirrored) return;
     TRACKMOUSEEVENT track{sizeof(track), TME_LEAVE, window, 0};
     TrackMouseEvent(&track);
+  }
+
+  // What the other client of the pair received from the user.
+  void MirroredInput(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+    g_leads = false;
+    switch (message) {
+    case WM_MOUSELEAVE:
+      preview::LeaveOverlays();
+      g_mouseLeft = true;
+      return;
+    case WM_CAPTURECHANGED:
+    case WM_KILLFOCUS:
+      g_mouse.pendingButtons[0] = g_mouse.pendingButtons[1] = 0;
+      preview::CancelOverlayPress();
+      if (message == WM_KILLFOCUS) ReleaseInput();
+      return;
+    case WM_KEYDOWN:
+    case WM_SYSKEYDOWN:
+      preview::TakeCameraControl();
+      [[fallthrough]];
+    case WM_KEYUP:
+    case WM_CHAR:
+      if (message == WM_CHAR || !preview::OverlayKey(message, wParam, static_cast<int>(lParam))) WindowProc(window, message, wParam, lParam);
+      return;
+    default:
+      MouseInput(window, message, wParam, lParam, true);
+    }
   }
 
   // The game's WindowProc assumes a top-level window: activation changes minimize/maximize it and can clip the
@@ -603,6 +809,26 @@ namespace {
     const bool live = g_sceneReady && (g_recording[0] || *g_provider);
     // Without the click, a plugin that holds the cursor would turn its view with every move over the scene.
     const bool idle = HoldsCursor() && !g_engaged;
+    if (message >= kMirror && message <= kMirrorStart) {
+      if (!live) return 0;
+      if (message == kMirrorStart) {
+        g_demoStart = std::min(g_demoStart, SinceTick(static_cast<DWORD>(lParam)));
+      } else if (message == kMirrorControl) {
+        // It can arrive before this client's own Pair.
+        preview::ReleaseCameraControl(lParam != 0);
+        if (wParam) preview::TakeCameraControl();
+      } else if (!g_peer) {
+        return 0;
+      } else if (message < kMirrorView) {
+        MirroredInput(window, message - kMirror, wParam, lParam);
+      } else if (float view[5]; g_viewState && g_viewState(view, false)) {
+        g_leads = false;
+        std::memcpy(&view[message - kMirrorView], &lParam, sizeof(float));
+        g_viewState(view, true);
+        std::memcpy(g_sentView, view, sizeof(view));
+      }
+      return 0;
+    }
     switch (message) {
     case WM_MOUSEACTIVATE:
       return live ? MA_ACTIVATE : MA_NOACTIVATEANDEAT;
@@ -612,16 +838,23 @@ namespace {
     case WM_RBUTTONDOWN:
     case WM_RBUTTONUP:
     case WM_MOUSEWHEEL:
-      if (live && !(idle && message == WM_MOUSEMOVE)) MouseInput(window, message, wParam, lParam);
+      if (live && !(idle && (message == WM_MOUSEMOVE || message == WM_LBUTTONUP || message == WM_RBUTTONUP))) {
+        MouseInput(window, message, wParam, lParam, false);
+        MirrorInput(message, wParam, lParam);
+      }
       return 0;
     case WM_MOUSELEAVE:
+      if (POINT cursor; g_peer && GetCursorPos(&cursor) && WindowFromPoint(cursor) == g_peer) return 0;  // over the divider
+      MirrorInput(message, 0, 0);
       preview::LeaveOverlays();
       g_mouseLeft = live && !HoldsCursor();
       return 0;
     case WM_CAPTURECHANGED:
     case WM_KILLFOCUS:
       // The button's release goes elsewhere.
-      if (reinterpret_cast<HWND>(message == WM_KILLFOCUS ? wParam : lParam) != window) {
+      if (const auto next = reinterpret_cast<HWND>(message == WM_KILLFOCUS ? wParam : lParam); next != window) {
+        if (next && next == g_peer) return 0;  // the user goes on in the other half of the picture
+        MirrorInput(message, 0, 0);
         g_mouse.pendingButtons[0] = g_mouse.pendingButtons[1] = 0;
         preview::CancelOverlayPress();
       }
@@ -640,6 +873,7 @@ namespace {
     case WM_KEYUP:
     case WM_CHAR:
       if (idle) return 0;
+      if (live) MirrorInput(message, wParam, lParam);
       if (live && message != WM_CHAR && preview::OverlayKey(message, wParam, static_cast<int>(lParam))) return 0;
       [[fallthrough]];
     case WM_SETCURSOR:
@@ -674,7 +908,11 @@ namespace {
       g_host->Log("%s: preview initialization failed or container disappeared", kName);
       return 0;
     }
-    // Use the host's physical coordinates even when the game would normally be DPI virtualized.
+    // Physical coordinates, as the manager's, for the whole process: the OpenGL driver sizes the window's image on its
+    // own terms. In an unaware process on a scaled display that is the smaller, virtual size, and only the lower left
+    // part of the picture is left, enlarged.
+    if (!SetProcessDpiAwarenessContext(GetWindowDpiAwarenessContext(g_container)))
+      g_host->Log("%s: the process keeps its DPI awareness (%lu)", kName, GetLastError());
     SetThreadDpiAwarenessContext(GetWindowDpiAwarenessContext(g_container));
     RECT client;
     if (!GetClientRect(g_container, &client) || client.right <= 0 || client.bottom <= 0) {
@@ -684,7 +922,9 @@ namespace {
 
     g_instance = instance;
     g_configuredFullscreen = 0;
-    if (IsDemo("RendererOpenGL")) g_configuredRenderBackend = 4;
+    // The game without the previewed renderer: the one it has itself.
+    if (!std::strncmp(g_provider, "Renderer", 8) && !g_host->PluginVersion(g_provider)) g_configuredRenderBackend = 2;
+    else if (IsDemo("RendererOpenGL")) g_configuredRenderBackend = 4;
     else if (IsDemo("RendererVulkan")) g_configuredRenderBackend = 5;
     else if (IsDemo("RendererDX12") || IsDemo("RendererCore") || IsDemo("Upscaler") ||
              IsDemo("DX12Diagnostics") || IsDemo("ScreenshotQuality")) g_configuredRenderBackend = 3;
@@ -742,6 +982,7 @@ namespace {
         if (const auto module = GetModuleHandleW(L"BenchmarkScene.dll")) {
           g_setView = reinterpret_cast<SetView>(GetProcAddress(module, "BenchmarkScene_ViewV1"));
           g_resetView = reinterpret_cast<void (*)()>(GetProcAddress(module, "BenchmarkScene_ResetViewV1"));
+          g_viewState = reinterpret_cast<ViewState>(GetProcAddress(module, "BenchmarkScene_StateV1"));
           // Camera plugins drive the view themselves; the scene's switch environment says which one runs now.
           using FreeCamera = void (*)(bool);
           if (const auto free = reinterpret_cast<FreeCamera>(GetProcAddress(module, "BenchmarkScene_FreeCameraV1")))
@@ -788,7 +1029,8 @@ namespace {
     g_session.m_level = g_session.m_jobLevel = 1;
     g_session.m_moveSpeed = 150;
     g_session.m_head = 1;
-    replay.header.duration = g_repeatSteps ? 3600000 : g_stepCount ? static_cast<int>(g_steps[g_stepCount - 1].at + 1600) : 60000;
+    // An hour: a scene without steps, or whose steps repeat, has no end the user should see.
+    replay.header.duration = g_stepCount && !g_repeatSteps ? static_cast<int>(g_steps[g_stepCount - 1].at + 1600) : 3600000;
     const bool saved = replay.WriteSection(3, g_session.BuildCharacterReplayRecords(), 14) &&
                        replay.WriteSection(4, g_session.BuildStatsReplayRecords(), 14) &&
                        replay.WriteHeader(11) && replay.WriteFinalSection();
@@ -915,6 +1157,7 @@ namespace {
     g_graphicsSetting = nullptr;
     g_setView = nullptr;
     g_resetView = nullptr;
+    g_viewState = nullptr;
     // Another value of the same setting in the same scene: the scenario plays again, seen from where the user looks.
     const auto same = [](const char* key, const char* previous) {
       char value[96];
@@ -957,9 +1200,14 @@ namespace {
       g_mouse.pendingButtons[0] = g_mouse.pendingButtons[1] = 0;
       g_mouse.pendingX = g_mouse.pendingY = -100;
       g_session.m_inventoryItems.clear();
+      g_activeSkillEffects.clear();  // the game shows the icons of the last scene's statuses again in the next world
+      preview::ClearLiveInfo();
       preview::StartInterfaceDemo(g_provider);
       preview::StartChatDemo(g_provider);
       preview::StartLocalPlay();
+      preview::StartPerformanceDemo();
+      preview::StartScreenshotDemo();
+      preview::StartFpsCounter();
       preview::StartLoginDemo();
       preview::InstallGraphicsDemo(g_host);
       return (this->*g_loginConstructor)();
@@ -1140,7 +1388,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
             host->Replace(ro::Address(&RemovePath), ro::Address(&KeepSkin), kName) &&
             host->Replace(ro::Address(&myGPack::CGPakUpdate::Open), ro::Address(&ReadOnlyArchive::SkipUpdate), kName) &&
             (!length || (ReadTimeline() && preview::MountRoom(host, kName) && preview::InitPerformanceTiming(host))) &&
-            preview::InstallFpsCounter(host, g_provider) &&
+            preview::InstallFpsCounter(host, g_provider, g_category) && preview::InstallScreenshotDemo(host) &&
             preview::InstallCompiledCache(host) &&
             // The login demo has its own detour for the first of these two. Either would write into the player's files.
             (!length || SuppressSave(&CAccountLinkedUserDataMgr::Save)) && SuppressSave(&CSession::SaveEmotionHotkeys) &&
@@ -1159,6 +1407,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
             ro::Hook(host, &InitializeManagers, &InitializeProfiled, g_managers, kName) &&
             ro::Hook(host, &RenderSystemHolder::CreateRenderer, &RenderProfile::CreateRendererDetour, g_rendererStart, kName) &&
             ro::Hook(host, &CRenderer::SetSize, &ViewportShape::SetSizeDetour, g_setSize, kName) &&
+            ro::Hook(host, &CRenderObject::DrawQuad, &NearSprite::DrawQuadDetour, g_drawQuad, kName) &&
             ro::HookSystem(host, "advapi32.dll", "RegCreateKeyExA", &CreateKey, g_createKey, kName) &&
             ro::HookSystem(host, "user32.dll", "GetForegroundWindow", &ForegroundWindow, g_foreground, kName) &&
             (!length || (ro::HookVirtual<&CGameMode::Initialize>(host, &WorldPreview::InitializeDetour, g_gameInitialize, kName) &&

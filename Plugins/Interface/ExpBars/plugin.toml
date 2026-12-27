@@ -1,12 +1,13 @@
 name = "ExpBars"
 category = "Interface"
-version = "1.3.2"
+version = "1.3.3"
 unload = "live"
 description = "Experience bars: per-job max levels deciding when a Basic Info bar is hidden, the experience numbers drawn on those bars, and an optional full-width bar at the bottom of the screen."
 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { ShowNumbers = true, BottomBar = true }
 
 [settings.Limits]
 type = "list"

@@ -1,12 +1,13 @@
 name = "FlagEmotes"
 category = "Interface"
-version = "1.1.0"
+version = "1.1.1"
 unload = "live"
 description = "Chooses which flag emoticon each Ctrl+1..9 flag hotkey shows."
 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { Flags = ["ET_BR_FLAG", "ET_INDIA_FLAG", "ET_PH_FLAG", "ET_SI_FLAG", "ET_MY_FLAG", "ET_FLAG8", "ET_FLAG9", "ET_FLAG", "ET_INDONESIA_FLAG"] }
 
 [settings.Flags]
 type = "list"

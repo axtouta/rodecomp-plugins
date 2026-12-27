@@ -1,12 +1,13 @@
 name = "PostProcessing"
 category = "Graphics"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
 description = "Adjust sharpening, bloom, vignette, tilt-shift and colour grading without changing the interface. A balanced look is on by default."
 
 [[preview]]
 type = "live"
 scene = "village"
+example = { Sharpen = 0.8, LightDiffusion = 0.8, Vignette = 0.6, Grade = "Warm", GradeStrength = 1.0 }
 
 [dependencies]
 GraphicsCore = "^1.10.0"

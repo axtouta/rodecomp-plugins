@@ -211,11 +211,11 @@ namespace lighting {
     }
   }
 
-  void AddActor(float x, float y, float z, float halfWidth, float height) {
+  void AddActor(float x, float y, float z, float halfWidth, float height, float lean) {
     if (!Begin()) return;
     Vertex v = Project(x, y, z);
     if (v.z <= 0) return;
-    v.radius = -(height + 0.00015f * v.z * v.z);
+    v.radius = -(std::max(height, lean) + 0.00015f * v.z * v.z);
     // A brighter key on the silhouette, not on the entire sprite. Leave headroom for spells.
     // Take the hue of the sky provider's sun so sunset rims turn gold and moonlit rims blue.
     // A low sun backlights silhouettes most; warmth (red over blue) stands in for elevation.
@@ -224,8 +224,8 @@ namespace lighting {
     // Only a bright sun earns a visible highlight: overcast, dusk and indoor light fade it out.
     const float lum = 0.3f * sun[0] + 0.59f * sun[1] + 0.11f * sun[2];
     const float bright = std::clamp((lum - 0.45f) * 2.5f, 0.f, 1.f) * (1.f - n) + 0.3f * n;
-    // Subtle by default: at noon with Rim at 32% the edge gains about a fifth of the sun colour.
-    const float key = g_rim * 0.7f * (1.f + 0.6f * low) * bright;
+    // At noon with Rim at 32% the edge gains about two fifths of the sun colour.
+    const float key = g_rim * 1.3f * (1.f + 0.6f * low) * bright;
     v.red = key * (sun[0] * (1.f - n) + 0.45f * n);
     v.green = key * (sun[1] * 0.92f * (1.f - n) + 0.62f * n);
     v.blue = key * (sun[2] * 0.72f * (1.f - n) + 1.0f * n);

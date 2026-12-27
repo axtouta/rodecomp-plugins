@@ -1,6 +1,6 @@
 name = "WeatherEffects"
 category = "Graphics"
-version = "1.1.0"
+version = "1.1.1"
 unload = "live"
 description = "Choose a weather preset, including rain and snow that stop at roofs, trees and water. Off by default."
 
@@ -21,7 +21,7 @@ Moonlight = "preview/Moonlight.webp"
 
 [[preview]]
 type = "live"
-scene = "plaza"
+scene = "park"
 
 [dependencies]
 GraphicsCore = "^1.10.0"

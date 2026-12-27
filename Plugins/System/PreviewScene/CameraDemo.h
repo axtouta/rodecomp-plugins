@@ -4,6 +4,8 @@ class CGameMode;
 
 namespace preview {
   void CameraDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs);
+  // The user turned the wheel over the scene, 120 to a notch. Called for each message, before the game sees it.
+  void WheelTurned(int delta);
   // The user clicked, scrolled or typed: the scripted input stops until the next scene switch.
   void TakeCameraControl();
   bool UserInControl();

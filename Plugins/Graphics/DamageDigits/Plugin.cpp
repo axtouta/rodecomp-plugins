@@ -186,7 +186,7 @@ namespace {
 
   Style StyleOf(const Config& c, int kind) {
     const int key = kind == Sp ? Heal : kind;
-    return static_cast<Style>(c.mode == kCustom ? c.styles[key] : key == Heal ? Original : c.mode);
+    return static_cast<Style>(c.mode == kCustom ? c.styles[key] : c.mode);
   }
 
   Finish FinishOf(const Config& c, int kind, Style style) {
@@ -404,8 +404,10 @@ namespace {
       if (skin.style == Prism) {
         const float scale = distance*g_config.size;
         if (recovery) {
+          // The game's numbers shrink from five times their size, over the rows of the older ones.
+          render.scale = 1.f;
           y = std::round(y);
-          x += offset*scale*render.scale;
+          x += offset*scale;
         }
         DrawPrism(skin,x,y,scale,recovery ? 0.f : offset,index,recovery);
       } else {

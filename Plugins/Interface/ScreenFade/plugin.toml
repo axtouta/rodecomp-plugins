@@ -1,6 +1,6 @@
 name = "ScreenFade"
 category = "Interface"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
 libs = ["winmm.lib"]
 description = "Length of the screen fade-out and fade-in around map changes and warps."
@@ -8,6 +8,7 @@ description = "Length of the screen fade-out and fade-in around map changes and 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { DelayMs = 1500 }
 
 [settings.DelayMs]
 type = "int"

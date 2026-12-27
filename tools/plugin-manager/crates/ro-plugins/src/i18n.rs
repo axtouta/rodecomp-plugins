@@ -237,6 +237,20 @@ pub fn text(key: &'static str) -> &'static str {
     lookup(current(), key)
 }
 
+/// The text `live.<key>` of a row the preview scene reports; the key itself when this manager does not know it.
+pub fn live(key: &str) -> String {
+    let (tables, full) = (tables(), format!("live.{key}"));
+    let text = tables[current().index()].get(full.as_str()).or_else(|| tables[Lang::FALLBACK.index()].get(full.as_str()));
+    text.map_or(key, String::as_str).to_owned()
+}
+
+/// A row's value: as it is, or for `@word` and `@word:73` the text `live.word` with `{n}` filled.
+pub fn live_value(value: &str) -> String {
+    let Some(word) = value.strip_prefix('@') else { return value.to_owned() };
+    let (word, n) = word.split_once(':').unwrap_or((word, ""));
+    fill(&live(word), &[("n", &n)])
+}
+
 /// The text of `key` with each `{name}` replaced by its argument. An unknown `{name}` stays as written.
 pub fn format(key: &'static str, args: &[(&str, &dyn Display)]) -> String {
     fill(text(key), args)
@@ -363,6 +377,18 @@ mod tests {
                             used.insert(format!("{}{suffix}", &source[start..end]));
                         }
                     }
+                }
+            }
+        }
+        // The rows PreviewScene reports: LiveInfo("key", …) and "@word" values.
+        let scenes = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Plugins/System/PreviewScene");
+        for path in std::fs::read_dir(scenes).unwrap().flatten().map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "cpp")) {
+            let source = String::from_utf8_lossy(&std::fs::read(&path).unwrap()).into_owned();
+            for start in ["LiveInfo(\"", "\"@"] {
+                for (at, _) in source.match_indices(start) {
+                    let key = source[at + start.len()..].split(['"', ':']).next().unwrap();
+                    // Not a chat command such as "@<file>".
+                    if !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'_') { used.insert(format!("live.{key}")); }
                 }
             }
         }

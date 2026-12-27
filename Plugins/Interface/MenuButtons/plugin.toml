@@ -1,12 +1,14 @@
 name = "MenuButtons"
 category = "Interface"
-version = "1.3.0"
+version = "1.3.1"
 unload = "live"
 description = "Shows the Battleground and party booking buttons, hides chosen buttons of the menu below the HP/SP bars and adds buttons of your own."
 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { Battleground = true, Booking = true }
+compare = false
 
 [settings.Battleground]
 type = "bool"

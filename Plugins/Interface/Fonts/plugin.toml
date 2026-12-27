@@ -1,13 +1,17 @@
 name = "Fonts"
 category = "Interface"
-version = "3.0.0"
+version = "3.0.1"
 unload = "live"
-description = "Changes the face, height, weight and charset of the game's system fonts and the client's text codepage, and makes the official custom fonts (RixSquirrel, RixLoveangel, ...) work from TrueType files with the service type's charset."
+description = "Changes the font, size, weight and alphabet of the game's texts, and makes the official custom fonts work outside Korea."
+# Technical: Changes the face, height, weight and charset of the game's system fonts and the client's text codepage,
+# and makes the official custom fonts (RixSquirrel, RixLoveangel, ...) work from TrueType files with the service
+# type's charset.
 libs = ["gdi32.lib"]
 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { HeightMode = "Offset", HeightOffset = 3 }
 
 [settings.FontName]
 type = "string"

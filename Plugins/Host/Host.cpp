@@ -617,7 +617,7 @@ namespace {
     return found != g_plugins.end() && found->second.state == State::Loaded ? found->second.versionText.c_str() : nullptr;
   }
 
-  constexpr const char* kHostVersion = "1.12.0";
+  constexpr const char* kHostVersion = "1.13.0";
   std::string g_started;  // header fields fixed at RoHost_Start
   std::string g_exeName;  // file name of the running exe, so tools find the game process
   std::string g_status;   // the last status.txt written
@@ -945,7 +945,10 @@ namespace {
     };
     if (type == "image" || type == "benchmark") return entry->size() == 2 && text("source");
     if (type == "runtime") return entry->size() == 1;
-    if (type == "live") return entry->size() == 2 && text("scene");
+    if (type == "live") {
+      const std::size_t optional = (*entry)["example"].is_table() + (*entry)["compare"].is_boolean();
+      return text("scene") && entry->size() == 2 + optional;
+    }
     if (type == "video") return text("source") && (entry->size() == 2 || (entry->size() == 3 && text("poster")));
     if (type == "comparison" || type == "animated-comparison" || type == "audio") {
       return entry->size() == 3 && text("before") && text("after");

@@ -1,7 +1,8 @@
-// Frames per second at the top right of the renderer previews. It is drawn here, not in a renderer, because this is the
-// one plugin loaded with every backend (DirectX 9 included), so the number and its look are the same for all of them:
-// the game's text into a game bitmap, submitted with the interface after CGameMode::DrawMiniMapNumber, which runs on
-// every drawn frame whether the HUD is hidden or not. Frames are counted here too: CRendererDX7 never updates its rate.
+// Frames per second in an upper corner of the renderer and performance previews. It is drawn here, not in a renderer,
+// because this is the one plugin loaded with every backend (DirectX 9 included), so the number and its look are the same
+// for all of them: the game's text into a game bitmap, submitted with the interface after CGameMode::DrawMiniMapNumber,
+// which runs on every drawn frame whether the HUD is hidden or not. Frames are counted here too: CRendererDX7 never
+// updates its rate.
 #include "FpsCounter.h"
 #include "RoPlugin.h"
 
@@ -17,11 +18,13 @@
 namespace preview {
   namespace {
     constexpr const char* kName = "PreviewScene";
-    constexpr int kWidth = 76, kHeight = 22, kMargin = 8;
-    constexpr int kFont = 1;  // fixed: family 0 changes with the client's language
+    constexpr int kWidth = 148, kHeight = 40, kMargin = 10;
+      constexpr int kFont = 1;  // fixed: family 0 changes with the client's language
     constexpr ULONGLONG kWindowMs = 500;
 
     const char* g_provider;
+    const char* g_category;
+    bool g_left;
     void (CGameMode::*g_drawMiniMapNumber)();
     decltype(&TextureCache::Clear) g_clear;
     CDCBitmap* g_box;
@@ -32,7 +35,7 @@ namespace preview {
       if (!g_box) g_box = CreateBitmapDC(kWidth, kHeight, false);
       g_box->Fill(nullptr, 0xFF202020);
       TextContext context(*g_box);
-      context.SetFont(kFont, 15, 1, 0);
+      context.SetFont(kFont, 28, 1, 0);
       context.SetColor(RGB(255, 255, 255));
       const int length = static_cast<int>(std::strlen(text));
       SIZE size{};
@@ -43,7 +46,7 @@ namespace preview {
     void CountFrame() {
       const ULONGLONG now = GetTickCount64();
       // The first frame, or the first after a scene change or a hidden preview: that pause is not a frame time.
-      if (!g_box || now - g_lastFrame > kWindowMs) {
+      if (!g_box || now - g_lastFrame > 2 * kWindowMs) {
         Paint("- FPS");
         g_windowStart = now;
         g_frames = 0;
@@ -65,7 +68,7 @@ namespace preview {
         (this->*g_drawMiniMapNumber)();
         if (!FpsCounterShown()) return;
         CountFrame();
-        g_box->Draw(g_renderer->viewport.width - kWidth - kMargin, kMargin, kWidth, kHeight, 0xFFFFFFFF);
+        g_box->Draw(g_left ? kMargin : g_renderer->viewport.width - kWidth - kMargin, kMargin, kWidth, kHeight, 0xFFFFFFFF);
       }
     };
 
@@ -79,10 +82,19 @@ namespace preview {
     };
   }
 
-  bool FpsCounterShown() { return std::strncmp(g_provider, "Renderer", 8) == 0; }
+  bool FpsCounterShown() {
+    if (std::strncmp(g_provider, "Renderer", 8) == 0) return true;
+    // These two change no frame rate: one keeps the shake's rhythm, the other holds automated scenes still.
+    return std::strcmp(g_category, "Performance") == 0 && std::strcmp(g_provider, "FixCameraShakeFps") != 0 &&
+           std::strcmp(g_provider, "BenchmarkScene") != 0;
+  }
 
-  bool InstallFpsCounter(const RoHostApi* host, const char* provider) {
+  // The manager shows the client without the plugin left of a divider and the one with it on the right.
+  void StartFpsCounter() { g_left = GetEnvironmentVariableA("RO_PREVIEW_WITHOUT", nullptr, 0) != 0; }
+
+  bool InstallFpsCounter(const RoHostApi* host, const char* provider, const char* category) {
     g_provider = provider;
+    g_category = category;
     return ro::Hook(host, &CGameMode::DrawMiniMapNumber, &ModeHook::DrawMiniMapNumberDetour, g_drawMiniMapNumber, kName) &&
            ro::Hook(host, &TextureCache::Clear, &CacheHook::ClearDetour, g_clear, kName);
   }

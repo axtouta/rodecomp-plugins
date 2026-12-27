@@ -1,9 +1,11 @@
 name = "FreeIndoorCamera"
 category = "Camera"
-version = "1.2.0"
+version = "1.2.2"
 unload = "live"
-description = "Ignores indoorRswTable.txt: maps listed there get the outdoor camera (free rotation, outdoor zoom and pitch) instead of the fixed indoor one."
+description = "Lets you turn, zoom and tilt the camera inside buildings as freely as outdoors, instead of the fixed indoor view."
+# Technical: Ignores indoorRswTable.txt: maps listed there get the outdoor camera (free rotation, outdoor zoom and
+# pitch) instead of the fixed indoor one.
 
 [[preview]]
-type = "live"
-scene = "indoor"
+type = "image"
+source = "preview/camera.webp"

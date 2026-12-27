@@ -65,29 +65,6 @@ namespace {
   }
 }
 
-// Exercise the same policy without letting a native modal dialog block the embedded client.
-RO_PLUGIN_EXPORT const char* PreviewMessageBoxV1() {
-  UINT type = MB_OK | MB_ICONWARNING;
-  if (!ShouldDisplay(type)) {
-    if (g_mode != Mode::Beep) return "Warning suppressed.";
-    switch (g_value) {
-    case MB_OK: return "Warning replaced by the Windows default sound.";
-    case MB_ICONHAND: return "Warning replaced by the Windows error sound.";
-    case MB_ICONQUESTION: return "Warning replaced by the Windows question sound.";
-    case MB_ICONEXCLAMATION: return "Warning replaced by the Windows warning sound.";
-    case MB_ICONASTERISK: return "Warning replaced by the Windows information sound.";
-    default: return "Warning replaced by a simple beep.";
-    }
-  }
-  switch (type & MB_ICONMASK) {
-  case MB_ICONHAND: return "A client warning would use the error icon.";
-  case MB_ICONQUESTION: return "A client warning would use the question icon.";
-  case MB_ICONEXCLAMATION: return "A client warning would use the warning icon.";
-  case MB_ICONASTERISK: return "A client warning would use the information icon.";
-  default: return "A client warning would have no icon.";
-  }
-}
-
 // Only a HookSystem detour, which the host removes; nothing else to put back.
 RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {}
 

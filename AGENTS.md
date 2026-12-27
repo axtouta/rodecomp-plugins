@@ -24,6 +24,9 @@ python scripts/build.py --no-exe --install <client> --exe-name Ragexe.exe --tool
 - After a rodecomp change (`td compile`, submodule bump), drop `--no-exe` once so the plugin exe is relinked.
 - **One build at a time.** Every build relinks the plugin exe and copies `Ragexe.lib`; parallel builds fail on
   locked files.
+- **The plugin manager has one build**, `tools/plugin-manager/target/release/ro-plugins.exe`, always the latest:
+  `cargo build --release --manifest-path tools/plugin-manager/Cargo.toml`. No other target directory or copy of the
+  exe; if it is running, close it and its preview clients first.
 - Then run the client and read `<client>/RoPluginHost.log` and `plugins/status.txt`: your plugin must be `loaded`,
   with one `hooked …` line per hook and no `failed`/`refused` line.
 

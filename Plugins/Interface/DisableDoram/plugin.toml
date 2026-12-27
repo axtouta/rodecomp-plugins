@@ -1,8 +1,10 @@
 name = "DisableDoram"
 category = "Interface"
-version = "1.1.0"
+version = "1.1.1"
 unload = "live"
-description = "Disables the Doram race on the character creation screen, as if the server's ExternalSettings MakeableRace.Doram were false."
+description = "Removes the Doram race from the character creation screen."
+# Technical: Disables the Doram race on the character creation screen, as if the server's ExternalSettings
+# MakeableRace.Doram were false.
 
 [[preview]]
 type = "live"

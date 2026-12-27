@@ -6,7 +6,7 @@
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 9d25fa04300034c9
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z cfe14035460b1872
 ?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z 419b3ede2da61589
-# source 1766be1dac3d949e
+# source 194fdfdfce4ed6a9
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAHAAVCGameMode@@@Z 23cabb89eed6f91a
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAXAAVCGameMode@@H@Z fe34d49f6af1a748
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAHAAVCGameMode@@@Z eed0b06889b95622
@@ -1590,7 +1590,7 @@
 @ static:?Compile@?A@litwindows@@YA_NABURenderLayerFrame@@AAUProgram@12@PBDPBUinput_element@api@reshade@@I@Z 48735f6ba51d270f
 @ static:?Decode@?A@litwindows@@YAXABVCTexture@@AAUSurface@12@PAUWindowMask@2@@Z f166cab8f624a61b
 @ static:?Destroy@?A@litwindows@@YAXPAUdevice@api@reshade@@AAUTexture@12@@Z d0368ced407444c6
-@ static:?Discover@?A@litwindows@@YAXAAVC3dActor@@I@Z 5562f38319f27e2e
+@ static:?Discover@?A@litwindows@@YAXAAVC3dActor@@I@Z 182dd0aa0fa584c1
 @ static:?DiscoverPublishedModels@?A@litwindows@@YAXAAVCWorld@@@Z 1371d3ee34a694db
 @ static:?Distance2@Segment@?A@litwindows@@QBEMUPoint@23@@Z 8f74690a36d11cb0
 @ static:?Distance@Box@?A@litwindows@@QBEMUPoint@23@@Z f7750f061ad89966

@@ -11,6 +11,8 @@ namespace preview {
   void StartLocalPlay();
   // A skill the character can use on itself, in the first shortcut slot (F1).
   void LearnSkill();
+  // How often it was cast since its key went down.
+  int CastsSinceKeyDown();
 
   // The game's playing state instead of its replay state, for one call.
   class Playing {

@@ -288,7 +288,10 @@ float4 PSWater(float4 pixel : SV_Position, float4 diffuse : TEXCOORD0, float4 sp
   float3 bending = normalize(float3(-sea.y, -1.0, -sea.z));
   float2 bend = float2(dot(bending, RayX.xyz), dot(bending, RayY.xyz));
   bend += float2(RayX.y, RayY.y);
-  float2 bent = saturate(screen - bend * (0.06 * Preview.z * saturate(deep * 0.25)));
+  // The bend is a length on the bed, so it grows on screen as the camera comes near: 0.06 is its share at 285 units,
+  // the game's usual distance. Water.cpp's ReadBounds counts on the limit of three.
+  float nearer = min(285.0 / depth, 3.0);
+  float2 bent = saturate(screen - bend * (0.06 * nearer * Preview.z * saturate(deep * 0.25)));
   float bentBehind = SceneDepth(bent);
   float3 delta = RayX.xyz * (bent.x - screen.x) + RayY.xyz * (bent.y - screen.y);
   float3 offset = delta * bentBehind - toEye * (bentBehind / depth - 1.0);

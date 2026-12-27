@@ -1,6 +1,6 @@
 name = "ThirdPerson"
 category = "Camera"
-version = "2.4.3"
+version = "2.5.0"
 unload = "live"
 description = "A camera behind your character, as in most 3D online games. Move the mouse to look around (hold Alt to use the cursor), hold Shift to look around your character, walk with the keys in the W A S D position (Z Q S D on AZERTY), mouse wheel to zoom, Tab to lock onto a monster. Ctrl+Shift+V switches back to the game's own camera."
 conflicts = ["CamAngle", "Zoom", "FreeIndoorCamera"]
@@ -8,7 +8,7 @@ libs = ["user32.lib"]
 
 [[preview]]
 type = "live"
-scene = "character_hud"
+scene = "far"
 
 [vendor]
 includes = ["ThirdParty/reshade/include"]
@@ -47,6 +47,12 @@ default = false
 type = "bool"
 label = "Turn to where you look"
 description = "While standing, your character turns toward where the camera looks, and other players see it too. On by default."
+default = true
+
+[settings.WalkWhileHeld]
+type = "bool"
+label = "Walk only while the button is held"
+description = "Your character stops when you let go of the mouse button. Off keeps the game's own click-to-walk: one click walks all the way to the crosshair. On by default."
 default = true
 
 [settings.AimPull]

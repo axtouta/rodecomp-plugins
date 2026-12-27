@@ -1,8 +1,10 @@
 name = "GrfsEmbedded"
 category = "Data"
-version = "2.1.4"
+version = "2.1.5"
 unload = "restart"
-description = "Which GRF archives the game loads in place of its single data.grf: DATA.INI's [Data] entries, or the Archives list."
+description = "Lets the game load several GRF archives instead of a single one, in the order you choose."
+# Technical: Which GRF archives the game loads in place of its single data.grf: DATA.INI's [Data] entries, or the
+# Archives list.
 
 [[preview]]
 type = "runtime"

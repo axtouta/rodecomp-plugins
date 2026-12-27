@@ -8,6 +8,7 @@
 #include "CameraDemo.h"
 #include "ChatDemo.h"
 #include "Combat.h"
+#include "LiveInfo.h"
 #include "LocalPlay.h"
 #include "RoPlugin.h"
 
@@ -54,7 +55,9 @@ extern "C" {
 #include "Resource/ResourceMgr.h"
 #include "Script/LuaScript.h"
 #include "UI/GameSettings/TalkType.h"
+#include "UI/Items/UIEquipWnd.h"
 #include "UI/Items/UIItemCollectionWnd.h"
+#include "UI/Items/UISwapEquipmentWnd.h"
 #include "UI/Text/UITextViewer.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/UIWindowMgr.h"
@@ -68,6 +71,7 @@ extern "C" {
 #include <initializer_list>
 #include <iterator>
 #include <string>
+#include <utility>
 #include <vector>
 #include <windows.h>
 
@@ -83,14 +87,12 @@ namespace {
   constexpr int kPoring = 1002;
   constexpr int kReturnToken = 7621;  // Token of Siegfried, what CGameMode::HasResurrectionItem looks for
   // Ids no official client uses, for the samples.
-  constexpr int kSampleShield = 29999, kSampleJob = 4400, kSampleHomun = 6060, kFarHomun = 6500;
+  constexpr int kGameShield = 2105, kSampleShield = 29999, kSampleJob = 4400, kSampleHomun = 6060, kFarHomun = 6500;
   constexpr int kSampleHomunSkill = 8100, kSampleMercSkill = 8300, kSampleSupportSkill = 7990;
 
   char g_setting[40];
   bool g_serving;  // a Character or Camera scene: the player's own clicks walk and fight
-  bool g_inPlace;  // HoldPlace
-  unsigned g_lastElapsed, g_next, g_step;
-  DWORD g_lastMove, g_lastAttack, g_lastLine;
+  unsigned g_lastElapsed, g_next, g_step, g_leg;
 
   bool Is(const char* plugin, const char* name) { return std::strcmp(plugin, name) == 0; }
   bool Edited(const char* key) { return std::strcmp(g_setting, key) == 0; }
@@ -208,19 +210,78 @@ namespace {
     window->Move((std::max)(0, (Width() - window->geometry.width) / 2 + dx), (std::max)(0, (Height() - window->geometry.height) / 2 + dy));
   }
 
-  // One line per request the game made, a few a second at most.
-  void Report(const char* what, DWORD& last) {
-    const DWORD now = timeGetTime();
-    const DWORD since = last ? now - last : 0;
-    last = now;
-    if (g_inPlace || !since || since > 5000 || now - g_lastLine < 300 || preview::UserInControl()) return;
-    g_lastLine = now;
-    char line[80];
-    std::snprintf(line, sizeof(line), "%s %lu ms after the last one", what, since);
-    preview::ChatNotice(line);
-  }
+  // The time between two requests of the game: the middle one of the last five, which a single late frame does not move.
+  struct Gap {
+    static constexpr unsigned kRecent = 5;
+    DWORD last;
+    unsigned recent[kRecent], count;
+    char text[16];
+
+    // The next request starts a new series: the time up to it is no delay of the game.
+    void Break() { last = 0; }
+    const char* Mark() {
+      const DWORD now = timeGetTime();
+      if (last && now - last < 5000) recent[count++ % kRecent] = now - last;
+      last = now;
+      if (!count) return "@measuring";
+      unsigned sorted[kRecent];
+      const unsigned size = count < kRecent ? count : kRecent;
+      std::copy_n(recent, size, sorted);
+      std::sort(sorted, sorted + size);
+      std::snprintf(text, sizeof(text), "%u ms", sorted[size / 2]);
+      return text;
+    }
+  };
+  Gap g_walkGap, g_moveGap, g_attackGap;
+  bool g_walks;   // the scene reports the walk requests
+  bool g_fights;  // AttackTimers: its requests, and an attack that goes on as a server's does
 
   // ---- the server's side ----
+  // A server attacks at the character's attack speed, however often the client asks: here one attack in 500 ms. The swing
+  // is shorter, since the game asks for nothing while it lasts.
+  constexpr unsigned kAttackDelay = 500, kAttackMotion = 100;
+  DWORD g_nextHit;
+  unsigned g_target;     // whom the player attacks until it walks away
+  bool g_skillAnswered;  // the added support skill reached Mira
+
+  // As the server sees it: out of reach, it refuses the attack and the game resumes the chase
+  // (CGameMode::ReceiveAttackFailureForDistance).
+  bool InReach(CGameMode& mode, const CGameActor& target) {
+    const CPlayer& player = *mode.scene->player;
+    int x, y, targetX, targetY;
+    mode.WorldCell(player.placement.position.x, player.placement.position.z, x, y);
+    mode.WorldCell(target.placement.position.x, target.placement.position.z, targetX, targetY);
+    return (std::max)(std::abs(targetX - x), std::abs(targetY - y)) <= g_session.attackRange + 1;
+  }
+
+  int ScriptedChase() { return Edited("ChaseDelay") ? PT_ATTACK : PT_ATTACK_2; }
+
+  // The two kinds of chase have a delay each: only the edited one counts, or whichever the user's own click starts.
+  void MeasureChase(const CPlayer& player) {
+    if (player.proceedType == ScriptedChase() || preview::UserInControl()) preview::LiveInfo("attack.move", g_moveGap.Mark());
+    else g_moveGap.Break();
+  }
+
+  void Refuse(CGameMode& mode, unsigned target) {
+    g_target = 0;
+    g_moveGap.Break();  // the resumed chase starts at once
+    mode.scene->player->SendMsg(nullptr, AM_RESUMEPROCEEDATTACK, target, 0, 0, 0, 0, 0);
+  }
+
+  void Strike(CGameMode& mode, unsigned target) {
+    if (static_cast<int>(timeGetTime() - g_nextHit) < 0) return;
+    g_nextHit = timeGetTime() + kAttackDelay;
+    Hit(mode, g_session.m_aid, target, 124, kAttackMotion);
+  }
+
+  void ContinueAttack(CGameMode& mode) {
+    if (!g_target || static_cast<int>(timeGetTime() - g_nextHit) < 0) return;
+    const CGameActor* target = Actor(mode, g_target);
+    if (!target) g_target = 0;
+    else if (InReach(mode, *target)) Strike(mode, g_target);
+    else Refuse(mode, g_target);
+  }
+
   int (CGameMode::*g_sendMsg)(int, int, int, int, int);
   struct Server : CGameMode {
     int SendMsgDetour(int event, int a, int b, int c, int d) {
@@ -228,20 +289,30 @@ namespace {
       switch (event) {
       case MM_REQUEST_MOVE:
         if (!isPlayerDead && scene->player->render.state != ST_DEAD) {
-          Report("Move request", g_lastMove);
-          if (!g_inPlace) Walk(*this, *scene->player, a, b);
+          if (g_walks) preview::LiveInfo("walk.gap", g_walkGap.Mark());
+          if (g_fights) MeasureChase(*scene->player);
+          g_target = 0;
+          Walk(*this, *scene->player, a, b);
         }
         return 0;
       case MM_REQUEST_ACT:
         if (a != REQUEST_ACTION_ATTACK && a != REQUEST_ACTION_ATTACK_REPEAT) break;
-        if (Actor(*this, static_cast<unsigned>(b))) {
-          Report("Attack request", g_lastAttack);
-          Hit(*this, g_session.m_aid, static_cast<unsigned>(b), 124, 70);  // the fastest attack speed, 193
+        if (const CGameActor* target = Actor(*this, static_cast<unsigned>(b))) {
+          if (g_fights) {
+            if (!InReach(*this, *target)) {
+              Refuse(*this, static_cast<unsigned>(b));
+              return 0;
+            }
+            g_moveGap.Break();
+            preview::LiveInfo("attack.request", g_attackGap.Mark());
+            if (a == REQUEST_ACTION_ATTACK_REPEAT) g_target = static_cast<unsigned>(b);
+          }
+          Strike(*this, static_cast<unsigned>(b));
         }
         return 0;
       case MM_USE_SKILL:
         if (a != kSampleSupportSkill) break;
-        preview::ChatNotice("The skill was cast on Mira.");
+        g_skillAnswered = true;
         ReceiveSkillUse(AL_HEAL, 10, g_session.m_aid, static_cast<unsigned>(b), true);
         return 0;
       // The death menu's buttons: they would leave the scene.
@@ -282,7 +353,7 @@ namespace {
     }
   };
 
-  bool g_shift;  // HoldShift
+  bool g_shift;  // Shift as the game reads it, held by a script until the user takes over
   decltype(&::GetAsyncKeyState) g_keyState;
   SHORT WINAPI KeyState(int key) {
     return g_shift && key == VK_SHIFT && !preview::UserInControl() ? static_cast<SHORT>(0x8000) : g_keyState(key);
@@ -379,7 +450,7 @@ namespace {
   constexpr char kShieldLua[] =
     "Max_Shield = 6 "
     "function GetShieldID(id) if id == 29999 then return 5 end return 0 end "
-    "function ReqShieldName(id) return '_28902_방패' end "
+    "function ReqShieldName(id) return '_28942_방패' end "
     "function ValidateShieldID(id, job) return true end";
   constexpr char kShieldUndo[] = "Max_Shield, GetShieldID, ReqShieldName, ValidateShieldID = nil, nil, nil, nil";
   constexpr char kJobLua[] =
@@ -400,6 +471,7 @@ namespace {
   bool g_party, g_skills, g_gmListed;
   int g_savedLeader;
   int g_savedRange;  // 0: not changed
+  int g_savedSpeed;  // 0: not changed
   std::vector<const char*> g_savedPalettes;
   struct JobEntry {
     const char *body, *shield, *imf, *hand, *name;
@@ -446,12 +518,17 @@ namespace {
     }
     if (g_savedRange) g_session.attackRange = g_savedRange;
     g_savedRange = 0;
+    if (g_savedSpeed) g_session.m_moveSpeed = g_savedSpeed;
+    g_savedSpeed = 0;
     if (!g_savedPalettes.empty()) g_session.m_palJobNames.swap(g_savedPalettes);
     g_savedPalettes.clear();
     if (g_gmListed) ListGm(false);
     if (g_guildMgr) g_guildMgr->m_guilds.erase(kGuild);
     g_hoverActorGid = g_followUpdateTick = g_followLostTick = 0;
-    g_guildAsked = g_asking = g_asked = g_shift = g_samples = false;
+    g_guildAsked = g_asking = g_asked = g_shift = g_samples = g_walks = g_fights = g_skillAnswered = false;
+    g_walkGap = g_moveGap = g_attackGap = {};
+    g_target = 0;
+    g_nextHit = timeGetTime();
   }
 
   // ---- scenes: each returns the ms until its next step, 0 for every frame ----
@@ -489,25 +566,31 @@ namespace {
   // The game draws a shield in the battle stance and in attacks only.
   void Guard(CGameMode& mode, int count) {
     for (int i = 0; i < count; ++i)
-      if (CGameActor* actor = Actor(mode, kFirst + i)) actor->SetState(ST_ATTACKWAIT, 1);
+      if (CGameActor* actor = Actor(mode, kFirst + i); actor && actor->render.state != ST_ATTACKWAIT) actor->SetState(ST_ATTACKWAIT, 1);
   }
 
-  // Shields of the game's files, and the type the sample Lua adds; from behind the body covers the shield.
-  void Shields(CGameMode& mode) {
-    SampleLua(kShieldLua, kShieldUndo);
-    constexpr int kFacing[] = {4, 6, 0, 1};
-    constexpr int kShields[] = {28901, 28942, 28901, 28942};
-    if (Edited("ShieldOnTop")) {
-      for (int i = 0; i < 4; ++i)
-        Player(mode, kFirst + i, -5 + i * 3 + (i > 1), 2, {.job = JT_CRUSADER, .head = 5, .shield = kShields[i], .direction = kFacing[i]}, "Shield");
-      Guard(mode, 4);
-      return;
+  // The same crusader with the game's shield and with one of a type only the sample Lua names. 28942 is a sprite of the
+  // game's files that no built-in type uses. ShieldOnTop: seen from behind, where the body covers the shield.
+  unsigned Shields(CGameMode& mode) {
+    const bool top = Edited("ShieldOnTop");
+    if (!g_step) {
+      SampleLua(kShieldLua, kShieldUndo);
+      if (top) {
+        for (int i = 0; i < 3; ++i)
+          Player(mode, kFirst + i, -5 + i * 3 + (i > 1), 2, {.job = JT_CRUSADER, .head = 5, .shield = 28901, .direction = i}, "Shield");
+      } else {
+        Player(mode, kFirst, -2, 2, {.job = JT_CRUSADER, .head = 5, .shield = kGameShield}, "Game");
+        Player(mode, kFirst + 1, 2, 2, {.job = JT_CRUSADER, .head = 5, .shield = kSampleShield}, "Lua");
+        const bool drawn = !g_session.GetShieldSprName(JT_CRUSADER, 1, kSampleShield, JT_CRUSADER).empty();
+        preview::LiveInfo("shield.custom", drawn ? "@shield.drawn" : "@shield.none");
+      }
     }
-    Player(mode, kFirst, -2, 2, {.job = JT_CRUSADER, .head = 5, .shield = 28901}, "Game");
-    Player(mode, kFirst + 1, 2, 2, {.job = JT_CRUSADER, .head = 5, .shield = kSampleShield}, "Lua");
-    Guard(mode, 2);
-    Say(mode, kFirst, "The game's shield");
-    Say(mode, kFirst + 1, "Shield from ShieldTable");
+    if (!top && g_step % 10 == 0) {
+      Say(mode, kFirst, "Shield 2105");
+      Say(mode, kFirst + 1, "Shield 29999");
+    }
+    Guard(mode, top ? 3 : 2);
+    return 500;
   }
 
   void Jobs(CGameMode& mode) {
@@ -525,7 +608,7 @@ namespace {
     Player(mode, kFirst, -2, 2, {.job = JT_KNIGHT, .head = 5}, "Knight");
     Player(mode, kFirst + 1, 2, 2, {.job = kSampleJob, .head = 5}, "Job 4400");
     if (failures) {
-      preview::ChatNotice("The Winter Guard draws a sword whose sprite files are missing:");
+      preview::LiveInfo("job.sword", "@job.missing");
       // As a weapon change from the server: a player's entry looks first whether the files exist.
       if (CGameActor* guard = Actor(mode, kFirst + 1)) guard->SetSprWeapon(W_1HSWORD);
     }
@@ -565,19 +648,19 @@ namespace {
   unsigned Companions(CGameMode& mode) {
     if (!g_step) {
       SampleLua(kSkillLua, kSkillUndo);
-      preview::ShowChat();
+      const auto known = [](int skill) { return g_session.LookupSkill(skill).available != 0; };
       if (!Edited("PlayerSkills")) {
         g_skills = true;
         if (!Edited("MercenarySkills")) {
           Learn(g_session.m_homunSkills, 0, HLIF_HEAL, "HLIF_HEAL");
           Learn(g_session.m_homunSkills, 1, kSampleHomunSkill, "HFLI_MOON");
           Npc(mode, NPC_HO_TYPE, kFirst, -2, 2, JT_MER_LIF, "Lif");
-          preview::ChatNotice("Slot 1: the game's homunculus skill. Slot 2: skill 8100, added in SkillType.");
+          preview::LiveInfo("companion.homun", known(kSampleHomunSkill) ? "@companion.shown:2" : "@companion.missing:2");
         }
         if (!Edited("HomunSkills")) {
           Learn(g_session.m_mercSkills, 2, MERCENARY_BEGIN + 1, "MS_BASH");
           Learn(g_session.m_mercSkills, 3, kSampleMercSkill, "MA_DOUBLE");
-          preview::ChatNotice("Slot 3: the game's mercenary skill. Slot 4: skill 8300, added in SkillType.");
+          preview::LiveInfo("companion.merc", known(kSampleMercSkill) ? "@companion.shown:4" : "@companion.missing:4");
         }
         if (auto* bar = g_windowMgr.EnsureWindow(WID_SHORTCUTWND)) {
           Center(bar, 0, -Height() / 4);
@@ -590,7 +673,6 @@ namespace {
     }
     if (!Edited("PlayerSkills")) return UINT_MAX;
     // A click on an ally with the added skill in hand: the game only targets allies with a support skill.
-    preview::ChatNotice("Clicking Mira with skill 7990, added in SkillType:");
     CGameActor* mira = Actor(mode, kFirst);
     if (!mira || preview::UserInControl()) return 2500;
     ActorPickInfo pick{};
@@ -599,12 +681,14 @@ namespace {
     mode.skillUseType = SUT_TO_CHARACTER;
     mode.skillId = kSampleSupportSkill;
     mode.skillUseLevel = 5;
+    g_skillAnswered = false;
     const int button = g_mouse.buttons[0];
     g_mouse.buttons[0] = MOUSE_BUTTON_PRESSED;
     int handled = MOUSE_INPUT_UNHANDLED;
     mode.ProcessActorPick(handled, &pick, mira);
     g_mouse.buttons[0] = button;
     mode.skillUseType = SUT_NOSKILL;
+    preview::LiveInfo("companion.ally", g_skillAnswered ? "@yes" : "@no");
     return 2500;
   }
 
@@ -616,7 +700,8 @@ namespace {
       for (int i = 1; i <= 9; ++i) {
         if (only && i != only) continue;
         // The middle row stands between the others' columns, so no one covers another's bubble or name.
-        const int row = (i - 1) / 3, column = -6 + (i - 1) % 3 * 5 + row % 2 * 3;
+        constexpr int kColumns[] = {-6, -1, 4, -3, 2, 6, -5, -1, 4};
+        const int row = (i - 1) / 3, column = kColumns[i - 1];
         char name[16];
         std::snprintf(name, sizeof(name), "Font %d", i);
         Player(mode, kFirst + i - 1, only ? 2 : column, only ? 0 : 6 - row * 5,
@@ -655,7 +740,7 @@ namespace {
   }
 
   void Command(CGameMode& mode, const char* text) {
-    preview::ChatNotice(text);
+    preview::LiveInfo("command.typed", text);
     std::string parts[3];
     int type;
     g_session.GetTalkType(text, &type, parts);
@@ -680,18 +765,22 @@ namespace {
     g_mouse.buttons[1] = right;
   }
 
+  void ShowFollowing() { preview::LiveInfo("follow.state", g_hoverActorGid ? "@follow.on" : "@follow.off"); }
+
   unsigned Following(CGameMode& mode) {
     constexpr unsigned kLeg = 280;
     if (!g_step) {
-      const Cell start = Ring(0, 4, 2), origin = At(0, 0);
+      // Neither may arrive: the game asks for the next step at once when an actor stops, before the delay is over.
+      g_savedSpeed = g_session.m_moveSpeed;
+      g_session.m_moveSpeed = 240;
+      const Cell start = Ring(0, 5, 2), origin = At(0, 0);
       Player(mode, kFirst, start.x - origin.x, start.y - origin.y, {.job = JT_KNIGHT, .head = 5}, "Leader", 140);
+      g_walks = true;
+      preview::LiveInfo("hint.mouse.follow", "");
     }
-    if (g_step % 40 == 0 && !preview::UserInControl()) {
-      preview::ChatNotice("Shift + right-click on the knight");
-      Follow(mode);
-      preview::ChatNotice(g_hoverActorGid ? "Following the knight" : "Not following");
-    }
-    Leg(mode, kFirst, g_step + 1, 4, 2);
+    if (g_step % 40 == 0 && !preview::UserInControl()) Follow(mode);
+    ShowFollowing();
+    Leg(mode, kFirst, g_step + 2, 5, 2);
     return kLeg;
   }
 
@@ -701,6 +790,7 @@ namespace {
     static int followed;
     if (preview::UserInControl()) {  // the knight stays, for the user to follow
       if (!Actor(mode, kFirst)) Player(mode, kFirst, 4, 3, knight, "Leader");
+      ShowFollowing();
       return 200;
     }
     switch (g_step % 6) {
@@ -710,10 +800,11 @@ namespace {
       return 300;
     case 1:
       Remove(mode, kFirst);
-      preview::ChatNotice("The knight is gone...");
+      preview::LiveInfo("follow.after1", "@measuring");
+      preview::LiveInfo("follow.after12", "@measuring");
       return 900;
     case 2:
-      preview::ChatNotice(g_hoverActorGid ? "After 1 second: still followed" : "After 1 second: no longer followed");
+      preview::LiveInfo("follow.after1", g_hoverActorGid ? "@follow.on" : "@follow.off");
       // A scene runs inside CGameMode::Update, where the plugin has shifted the tick: a new one counts from the next frame.
       followed = g_hoverActorGid;
       if (followed) g_followLostTick = static_cast<int>(timeGetTime()) - 11000;
@@ -723,7 +814,7 @@ namespace {
       g_hoverActorGid = followed;
       return 300;
     case 4:
-      preview::ChatNotice(g_hoverActorGid ? "After 12 seconds: still followed" : "After 12 seconds: no longer followed");
+      preview::LiveInfo("follow.after12", g_hoverActorGid ? "@follow.on" : "@follow.off");
       Player(mode, kFirst, -5, 4, knight, "Leader");
       return 2200;
     default:
@@ -745,7 +836,7 @@ namespace {
     }
     const bool castle = g_step % 2 != 0;
     mode.scene->isSiegeMode = castle;
-    preview::ChatNotice(castle ? "You died in a guild castle." : "You died in a field.");
+    preview::LiveInfo("death.place", castle ? "@death.castle" : "@death.field");
     g_windowMgr.CloseWindow(WID_ESCOPTIONWND);
     Center(g_windowMgr.EnsureWindow(WID_ESCOPTIONWND), 0, -60);
     return 1700;
@@ -794,13 +885,40 @@ namespace {
     for (std::size_t i = 0; i < std::size(tables); ++i) saved[i].swap(*tables[i]);
   }
 
+  // 2 seconds after a switch, then 12: the clock skips the wait. The window's button shows whether it can be used.
+  unsigned QuickSwitch(CGameMode& mode) {
+    auto* window = static_cast<UIEquipWnd*>(g_windowMgr.EnsureWindow(WID_EQUIPWND));
+    if (!window) return UINT_MAX;
+    if (!g_step) {
+      if (!window->swapWindow || !window->swapWindow->geometry.state) window->SendMsg(nullptr, UM_COMMAND, ID_SWAP_EQUIPMENT, 0, 0, 0);
+      Center(window);
+    }
+    if (g_step % 6 == 0 && !preview::UserInControl()) {
+      const bool late = g_step % 12 != 0;
+      const DWORD before = timeGetTime() - (late ? 12000 : 2000);
+      g_session.m_swapEquipmentTick = before;
+      mode.SendMsg(MM_SWAP_EQUIPMENT, 0, 0, 0, 0);
+      const char* switched = g_session.m_swapEquipmentTick != before ? "@yes" : "@no";
+      if (late) preview::LiveInfo("switch.after12", switched);
+      else preview::LiveInfo("switch.after2", switched);
+      g_session.m_swapEquipmentTick = before;  // the button keeps showing this moment
+    }
+    if (window->swapWindow) window->swapWindow->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
+    return 300;
+  }
+
   bool WalkScene() { return EditedAny({"WalkDelay", "WalkDelayCommand"}); }
 
   unsigned Tweaks(CGameMode& mode) {
     CWorld& world = *mode.scene;
-    if (EditedAny({"WalkDelay", "WalkDelayCommand", "QuickSwitchDelay", "NoAutoFollow", "AutoFollowDelay", "AutoFollowStopDelay",
-                   "AllowPartyLeaderLeave", "AllowGuildInClan", "SkipFriendCheck", "SkipGuildCheck", "ResurrectionButton"}) && !g_step)
+    // The game answers these in its chat.
+    if (EditedAny({"WalkDelayCommand", "AllowPartyLeaderLeave", "AllowGuildInClan", "SkipFriendCheck", "SkipGuildCheck"}) && !g_step)
       preview::ShowChat();
+    if (WalkScene() && !g_step) {
+      g_walks = true;
+      preview::LiveInfo("hint.mouse.walk", "");
+      if (Edited("WalkDelayCommand")) preview::LiveInfo("hint.keys.walkdelay", "");
+    }
     // Commands, questions and the death menu are input too: the user's own are not interrupted.
     if (g_step && preview::UserInControl() &&
         EditedAny({"WalkDelayCommand", "AllowPartyLeaderLeave", "AllowGuildInClan", "SkipFriendCheck", "SkipGuildCheck", "ResurrectionButton"}))
@@ -814,20 +932,10 @@ namespace {
       return g_step ? 1100 : 300;
     }
     if (Edited("ResurrectionButton")) return Death(mode);
-    if (Edited("QuickSwitchDelay")) {
-      if (preview::UserInControl()) return 200;
-      // 2 seconds after a switch, then 12: the clock skips the wait.
-      const bool late = g_step % 2 != 0;
-      const DWORD before = timeGetTime() - (late ? 12000 : 2000);
-      g_session.m_swapEquipmentTick = before;
-      mode.SendMsg(MM_SWAP_EQUIPMENT, 0, 0, 0, 0);
-      const bool switched = g_session.m_swapEquipmentTick != before;
-      preview::ChatNotice(late ? (switched ? "12 seconds after a switch: switched again" : "12 seconds after a switch: refused")
-                               : (switched ? "2 seconds after a switch: switched again" : "2 seconds after a switch: refused"));
-      return 1300;
-    }
+    if (Edited("QuickSwitchDelay")) return QuickSwitch(mode);
     if (Edited("WalkDelay")) return UINT_MAX;  // HoldWalk runs every frame
     if (Edited("WalkDelayCommand")) {
+      g_walkGap = {};
       Command(mode, g_step % 2 ? "/walkdelay 1000" : "/walkdelay 50");
       return 2600;
     }
@@ -849,7 +957,8 @@ namespace {
         mira.map = "prontera.rsw";
         mira.leader = mira.offline = 0;
       }
-      preview::ChatNotice("/leave as party leader, with Mira online on another map");
+      preview::LiveInfo("command.typed", "/leave");
+      preview::LiveInfo("party.you", "@party.leader");
       g_asking = true;
       mode.SendMsg(MM_REQ_LEAVE_GROUP, 0, 0, 0, 0);
       g_asking = false;
@@ -857,7 +966,8 @@ namespace {
     }
     if (Edited("AllowGuildInClan")) {
       world.player->hasSp = 1;  // in a clan
-      preview::ChatNotice("/guild Scouts, as a clan member");
+      preview::LiveInfo("command.typed", "/guild Scouts");
+      preview::LiveInfo("party.you", "@party.clan");
       g_guildAsked = true;
       mode.SendMsg(MM_REQ_MAKE_GUILD, reinterpret_cast<int>("Scouts"), 0, 0, 0);
       g_guildAsked = false;
@@ -922,23 +1032,34 @@ namespace {
     CPlayer& player = *mode.scene->player;
     const bool request = Edited("AttackRequestDelay");
     if (!g_step) {
-      preview::ShowChat();
+      g_fights = true;
+      preview::LiveInfo("hint.mouse.attack", "");
+      if (request) preview::LiveInfo("attack.request", "@measuring");
+      else preview::LiveInfo("attack.move", "@measuring");
       // The replay's character reaches 20 cells: nothing to chase.
       g_savedRange = g_session.attackRange;
       g_session.attackRange = 1;
-      const Cell c = request ? At(1, 0) : Ring(0, 5, 3);
+      if (!request) {
+        // Still on its way when the longest delay ends: a player who has arrived attacks instead of asking for a step.
+        g_savedSpeed = g_session.m_moveSpeed;
+        g_session.m_moveSpeed = 300;
+      }
+      const Cell c = request ? Ring(0, 1, 1) : Ring(0, 5, 3);
       preview::Spawn(mode, kPoring, c.x, c.y);
     }
     CGameActor* target = Actor(mode, kMonster);
     if (!target) return 500;
     if (request) {
-      // Clicks on the target, faster than any delay.
+      // The Poring hops round the player, who clicks on it faster than any delay.
       if (!preview::UserInControl()) player.SendMsg(nullptr, AM_PROCEEDATTACK, kMonster, 2, 0, 0, 0, 0);
+      target->moveSpeed = 200;
+      if (target->render.state == ST_STAND) Leg(mode, kMonster, ++g_leg, 1, 1);
       return 30;
     }
-    if (g_step % 40 == 0 && !preview::UserInControl()) {
+    // Each refused attack switches between the two kinds of chase: another click brings the edited one back.
+    if (!preview::UserInControl() && player.proceedType != ScriptedChase()) {
       // A target this slow is chased with the resumed delay. It runs away at its own pace afterwards.
-      target->moveSpeed = Edited("ChaseDelay") ? 150 : 400;
+      target->moveSpeed = ScriptedChase() == PT_ATTACK ? 300 : 600;
       player.SendMsg(nullptr, AM_PROCEEDATTACK, kMonster, 2, 0, 0, 0, 0);
     }
     target->moveSpeed = 110;
@@ -946,18 +1067,25 @@ namespace {
     return 330;
   }
 
-  // ---- AllowSkillSpam: F1 held down for a while, as the keyboard repeats it, then let go ----
+  // ---- AllowSkillSpam ----
+  // F1 held down for a while with the messages the keyboard sends, then let go, until the user takes the keyboard.
   unsigned HoldKey() {
+    static bool scripted;
     if (!g_step) {
-      preview::ShowChat();
+      scripted = true;
       preview::LearnSkill();
       Center(g_windowMgr.EnsureWindow(WID_SHORTCUTWND), 0, -Height() / 4);
+      preview::LiveInfo("hint.keys.hold", "");
     }
-    if (preview::UserInControl()) return 200;
-    const unsigned beat = g_step % 40;
-    if (!beat) preview::ChatNotice("F1 is held down: the skill is cast again and again.");
-    if (beat == 32) preview::ChatNotice("F1 is released.");
-    if (beat < 32) g_windowMgr.ProcessKeyDown(VK_F1, beat ? 0x403B0001 : 0x003B0001, beat == 0);
+    if (preview::UserInControl()) {
+      if (std::exchange(scripted, false)) preview::LiveInfo("skill.key", nullptr);
+    } else {
+      const unsigned beat = g_step % 40;
+      if (!beat) preview::LiveInfo("skill.key", "@skill.held");
+      if (beat == 30) preview::LiveInfo("skill.key", "@skill.released");
+      if (beat < 30) g_windowMgr.ProcessKeyDown(VK_F1, beat ? 0x403B0001 : 0x003B0001, beat == 0);
+    }
+    preview::LiveInfo("skill.casts", preview::CastsSinceKeyDown());
     return 100;
   }
 
@@ -992,8 +1120,8 @@ namespace {
     if (Is(plugin, "ClientFixes")) return Fixes(mode);
     if (Is(plugin, "NameColors")) return Names(mode);
     if (Is(plugin, "CompanionSkills")) return Companions(mode);
+    if (Is(plugin, "CustomShields")) return Shields(mode);
     if (Is(plugin, "Appearance")) Appearance(mode);
-    else if (Is(plugin, "CustomShields")) Shields(mode);
     else if (Is(plugin, "CustomJobs")) Jobs(mode);
     else if (Is(plugin, "CustomHomunculi")) Homunculi(mode);
     else return UINT_MAX;
@@ -1012,19 +1140,14 @@ namespace preview {
            ro::HookSystem(host, "user32.dll", "GetAsyncKeyState", &KeyState, g_keyState, kOwner);
   }
 
-  void HoldShift(bool held) { g_shift = held; }
-  void HoldPlace(bool held) { g_inPlace = held; }
-
   void StartCharacterDemo(const char* plugin) {
     Undo();
     char category[32] = "";
     GetEnvironmentVariableA("RO_PREVIEW_CATEGORY", category, sizeof(category));
     g_serving = Is(category, "Character") || Is(category, "Camera");
     g_samples = Is(plugin, "Appearance");
-    g_inPlace = false;
     if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", g_setting, sizeof(g_setting)) >= sizeof(g_setting)) g_setting[0] = 0;
-    g_lastElapsed = g_next = g_step = 0;
-    g_lastMove = g_lastAttack = g_lastLine = 0;
+    g_lastElapsed = g_next = g_step = g_leg = 0;
   }
 
   void CharacterDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
@@ -1033,6 +1156,7 @@ namespace preview {
     g_lastElapsed = elapsedMs;
     if (elapsedMs < 200) return;
     if (Is(plugin, "CharacterTweaks") && WalkScene()) HoldWalk(*mode, elapsedMs);
+    if (g_fights) ContinueAttack(*mode);
     if (elapsedMs < g_next) return;
     if (!g_step) g_windowMgr.CloseWindow(WID_MINIMAPZOOMWND);
     const unsigned delay = Step(*mode, plugin);

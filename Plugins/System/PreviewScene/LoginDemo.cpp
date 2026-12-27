@@ -4,14 +4,16 @@
 //
 // The user can click everything in every login scene (the Interface plugins' ones too), so the ways out are closed for
 // the whole worker:
-// - quitting: CModeMgr::Quit and MM_QUIT (CLoginMode::SendMsg) return to the login window and say what the game does;
-// - web pages: ShellExecuteA opens nothing and says so;
+// - quitting: CModeMgr::Quit and MM_QUIT (CLoginMode::SendMsg) return to the login window; the live info says what the
+//   game does;
+// - web pages: ShellExecuteA opens nothing, and the live info says so;
 // - replays: LMM_START_REPLAY and the two states that open one return to the replay list;
 // - servers: CConnection::Connect refuses, as do ws2_32's connect, sendto and gethostbyname for everything else in the
 //   process, and CheckConnectionTimeout never reports a server that did not answer;
 // - the player's settings: the save functions, and the registry values the exe writes itself (chosen server and slot).
 #include "LoginDemo.h"
 #include "CameraDemo.h"
+#include "LiveInfo.h"
 #include "RoPlugin.h"
 
 #include "Client/Application/ErrorDialog.h"
@@ -29,6 +31,7 @@
 #include "Contents/UserData/CharacterLinkedUserDataMgr.h"
 #include "Network/Connection/Connection.h"
 #include "Network/Packets/NoticeEnums.h"
+#include "Network/Packets/PacketId.h"
 #include "Resource/MSGSTRINGID.h"
 #include "Resource/ResourceMgr.h"
 #include "UI/Dialogs/UIMessageBox.h"
@@ -106,6 +109,7 @@ namespace {
   decltype(&UINewMakeCharWnd::UpdatePreviewResources) g_updateLook;
   bool (ResourceMgr::*g_exists)(const char*);
   bool (CConnection::*g_connect)(const ConnectionEndpoint&);
+  decltype(&CConnection::Send) g_send;
   decltype(&CGameMode::SendMsg) g_worldEvent;
   decltype(&::MessageBoxA) g_messageBox;
   decltype(&::ShellExecuteA) g_shellExecute;
@@ -114,15 +118,36 @@ namespace {
   decltype(&::sendto) g_socketSend;
   decltype(&::gethostbyname) g_resolveHost;
 
-  // Shown over the next login window: a state change closes every open window first.
-  char g_notice[400];
+  bool g_webPage;  // the game opened a web page, and closes after it
 
-  void Message(const char* text) { g_windowMgr.AddMessageBox(text, 0, true, 0, 0, "Preview", 340, 130, nullptr, false); }
+  // ClientInfo's settings about the login packet: the game builds it as for a server, and it is read instead of sent.
+  bool g_packetScene;    // the scene of one of those settings
+  bool g_readingPacket;  // the game is building it
+  void ReadLoginPacket(int bytes, const void* data) {
+    constexpr int kToken = 0x5C;  // SsoLoginPacket::token
+    std::int16_t id;
+    std::uint32_t version;
+    std::memcpy(&id, data, sizeof(id));
+    const bool sso = id == ID_CA_SSO_LOGIN_REQ;
+    if (!sso && id != ID_CA_LOGIN) return;
+    std::memcpy(&version, static_cast<const char*>(data) + (sso ? 4 : 2), sizeof(version));
+    char text[16];
+    std::snprintf(text, sizeof(text), "0x%08X", static_cast<unsigned>(version));
+    LiveInfo("login.packet", sso ? "@login.sso" : "@login.account");
+    LiveInfo("login.version", text);
+    if (!sso && Edited("SsoTokenPassword")) {
+      // The other settings choose the normal request, which has no token: what a single sign-on one would carry.
+      const bool password = g_host->PluginVersion("ClientInfo") && g_host->SettingBool("ClientInfo", "SsoTokenPassword");
+      LiveInfo("login.ssotoken", password ? "@login.typed" : "@login.given");
+      return;
+    }
+    LiveInfo("login.token", !sso ? "@login.unused" : bytes > kToken ? "@login.typed" : "@login.blank");
+  }
 
   // Where the game would close. The host ends a preview through g_modalImmediate, never through here.
   void StayOpen(const char* why) {
     g_host->Log("%s: login preview stays open: %s", kOwner, why);
-    if (!g_notice[0]) std::strcpy(g_notice, "The game closes here.\nThe preview goes on from the login window.");
+    if (!g_webPage) LiveInfo("login.game", "@login.closes");
     if (auto* login = g_modeMgr.GetLoginMode()) login->pendingCursorType = LOGIN_STATE_LOGIN;
   }
 
@@ -155,7 +180,8 @@ namespace {
   HINSTANCE WINAPI OpenPage(HWND, LPCSTR, LPCSTR, LPCSTR, LPCSTR, INT) {
     // The address may be the player's own server's: it stays off the screen and out of the log.
     g_host->Log("%s: login preview opened no web page", kOwner);
-    std::strcpy(g_notice, "The game opens the server's web page in your\nbrowser here, and closes.");
+    g_webPage = true;
+    LiveInfo("login.game", "@login.page");
     return reinterpret_cast<HINSTANCE>(33);  // above 32: opened
   }
 
@@ -197,8 +223,14 @@ namespace {
   };
   struct Offline : CConnection {
     bool ConnectDetour(const ConnectionEndpoint&) {
+      if (g_readingPacket) return true;  // nothing is opened, and SendDetour keeps what the game sends
       g_host->Log("%s: login preview refused a connection", kOwner);
       return false;
+    }
+    bool SendDetour(int bytes, const void* data) {
+      if (!g_readingPacket) return (this->*g_send)(bytes, data);
+      ReadLoginPacket(bytes, data);
+      return true;
     }
   };
 
@@ -286,7 +318,12 @@ namespace {
       switch (value) {
       case LOGIN_STATE_CONNECT_AGENCY:
       case LOGIN_STATE_CONNECT_ACCOUNT_SERVER:
-        Server(*this);
+        if (g_packetScene) {
+          this->cursorType = LOGIN_STATE_CONNECT_ACCOUNT_SERVER;
+          g_readingPacket = true;
+          (this->*g_changeState)(LOGIN_STATE_CONNECT_ACCOUNT_SERVER);
+          g_readingPacket = false;
+        } else Server(*this);
         return;
       case LOGIN_STATE_CONNECT_CHARACTER_SERVER:
         Roster(*this);
@@ -335,10 +372,8 @@ namespace {
       // never leaves a login screen with the rename window open; InputLimits' scene does.
       g_windowMgr.changeNameWnd = nullptr;
       (this->*g_changeState)(value);
-      if (value == LOGIN_STATE_LOGIN && g_notice[0]) {
-        Message(g_notice);
-        g_notice[0] = '\0';
-      }
+      if (value == LOGIN_STATE_LOGIN) g_webPage = false;
+      else LiveInfo("login.game", nullptr);
     }
   };
 
@@ -378,23 +413,12 @@ namespace {
     }
   };
 
-  // Over the creation window's lower edge, clear of the character. Tracked, so that only one is open at a time.
-  void Note(const UIWindow& window, const char* text) {
-    if (!g_windowMgr.messageBoxes.empty()) return;
-    g_windowMgr.AddMessageBox(text, 0, true, 0, 0, "Preview", 400, 120, nullptr, true);
-    auto* box = g_windowMgr.messageBoxes.back();
-    box->Move(box->geometry.x - 60, window.geometry.y + window.geometry.height - 130);
-  }
-
   struct MakeWindowHook : UINewMakeCharWnd {
     void UpdateLookDetour() {
       (this->*g_updateLook)();
       if (this->m_view.headPalette <= 0 || ResourceMgr::Instance().Exists(this->m_view.headPaletteName.c_str())) return;
       this->m_view.headPalette = 0;
-      char text[200];
-      std::snprintf(text, sizeof(text), "Hair colour %d has no palette file for this style.\nThe game shows an error and crashes here.",
-                    this->m_character.headPalette + 1);
-      Note(*this, text);
+      LiveInfo("hair.colour", "@hair.crash");
     }
   };
 
@@ -436,6 +460,16 @@ namespace {
   void Login(CLoginMode*) {
     if (auto* w = LoginWindow()) w->SendMsg(nullptr, UM_COMMAND, Button, 0, 0, 0);
   }
+  // ClientInfo's button, which the game's own window does not have.
+  void PressCancel(CLoginMode*) {
+    auto* w = LoginWindow();
+    if (!w) return;
+    for (UIWindow* child : w->m_children) {
+      if (child->geometry.id != ID_CANCEL) continue;
+      w->SendMsg(child, UM_COMMAND, ID_CANCEL, 0, 0, 0);
+      return;
+    }
+  }
   template <int Answer>
   void Reply(CLoginMode*) {
     if (Modal()) g_windowMgr.modalResponse = Answer;
@@ -467,6 +501,11 @@ namespace {
   void Dye(CLoginMode*) {
     if (auto* w = MakeWindow()) w->SendMsg(w->m_hairColorButtons[Colour], UM_COMMAND, ID_RADIOBTN, 0x1EF, 0, 0);
   }
+  // The colour without a file. MakeWindowHook says so when the game goes on to draw it.
+  void DyeMissing(CLoginMode* mode) {
+    LiveInfo("hair.colour", "@hair.refused");
+    Dye<kMissingColour>(mode);
+  }
   // Archives list some styles whose sprite cannot be opened at the login screen (43 to 45 in the stock data).
   template <int Style, int Cell>
   void UnreadableHair(CLoginMode* mode) {
@@ -475,10 +514,9 @@ namespace {
     const short before = w->m_character.head;
     Hair<Cell>(mode);
     if (w->m_character.head != before) return;  // these archives have it
-    char text[200];
-    std::snprintf(text, sizeof(text), "Hair style %d has no sprite the game can read.\nThe plugin refuses it and keeps style %d;\nthe game would crash here.",
-                  Style, before);
-    Note(*w, text);
+    char text[32];
+    std::snprintf(text, sizeof(text), "@hair.unreadable:%d", Style);
+    LiveInfo("hair.style", text);
   }
   // CharCreation's tenth swatch, which turns the page of colours.
   void MoreColours(CLoginMode*) {
@@ -490,7 +528,7 @@ namespace {
       return;
     }
     if (g_host->SettingInt("CharCreation", "HairColours") > 9)
-      Note(*w, "The game's files have only 9 colour swatches, so\nonly 9 are offered. A server's files can add more.");
+      LiveInfo("hair.colours", "@hair.nine");
   }
   // WinMain runs this before it sets the service's own message: the game's text is still empty then.
   void MissingLauncher(CLoginMode*) {
@@ -500,9 +538,9 @@ namespace {
     ShowErrorDialog(g_runPatcherMessage, 0);
     g_readDialog = false;
     g_runPatcherMessage = saved;
-    const std::string text = "^808080Started without the launcher, the game shows this and closes:^000000\n\n" +
-                             (g_dialogText.empty() ? std::string("^808080(an empty message)") : g_dialogText);
-    g_windowMgr.AddMessageBox(text.c_str(), 0, true, 0, 0, "Error", 400, 150, nullptr, false);
+    LiveInfo("launcher.start", "@launcher.closes");
+    LiveInfo("launcher.message", g_dialogText.empty() ? "@launcher.empty" : nullptr);
+    g_windowMgr.AddMessageBox(g_dialogText.c_str(), 0, true, 0, 0, "Error", 400, 150, nullptr, false);
   }
   void HideLogin(CLoginMode*) {
     auto* w = LoginWindow();
@@ -546,8 +584,9 @@ namespace {
   constexpr Step kLauncher[] = {{0, ToLogin}, {150, HideLogin}, {200, MissingLauncher}};
   constexpr Step kDisconnect[] = {{0, ToLogin}, {150, HideLogin}, {200, Disconnect}, {1800, Reply<ID_OK>}};
   constexpr Step kLoggingIn[] = {{0, ToLogin}, {150, Credentials}, {700, Login<ID_LOGIN>}};
+  constexpr Step kLoginPacket[] = {{0, ToLogin}, {150, Credentials}, {900, Login<ID_LOGIN>}};
   constexpr Step kCancel[] = {{0, ToLogin}, {150, Credentials}, {700, Login<ID_CANCEL>}};
-  constexpr Step kCancelButton[] = {{0, ToLogin}, {150, Credentials}, {3500, Login<ID_CANCEL>}};
+  constexpr Step kCancelButton[] = {{0, ToLogin}, {150, Credentials}, {3500, PressCancel}};
   constexpr Step kOpening[] = {{0, ToLogin}, {150, Credentials}, {700, Login<kOpeningButton>}};
   constexpr Step kSignUp[] = {{0, ToLogin}, {150, Credentials}, {700, Login<ID_MAKEACCOUNT>}, {4500, Reply<ID_NO>}};
   constexpr Step kLeaveSelection[] = {{0, ToSelectionFromLauncher}, {200, Select<0>}, {500, SelectCancel}, {3600, Reply<ID_YES>}};
@@ -561,9 +600,8 @@ namespace {
                                     {3600, Dye<3>}, {4400, Dye<6>}, {5200, Gender}, {6000, SecondRace}};
   constexpr Step kMoreStyles[] = {{0, ToCreation}, {150, Name}, {500, Hair<23>}, {800, Hair<1>}, {2000, Hair<7>},
                                   {2800, UnreadableHair<44, 20>}};
-  // The first colour before MoreColours: the window stops repainting the character once a note has the focus.
   constexpr Step kMoreColours[] = {{0, ToCreation}, {150, Name}, {600, Dye<2>}, {1600, MoreColours}, {2400, Dye<2>}};
-  constexpr Step kGuard[] = {{0, ToCreation}, {150, Name}, {300, Dye<6>}, {900, Dye<kMissingColour>}};
+  constexpr Step kGuard[] = {{0, ToCreation}, {150, Name}, {300, Dye<6>}, {900, DyeMissing}};
   constexpr Step kSecondRace[] = {{0, ToCreation}, {150, Name}, {400, SecondRace}};
   constexpr Step kSecondStyles[] = {{0, ToCreation}, {150, Name}, {300, SecondRace}, {500, Hair<0>}, {700, Hair<3>},
                                     {2000, Hair<7>}};
@@ -584,7 +622,8 @@ namespace {
     if (Is(plugin, "ClientInfo")) {
       // The list opens by itself, once per start of the game: any jump to another screen would pass it by.
       if (Edited("ServerListFirst")) return {};
-      if (Edited("LoginCancelButton") && !g_host->SettingBool("ClientInfo", "LoginCancelButton")) return Of(kLoginForm, 0);
+      if (g_packetScene) return Of(kLoginPacket, 6000);
+      if (Edited("QuitPrompt")) return Of(kLoginForm, 0);
       return Edited("LoginCancelButton") ? Of(kCancelButton, 6500) : Of(kCancel, 5000);
     }
     if (Is(plugin, "LoginFlow")) {
@@ -601,6 +640,20 @@ namespace {
     return Of(kLoginForm, 0);
   }
 
+  // What the user can try himself.
+  void Hint(const char* plugin) {
+    if (Is(plugin, "CharCreation") && !Edited("CenterWindow") && !Edited("HideBackdrop") && !Edited("NameHeight")) {
+      if (Edited("JobId")) LiveInfo("hint.mouse.create", "");
+      else LiveInfo("hint.mouse.hair", "");
+    } else if (Is(plugin, "CharacterDeletion") && !Edited("Countdown")) LiveInfo("hint.mouse.delete", "");
+    else if (Is(plugin, "LoginFlow") && (!g_setting[0] || Edited("OpeningToServiceSelect"))) LiveInfo("hint.mouse.opening", "");
+    else if (Is(plugin, "LoginScreen") && Edited("DirectRegister")) LiveInfo("hint.mouse.signup", "");
+    else if (Is(plugin, "LoginScreen") && Edited("ReplayButton")) LiveInfo("hint.mouse.replay", "");
+    // The question belongs to login state 2, which this version leaves for the login window before drawing a frame.
+    else if (Is(plugin, "ClientInfo") && Edited("QuitPrompt")) LiveInfo("quit.prompt", "@quit.never");
+    else if ((Is(plugin, "LoginScreen") && !Edited("DisconnectToLogin")) || (Is(plugin, "ClientInfo") && !g_packetScene)) LiveInfo("hint.mouse.cancel", "");
+  }
+
   // The service type the setting is about, when the player's own already behaves that way.
   void ChooseService(const char* plugin) {
     const int type = g_serviceType;
@@ -611,8 +664,8 @@ namespace {
         wanted = ServiceFrance;
     } else if (Is(plugin, "CharacterDeletion")) {
       if (type == ServiceAmerica || type == ServiceGermany || type == ServiceBrazil) wanted = ServiceKorea;
-    } else if (Is(plugin, "LoginScreen") && Edited("DirectRegister")) {
-      wanted = ServiceKorea;
+    } else if ((Is(plugin, "LoginScreen") && Edited("DirectRegister")) || g_packetScene) {
+      wanted = ServiceKorea;  // for the login packet: one of the services AlwaysSendLogin is about
     }
     if (wanted == type) return;
     Keep();
@@ -623,6 +676,7 @@ namespace {
   unsigned g_next;
   unsigned g_previous;
   unsigned g_begin;
+  unsigned g_ran;  // when the last step ran
   bool g_chosen;
 }
 
@@ -643,6 +697,7 @@ bool InstallLoginDemo(const RoHostApi* host) {
          ro::Hook(host, &UINewMakeCharWnd::UpdatePreviewResources, &MakeWindowHook::UpdateLookDetour, g_updateLook, kOwner) &&
          ro::Hook(host, static_cast<bool (ResourceMgr::*)(const char*)>(&ResourceMgr::Exists), &Files::ExistsDetour, g_exists, kOwner) &&
          ro::HookVirtual<&CConnection::Connect>(host, &Offline::ConnectDetour, g_connect, kOwner) &&
+         ro::Hook(host, &CConnection::Send, &Offline::SendDetour, g_send, kOwner) &&
          ro::HookVirtual<&CGameMode::SendMsg>(host, &NoWorld::SendMsgDetour, g_worldEvent, kOwner) &&
          ro::HookSystem(host, "user32.dll", "MessageBoxA", &ReadDialog, g_messageBox, kOwner) &&
          ro::HookSystem(host, "shell32.dll", "ShellExecuteA", &OpenPage, g_shellExecute, kOwner) &&
@@ -654,33 +709,43 @@ bool InstallLoginDemo(const RoHostApi* host) {
 
 void StartLoginDemo() {
   PutBack();
-  g_chosen = g_missingColour = false;
-  g_next = g_previous = g_begin = 0;
-  g_notice[0] = '\0';
+  g_chosen = g_missingColour = g_webPage = g_packetScene = false;
+  g_next = g_previous = g_begin = g_ran = 0;
 }
 
 void LoginDemo(CLoginMode* mode, const char* plugin, unsigned elapsedMs) {
   if (!g_chosen) {
     if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", g_setting, sizeof(g_setting)) - 1 >= sizeof(g_setting) - 1) g_setting[0] = '\0';
+    g_packetScene = Is(plugin, "ClientInfo") && (Edited("LoginVersionFlag") || Edited("AlwaysSendLogin") || Edited("SsoLogin") ||
+                                                Edited("SsoTokenPassword") || Edited("VersionCashShopBits"));
     ChooseService(plugin);
     g_missingColour = Is(plugin, "CharCreation") && Edited("HairColourGuard");
     g_scenario = Choose(plugin);
+    Hint(plugin);
     g_chosen = true;
   }
-  if (elapsedMs < g_previous) g_next = g_begin = 0;  // the scene restarted
+  if (elapsedMs < g_previous) g_next = g_begin = g_ran = 0;  // the scene restarted
   g_previous = elapsedMs;
   if (UserInControl()) return;  // the screens are the user's from now on
   if (g_next < g_scenario.count) {
     // A step may open a modal box (Confirm, the e-mail prompt) whose loop pumps frames and calls back here, so the
     // index advances before the step runs and the nested calls answer the box.
-    if (elapsedMs - g_begin >= g_scenario.steps[g_next].at) g_scenario.steps[g_next++].run(mode);
+    // A client that is late catches up, with time between two steps for the screen the first one opens.
+    const Step& step = g_scenario.steps[g_next];
+    const unsigned gap = g_next ? (std::min)(step.at - g_scenario.steps[g_next - 1].at, 100u) : 0;
+    if (elapsedMs - g_begin >= step.at && elapsedMs - g_ran >= gap) {
+      g_ran = elapsedMs;
+      ++g_next;
+      step.run(mode);
+    }
   } else if (g_scenario.period && elapsedMs - g_begin >= g_scenario.period) {
     if (Modal()) {
       g_windowMgr.modalResponse = ID_CANCEL;
       return;
     }
+    LiveInfo("login.game", nullptr);
     g_next = 0;
-    g_begin = elapsedMs;
+    g_begin += (elapsedMs - g_begin) / g_scenario.period * g_scenario.period;  // on the plan, without the missed rounds
   }
 }
 

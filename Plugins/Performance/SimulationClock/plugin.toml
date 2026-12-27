@@ -1,11 +1,13 @@
 name = "SimulationClock"
 category = "Performance"
-version = "1.3.0"
+version = "1.3.1"
 unload = "live"
 description = "Reduce extra world updates between game ticks while keeping the camera, input and rendering at full speed. Off by default."
 
 [[preview]]
-type = "runtime"
+type = "live"
+scene = "lab"
+example = { WorldRate = 60, ReuseWorldFrames = true }
 
 [dependencies]
 ActorLookup = "^1.5.1"

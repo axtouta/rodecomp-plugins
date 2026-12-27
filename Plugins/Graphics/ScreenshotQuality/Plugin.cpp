@@ -7,6 +7,7 @@
 #include "Resource/Bitmap/IJL15Runtime.h"
 
 #include "../../System/GameControl/GameControlApi.h"
+#include "../../System/PreviewScene/ProviderApi.h"
 
 #include <windows.h>
 
@@ -57,6 +58,11 @@ RO_PLUGIN_EXPORT const char* GameControl_PanelSettingsV1(bool written) {
   }
   std::snprintf(text, sizeof(text), "{\"Quality\":%d}", g_quality);
   return text;
+}
+
+RO_PLUGIN_EXPORT bool PreviewSettingV1(CGameMode* game, const char* key, int value, bool reset) {
+  static constexpr const char* keys[] = {"Quality"};
+  return g_ijlWrite && preview::Apply(keys, controls, game, key, value, reset);
 }
 
 // Only the ijlWrite hook (removed by the host) changes the game; the panel goes with it.

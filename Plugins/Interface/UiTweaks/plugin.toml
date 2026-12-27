@@ -1,6 +1,6 @@
 name = "UiTweaks"
 category = "Interface"
-version = "1.7.1"
+version = "1.7.2"
 unload = "live"
 description = "Adjusts small UI rules: RoDEx tax per item, guild exp donation limit, adventurer agency level range, English hotkey arrows and identified MVP drop names, a blank guild last login for members never seen, Esc closing the NPC cutin, AltGr characters in text boxes and a higher vending price limit."
 libs = ["user32.lib"]
@@ -8,6 +8,8 @@ libs = ["user32.lib"]
 [[preview]]
 type = "live"
 scene = "interface"
+example = { RodexTax = 500, HideZeroLastLogin = true }
+compare = false
 
 [settings.RodexTax]
 type = "int"

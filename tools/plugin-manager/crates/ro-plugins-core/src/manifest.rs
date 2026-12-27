@@ -37,7 +37,7 @@ pub struct Manifest {
     pub live: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Preview {
     Image { source: String },
     Comparison { before: String, after: String },
@@ -47,7 +47,9 @@ pub enum Preview {
     AnimatedComparison { before: String, after: String },
     Audio { before: String, after: String },
     Benchmark { source: String },
-    Live { scene: String },
+    /// `example`: values the scene runs with while every setting has its default, for a plugin that does nothing then.
+    /// `compare`: whether a second client shows the scene without the plugin, for a plugin with a visible before and after.
+    Live { scene: String, example: Vec<(String, settings::Value)>, compare: bool },
     Runtime,
 }
 
@@ -170,12 +172,23 @@ impl Preview {
                 Ok(Self::Runtime)
             }
             "live" => {
-                keys(&["scene"])?;
+                keys(&["scene", "example", "compare"])?;
                 let scene = string("scene")?;
                 if scene.len() > 80 || !identifier(scene) {
                     return Err(format!("invalid scene {scene:?}"));
                 }
-                Ok(Self::Live { scene: scene.to_owned() })
+                let mut example = Vec::new();
+                if let Some(item) = table.get("example") {
+                    for (key, value) in item.as_table_like().ok_or("example: expected a table")?.iter() {
+                        let setting = settings.iter().find(|s| s.key == key).ok_or_else(|| format!("example: no setting {key}"))?;
+                        example.push((key.to_owned(), setting.kind.check(value).map_err(|why| format!("example.{key}: {why}"))?));
+                    }
+                }
+                let compare = match table.get("compare") {
+                    None => true,
+                    Some(item) => item.as_bool().ok_or("compare: expected true or false")?,
+                };
+                Ok(Self::Live { scene: scene.to_owned(), example, compare })
             }
             other => Err(format!("unknown type {other:?}")),
         }
@@ -529,6 +542,8 @@ source='preview/stats.json'
 [[preview]]
 type='live'
 scene='water_1-test'
+example={ Style='Default' }
+compare=false
 [[preview]]
 type='runtime'
 [settings.Style]
@@ -539,7 +554,8 @@ default='Classic'
         let manifest = Manifest::parse(Path::new("A.toml"), &format!("{PREVIEW_PLUGIN}{text}")).unwrap();
         assert!(matches!(&manifest.previews[0], Preview::Comparison { before, after } if before == "preview/off.png" && after == "preview/on.webp"));
         assert!(matches!(&manifest.previews[1], Preview::Variants { setting, variants } if setting == "Style" && variants["Default"] == "preview/on.webp"));
-        assert!(matches!(&manifest.previews[8], Preview::Live { scene } if scene == "water_1-test"));
+        assert!(matches!(&manifest.previews[8], Preview::Live { scene, example, compare: false } if scene == "water_1-test"
+            && *example == [("Style".to_owned(), settings::Value::Str("Default".to_owned()))]));
         assert!(matches!(manifest.previews[9], Preview::Runtime));
         assert_eq!(manifest.preview_assets(), BTreeSet::from([
             "preview/off.png", "preview/on.webp", "preview/still.png", "preview/other.png", "preview/demo.mp4",
@@ -553,6 +569,7 @@ default='Classic'
         for entry in [
             "type='unknown'", "type='image'", "type='image'\nsource='preview/a.png'\nposter='preview/a.png'",
             "type='runtime'\nsource='../game.log'",
+            "type='live'\nscene='a'\nexample={ Missing=1 }", "type='live'\nscene='a'\nexample={ N='text' }", "type='live'\nscene='a'\nexample=1", "type='live'\nscene='a'\ncompare='no'",
             "type='image'\nsource='preview/../a.png'", "type='image'\nsource='preview/a/b.png'",
             "type='image'\nsource='preview/a\\b.png'", "type='image'\nsource='preview/a.b.png'",
             "type='image'\nsource='C:/a.png'", "type='image'\nsource='preview/a.mp4'",

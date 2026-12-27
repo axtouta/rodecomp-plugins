@@ -1,7 +1,7 @@
 // WARP Character group ported as hooks. Per setting:
 // - NoGMSprite: CPc::LoadEquipAction / LoadEquipSprite run with render.accountId = 0, so IsMonsterJob (the <yellow>
 //   list) does not pick the GM body / sword; the yellow name (CGameMode::ActorNameColor) is untouched.
-// - RestoreGMWeaponTrail: the same for CPc::SetSprWeapon / SetSprWeapon2 / SetSprShield, which inline that test.
+// - RestoreGMWeaponTrail: the same two for the other layers (weapon, weapon trail, shield); without it only the body.
 // - ShowGvGDamage: CGameActor::SendMsg(AM_MAKE_NUMBER) runs with the scene's siege / battleground flags cleared.
 // - ResurrectionButton: CGameMode::HasResurrectionItem returns false (Hide) or runs with the PK / siege / event PvP
 //   flags cleared (Always).
@@ -65,6 +65,7 @@
 #include "Contents/Configuration/ServiceEnums.h"
 #include "Contents/Messenger/MessengerMember.h"
 #include "Contents/Models/ModelActor.h"
+#include "Contents/Sprites/SpriteLayerOrder.h"
 #include "Contents/Tables/MessageTable.h"
 #include "Contents/World/World.h"
 #include "Network/Connection/Connection.h"
@@ -140,7 +141,6 @@ namespace {
 
   void (CPc::*g_loadEquipAction)(int, const char*);
   void (CPc::*g_loadEquipSprite)(int, const char*);
-  void (CPc::*g_setSprWeapon)(std::int64_t);
   unsigned g_moveShift;
   void (CPlayer::*g_playerSendMsg)(CGameObject*, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t,
                                    std::int64_t);
@@ -176,8 +176,6 @@ namespace {
       }
     }
   };
-  void (CPc::*g_setSprWeapon2)(std::int64_t);
-  void (CPc::*g_setSprShield)(int);
   void (CGameActor::*g_actorSendMsg)(CGameObject*, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t);
   bool (CGameMode::*g_hasResurrectionItem)();
   int (CGameMode::*g_modeSendMsg)(int, int, int, int, int);
@@ -322,20 +320,14 @@ namespace {
   }
 
   struct PcHook : CPc {
+    unsigned EquipAccount(int slot) const {
+      return slot == SPRITE_LAYER_BODY || g_gmWeaponTrail ? 0u : this->render.accountId;
+    }
     void LoadEquipAction(int slot, const char* name) {
-      With(this->render.accountId, 0u, [&] { (this->*g_loadEquipAction)(slot, name); });
+      With(this->render.accountId, this->EquipAccount(slot), [&] { (this->*g_loadEquipAction)(slot, name); });
     }
     void LoadEquipSprite(int slot, const char* name) {
-      With(this->render.accountId, 0u, [&] { (this->*g_loadEquipSprite)(slot, name); });
-    }
-    void SetSprWeaponDetour(std::int64_t weapon) {
-      With(this->render.accountId, 0u, [&] { (this->*g_setSprWeapon)(weapon); });
-    }
-    void SetSprWeapon2Detour(std::int64_t weapon) {
-      With(this->render.accountId, 0u, [&] { (this->*g_setSprWeapon2)(weapon); });
-    }
-    void SetSprShieldDetour(int value) {
-      With(this->render.accountId, 0u, [&] { (this->*g_setSprShield)(value); });
+      With(this->render.accountId, this->EquipAccount(slot), [&] { (this->*g_loadEquipSprite)(slot, name); });
     }
   };
 
@@ -721,11 +713,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (g_noGmSprite) {
     ok = ok && ro::Hook(host, &CPc::LoadEquipAction, &PcHook::LoadEquipAction, g_loadEquipAction, kName) &&
          ro::Hook(host, &CPc::LoadEquipSprite, &PcHook::LoadEquipSprite, g_loadEquipSprite, kName);
-  }
-  if (g_gmWeaponTrail) {
-    ok = ok && ro::HookVirtual<&CPc::SetSprWeapon>(host, &PcHook::SetSprWeaponDetour, g_setSprWeapon, kName) &&
-         ro::HookVirtual<&CPc::SetSprWeapon2>(host, &PcHook::SetSprWeapon2Detour, g_setSprWeapon2, kName) &&
-         ro::HookVirtual<&CPc::SetSprShield>(host, &PcHook::SetSprShieldDetour, g_setSprShield, kName);
   }
   // Panel-controlled hooks: installed always, each detour passes through at the default (see the header).
   ok = ok && ro::HookVirtual<&CGameActor::SendMsg>(host, &ActorHook::SendMsgDetour, g_actorSendMsg, kName) &&

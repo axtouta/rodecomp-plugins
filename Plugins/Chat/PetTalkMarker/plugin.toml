@@ -1,12 +1,13 @@
 name = "PetTalkMarker"
 category = "Chat"
-version = "1.2.0"
+version = "1.2.1"
 unload = "live"
 description = "Marks automated pet chatter so it cannot pass for a player talking, e.g. \"Poring (pet) : I am hungry!\"."
 
 [[preview]]
 type = "live"
 scene = "chat"
+compare = false
 
 [settings.Text]
 type = "string"

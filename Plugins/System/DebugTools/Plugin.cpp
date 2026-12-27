@@ -10,6 +10,8 @@
 //   arrives a chat line names it (the game then reads its first 4 bytes as a variable-length header, as before).
 // - Fps: after CMode::DrawFadeIn, queue the GPU fence rate above the HUD, even when windows are hidden.
 //   DebugTools_HideFps (exported, for GameControl's screenshots) leaves it out of the next few frames.
+// In the manager's preview (RO_PREVIEW_PARENT) nothing crashes and nothing is written to the client folder: "/crash" is
+// taken but does nothing, PingLog.txt is not written, and resources.log goes to the preview's private folder.
 // NEMO SkipEncryptedFiles targets the old encrypted-GRF check; this client decrypts those archives itself.
 #include "RoPlugin.h"
 
@@ -51,6 +53,7 @@ namespace {
   FILE* g_resourceLog;
   std::set<int> g_reportedPackets;
   const RoHostApi* g_host;
+  bool g_preview;
 
   // One indexed draw. Rebuild only when the sample or viewport changes. The render
   // thread snapshots both arrays before returning control to the game.
@@ -186,7 +189,7 @@ namespace {
     void ExecuteTalkTypeDetour(int talkType, std::string* arguments) {
       switch (talkType) {
       case kCrashTalkType:
-        *static_cast<volatile int*>(nullptr) = 0;
+        if (!g_preview) *static_cast<volatile int*>(nullptr) = 0;
         return;
       case kMakeWindowTalkType:
         OpenWindow(arguments[0].c_str());
@@ -253,7 +256,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   g_crashCommand = host->SettingBool(kName, "CrashCommand");
   g_makeWindowCommand = host->SettingBool(kName, "MakeWindowCommand");
-  g_pingLog = host->SettingBool(kName, "PingLog");
+  char preview[MAX_PATH];
+  g_preview = GetEnvironmentVariableA("RO_PREVIEW_PARENT", nullptr, 0) != 0;
+  g_pingLog = host->SettingBool(kName, "PingLog") && !g_preview;
   const bool resourceLog = host->SettingBool(kName, "ResourceLog");
   g_packetErrors = host->SettingBool(kName, "PacketErrors");
   g_fps = host->SettingBool(kName, "Fps");
@@ -264,7 +269,12 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     return true;
   }
   if (resourceLog) {
-    g_resourceLog = std::fopen("resources.log", "a");
+    std::string path = "resources.log";
+    if (g_preview) {
+      const DWORD length = GetEnvironmentVariableA("RO_PREVIEW_STATE", preview, sizeof(preview));
+      path = length && length < sizeof(preview) ? std::string(preview, length) + "\\resources.log" : "";
+    }
+    g_resourceLog = std::fopen(path.c_str(), g_preview ? "w" : "a");
     if (g_resourceLog == nullptr) {
       host->Log("%s: cannot open resources.log, the resource log is off", kName);
     }

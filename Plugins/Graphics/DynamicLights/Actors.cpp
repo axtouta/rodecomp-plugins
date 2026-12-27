@@ -3,6 +3,7 @@
 
 #include "Contents/Actors/GameActor.h"
 #include "Network/Packets/NoticeEnums.h"
+#include "Render/Drawing/SpriteGeometry.h"
 #include "Render/Renderer.h"
 
 namespace lighting {
@@ -24,7 +25,8 @@ namespace lighting {
             const float halfWidth = (left > right ? left : right) / (viewport.scaleX * bounds[4]);
             const float height = (y - bounds[1]) / (viewport.scaleY * bounds[4]);
             const auto& feet = placement.position;
-            AddActor(feet.x, feet.y, feet.z, halfWidth, height);
+            // PrepareSprite tilts by screen pixels, not world units: seen close, by more than the sprite's height.
+            AddActor(feet.x, feet.y, feet.z, halfWidth, height, (y - bounds[1]) * g_tangent);
           }
         }
         (this->*g_setRenderInfo)(bounds, x, y);

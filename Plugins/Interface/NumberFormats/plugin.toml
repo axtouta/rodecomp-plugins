@@ -1,12 +1,14 @@
 name = "NumberFormats"
 category = "Interface"
-version = "1.1.0"
+version = "1.1.1"
 unload = "live"
 description = "Changes how a few windows print numbers: a tilde instead of a plus between the two MATK numbers, the inventory's item limit, barter zeny with thousand separators."
 
 [[preview]]
 type = "live"
 scene = "interface"
+example = { TildeForMatk = true, InventoryLimit = 200 }
+compare = false
 
 [dependencies]
 TextDrawHooks = "^1.2.0"

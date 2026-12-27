@@ -2,12 +2,15 @@
 
 #include "InterfaceDemo.h"
 #include "CameraDemo.h"
+#include "ChatDemo.h"
 #include "Combat.h"
+#include "LiveInfo.h"
 #include "LocalPlay.h"
 #include "RoPlugin.h"
 #include "../../Interface/TextDrawHooks/TextDrawHooksApi.h"
 
 #include "Client/Application/ApplicationWindow.h"
+#include "Client/Application/ErrorDialog.h"
 #include "Client/Input/Mouse.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/GameModeEnums.h"
@@ -20,6 +23,7 @@
 #include "Contents/Actors/ActorEnums.h"
 #include "Contents/Actors/ActorPickNode.h"
 #include "Contents/Actors/Pc.h"
+#include "Contents/Actors/PlayerNameDictionary.h"
 #include "Contents/Camera/Camera.h"
 #include "Contents/CashEmotion/CashEmotionMgr.h"
 #include "Contents/CombatTypes.h"
@@ -57,6 +61,7 @@ extern "C" {
 #include "UI/CashShop/UIMileageWnd.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Edit/UIEditCtrl_Currency.h"
+#include "UI/Dialogs/MessageBoxType.h"
 #include "UI/Dialogs/UIChooseWnd.h"
 #include "UI/Dialogs/UISayDialogWnd.h"
 #include "UI/Emotion/UIEmotionWnd.h"
@@ -67,6 +72,7 @@ extern "C" {
 #include "UI/Guild/UIGuildHelperWnd.h"
 #include "UI/Guild/UIGuildWnd.h"
 #include "Contents/Messenger/MessengerMember.h"
+#include "Contents/Party/AdventurerAgencyMgr.h"
 #include "Script/LuaInstance.h"
 #include "UI/Items/UIEquipmentPropertiesWnd.h"
 #include "UI/Items/UIItemStoreFindWnd.h"
@@ -124,6 +130,15 @@ namespace {
     if (window) window->Move(Width() / 2 - x, Height() / 2 - y);
   }
 
+  // Two windows next to each other, together in the middle of the scene.
+  void SideBySide(UIWindow* left, UIWindow* right, int down = 0) {
+    if (!left || !right) return Center(left ? left : right, 0, down);
+    constexpr int gap = 10;
+    Center(left, -(right->geometry.width + gap) / 2, down);
+    Center(right, (left->geometry.width + gap) / 2, down);
+  }
+
+  // Texts of the game, in a window of the game. What explains or measures goes to LiveInfo.
   void Message(const char* title, const char* text, int offset = 0, int down = 0) {
     g_windowMgr.AddMessageBox(text, 0, true, 0, 0, title, 340, 130, nullptr, false);
     Center(g_windowMgr.rendered.back(), offset, down);
@@ -171,7 +186,8 @@ namespace {
     auto* holder = renderHolder ? renderHolder() : nullptr;
     if (!g_renderer || !holder || !holder->system || (!width && !nativeWidth)) return;
     const int fullWidth = nativeWidth ? nativeWidth : Width(), fullHeight = nativeWidth ? nativeHeight : Height();
-    const double scale = width ? std::clamp((std::min)(double(fullWidth) / width, double(fullHeight) / height), 1.0, 3.0) : 1.0;
+    // Below 1 in a small preview: the whole area, smaller, rather than windows cut at the edge.
+    const double scale = width ? std::clamp((std::min)(double(fullWidth) / width, double(fullHeight) / height), 0.5, 3.0) : 1.0;
     const int targetWidth = static_cast<int>(fullWidth / scale), targetHeight = static_cast<int>(fullHeight / scale);
     if (targetWidth != Width() || targetHeight != Height()) {
       if (!ResizeDevice(*holder->system, targetWidth, targetHeight)) {
@@ -182,8 +198,8 @@ namespace {
       g_renderer->SetSize(targetWidth, targetHeight);
       g_windowMgr.SetScreenSize(targetWidth, targetHeight);
     }
-    nativeWidth = scale > 1.0 ? fullWidth : 0;
-    nativeHeight = scale > 1.0 ? fullHeight : 0;
+    nativeWidth = scale != 1.0 ? fullWidth : 0;
+    nativeHeight = scale != 1.0 ? fullHeight : 0;
   }
 
   // Moves the camera, until the user does. The manager sends a new scene's own view around the time the demo starts, so
@@ -213,10 +229,19 @@ namespace {
   // Keep the entire hotkey -> named emotion -> pack lookup path. Answer the final request locally,
   // as ReceiveEmotion does, rather than attempting to contact a server from a replay.
   decltype(&CGameMode::SendMsg) originalEvent;
+  constexpr unsigned kFriends[] = {0x7f000003, 0x7f000004};  // FlagEmotes' scene: they answer with the same flag
+  bool limitScene;   // only for InputLimits
+  bool heldScene;    // only for ShortcutWindow's RepeatHeldKeys
+  int uses;          // of the shortcut, in that scene
   struct FlagPreview : CGameMode {
     int Event(int event, int a, int b, int c, int d) {
+      // LocalChat::Capture says otherwise when the request leaves.
+      if (limitScene && event == MM_REQ_MAKE_GUILD) LiveInfo("name.result", "@name.refused");
+      if (heldScene && event == MM_USING_SKILL) LiveInfo("keys.uses", ++uses);
       if (event == MM_REQ_EMOTION && g_modeMgr.GetGameMode() == this && scene && scene->player) {
         scene->player->SendMsg(nullptr, AM_CASH_EMOTION, b, a, 0, 0, 0, 0);
+        for (const unsigned aid : kFriends)
+          if (auto* friendly = scene->GetGameActorByAID(aid)) friendly->SendMsg(nullptr, AM_CASH_EMOTION, b, a, 0, 0, 0, 0);
         return 0;
       }
       return (this->*originalEvent)(event, a, b, c, d);
@@ -227,14 +252,13 @@ namespace {
   // a rename or a vending transaction during the demonstration.
   decltype(&UIWindowMgr::Confirm) originalConfirm;
   bool validating;
-  bool loginAccepted;
   decltype(&CLoginMode::SendMsg) originalLogin;
   decltype(&UILoginWnd::SaveLogin) originalSave;
   decltype(&UIWindowMgr::CloseWindow) originalClose;
   struct LoginCheck : CLoginMode {
     int Check(int event, int a, int b, int c, int d) {
+      if (limitScene && event == LMM_SET_STATE_GET_EMAIL_ADDRESS) LiveInfo("name.result", "@name.accepted");
       if (validating) {
-        if (event == LMM_SET_STATE_GET_EMAIL_ADDRESS) loginAccepted = true;
         if (event == LMM_SET_STATE_GET_EMAIL_ADDRESS || event == LMM_ID || event == LMM_PASSWORD || event == LMM_SET_LOGIN_EXTRA) return 0;
       }
       return (this->*originalLogin)(event, a, b, c, d);
@@ -260,6 +284,8 @@ namespace {
     }
     int ConfirmName(const char* text, int type, int accept, int replace, int timeout, const char* caption,
                     int width, int height, unsigned char protect) {
+      // An accepted new name is asked for once more; a refusal only has OK.
+      if (limitScene) LiveInfo("name.result", type == MESSAGE_BOX_YES_NO ? "@name.accepted" : "@name.refused");
       if (!validating && ResizesGame(text)) {
         Message(caption, text);
         return ID_NO;
@@ -272,6 +298,18 @@ namespace {
         Message(login ? "Login" : "Name", text, 0, login ? -70 : 50);
       }
       return ID_CANCEL;
+    }
+  };
+
+  // The service whose names are checked for foreign letters, also for the names the user tries.
+  decltype(&UIChangeNameWnd::SendMsg) originalRename;
+  struct RenameCheck : UIChangeNameWnd {
+    int SendMsgDetour(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d) {
+      const int service = g_serviceType;
+      if (limitScene && Edited("NonAsciiNames")) g_serviceType = ServiceAmerica;
+      const int result = (this->*originalRename)(sender, message, a, b, c, d);
+      g_serviceType = service;
+      return result;
     }
   };
 
@@ -435,8 +473,14 @@ namespace {
         }
       }
     }
+    if (Edited("RepeatHeldKeys")) {
+      LiveInfo("hint.keys.hold", "");
+      LiveInfo("keys.uses", 0);
+      return UINT_MAX;
+    }
     if (UserInControl()) return UINT_MAX;
     if (Edited("AllItems")) {
+      LiveInfo("hint.mouse.card", "");
       // Drops the card on the free slot, then empties it again.
       if (step % 2 == 0) {
         g_session.m_shortcutSlots[8] = {};
@@ -451,16 +495,14 @@ namespace {
       bar->DragAndDrop(8 * 29 + 26, 16, reinterpret_cast<std::intptr_t>(&drag));
       return 2800;
     }
-    if (Edited("RepeatHeldKeys")) {
-      // F1 as Windows reports it: one press, then the keyboard's repeats, then a pause with the key up.
-      const int phase = step % 14;
-      if (phase < 9) g_windowMgr.ProcessKeyDown(VK_F1, 0x3B0001 | (phase ? 0x40000000 : 0), phase == 0);
-      return 300;
-    }
-    // The bar highlights the slot under the game's mouse.
+    // The bar highlights the slot under the game's mouse, which is the user's while his is over the scene.
+    LiveInfo("hint.mouse.slot", "");
+    static int x, y;
+    if (step == 0) x = y = -100;
+    if ((g_mouse.pendingX != x || g_mouse.pendingY != y) && g_mouse.pendingX != -100) return 100;
     const int slot = step / 8 % 8;
-    g_mouse.SetX(bar->geometry.x + slot * 29 + 26);
-    g_mouse.SetY(bar->geometry.y + 16);
+    g_mouse.SetX(x = bar->geometry.x + slot * 29 + 26);
+    g_mouse.SetY(y = bar->geometry.y + 16);
     return 100;
   }
 
@@ -518,7 +560,9 @@ namespace {
       Center(party, 155);
     }
     if (equipment && status) {
-      const int top = (std::max)(0, (Height() - equipment->geometry.height - status->geometry.height - 8) / 2);
+      // Placed for the game's own height: the plugin can make the status window shorter, and the rest must stay put.
+      constexpr int stacked = 441;
+      const int top = (std::max)(0, (Height() - stacked) / 2);
       const int left = (std::max)(0, Width() / 2 - 300);
       equipment->Move(left, top);
       status->Move(left, top + equipment->geometry.height + 8);
@@ -534,7 +578,7 @@ namespace {
       const auto found = paid ? std::find_if(paid->m_items.begin(), paid->m_items.end(), [paid](int id) { return paid->IsPaidItem(id); })
                               : std::set<int>::iterator{};
       if (!paid || found == paid->m_items.end()) {
-        Message("Item description", "This client's tables list no package item, so no item has a probability button.");
+        LiveInfo("item.probability", "@item.none");
         return;
       }
       auto& package = AddItem(g_session.m_inventoryItems, *found);
@@ -551,7 +595,7 @@ namespace {
     hat.quantity = 1;
     if (auto* window = g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND)) {
       window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&hat), 0, 0, 0);
-      window->Move((Width() - window->geometry.width) / 2, 12);  // the buttons are at its top
+      window->Move(Width() / 2 - 45, 12);  // its Preview button, at the top left, in the middle of the scene
     }
   }
 
@@ -725,7 +769,7 @@ namespace {
         auto& member = g_guildInfo.m_members.emplace_back();
         member.accountId = 700 + i;
         member.characterId = 800 + i;
-        member.name = i ? "Mia" : "Avery";
+        g_playerNameDictionary->Set(member.characterId, i ? "Mia" : "Avery");  // where the window takes the names from
         member.positionId = rank.positionId;
         member.positionName = rank.name;
         member.level = 18 + i;
@@ -734,6 +778,28 @@ namespace {
       }
       Center(g_windowMgr.EnsureWindow(WID_GUILDMEMBERMANAGEWND));
     }
+  }
+
+  // The adventurer agency's board, with a few parties as its service would list them.
+  void Agency() {
+    if (g_adventurerAgencyMgr) {
+      constexpr struct { const char *name, *memo; int low, high; } parties[] = {
+        {"Avery", "Poring hunt at the south gate", 10, 25}, {"Mia", "Payon Cave, healer wanted", 15, 30},
+        {"Finn", "Orc Dungeon, all welcome", 14, 40}, {"Lily", "Culvert for beginners", 8, 22}};
+      for (const auto& party : parties) {
+        auto& entry = g_adventurerAgencyMgr->entries.emplace_back();
+        entry.characterName = party.name;
+        entry.memo = party.memo;
+        entry.minimumLevel = party.low;
+        entry.maximumLevel = party.high;
+        entry.type = 1;
+        entry.accountId = entry.characterId = 900 + static_cast<unsigned>(g_adventurerAgencyMgr->entries.size());
+        entry.tanker = entry.dealer = true;
+      }
+    }
+    auto* board = g_windowMgr.EnsureWindow(WID_ADVENPARTYBOARDWND);
+    if (board) board->SendMsg(nullptr, UM_REFRESH, 0, 0, 0, 0);
+    Center(board);
   }
 
   void Mail() {
@@ -826,24 +892,28 @@ namespace {
       Center(g_windowMgr.EnsureWindow(WID_ITEMWND), 180);
       return;
     }
-    Message("NPC portrait", "No Kafra portrait is available in this client's archives.");
+    log->Log("%s: this client has no Kafra picture", kOwner);
   }
 
-  void UiTweaks(CGameMode* mode, bool first, unsigned elapsedMs, unsigned& next) {
+  // `due`: when this step was planned, from which the next one is.
+  void UiTweaks(CGameMode* mode, bool first, unsigned due, unsigned& next) {
     if (Edited("RodexTax")) Mail();
     else if (Edited("GuildExpLimit") || Edited("HideZeroLastLogin")) Guild();
     else if (Edited("EnglishArrows")) {
       // Wider than the scene: its right part, with the arrow keys.
       if (auto* guide = g_windowMgr.EnsureWindow(WID_HOTKEYGUIDEWND)) Focus(guide, guide->geometry.width - Width() / 2 + 8, guide->geometry.height / 2);
     }
-    else if (Edited("ChatAltGr")) AltGr();
+    else if (Edited("ChatAltGr")) {
+      LiveInfo("hint.keys.altgr", "");
+      AltGr();
+    }
     else if (Edited("VendingLimit")) Vending();
     else if (Edited("PlainNameBrackets")) {
       Name(mode);
-      next = elapsedMs;
+      next = due;  // on every frame
     } else if (Edited("SkillShoutSuffix")) {
       mode->SendMsg(MM_MAKE_SKILL_USED_MSG, SM_BASH, reinterpret_cast<int>(mode->scene->player), g_session.m_aid, 0);
-      next = elapsedMs + 2600;
+      next = due + 2600;
     } else if (Edited("MvpDropIdentified")) {
       ITEM_INFO prize;
       prize.SetItemId(2201);
@@ -851,7 +921,9 @@ namespace {
       const char* suffix = LookupMessage(MSI_YOU_RECEIVE_MVP_ITEM2);
       const std::string name = prize.DisplayName(0);
       const std::string line = LookupMessage(MSI_YOU_RECEIVE_MVP_ITEM) + name + suffix;
-      Message("MVP", line.c_str());
+      // The line and colour of CGameMode::ReceiveMvpItem, which the exe inlines.
+      OpenChatWindow();
+      g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(line.c_str()), 0xFFFF00, 0, 0, 0);
     } else if (Edited("EmoteCoin")) {
       Center(g_windowMgr.EnsureWindow(WID_CASHEMOTIONLISTWND), -170);
       if (g_cashEmotionMgr) {
@@ -863,10 +935,16 @@ namespace {
       }
     } else if (Edited("CloseCutinOnEsc")) {
       if (first) {
+        LiveInfo("hint.keys.esc", "");
         Cutin(mode);
-        if (g_windowMgr.illustWnd) next = elapsedMs + 2000;
+        if (g_windowMgr.illustWnd) next = due + 2000;
       } else if (!UserInControl()) g_windowMgr.ProcessHotkeyAction(VK_ESCAPE, 1);
-    } else Center(g_windowMgr.EnsureWindow(WID_ADVENPARTYBOARDWND));
+    } else if (Edited("AgencyLevelsBelow") || Edited("AgencyLevelsAbove")) Agency();
+    else {
+      Mail();
+      Guild();
+      SideBySide(g_windowMgr.LookupWindow(WID_RODEXCOMPOSEWND), g_windowMgr.LookupWindow(WID_GUILDMEMBERMANAGEWND));
+    }
   }
 
   // The booking windows ask the service's ExternalSettings for regions. A client whose script lacks
@@ -916,7 +994,7 @@ namespace {
     if (!LuaFunction("queryRegionInfo")) return;
     auto* party = static_cast<UISeekPartyListWnd*>(g_windowMgr.EnsureWindow(WID_SEEKPARTYLISTWND));
     if (!party) return;
-    Center(party);
+    Center(party, 25);  // the names of the open job list across the middle of the scene
     int category = 2;
     for (int i = 2; i <= 8; ++i) {
       const auto& jobs = party->m_jobOptions[i];
@@ -974,22 +1052,17 @@ namespace {
       Dialogue(mode);
       if (Edited("ScrollWithMenu")) {
         // Enough text for the wheel to have somewhere to go.
+        LiveInfo("hint.wheel.npc", "");
         const char* lines[] = {"Storage costs 40 zeny each time you open it.", "A cart is for merchants only.", "Your save point is where you return after a defeat.",
                                "Geffen lies to the west, past the bridge.", "Payon is hidden in the forest to the south-east.", "Morroc stands in the desert to the south-west.",
                                "Alberta is the port for every ship to the islands.", "Izlude is a short walk from the south gate."};
         if (auto* dialog = g_windowMgr.sayDialogWnd)
           for (const char* line : lines) dialog->SendMsg(nullptr, UM_SETSAYDIALOG, reinterpret_cast<std::intptr_t>(line), 7001, 0, 0);
-        return 400;
+        return UINT_MAX;
       }
       return 1200;
     }
     if (UserInControl()) return UINT_MAX;
-    if (Edited("ScrollWithMenu")) {
-      // The scroll message of the wheel and the scroll bar, down for eight steps and up again.
-      auto* dialog = g_windowMgr.sayDialogWnd;
-      if (dialog && dialog->m_viewer) dialog->m_viewer->SendMsg(nullptr, UM_SCROLLVERT, (step - 1) % 16 < 8 ? 14 : -14, 0, 0, 0);
-      return 250;
-    }
     if (Edited("KeepPosition")) {
       // Left at the bottom right after growing to its options, closed, then opened by the NPC again.
       if (step % 2) {
@@ -1073,13 +1146,15 @@ namespace {
     }
     if (Edited("Charset") || Edited("TextLanguage")) {
       // The same bytes are other letters in each character set.
-      Message("Letters", "English text stays the same.\n\xC0\xC1\xC2\xC3\xC4\xC5 \xC8\xC9\xCA\xCB \xE0\xE1\xE2\xE3\xE4\xE5 \xE8\xE9\xEA\xEB");
+      LiveInfo("font.sample", "@font.letters");
+      Message("Letters", "Prontera 0123456789\n\xC0\xC1\xC2\xC3\xC4\xC5 \xC8\xC9\xCA\xCB \xE0\xE1\xE2\xE3\xE4\xE5 \xE8\xE9\xEA\xEB");
       return UINT_MAX;
     }
     if (Edited("CodePage")) {
       // As the game reads a name from its UTF-8 files.
-      const std::string text = FromUtf8("Name read from a UTF-8 file:\nCaf\xC3\xA9 \xC3\x89t\xC3\xA9 Ni\xC3\xB1o", g_textCodePage);
-      Message("Text codepage", text.c_str());
+      LiveInfo("font.sample", "@font.names");
+      const std::string text = FromUtf8("Caf\xC3\xA9 \xC3\x89t\xC3\xA9 Ni\xC3\xB1o", g_textCodePage);
+      Message("Names", text.c_str());
       return UINT_MAX;
     }
     if (first) {
@@ -1098,7 +1173,8 @@ namespace {
     const auto sign = info->m_sign;
     const int service = g_serviceType;
     const signed char language = g_language;
-    info->m_sign = {"Prontera, as a Korean map name", "\xC7\xC1\xB7\xD0\xC5\xD7\xB6\xF3"};
+    LiveInfo("banner.name", "@banner.korean");
+    info->m_sign = {"The Capital of Rune-Midgarts", "\xC7\xC1\xB7\xD0\xC5\xD7\xB6\xF3"};
     g_serviceType = ServiceAmerica;
     g_language = LANGUAGE_ENGLISH;
     g_mapInfoMgr->ShowMapName("prontera.rsw");
@@ -1122,13 +1198,46 @@ namespace {
     static_assert(sizeof(packet) == 0x13);
     const auto& header = Replay::Instance().header;
     constexpr struct { int item, x, y; } drops[] = {{501, 3, -3}, {909, 0, -4}, {512, 4, 0}, {4001, -3, -5}, {713, 5, -5}};
-    for (int i = 0; i < static_cast<int>(std::size(drops)); ++i) {
-      packet.aid = 0x7f000100 + i;
-      packet.item = drops[i].item;
-      packet.x = static_cast<std::int16_t>(header.cellX + drops[i].x);
-      packet.y = static_cast<std::int16_t>(header.cellY + drops[i].y);
-      mode->ReceiveItemFallEntry(reinterpret_cast<const unsigned char*>(&packet));
+    packet.aid = 0x7f000100;
+    // The camera looks along the diagonal: (y, x) is the same place on the other half of the picture.
+    for (const auto& drop : drops) {
+      for (const bool mirrored : {false, true}) {
+        ++packet.aid;
+        packet.item = drop.item;
+        packet.x = static_cast<std::int16_t>(header.cellX + (mirrored ? drop.y : drop.x));
+        packet.y = static_cast<std::int16_t>(header.cellY + (mirrored ? drop.x : drop.y));
+        mode->ReceiveItemFallEntry(reinterpret_cast<const unsigned char*>(&packet));
+      }
     }
+  }
+
+  // An actor standing at this offset from the player.
+  void Place(CGameMode* mode, unsigned char type, unsigned aid, short job, int dx, int dy, const char* name) {
+    const auto& header = Replay::Instance().header;
+    const int x = header.cellX + dx, y = header.cellY + dy;
+    const unsigned char position[] = {static_cast<unsigned char>(x >> 2), static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
+                                      static_cast<unsigned char>(((y & 15) << 4) | 3)};
+    mode->SpawnStateActor(type, aid, 0, 200, 0, 0, 0, job, type == PC_TYPE ? 1 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                          type == PC_TYPE ? 1 : 0, position, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, name, type == PC_TYPE ? job : 0);
+  }
+
+  // The hourly notice, as CGameMode::ProcessIncomingPackets posts it.
+  void PostPlayTime(CGameMode* mode) {
+    if (auto* balloon = mode->EnsureBroadcastBalloon()) {
+      BroadcastBalloonMessage notice;
+      notice.lines.emplace_back("1 \xBD\xC3\xB0\xA3\xC0\xCC \xB0\xE6\xB0\xFA\xC7\xDF\xBD\xC0\xB4\xCF\xB4\xD9.", 0x62B0FF);
+      notice.lines.emplace_back("\xB0\xFA\xB5\xB5\xC7\xD1 \xB0\xD4\xC0\xD3\xC0\xCC\xBF\xEB\xC0\xBA \xC1\xA4\xBB\xF3\xC0\xFB\xC0\xCE "
+                                "\xC0\xCF\xBB\xF3\xBB\xFD\xC8\xB0\xBF\xA1 \xC1\xF6\xC0\xE5\xC0\xBB \xC1\xD9 \xBC\xF6 "
+                                "\xC0\xD6\xBD\xC0\xB4\xCF\xB4\xD9.", 0x62B0FF);
+      balloon->AddMessage(0, notice);
+    }
+  }
+
+  // Korean words the exe writes itself, where players meet them: the title of the game's questions, and the hourly
+  // notice above them. The same question on both sides of the middle, where the manager's slider starts.
+  void KoreanWords(CGameMode* mode) {
+    for (const int offset : {-175, 175}) Message("\xB8\xDE\xBD\xC3\xC1\xF6", LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), offset, 60);
+    PostPlayTime(mode);
   }
 
   void Rewrite(UIWindow*, bool, int&, int&, const char*& text, void*) {
@@ -1138,34 +1247,39 @@ namespace {
   // The game's own error boxes are Windows ones, which a hidden worker cannot show: keep what one says for a game window.
   decltype(&::MessageBoxA) originalBox;
   bool raising;
-  std::string raised;
+  std::string raised, raisedCaption;
+  UINT raisedType;
   int WINAPI KeepMessageBox(HWND window, LPCSTR text, LPCSTR caption, UINT type) {
     if (!raising) return originalBox(window, text, caption, type);
     raised = text ? text : "";
+    raisedCaption = caption ? caption : "Error";
+    raisedType = type;
     return IDOK;
   }
+  void ReportError(bool shown) { LiveInfo("error.box", shown ? "@error.shown" : "@error.hidden"); }
 
   // Each error is raised by the game's own code, from a script or a file that does not exist.
   void GameError() {
-    const char* title = "Lua error";
     if (Edited("EntryQueue")) {
-      Message("Entry queue", "This client never loads the battleground entry queue table, so it has no such error to show.");
+      LiveInfo("error.box", "@error.never");
       return;
     }
     raised.clear();
     raising = true;
     if (Edited("Lua")) {
+      LiveInfo("error.cause", "@error.lua");
       CLuaInstance script;
       script.Execute("PreviewMissingFunction");
     } else {
       const bool palette = Edited("Palette");
-      title = palette ? "Palette error" : "Resource error";
+      LiveInfo("error.cause", palette ? "@error.palette" : "@error.file");
       auto& resources = ResourceMgr::Instance();
       const int type = resources.FindType(palette ? "pal" : "wav");
       if (type >= 0) resources.m_prototypes[type]->Load(palette ? "preview_missing.pal" : "preview_missing.wav");
     }
     raising = false;
-    Message(title, raised.empty() ? "No error box: the text went to the debug output." : raised.c_str());
+    ReportError(!raised.empty());
+    if (!raised.empty()) Message(raisedCaption.c_str(), raised.c_str());
   }
 
   void TextHooks() {
@@ -1178,104 +1292,124 @@ namespace {
     Message("Poring", "A small pink monster found outside Prontera.");
   }
 
+  decltype(&::MessageBeep) originalBeep;
+  bool beeped;
+  UINT beepType;
+  BOOL WINAPI HearBeep(UINT type) {
+    if (raising) {
+      beeped = true;
+      beepType = type;
+    }
+    return originalBeep(type);
+  }
+
+  // A warning from the game's own error dialog function: MessageBoxes decides what is left of it.
   void MessagePolicy() {
-    const auto dll = GetModuleHandleA("MessageBoxes.dll");
-    if (dll) {
-      auto probe = reinterpret_cast<const char* (*)()>(GetProcAddress(dll, "PreviewMessageBoxV1"));
-      if (probe) Message("Message box policy", probe());
-    } else {
-      Message("Message box policy", "MessageBoxes is not loaded. The client handles warnings normally.");
+    raised.clear();
+    beeped = false;
+    raising = true;
+    ShowErrorDialog("Audio System Init Failed", MB_OK | MB_ICONWARNING);
+    raising = false;
+    const bool shown = !raised.empty();
+    LiveInfo("box.shown", shown ? "@box.yes" : "@box.no");
+    if (shown) {
+      const char* icon = "@box.plain";
+      switch (raisedType & MB_ICONMASK) {
+      case MB_ICONHAND: icon = "@box.error"; break;
+      case MB_ICONQUESTION: icon = "@box.question"; break;
+      case MB_ICONEXCLAMATION: icon = "@box.warning"; break;
+      case MB_ICONASTERISK: icon = "@box.information"; break;
+      }
+      LiveInfo("box.icon", icon);
+      Message(raisedCaption.c_str(), raised.c_str());
+    }
+    if (beeped) {
+      const char* sound = "@box.beep";
+      switch (beepType) {
+      case MB_OK: sound = "@box.default"; break;
+      case MB_ICONHAND: sound = "@box.error"; break;
+      case MB_ICONQUESTION: sound = "@box.question"; break;
+      case MB_ICONEXCLAMATION: sound = "@box.warning"; break;
+      case MB_ICONASTERISK: sound = "@box.information"; break;
+      }
+      LiveInfo("box.sound", sound);
     }
   }
 
-  void GuildFlag(CGameMode* mode) {
-    const auto& header = Replay::Instance().header;
-    const int x = header.cellX + 3, y = header.cellY;  // beside the player on screen, not behind
-    const unsigned char position[] = {static_cast<unsigned char>(x >> 2), static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
-                                      static_cast<unsigned char>(((y & 15) << 4) | 3)};
-    mode->SpawnStateActor(NPC_TYPE, 0x7f000002, 0, 200, 0, 0, 0, JT_GUILD_FLAG,
-                          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, position, 1, 1, PCSTATE_STAND,
-                          1, 0, -1, -1, 0, "Guild Flag", 0);
-  }
-
-  // MM_CHATMSG formats the public line after checking Berserk. Capture only that synchronous
-  // request and display its actual text locally, with no server connection or chat log.
+  // The guild request leaves only for a name the client accepts.
   decltype(&CConnection::Send) originalSend;
-  bool sendingChat;
-  bool checkingGuild;
-  bool submittedGuild;
-  char publicLine[361];
   struct LocalChat : CConnection {
     bool Capture(int bytes, const void* data) {
-      if (checkingGuild) {
-        if (bytes >= 2) {
-          std::uint16_t type;
-          std::memcpy(&type, data, sizeof(type));
-          submittedGuild = type == ID_CZ_REQ_MAKE_GUILD;
-        }
-        return true;
-      }
-      if (!sendingChat) return (this->*originalSend)(bytes, data);
-      if (bytes > 4 && bytes <= 364) {
+      if (limitScene && bytes >= 2) {
         std::uint16_t type;
         std::memcpy(&type, data, sizeof(type));
-        if (type == ID_CZ_MOVE_ITEM_FROM_BODY_TO_STORE) {
-          std::memcpy(publicLine, static_cast<const char*>(data) + 4, bytes - 4);
-          publicLine[bytes - 4] = 0;
-        }
+        if (type == ID_CZ_REQ_MAKE_GUILD) LiveInfo("name.result", "@name.accepted");
       }
-      return true;
+      return (this->*originalSend)(bytes, data);
     }
   };
 
   void GuildName() {
     auto* window = static_cast<UICreateGuildWnd*>(g_windowMgr.EnsureWindow(WID_CREATEGUILDWND_MODE_0));
     if (!window) return;
+    OpenChatWindow();  // where the game says why it refuses a name
+    LiveInfo("hint.keys.guild", "");
     Center(window, 0, -75);
     window->m_nameEdit->SetText("Prontera Scouts");
-    checkingGuild = true;
     window->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
-    checkingGuild = false;
-    Message("Guild name", submittedGuild ? "The client accepted Prontera Scouts. Nothing was sent." : "The client rejected Prontera Scouts.", 0, 55);
   }
 
-  void Berserk(CGameMode* mode) {
-    g_activeSkillEffects.push_back({EFST_BERSERK, 0, 0, 0, 0, 0, 0});
-    g_windowMgr.SetChatInputText("Berserk is active! Cover me!");
-    sendingChat = true;
-    mode->SendMsg(MM_CHATMSG, 0, 0, 0, 0);
-    sendingChat = false;
-    g_windowMgr.ClearChatInputText();
-    if (publicLine[0]) Say(mode, publicLine);
-    else Message("Berserk", "No public chat message left the client while Berserk was active.");
+  // A public line in the Berserk state, as the player writes it.
+  void Berserk(CGameMode* mode, int step) {
+    if (!step) {
+      g_activeSkillEffects.push_back({EFST_BERSERK, 0, 0, 0, 0, 0, 0});
+      OpenChatWindow();
+      LiveInfo("hint.keys.chat", "");
+    }
+    const bool sent = SendPublicLine(mode, step % 2 ? "I need a healer!" : "Berserk is active! Cover me!");
+    LiveInfo("berserk.chat", sent ? "@berserk.sent" : "@berserk.blocked");
+  }
+
+  // The World View, and the numbers of the setting: the plugin keeps their windows from opening.
+  void BlockedWindows() {
+    LiveInfo("window.map", g_windowMgr.EnsureWindow(WID_ROMAPWND) ? "@window.open" : "@window.blocked");
+    if (!GetModuleHandleA("HideWindows.dll")) return;
+    std::string blocked;
+    for (int i = 0, count = log->SettingCount("HideWindows", "WindowIds"); i < count; ++i) {
+      const int id = static_cast<int>(log->SettingItemInt("HideWindows", "WindowIds", i));
+      if (!g_windowMgr.EnsureWindow(id)) blocked += (blocked.empty() ? "" : ", ") + std::to_string(id);
+    }
+    if (!blocked.empty()) LiveInfo("window.numbers", blocked.c_str());
   }
 
   bool started;
   unsigned next, talkAt;
-  int flag, step;
+  int step;
 
   void PlayTime(CGameMode* mode) {
     // Replay skips the network branch that normally posts this message. The plugin's packet hook
     // still marks the hour as seen. Only deliver the notice if that hook left it pending.
-    if (g_playTimeNoticeHours != 0) {
-      Message("Play time", "The client suppressed the one-hour notice.");
-      return;
-    }
-    if (auto* balloon = mode->EnsureBroadcastBalloon()) {
-      BroadcastBalloonMessage notice;
-      notice.lines.emplace_back("1 \xBD\xC3\xB0\xA3\xC0\xCC \xB0\xE6\xB0\xFA\xC7\xDF\xBD\xC0\xB4\xCF\xB4\xD9.", 0x62B0FF);
-      balloon->AddMessage(0, notice);
-    }
+    const bool hidden = g_playTimeNoticeHours != 0;
+    LiveInfo("notice.playtime", hidden ? "@notice.hidden" : "@notice.shown");
+    if (hidden) return;
+    PostPlayTime(mode);
+    // Below the hourly banner, which covers the notice's own place on a screen as small as the preview's.
+    if (mode->broadcastBalloon) mode->broadcastBalloon->Move(0, 165);
   }
 
   // How much of the game's screen a scene needs, in game pixels; the rest of the window is room to show it larger.
   // {0, 0}: the preview's own size, for scenes about the whole screen or the world.
   struct Area { int width, height; };
   Area SceneArea(const char* plugin) {
-    if (Is(plugin, "ApBarAllJobs")) return {520, 333};  // the window beside the character's own gauge
+    if (Is(plugin, "ApBarAllJobs")) return {620, 398};  // the window above the character and its own gauge
+    if (Is(plugin, "DisableDoram")) return {460, 345};
     if (Is(plugin, "BalloonText")) {
       return std::strncmp(setting, "CharInfo", 8) == 0 ? Area{420, 315} : Area{480, 308};
     }
+    // The chat scenes: wide enough for a detached chat and a whisper window side by side.
+    for (const char* chat : {"AllianceChatKey", "ChatBoxLimits", "ChatColors", "ChatFilters", "ChatRepeat", "ChatWindowStyle",
+                             "GrfSlashCommand", "PetTalkMarker", "SlashCommands"})
+      if (Is(plugin, chat)) return {620, 398};
     if (Is(plugin, "BerserkChat")) return {620, 398};
     if (Is(plugin, "KoreanNotices")) return {620, 398};
     if (Is(plugin, "BookingJobFilter")) return {600, 385};
@@ -1289,18 +1423,19 @@ namespace {
     if (Is(plugin, "Fonts")) return {680, 436};
     if (Is(plugin, "GoldPcPoints") || Is(plugin, "IgnoreErrors") || Is(plugin, "MessageBoxes") || Is(plugin, "TextDrawHooks")) return {400, 256};
     if (Is(plugin, "HideFeatures")) return Edited("GravityImages") ? Area{0, 0} : Area{760, 560};
-    if (Is(plugin, "Roulette")) return {660, 490};
-    if (Is(plugin, "InputLimits")) return Edited("GuildNameSpaces") ? Area{420, 270} : Area{640, 480};
+    // Room around the 640 x 497 window: near an edge the game snaps it there, and the wheel's marker misses its cells.
+    if (Is(plugin, "Roulette")) return {700, 540};
+    if (Is(plugin, "InputLimits")) return Edited("GuildNameSpaces") ? Area{620, 398} : Area{640, 480};
     if (Is(plugin, "InventoryWindow")) return {700, 449};
-    if (Is(plugin, "ItemDescription")) return {400, 256};
+    if (Is(plugin, "ItemDescription")) return {560, 256};
     if (Is(plugin, "MenuButtons")) return {400, 256};
     // Wide enough for the centred dialog to be clearly apart from the game's place, and for the whole menu below it.
     if (Is(plugin, "NpcDialogLayout") || Is(plugin, "NpcSelectMenu")) return {900, 577};
     if (Is(plugin, "NumberFormats")) return {610, 392};
     if (Is(plugin, "ShortcutWindow")) return {620, 398};
-    if (Is(plugin, "TranslateText")) return {500, 321};
-    if (Is(plugin, "WindowButtons")) return {610, 392};
-    if (Is(plugin, "UiTweaks")) return {720, 462};
+    if (Is(plugin, "TranslateText")) return {700, 449};
+    if (Is(plugin, "WindowButtons")) return {660, 465};
+    if (Is(plugin, "UiTweaks")) return setting[0] ? Area{720, 462} : Area{830, 533};  // two windows side by side
     return {0, 0};
   }
 }
@@ -1313,6 +1448,8 @@ bool InstallInterfaceDemo(const RoHostApi* host) {
          ro::Hook(host, &CConnection::Send, &LocalChat::Capture, originalSend, kOwner) &&
          ro::Hook(host, &CView::Smooth, &RaisedView::SmoothRaised, originalSmooth, kOwner) &&
          ro::HookSystem(host, "user32.dll", "MessageBoxA", &KeepMessageBox, originalBox, kOwner) &&
+         ro::HookSystem(host, "user32.dll", "MessageBeep", &HearBeep, originalBeep, kOwner) &&
+         ro::HookVirtual<&UIChangeNameWnd::SendMsg>(host, &RenameCheck::SendMsgDetour, originalRename, kOwner) &&
          ro::Hook(host, &UIWindowMgr::TranslateHotkey, &AltGrPreview::Translate, originalTranslate, kOwner) &&
          ro::HookVirtual<&CLoginMode::SendMsg>(host, &LoginCheck::Check, originalLogin, kOwner) &&
          ro::Hook(host, &UILoginWnd::SaveLogin, &LoginForm::Save, originalSave, kOwner) &&
@@ -1326,20 +1463,23 @@ FlagService::~FlagService() { g_serviceType = m_service; }
 
 void StartInterfaceDemo(const char* plugin) {
   if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", setting, sizeof(setting)) >= sizeof(setting)) setting[0] = 0;
-  started = loginAccepted = submittedGuild = false;
+  started = false;
+  limitScene = Is(plugin, "InputLimits");
+  heldScene = Is(plugin, "ShortcutWindow") && Edited("RepeatHeldKeys");
   next = talkAt = 0;
-  flag = step = 0;
+  step = uses = 0;
   RestorePlacements();
   AddRegions(false);
   FillSlots(false);
-  publicLine[0] = 0;
+  g_session.m_mileageWndActive = 0;  // set by GoldPcPoints' window: the game opens it again on every map
+  if (g_adventurerAgencyMgr) g_adventurerAgencyMgr->entries.clear();
   drawingPicks = Is(plugin, "ClickArea");
   const Area area = SceneArea(plugin);
   CloseView(area.width, area.height);
   viewDistance = 0;
   viewTilt = 22;
   viewRise = 0;
-  if (Is(plugin, "FlagEmotes")) viewDistance = 110, viewRise = 14;
+  if (Is(plugin, "FlagEmotes")) viewDistance = 150, viewRise = 14;
   else if (Is(plugin, "ClickArea")) viewDistance = 200, viewTilt = 45;
   else if (Is(plugin, "GuildFlags")) viewDistance = 285, viewRise = 12;  // the whole banner
   // What the previous demo left where CLoginMode::Initialize does not reset it. Its UIWindowMgr::Shutdown deletes the
@@ -1356,18 +1496,19 @@ void StartInterfaceDemo(const char* plugin) {
 }
 
 void InterfaceLoginDemo(const char* plugin) {
-  if (!Is(plugin, "DisableDoram") && !Is(plugin, "RemovePremiumService") && !Is(plugin, "InputLimits") && !Is(plugin, "BalloonText")) return;
+  if (!Is(plugin, "DisableDoram") && !Is(plugin, "InputLimits") && !Is(plugin, "BalloonText")) return;
   if (auto* login = static_cast<UILoginWnd*>(g_windowMgr.LookupWindow(WID_LOGINWND))) {
     if (Is(plugin, "InputLimits") && (Edited("Username") || Edited("Password"))) {
       login->idEdit->SetText(Edited("Username") ? "Mia" : "Preview");
       login->passwordEdit->SetText(Edited("Password") ? "abc" : "sample");
+      LiveInfo("hint.keys.login", "");
       validating = true;
       login->SendMsg(nullptr, UM_COMMAND, ID_LOGIN, 0, 0, 0);
       validating = false;
-      if (loginAccepted) Message("Login", "The client accepted the sample lengths. No connection was made.", 0, -70);
       return;
     }
     login->Show(0);
+    if (login->backgroundWindow) login->backgroundWindow->Show(0);  // a window of its own
   }
   if (Is(plugin, "BalloonText")) {
     auto* login = g_modeMgr.GetLoginMode();
@@ -1388,23 +1529,15 @@ void InterfaceLoginDemo(const char* plugin) {
     if (auto* select = static_cast<UISelCharForUServerWnd*>(g_windowMgr.EnsureWindow(WID_SELCHARFORUSERVERWND)))
       select->UpdateCharInfoBalloon(68, 160, 0xFFFFFF);
   } else if (Is(plugin, "DisableDoram")) {
-    g_windowMgr.EnsureWindow(WID_NEWMAKECHARWND);
-  } else if (Is(plugin, "RemovePremiumService")) {
-    g_session.m_normalSlotCount = 1;
-    g_session.m_premiumSlotCount = 2;
-    g_session.m_billingSlotCount = 6;
-    g_session.m_validSlotCount = g_session.m_producibleSlotCount = 9;
-    g_windowMgr.EnsureWindow(WID_NEWSELECTCHARWND);
+    Focus(g_windowMgr.EnsureWindow(WID_NEWMAKECHARWND), 200, 230);  // the two races, on its left
   } else if (auto* rename = static_cast<UIChangeNameWnd*>(g_windowMgr.EnsureWindow(WID_CHANGENAMEWND))) {
     rename->SendMsg(nullptr, UM_SETINFO, reinterpret_cast<std::intptr_t>(&g_charInfo), 0, 0, 0);
     // Bj\xF8rn in the client's Korean codepage, which has no accented Latin letters.
     rename->m_edit->SetText(Edited("NonAsciiNames") ? "Bj\xA9\xAArn" : "Mia");
     Center(rename, 0, -90);
+    LiveInfo("hint.keys.name", "");
     validating = true;
-    const int service = g_serviceType;
-    if (Edited("NonAsciiNames")) g_serviceType = ServiceAmerica;
     rename->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
-    g_serviceType = service;
     validating = false;
   }
 }
@@ -1417,6 +1550,9 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
   if (!mode->scene || !mode->scene->player || elapsedMs < next) return;
   const bool first = !started;
   started = true;
+  // Steps follow their plan, not the frame they ran in: two clients side by side stay at the same step, and one that
+  // was ready later catches up. The refreshes of a window that does not change just follow the frames.
+  const unsigned due = next;
   next = UINT_MAX;
   if (first) {
     Stats();
@@ -1434,9 +1570,10 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
       info->jobExpBar->SetValues(g_session.m_jobExp, g_session.m_nextJobExp);
       info->Invalidate();
     }
-    next = elapsedMs + 100;
+    next = elapsedMs - elapsedMs % 40 + 40;  // both bars change on multiples of 40 ms
   } else if (Is(plugin, "ApBarAllJobs")) {
     mode->SendMsg(mode->playerGaugeWindow ? MM_REFRESH_PLAYERGAGE : MM_TOGGLE_PLAYERGAGE, 0, 0, 0, 0);
+    if (auto* info = g_windowMgr.basicInfoWnd) info->Move((Width() - info->geometry.width) / 2, 0);
   } else if (Is(plugin, "MenuButtons")) {
     if (auto* menu = g_windowMgr.EnsureWindow(WID_MENUICONWND)) {
       menu->Show(1);
@@ -1446,9 +1583,10 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
     Barter();
   } else if (Is(plugin, "ShortcutWindow")) {
     const unsigned wait = Shortcuts(step++);
-    if (wait != UINT_MAX) next = elapsedMs + wait;
+    if (wait != UINT_MAX) next = due + wait;
   } else if (Is(plugin, "InventoryWindow") || Is(plugin, "NumberFormats") || Is(plugin, "CustomUI")) {
     Inventory(plugin);
+    if (Is(plugin, "InventoryWindow") && !Edited("ExpandLimit")) LiveInfo("hint.mouse.resize", "");
     if (Is(plugin, "InventoryWindow") && Edited("ExpandLimit")) {
       const std::uint16_t packet[] = {0xb18, 150};
       mode->ReceiveExtraInventorySlots(reinterpret_cast<const unsigned char*>(packet));
@@ -1465,9 +1603,10 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
   } else if (Is(plugin, "ItemDescription")) {
     Description();
   } else if (Is(plugin, "CaseInsensitiveSearch")) {
+    LiveInfo("hint.keys.search", "");
     if (first && !Edited("CashShop")) {
       Storage();
-      if (!Edited("Storage")) next = elapsedMs + 4000;
+      if (!Edited("Storage")) next = due + 4000;
     } else {
       g_windowMgr.CloseWindow(WID_ITEMSTOREFINDWND);
       g_windowMgr.CloseWindow(WID_ITEMSTOREWND);
@@ -1486,19 +1625,16 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
     g_windowMgr.EnsureWindow(WID_NCASH_CALLWND);
     if (Edited("ShowRoulette")) return;
     if (first && !Edited("Roulette")) {
-      if (auto* shop = g_windowMgr.EnsureWindow(WID_CASHSHOP_WND)) {
-        Center(shop);
-      } else {
-        Message("Cash Shop", "The client did not open the Cash Shop.");
-      }
-      if (!Edited("CashShop")) next = elapsedMs + 3500;
+      Shop(mode, false);
+      LiveInfo("feature.shop", g_windowMgr.LookupWindow(WID_CASHSHOP_WND) ? "@window.open" : "@window.blocked");
+      if (!Edited("CashShop")) next = due + 3500;
     } else {
       g_windowMgr.CloseWindow(WID_CASHSHOP_WND);
       Roulette();
-      if (!g_windowMgr.roulletteWnd) Message("Roulette", "The client did not open the Roulette window.");
+      LiveInfo("feature.roulette", g_windowMgr.roulletteWnd ? "@window.open" : "@window.blocked");
     }
   } else if (Is(plugin, "HideWindows")) {
-    if (!g_windowMgr.EnsureWindow(WID_ROMAPWND)) Message("World View", "The client did not open the World View map.");
+    BlockedWindows();
   } else if (Is(plugin, "GoldPcPoints")) {
     auto* window = first ? g_windowMgr.EnsureWindow(WID_MILEAGEWND) : g_windowMgr.LookupWindow(WID_MILEAGEWND);
     if (auto* points = static_cast<UIMileageWnd*>(window)) {
@@ -1515,30 +1651,34 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
   } else if (Is(plugin, "WindowButtons")) {
     WindowButtons();
   } else if (Is(plugin, "UiTweaks")) {
-    UiTweaks(mode, first, elapsedMs, next);
+    UiTweaks(mode, first, due, next);
   } else if (Is(plugin, "TranslateText")) {
-    Center(g_windowMgr.EnsureWindow(WID_MACROREPORTERWND));
+    KoreanWords(mode);
   } else if (Is(plugin, "NpcDialogLayout")) {
     const unsigned wait = NpcLayout(mode, step++);
-    if (wait != UINT_MAX) next = elapsedMs + wait;
+    if (wait != UINT_MAX) next = due + wait;
   } else if (Is(plugin, "NpcSelectMenu")) {
     Dialogue(mode, Edited("IgnoreColorCodes"));
   } else if (Is(plugin, "Fonts")) {
     const unsigned wait = FontText(mode, first);
-    if (wait != UINT_MAX) next = elapsedMs + wait;
+    if (wait != UINT_MAX) next = due + wait;
   } else if (Is(plugin, "IgnoreErrors") && (Edited("Lua") || Edited("Palette") || Edited("Resource") || Edited("EntryQueue"))) {
     GameError();
   } else if (Is(plugin, "IgnoreErrors")) {
     constexpr const char* error = "Not found Quest Info = 999999";
+    LiveInfo("error.cause", "@error.quest");
     // Confirm returns zero only when IgnoreErrors handles the missing quest. Bound the normal
     // modal wait and keep its message in the nonmodal client viewer for the rest of the preview.
-    if (g_windowMgr.Confirm(error, 0, true, false, 150, "Quest", 300, 120, 0)) Message("Quest", error);
-    else Message("Quest", "The missing quest notice was sent to debug output.");
+    const bool shown = g_windowMgr.Confirm(error, 0, true, false, 150, "Quest", 300, 120, 0) != 0;
+    ReportError(shown);
+    if (shown) Message("Quest", error);
   } else if (Is(plugin, "MessageBoxes")) {
     MessagePolicy();
   } else if (Is(plugin, "TextDrawHooks")) {
     TextHooks();
   } else if (Is(plugin, "BalloonText")) {
+    // EnsureNameBalloon chooses from a bool (0 or 1); the vertical boxes are NAME_BALLOON_LEFT and RIGHT, 2 and 3.
+    if (Edited("VerticalNameWidth")) LiveInfo("vertical.box", "@vertical.never");
     if (std::strncmp(setting, "Name", 4) == 0 || Edited("VerticalNameWidth")) {
       Name(mode);
       next = elapsedMs;
@@ -1550,62 +1690,74 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
     const bool tooltip = std::strncmp(setting, "Tooltip", 7) == 0;
     if (!tooltip && elapsedMs >= talkAt) {
       Say(mode, codes ? "Preview : Welcome to ^66CCFFProntera^FFFFFF!" : "Preview : Welcome to Prontera!");
-      talkAt = elapsedMs + 2600;
+      talkAt = elapsedMs - elapsedMs % 2600 + 2600;
     }
     mode->ShowTooltip(codes ? "^66CCFFProntera^FFFFFF\nCapital of Rune-Midgarts" : "Prontera\nCapital of Rune-Midgarts",
                       tooltip ? Width() / 2 - 80 : Width() / 2 + 30, Height() / 2 + 20, -1, codes, false);
     next = elapsedMs + 45;
   } else if (Is(plugin, "BerserkChat")) {
-    if (first) Berserk(mode);
-    else if (publicLine[0]) Say(mode, publicLine);
-    if (publicLine[0]) next = elapsedMs + 2600;
+    if (!first && UserInControl()) return;  // the chat is the user's from now on
+    Berserk(mode, step++);
+    next = due + 2600;
   } else if (Is(plugin, "FlagEmotes")) {
+    LiveInfo("hint.keys.flags", "");
+    if (first) {
+      Place(mode, PC_TYPE, kFriends[0], JT_SWORDMAN, 2, -1, "Avery");
+      Place(mode, PC_TYPE, kFriends[1], JT_ACOLYTE, -1, 2, "Mia");
+    }
     if (UserInControl()) return;  // the flags are the user's from now on
     const FlagService service;
-    g_windowMgr.SendFlagEffect(HK_FLAG_1 + 200 + flag);
-    flag = (flag + 1) % 9;
-    next = elapsedMs + 2700;
+    const unsigned turn = elapsedMs / 2700;  // a missed flag leaves nothing behind
+    g_windowMgr.SendFlagEffect(HK_FLAG_1 + 200 + static_cast<int>(turn % 9));
+    next = (turn + 1) * 2700;
   } else if (Is(plugin, "GuildFlags")) {
-    GuildFlag(mode);
+    // On both sides of the player on screen, not behind.
+    Place(mode, NPC_TYPE, 0x7f000002, JT_GUILD_FLAG, 3, 0, "Guild Flag");
+    Place(mode, NPC_TYPE, 0x7f000005, JT_GUILD_FLAG, 0, 3, "Guild Flag");
   } else if (Is(plugin, "ClickArea")) {
     const auto& header = Replay::Instance().header;
-    if (!Spawn(*mode, 1002, header.cellX + 3, header.cellY)) Message("Click area", "The client could not place the Poring.");
+    LiveInfo("click.boxes", "@click.where");
+    if (!Spawn(*mode, JT_PORING, header.cellX + 3, header.cellY)) log->Log("%s: the client could not place the Poring", kOwner);
+    Place(mode, NPC_MOB_TYPE, 0x7f000006, JT_PORING, 0, 3, "Poring");
     GroundItems(mode);
   } else if (Is(plugin, "ScreenFade")) {
     // Not through fadeInRequested: at the game's 255 ms the plugin hooks nothing, and Plugin.cpp's own hook drops
     // every request to keep the scene changes instant.
-    g_modeFadeTick = timeGetTime();
-    next = elapsedMs + 3150;
+    constexpr unsigned period = 3150;
+    g_modeFadeTick = timeGetTime() - elapsedMs % period;
+    next = elapsedMs - elapsedMs % period + period;
   } else if (Is(plugin, "KoreanText")) {
     KoreanBanner();
-    next = elapsedMs + 5000;
+    next = elapsedMs - elapsedMs % 5000 + 5000;
   } else if (Is(plugin, "KoreanNotices") && !Edited("HelpMessage")) {
     if (first) {
       g_session.m_loginAcceptTime = GetTickCount() - 3601000u;
       g_playTimeNoticeHours = 0;
       s_hourlyBannerState = 1;
       s_hourlyBannerAlpha = 220;
-      next = elapsedMs + 350;
+      next = due + 350;
     } else PlayTime(mode);
   } else if (Is(plugin, "Roulette")) {
     if (first) Roulette();
     if (Edited("CloseOnEsc")) {
-      // Open, Esc, a pause, and again.
-      if (UserInControl()) return;
-      if (step % 2) g_windowMgr.ProcessHotkeyAction(VK_ESCAPE, 1);
-      else if (!g_windowMgr.roulletteWnd) Roulette();
-      next = elapsedMs + (step++ % 2 ? 2400 : 1600);
+      // Open, Esc, a pause, and again. For the user it only opens again.
+      LiveInfo("hint.keys.esc", "");
+      if (step % 2 == 0) {
+        if (!g_windowMgr.roulletteWnd) Roulette();
+      } else if (!UserInControl()) g_windowMgr.ProcessHotkeyAction(VK_ESCAPE, 1);
+      next = due + (step++ % 2 ? 2400 : 1600);
     } else if (EditsCost()) {
       if (!UserInControl()) {
-        CountCoins((std::min)(step++ % 24, 12));
-        next = elapsedMs + 200;
+        const unsigned turn = elapsedMs / 200;
+        CountCoins((std::min)(static_cast<int>(turn % 24), 12));
+        next = (turn + 1) * 200;
       }
     } else if (g_rouletteMgr && g_windowMgr.roulletteWnd) {
       if (!first && !g_rouletteMgr->m_spinning) {
         g_rouletteMgr->SetResult(3, 0, 0);
         g_rouletteMgr->StartSpin(461, 341, Width() / 2 - 320, Height() / 2 - 240);
       }
-      next = elapsedMs + (first ? 800 : 5000);
+      next = due + (first ? 800 : 5000);
     }
   }
 }

@@ -1,8 +1,9 @@
-// Chat category, and the chat window the other scenes report in. RO_PREVIEW_SETTING selects the situation the edited
-// setting changes. Every line goes through the game's own receive handlers, edits and commands.
+// Chat category. RO_PREVIEW_SETTING selects the situation the edited setting changes. Every line goes through the
+// game's own receive handlers, edits and commands; what explains or measures goes to LiveInfo.
 #include "ChatDemo.h"
 #include "CameraDemo.h"
 #include "CharacterDemo.h"
+#include "LiveInfo.h"
 #include "RoPlugin.h"
 
 #include "Archive/PakRegistry.h"
@@ -43,6 +44,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <string>
 #include <vector>
 
@@ -89,26 +91,49 @@ namespace {
     Chat(mode, ID_ZC_NOTIFY_CHAT_PARTY, "[Party] Preview : Let's go!", g_session.m_aid);
   }
 
-  // Observe only our synchronous TT_NORMAL calls. The client/plugin chooses the destination and strips
-  // the prefix; loop back the corresponding response locally instead of entering a network send path.
+  // A line on its way through the game: the client/plugin chooses the destination and strips the prefix. The answer
+  // is made here instead of entering a network send path.
   int (CGameMode::*sendMsg)(int, int, int, int, int);
-  bool routing;
-  bool typing;     // the user's own line, from BeginTyping to EndTyping
-  bool chatScene;  // OpenChat ran for this scene
+  bool typing;         // a line is being handled: the user's (BeginTyping to EndTyping) or the scene's (Submit)
+  int* probe;          // Channel(): only tells where the line would go
+  bool chatScene;      // OpenChat ran for this scene
+  bool commandScene;   // only for SlashCommands
+  bool sampleArchives; // only for GrfSlashCommand
+  bool repeatScene;    // only for ChatRepeat
+  bool answered;       // the last line or command got its answer (AnswerChat)
   struct Route : CGameMode {
     int SendMsgDetour(int event, int a, int b, int c, int d) {
-      if (typing && event == MM_PROCESS_TALK_TYPE && a != TT_NORMAL && a != TT_UNKNOWN) {
-        // The game's own commands can save files, open web pages or leave the scene.
-        Notice("The game's own commands are off in the preview.");
-        return 1;
+      if (probe) {
+        if (event == MM_CHATMSG || event == MM_CHAT_PARTY || event == MM_CHAT_GUILD || event == MM_CHAT_ALLY) {
+          *probe = event;
+          return 1;
+        }
+      } else if (typing && event == MM_PROCESS_TALK_TYPE && a != TT_NORMAL && a != TT_UNKNOWN) {
+        if (sampleArchives && a == -1) return 1;  // GrfSlashCommand has already done it
+        if (commandScene && a == TT_REQ_NUM_USER) {
+          // One of the services where the game never asks.
+          const int service = g_serviceType;
+          g_serviceType = ServiceChina;
+          answered = false;
+          const int result = (this->*sendMsg)(event, a, b, c, d);
+          g_serviceType = service;
+          preview::LiveInfo("command.region", "@command.china");
+          preview::LiveInfo("command.answer", answered ? nullptr : "@command.none");
+          return result;
+        }
+        constexpr int makeWindow = -3;  // DebugTools' own
+        if (a != makeWindow && (!commandScene || a != TT_SHOW_BUILD_INFO)) {
+          // The game's own commands can save files, open web pages or leave the scene.
+          preview::LiveInfo("chat.commands", "@chat.off");
+          return 1;
+        }
       }
       // A typed public line keeps the game's checks up to the packet it builds (AnswerChat). The other channels
       // need a party or a guild the scene does not have.
-      if (routing || (typing && event != MM_CHATMSG)) {
+      if (typing) {
         const char* channel = nullptr;
         unsigned short id = 0;
         switch (event) {
-        case MM_CHATMSG: channel = "Public"; id = ID_ZC_NOTIFY_PLAYERCHAT; break;
         case MM_CHAT_PARTY: channel = "Party"; id = ID_ZC_NOTIFY_CHAT_PARTY; break;
         case MM_CHAT_GUILD: channel = "Guild"; id = ID_ZC_GUILD_CHAT; break;
         case MM_CHAT_ALLY: channel = "Alliance"; id = ID_ZC_ALLY_CHAT; break;
@@ -124,16 +149,37 @@ namespace {
     }
   };
 
-  void RouteLine(CGameMode& mode, const char* text) {
-    if (!sendMsg) return;
+  // Handles a line as the chat window does on Enter.
+  void Submit(CGameMode& mode, const char* text) {
+    std::string parts[3];
+    int type;
+    const int offset = g_session.GetTalkType(text, &type, parts);
+    g_windowMgr.SetChatInputText(offset == -1 ? text : text + offset);
+    g_session.m_partyMembers.emplace_back();  // enables party routing on the otherwise solo replay character
+    typing = true;
+    mode.SendMsg(MM_PROCESS_TALK_TYPE, type, reinterpret_cast<int>(parts), 0, 0);
+    typing = false;
+    g_session.m_partyMembers.pop_back();
+    g_windowMgr.ClearChatInputText();
+  }
+
+  // The chat event a line starting with `symbol` ends in; 0 when the symbol is part of the text. The text tells, since
+  // Alt and Ctrl held on the real keyboard also change the channel.
+  int Channel(CGameMode& mode, char symbol) {
+    const char text[] = {symbol, 'a', 0};
+    int event = 0;
     g_windowMgr.SetChatInputText(text);
-    routing = true;
+    g_session.m_partyMembers.emplace_back();
+    probe = &event;
     mode.ExecuteTalkType(TT_NORMAL, nullptr);
-    routing = false;
+    probe = nullptr;
+    g_session.m_partyMembers.pop_back();
+    if (g_windowMgr.chatInputText == text) event = 0;
+    g_windowMgr.ClearChatInputText();
+    return event;
   }
 
   // An archive GrfSlashCommand names that the client folder lacks: the folder's smallest one opens in its place.
-  bool sampleArchives;  // only for GrfSlashCommand
   bool (PakRegistry::*addArchive)(const char*);
   struct Archives : PakRegistry {
     bool AddDetour(const char* name) {
@@ -152,23 +198,33 @@ namespace {
       } while (FindNextFileA(search, &found));
       FindClose(search);
       if (smallest.empty()) return (this->*addArchive)(name);
-      char line[160];
-      std::snprintf(line, sizeof(line), "%.60s is not in the client folder: %.60s stands in for it.", name, smallest.c_str());
-      Notice(line);
+      preview::LiveInfo("grf.standin", smallest.c_str());
       return (this->*addArchive)(smallest.c_str());
     }
   };
 
+  void ClearChat() {
+    for (auto* tab : g_windowMgr.chatWnd->m_tabs) tab->ResetContents();
+  }
+
   void Prefixes(CGameMode& mode) {
-    // One temporary party member enables party routing on the otherwise solo replay character.
-    g_session.m_partyMembers.emplace_back();
+    char party[2]{}, guild[2]{}, ally[2]{};
     for (char symbol : {'%', '$', '#', '^', '~', '!', '*'}) {
-      // Keep the tested symbol in the message even if the command parser consumes the first one.
-      char sample[24];
-      std::snprintf(sample, sizeof(sample), "%c(%c) Ready!", symbol, symbol);
-      RouteLine(mode, sample);
+      const int event = Channel(mode, symbol);
+      if (event == MM_CHAT_PARTY) party[0] = symbol;
+      else if (event == MM_CHAT_GUILD) guild[0] = symbol;
+      else if (event == MM_CHAT_ALLY) ally[0] = symbol;
     }
-    g_session.m_partyMembers.pop_back();
+    preview::LiveInfo("hint.keys.prefix", "");
+    preview::LiveInfo("chat.party", *party ? party : "@chat.none");
+    preview::LiveInfo("chat.guild", *guild ? guild : "@chat.none");
+    preview::LiveInfo("chat.ally", *ally ? ally : "@chat.none");
+    if (*party) Submit(mode, (std::string(party) + "Ready when you are!").c_str());
+    if (*guild) Submit(mode, (std::string(guild) + "Meet us by the fountain.").c_str());
+    if (*ally) Submit(mode, (std::string(ally) + "The castle is ours!").c_str());
+    // The game's own symbols, where they are plain text now.
+    for (const char* line : {"% off on all potions!", "$ for cards, whisper me!", "#1 shop in town!"})
+      if (!Channel(mode, line[0])) Submit(mode, line);
   }
 
   // Substitute a harmless test word at the file-token boundary. The game's real manner.txt loader,
@@ -201,13 +257,14 @@ namespace {
   // A whisper from "LiIy" (a capital i) to a player who knows a Lily.
   void Lookalike(bool guild) {
     char whisper[] = "LiIy : Are you still in town?";
+    preview::LiveInfo("filter.member", guild ? "Lily" : nullptr);
+    preview::LiveInfo("filter.friend", guild ? nullptr : "Lily");
+    preview::LiveInfo("filter.sender", "@filter.lookalike");
     if (guild) {
-      Notice("Guild member: Lily. The whisper comes from LiIy, spelled with a capital i.");
       g_guildInfo.m_members.emplace_back().name = "Lily";
       Whisper("LiIy", whisper);
       g_guildInfo.m_members.pop_back();
     } else {
-      Notice("Friend: Lily. The whisper comes from LiIy, spelled with a capital i.");
       g_session.m_friends.emplace_back().name = "Lily";
       Whisper("LiIy", whisper);
       g_session.m_friends.pop_back();
@@ -216,7 +273,8 @@ namespace {
 
   void Filters(CGameMode& mode) {
     if (!Edited("NoLookalikeWarning")) {
-      Notice("Sample filter word: poring");
+      preview::LiveInfo("hint.keys.word", "");
+      preview::LiveInfo("filter.word", sampleWord);
       Chat(mode, ID_ZC_NOTIFY_CHAT_PARTY, "Mira : I found a poring by the gate!", kOther);
     }
     if (!Edited("NoSwearFilter")) Lookalike(step % 2 != 0);
@@ -256,44 +314,57 @@ namespace {
     g_mouse.buttons[0] = MOUSE_BUTTON_IDLE;
     g_mouse.x = x;
     g_mouse.y = y;
-    Notice(g_windowMgr.GetHoverWindow() == g_windowMgr.chatWnd->m_chatEdit ?
-           "World click: chat still has focus." : "World click: chat lost focus.");
   }
 
-  void Fill(UIEditCtrl* edit, const char* label) {
+  void ReportFocus() {
+    preview::LiveInfo("chat.focus", g_windowMgr.GetHoverWindow() == g_windowMgr.chatWnd->m_chatEdit ? "@chat.focused" : "@chat.unfocused");
+  }
+
+  void Fill(UIEditCtrl* edit) {
     // SetText calls the native Trim virtual on the maximum installed by the OnCreate hook.
     edit->SetText("Meet at the fountain before sunset. Bring potions, a fly wing and enough supplies for the trip. "
                   "We will take the south road past the farms and follow the river to the bridge. "
                   "If you get lost, ask the guard for directions to the old mill. Wait by the red sign until everyone arrives. "
                   "The next stop is the market where we can pick up apples, arrows and a spare shield for the journey home.");
     edit->MoveCursorToEnd();
-    char line[80];
-    std::snprintf(line, sizeof(line), "%s: %u characters accepted", label, unsigned(edit->text.size()));
-    Notice(line);
-    // A box shows only the end of a long line: the edited one's whole text goes to the chat as well.
-    if (setting[0]) Notice(edit->text.c_str());
+  }
+
+  // How much is in each open box, also while the user types.
+  void CountLetters() {
+    char value[32];
+    const auto count = [&value](const UIEditCtrl* edit) {
+      std::snprintf(value, sizeof(value), "@limits.letters:%u", unsigned(edit->text.size()));
+      return value;
+    };
+    if (!setting[0] || Edited("ChatBox")) preview::LiveInfo("limits.chat", count(g_windowMgr.chatWnd->m_chatEdit));
+    preview::LiveInfo("limits.room", g_windowMgr.chatRoomWnd ? count(g_windowMgr.chatRoomWnd->edit) : nullptr);
+    const auto whisper = g_windowMgr.namedWindows.find("Mira");
+    preview::LiveInfo("limits.whisper", whisper != g_windowMgr.namedWindows.end() ?
+                      count(static_cast<UIWhisperWnd*>(whisper->second)->m_edit) : nullptr);
+    preview::LiveInfo("limits.npc", g_windowMgr.npcTextEditDialogWnd ? count(g_windowMgr.npcTextEditDialogWnd->edit) : nullptr);
   }
 
   void BoxLimits() {
     const bool all = !setting[0];
     char greeting[] = "Mira : Recruiting for the Poring hunt!";
+    preview::LiveInfo("hint.keys.boxes", "");
     if (all || Edited("ChatBox")) {
       ShowInput("");
-      Fill(g_windowMgr.chatWnd->m_chatEdit, "Main chat");
+      Fill(g_windowMgr.chatWnd->m_chatEdit);
     }
     if (all || Edited("ChatRoomBox")) {
       auto* room = static_cast<UIChatRoomWnd*>(g_windowMgr.EnsureWindow(WID_CHATROOMWND));
       room->Move(12, 42);
-      if (!step) g_windowMgr.SendNotice(UIM_PUSH_INTO_CHATROOM, reinterpret_cast<std::intptr_t>(greeting), 0x222222, 0, 0, 0);
-      Fill(room->edit, "Chat room");
+      g_windowMgr.SendNotice(UIM_PUSH_INTO_CHATROOM, reinterpret_cast<std::intptr_t>(greeting), 0x222222, 0, 0, 0);
+      Fill(room->edit);
     }
     if (all || Edited("WhisperBox")) {
-      if (auto* whisper = Whisper("Mira", greeting)) Fill(whisper->m_edit, "Whisper");
+      if (auto* whisper = Whisper("Mira", greeting)) Fill(whisper->m_edit);
     }
     if (all || Edited("NpcInputBox")) {
       auto* npc = static_cast<UINpcTextEditDialogWnd*>(g_windowMgr.EnsureWindow(WID_NPCTEXTEDITDIALOGWND));
       npc->Move((g_renderer->viewport.width - npc->geometry.width) / 2, all ? 180 : 60);
-      Fill(npc->edit, "NPC input");
+      Fill(npc->edit);
     }
   }
 
@@ -329,9 +400,10 @@ namespace {
       dialog->m_viewer->Layout();
       dialog->m_viewer->m_scrollPos = INT_MAX;  // UpdateScroll stops at the end of the text
       dialog->m_viewer->UpdateScroll();
-      char line[80];
-      std::snprintf(line, sizeof(line), "NPC dialog: %u bytes displayed", unsigned(dialog->m_viewer->m_texts.back().size()));
-      Notice(line);
+      char value[32];
+      std::snprintf(value, sizeof(value), "@limits.letters:%u", unsigned(dialog->m_viewer->m_texts.back().size()));
+      preview::LiveInfo("hint.wheel.dialog", "");
+      preview::LiveInfo("limits.dialog", value);
     }
   }
 
@@ -363,58 +435,73 @@ namespace {
     g_serviceType = service;
   }
 
-  void Slash(CGameMode& mode) {
-    const bool all = !setting[0];
-    if (all || Edited("HideBuildInfo")) {
-      Notice("/buildinfo");
-      mode.ExecuteTalkType(TT_SHOW_BUILD_INFO, nullptr);
+  // Each command is first in the input line, then entered. Returns the time until the next step.
+  unsigned Slash(CGameMode& mode) {
+    struct Command { const char* setting; const char* text; };
+    static constexpr Command commands[] = {{"HideBuildInfo", "/buildinfo"}, {"Who", "/who"}, {"UnknownCommands", "/meetparty"}};
+    const char* command = nullptr;
+    if (!setting[0]) command = step / 2 < std::size(commands) ? commands[step / 2].text : nullptr;
+    else if (step < 2)
+      for (const Command& each : commands) if (Edited(each.setting)) command = each.text;
+    if (!command) return UINT_MAX;
+    if (step % 2 == 0) {
+      preview::LiveInfo("hint.keys.command", "");
+      preview::LiveInfo("command.region", nullptr);
+      preview::LiveInfo("command.answer", nullptr);
+      preview::LiveInfo("command.typed", command);
+      ShowInput(command);
+      return 700;
     }
-    if (all || Edited("Who")) {
-      Notice("/who  (sample count, China service)");
-      Notice(GetUserCountText(375));
-    }
-    if (!all && !Edited("UnknownCommands")) return;
-    const char command[] = "/meetparty";
-    Notice(command);
-    std::string parts[3];
-    int type;
-    g_session.GetTalkType(command, &type, parts);
-    if (type == TT_NORMAL) RouteLine(mode, command);
-    else if (type == TT_UNKNOWN) mode.ExecuteTalkType(type, parts);
+    ShowInput("");
+    Submit(mode, command);
+    return 1800;
   }
 
-  void ToggleArchive() {
-    // Only classify the configured text. Never dispatch user-supplied commands to ExecuteTalkType.
+  void ToggleArchive(CGameMode& mode) {
+    // The game's list only grows: taken before the first use.
+    static std::size_t archives;
     char command[256];
     const DWORD length = GetEnvironmentVariableA("RO_PREVIEW_CHAT_COMMAND", command, sizeof(command));
-    if (!length || length >= sizeof(command)) {
-      Notice("GRF command is not active.");
+    if (!length || length >= sizeof(command)) std::strcpy(command, "/greyworld");
+    if (step % 2 == 0) {
+      if (!step) archives = g_pakRegistry.m_archives.size();
+      preview::LiveInfo("hint.keys.grf", "");
+      preview::LiveInfo("command.typed", command);
+      ShowInput(command);
       return;
     }
-    ShowInput(command);
-    if (std::strcmp(command, g_windowMgr.chatWnd->m_chatEdit->text.c_str()) != 0) {
-      Notice("Command exceeds the chat input limit.");
-      return;
+    // What fits the input line. The configured text may be one of the game's commands: Submit runs none of them.
+    const std::string typed = g_windowMgr.chatWnd->m_chatEdit->text;
+    ShowInput("");
+    Submit(mode, typed.c_str());
+    preview::LiveInfo("grf.added", static_cast<int>(g_pakRegistry.m_archives.size() - archives));
+  }
+
+  // The same line again and again, faster after the first ones. Returns the time until the next one.
+  constexpr unsigned kMostRepeats = 130;
+  std::string lastLine;
+  unsigned repeats;
+  unsigned Repeat(CGameMode& mode) {
+    if (!step) {
+      ClearChat();
+      mode.lastChat.clear();
+      mode.sameChatRepeatCount = 0;
+      lastLine.clear();
+      repeats = 0;
+      preview::LiveInfo("hint.keys.repeat", "");
     }
-    Notice(command);
-    const std::size_t archives = g_pakRegistry.m_archives.size();
-    int type;
-    std::string parts[3];
-    g_session.GetTalkType(command, &type, parts);
-    if (type == TT_UNKNOWN) Notice("Command not recognized.");
-    char line[64];
-    std::snprintf(line, sizeof(line), "Archives put on top of the game's list: %u", unsigned(g_pakRegistry.m_archives.size() - archives));
-    Notice(line);
+    const bool sent = preview::SendPublicLine(&mode, "Need a healer here!");
+    if (sent && repeats < kMostRepeats) return step < 5 ? 400 : 40;
+    char value[32];
+    std::snprintf(value, sizeof(value), sent ? "@repeat.free:%u" : "@repeat.limit:%u", repeats);
+    preview::LiveInfo("repeat.sent", value);
+    return UINT_MAX;
   }
 
   // The game keeps detached chats from map to map, and their tabs with them.
   void CloseDetachedChats() {
     while (!g_windowMgr.retainedWindows.empty()) g_windowMgr.ReleaseRetainedWindow(g_windowMgr.retainedWindows.begin()->first);
     g_session.m_subChatWnds.clear();
-  }
-
-  void ClearChat() {
-    for (auto* tab : g_windowMgr.chatWnd->m_tabs) tab->ResetContents();
   }
 
   void OpenChat() {
@@ -450,8 +537,17 @@ namespace preview {
     OpenChat();
   }
 
+  void OpenChatWindow() { OpenChat(); }
+  bool SendPublicLine(CGameMode* mode, const char* text) {
+    g_windowMgr.SetChatInputText(text);
+    answered = false;
+    typing = true;
+    mode->SendMsg(MM_CHATMSG, 0, 0, 0, 0);
+    typing = false;
+    g_windowMgr.ClearChatInputText();
+    return answered;
+  }
   void ShowChat() { OpenChat(); }
-  void ChatNotice(const char* line) { Notice(line); }
   void LookalikeWhisper(bool guild) { Lookalike(guild); }
 
   bool InstallChatDemo(const RoHostApi* host) {
@@ -466,7 +562,8 @@ namespace preview {
     if (!chatScene || !chat || !g_windowMgr.modalWindows.empty()) return false;
     const auto* focus = g_windowMgr.GetHoverWindow();
     if (focus && focus->parent != chat) return false;
-    g_session.m_partyMembers.emplace_back();  // party routing, as in Prefixes
+    for (const char* row : {"chat.commands", "command.region", "command.answer"}) LiveInfo(row, nullptr);
+    g_session.m_partyMembers.emplace_back();  // party routing, as in Submit
     typing = true;
     return true;
   }
@@ -477,14 +574,25 @@ namespace preview {
   }
 
   void AnswerChat(int bytes, const void* packet) {
-    if (!typing || bytes <= 4 || bytes > 364) return;
+    if (!typing || bytes < 2 || bytes > 364) return;
     std::uint16_t type;
     std::memcpy(&type, packet, sizeof(type));
+    if (type == ID_CZ_REQ_USER_COUNT) {
+      Notice(GetUserCountText(375));  // as ReceiveUserCount does on the service of the scene
+      answered = true;
+      return;
+    }
     auto* game = g_modeMgr.GetGameMode();
-    if (type != ID_CZ_MOVE_ITEM_FROM_BODY_TO_STORE || !game) return;  // this client's public chat packet
+    if (type != ID_CZ_MOVE_ITEM_FROM_BODY_TO_STORE || bytes <= 4 || !game) return;  // this client's public chat packet
     char line[361];
     std::memcpy(line, static_cast<const char*>(packet) + 4, bytes - 4);
     line[bytes - 4] = 0;
+    answered = true;
+    if (repeatScene) {
+      repeats = lastLine == line ? repeats + 1 : 1;
+      lastLine = line;
+      LiveInfo("repeat.sent", static_cast<int>(repeats));
+    }
     Chat(*game, ID_ZC_NOTIFY_PLAYERCHAT, line);
   }
 
@@ -494,6 +602,8 @@ namespace preview {
     g_windowMgr.inputSuggestionsEnabled = 0;  // the input line starts closed, whatever the last scene's user did
     CloseDetachedChats();
     sampleArchives = std::strcmp(plugin, "GrfSlashCommand") == 0;
+    commandScene = std::strcmp(plugin, "SlashCommands") == 0;
+    repeatScene = std::strcmp(plugin, "ChatRepeat") == 0;
     // The leaving plugin has put the game's words back by now. The new one decides whether the sample is loaded.
     std::erase_if(g_forbiddenWords.words, [](const ForbiddenWord& word) { return word.text == sampleWord; });
     sampleWords = std::strcmp(plugin, "ChatFilters") == 0;
@@ -504,45 +614,50 @@ namespace preview {
     if (!mode->scene || !mode->scene->player) return;
     if (elapsedMs < lastElapsed) ResetChatDemo();  // the scene restarted for another setting
     lastElapsed = elapsedMs;
+    const bool focus = !std::strcmp(plugin, "ChatWindowStyle") && (!setting[0] || Edited("KeepFocus"));
+    if (step) {
+      if (focus) ReportFocus();
+      else if (!std::strcmp(plugin, "ChatBoxLimits") && !Edited("NpcDialog")) CountLetters();
+    }
     if (elapsedMs < next) return;
     // The windows are the user's from the first click or key on.
     if (next && UserInControl()) return;
-    next = elapsedMs + 4000;
-    const auto again = [] { if (step) ClearChat(); };
-    if (!std::strcmp(plugin, "ChatColors")) again(), Conversation(*mode);
-    else if (!std::strcmp(plugin, "AllianceChatKey")) again(), Prefixes(*mode);
-    else if (!std::strcmp(plugin, "ChatFilters")) again(), Filters(*mode);
-    else if (!std::strcmp(plugin, "SlashCommands")) again(), Slash(*mode);
-    else if (!std::strcmp(plugin, "PetTalkMarker")) {
+    // From the planned time, not the frame's: two clients side by side stay at the same step, and one that was ready
+    // later catches up.
+    const unsigned due = next;
+    next = due + 4000;
+    const auto wait = [due](unsigned ms) { next = ms == UINT_MAX ? ms : due + ms; };
+    if (!std::strcmp(plugin, "ChatColors")) {
+      if (step) ClearChat();
+      Conversation(*mode);
+    } else if (!std::strcmp(plugin, "AllianceChatKey")) {
+      Prefixes(*mode);
+      next = UINT_MAX;
+    } else if (!std::strcmp(plugin, "ChatFilters")) {
+      if (step) ClearChat();
+      Filters(*mode);
+    } else if (!std::strcmp(plugin, "SlashCommands")) {
+      wait(Slash(*mode));
+    } else if (!std::strcmp(plugin, "PetTalkMarker")) {
       Pet(*mode, step);
     } else if (!std::strcmp(plugin, "ChatWindowStyle")) {
-      if (!step) Style(*mode);
-      else if (!setting[0] || Edited("KeepFocus")) {
-        if (step % 2) WorldClick(*mode);
-        else ShowInput("Meet you at the gate!");
+      if (!step) {
+        Style(*mode);
+        if (focus) LiveInfo("hint.mouse.ground", "");
+      } else {
+        WorldClick(*mode);
       }
-      next = elapsedMs + 1500;
+      next = step || !focus ? UINT_MAX : due + 1500;
     } else if (!std::strcmp(plugin, "ChatBoxLimits")) {
-      again();
       if (Edited("NpcDialog")) Dialog();
       else BoxLimits();
+      next = UINT_MAX;
     } else if (!std::strcmp(plugin, "GrfSlashCommand")) {
       // On, then off. Not in a loop: each use puts one more archive on the game's list.
-      ToggleArchive();
-      next = step ? UINT_MAX : elapsedMs + 1200;
+      ToggleArchive(*mode);
+      wait(step == 3 ? UINT_MAX : 700);
     } else if (!std::strcmp(plugin, "ChatRepeat")) {
-      if (!step) ClearChat();
-      const bool refused = CGameMode::ShowRestrictedNotice(static_cast<int>(step));
-      if (!refused) Chat(*mode, ID_ZC_NOTIFY_PLAYERCHAT, "Preview : Looking for a healer!");
-      if (!refused && step < 129) next = elapsedMs + (step < 5 ? 200 : 0);
-      else {
-        char summary[72];
-        std::snprintf(summary, sizeof(summary), refused ? "%u identical lines accepted." : "%u identical lines accepted, none refused.",
-                      step + (refused ? 0u : 1u));
-        Notice(summary);
-        step = 0;
-        return;
-      }
+      wait(Repeat(*mode));
     }
     ++step;
   }

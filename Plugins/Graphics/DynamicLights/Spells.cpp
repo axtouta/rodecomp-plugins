@@ -17,6 +17,7 @@ namespace lighting {
           return {13.0f, 1.0f, 0.30f, 0.07f};
         case EF_FIREWALL:
         case EF_FIREWALL2:
+          return {28.0f, 1.0f, 0.39f, 0.08f};  // well past the flames, which cover their own cell
         case EF_FIREPILLAR:
           return {16.0f, 1.0f, 0.39f, 0.08f};
         case EF_FIREPILLARBOMB:

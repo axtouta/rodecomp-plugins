@@ -1,6 +1,6 @@
 name = "CashShop"
 category = "Interface"
-version = "3.1.0"
+version = "3.1.1"
 unload = "live"
 libs = ["shlwapi.lib"]
 description = "Customize Cash Shop tabs, search, icon position, balances, equipment previews and purchase limits. Page numbers stay on one line. Turn off Disable the Cash Shop in HideFeatures to open the shop."
@@ -8,6 +8,8 @@ description = "Customize Cash Shop tabs, search, icon position, balances, equipm
 [[preview]]
 type = "live"
 scene = "interface"
+example = { ZeroSecondaryPoints = true, ManageTabs = true, TabOrder = [0, 5, 1, 3], GlobalClass = true, GlobalLevel = true }
+compare = false
 
 [settings.MoveIcon]
 type = "bool"

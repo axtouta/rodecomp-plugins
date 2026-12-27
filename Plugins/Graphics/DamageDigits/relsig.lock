@@ -12,7 +12,7 @@
 ?ScaleDistance@CRenderer@@QBEMM@Z 9022ab13d91e79e0
 ?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 889fc3562a5d559c
 ?Upload@TextureCache@@QAEPAVCTexture@@HHPBIHH_N11@Z 67b20febe4a359ea
-# source 3c2b82ff0e22532f
+# source 62317506e06f8fcb
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCGameMode@@H@Z 8cf41c6f39883a07
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__5@@CAHAAVCGameMode@@@Z 12fa9d4fd4e1e3e7
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__6@@CAXAAVCGameMode@@H@Z ff4ae2ea919c5201
@@ -267,8 +267,8 @@
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _GameControl_GetPanelV1 5247616fd6eb0111
-@ _PreviewSettingV1 1916339fb599320e
-@ _RoPlugin_Init d35cb52089bf4fa4
+@ _PreviewSettingV1 94ad999d9f3d6793
+@ _RoPlugin_Init 7d981fd7c9355ba2
 @ _RoPlugin_Shutdown 688b0c936111d803
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vswprintf_s_l 97d6eecb9302d0fb
@@ -321,16 +321,16 @@
 @ static:?ParseColour@?A@@YAHPBD@Z 19340ed81e9b1088
 @ static:?ParseStyle@?A@@YAHPBDH@Z 9214a6b73da1dd5e
 @ static:?Read@?A@@YA?AUConfig@1@PBURoHostApi@@@Z f0a31c52b2bb2625
-@ static:?Rebuild@?A@@YAXXZ c8f8e416150c85d2
+@ static:?Rebuild@?A@@YAXXZ b4df11cf5a0bb7aa
 @ static:?Recovery@?A@@YA?AW4Kind@1@I@Z c5ece2eda9b99e4c
 @ static:?RecoveryAlpha@?A@@YAII@Z 5dc20b7f5afd26e2
 @ static:?RecoveryAnchor@?A@@YAM_NHH@Z 00cbb5683fede57e
 @ static:?RecoveryDepth@EffectHook@?A@@QBEMXZ 947711f1cebaaa5e
 @ static:?RecoveryLift@EffectHook@?A@@QBEMPBMM@Z 78f381ccf8a6ccf1
-@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z d92a6d353c0dc8e8
-@ static:?Restore@?A@@YAXAAVCGameMode@@H@Z 5ff1274e2a79e940
+@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 4a39ea5b477ef45f
+@ static:?Restore@?A@@YAXAAVCGameMode@@H@Z fb1db4c0b9dbcfa7
 @ static:?Set@?A@@YA_NAAUConfig@1@PBDH@Z 058e04d52c518d4d
-@ static:?StyleOf@?A@@YA?AW4Style@impact@@ABUConfig@1@H@Z 8eca42882b6292e1
+@ static:?StyleOf@?A@@YA?AW4Style@impact@@ABUConfig@1@H@Z 43d81d772ca9a53f
 @ static:?Submit@?A@@YAXPAVCTexture@@HMMMMI_NHMM@Z 950aae471fa18d80
 @ static:__catch$??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@IV?$allocator@I@std@@@std@@AAEXIABU_Value_init_tag@1@@Z$0 61a94a8ecba63acc
 @ static:__ehhandler$??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@$$QAV10@QBD@Z 32bae3fe61cd8606

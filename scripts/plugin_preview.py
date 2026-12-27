@@ -24,7 +24,7 @@ _FIELDS = {
     "animated-comparison": {"before": _VIDEO, "after": _VIDEO},
     "audio": {"before": ("wav",), "after": ("wav",)},
     "benchmark": {"source": ("json",)},
-    "live": {"scene": None},
+    "live": {"scene": None, "example": None, "compare": None},
     "runtime": {},
 }
 
@@ -80,7 +80,7 @@ def _references(entry: dict, settings: dict):
     if unknown:
         raise ValueError(f"unknown keys {sorted(unknown)}")
     for key, extensions in fields.items():
-        if key == "poster" and key not in entry:
+        if key in ("poster", "example", "compare") and key not in entry:
             continue
         if key not in entry:
             raise ValueError(f"missing {key}")
@@ -88,6 +88,15 @@ def _references(entry: dict, settings: dict):
         if key == "scene":
             if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value):
                 raise ValueError("invalid scene identifier")
+            continue
+        if key == "compare":
+            if not isinstance(value, bool):
+                raise ValueError("compare must be true or false")
+            continue
+        if key == "example":
+            unknown = value.keys() - settings.keys() if isinstance(value, dict) else {value}
+            if unknown:
+                raise ValueError(f"example must map settings to values, got {sorted(map(str, unknown))}")
             continue
         if key == "setting":
             if not isinstance(value, str) or settings.get(value, {}).get("type") != "enum":

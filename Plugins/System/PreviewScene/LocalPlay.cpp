@@ -5,6 +5,7 @@
 //   CConnection.
 // - UIWindowMgr::ProcessEnterKey does nothing. Hooked: with the chat hotkey turned off in the game's settings, it is
 //   what submits the line.
+// UIWindowMgr::ProcessKeyDown (hooked): a new press of F1 starts the count of casts. It repeats nothing.
 // CConnection::Send (hooked) shows the request the game built, which is dropped as before, and answers it locally.
 #include "LocalPlay.h"
 #include "ChatDemo.h"
@@ -36,12 +37,21 @@ namespace {
 
   bool learned;
   ULONGLONG nextCast;
+  int casts;  // since F1 went down
+
+  bool (UIWindowMgr::*processKeyDown)(int, int, int);
 
   bool (UIWindowMgr::*processShortcutKey)(int);
   bool (UIWindowMgr::*processEnterKey)();
   bool (CConnection::*sendPacket)(int, const void*);
 
   struct Keys : UIWindowMgr {
+    bool KeyDown(int key, int keyData, int pressed) {
+      // The keyboard's own repeat flag: AllowSkillSpam changes `pressed`.
+      if (key == VK_F1 && !(keyData & 0x40000000)) casts = 0;
+      return (this->*processKeyDown)(key, keyData, pressed);
+    }
+
     bool Shortcut(int action) {
       const int hotkey = g_replayAnimationScaling && action == 4 ? this->GetHotkeyBehavior() : -1;
       if (hotkey >= HK_FLAG_1 + 200 && hotkey <= HK_FLAG_10 + 200) {
@@ -83,6 +93,7 @@ namespace {
       const ULONGLONG now = GetTickCount64();
       if (game && now >= nextCast) {
         nextCast = now + kCastDelay;
+        ++casts;
         game->ReceiveSkillUse(skill.skillId, skill.level, g_session.m_aid, skill.targetId, true);
       }
       return sent;
@@ -114,8 +125,11 @@ namespace preview {
     if (auto* bar = g_windowMgr.EnsureWindow(WID_SHORTCUTWND)) bar->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
   }
 
+  int CastsSinceKeyDown() { return casts; }
+
   void StartLocalPlay() {
     nextCast = 0;
+    casts = 0;
     if (!learned) return;
     learned = false;
     g_session.m_skillBundle.Remove(SM_MAGNUM);
@@ -124,7 +138,8 @@ namespace preview {
   }
 
   bool InstallLocalPlay(const RoHostApi* host) {
-    return ro::Hook(host, &UIWindowMgr::ProcessShortcutKey, &Keys::Shortcut, processShortcutKey, kOwner) &&
+    return ro::Hook(host, &UIWindowMgr::ProcessKeyDown, &Keys::KeyDown, processKeyDown, kOwner) &&
+           ro::Hook(host, &UIWindowMgr::ProcessShortcutKey, &Keys::Shortcut, processShortcutKey, kOwner) &&
            ro::Hook(host, &UIWindowMgr::ProcessEnterKey, &Keys::Enter, processEnterKey, kOwner) &&
            ro::Hook(host, &CConnection::Send, &Server::Answer, sendPacket, kOwner);
   }

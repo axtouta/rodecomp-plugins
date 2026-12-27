@@ -184,7 +184,9 @@ namespace litwindows {
         lamp.width = std::fabs(ext.x * lamp.t.x) + std::fabs(ext.z * lamp.t.z);
         lamp.height = ext.y;
         lamp.size = std::max(lamp.height, lamp.width);
-        if (lamp.size < 5)
+        // Leaves out slivers of a pane cut off at a model's edge. The smallest whole windows, the inn's dormers and
+        // the arched ones of Prontera's houses, are 3.9 to 4.8 units high.
+        if (lamp.size < 3.5f)
           continue;
         lamp.origin = (g.box.lo + g.box.hi) * .5f + lamp.n;
         lamp.model = index;

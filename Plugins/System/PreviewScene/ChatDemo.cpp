@@ -614,7 +614,7 @@ namespace preview {
     if (!mode->scene || !mode->scene->player) return;
     if (elapsedMs < lastElapsed) ResetChatDemo();  // the scene restarted for another setting
     lastElapsed = elapsedMs;
-    const bool focus = !std::strcmp(plugin, "ChatWindowStyle") && (!setting[0] || Edited("KeepFocus"));
+    const bool focus = !std::strcmp(plugin, "ChatWindowStyle") && Edited("KeepFocus");
     if (step) {
       if (focus) ReportFocus();
       else if (!std::strcmp(plugin, "ChatBoxLimits") && !Edited("NpcDialog")) CountLetters();

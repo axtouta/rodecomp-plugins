@@ -91,7 +91,7 @@ namespace {
   constexpr int kSampleHomunSkill = 8100, kSampleMercSkill = 8300, kSampleSupportSkill = 7990;
 
   char g_setting[40];
-  bool g_serving;  // a Character or Camera scene: the player's own clicks walk and fight
+  bool g_serving;  // a Character, Camera or Chat scene: the player's own clicks walk and fight
   unsigned g_lastElapsed, g_next, g_step, g_leg;
 
   bool Is(const char* plugin, const char* name) { return std::strcmp(plugin, name) == 0; }
@@ -1091,11 +1091,15 @@ namespace {
 
   // ---- ClientFixes ----
   unsigned Fixes(CGameMode& mode) {
-    if (!Edited("ItemDescBrackets")) {
+    const auto vortex = [&mode] {
       static constexpr int kPillars[] = {EF_TETRA_FIRE, EF_TETRA_WATER, EF_TETRA_WIND, EF_TETRA_GROUND};
       static_cast<EffectActor*>(mode.scene->player)->LaunchEffect(kPillars[g_step % 4], vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
-      return 1700;
-    }
+      return 1700u;
+    };
+    // Both until one is edited: the item text is under the character, so that the divider crosses each.
+    const bool text = !Edited("TetraVortexBlack"), effect = !Edited("ItemDescBrackets");
+    if (!text || g_step) return vortex();
+    g_windowMgr.CloseWindow(WID_ITEMCOLLECTIONWND);  // the same item again would close it: the scene of a pair starts twice
     ITEM_INFO hat;
     hat.itemIndex = 2;
     hat.itemType = TYPE_ARMOR;
@@ -1104,13 +1108,13 @@ namespace {
     hat.SetItemId(2201);
     if (auto* window = static_cast<UIItemCollectionWnd*>(g_windowMgr.EnsureWindow(WID_ITEMCOLLECTIONWND))) {
       window->SendMsg(nullptr, UM_ITEMEXPLANATION, reinterpret_cast<std::intptr_t>(&hat), 0, 0, 0);
-      char text[] = "Glasses for scouts. Worn with its set [Scout Boots and Coat] it makes you faster. "
+      char words[] = "Glasses for scouts. Worn with its set [Scout Boots and Coat] it makes you faster. "
                     "Sold in [Prontera, Payon and Morroc] and given by [Captain Avery] for [Ten Poring Hats].";
       window->m_viewer->Clear();
-      window->m_viewer->SendMsg(nullptr, UM_SETTEXT, reinterpret_cast<std::intptr_t>(text), 30, 0, 0);
-      Center(window);
+      window->m_viewer->SendMsg(nullptr, UM_SETTEXT, reinterpret_cast<std::intptr_t>(words), 30, 0, 0);
+      Center(window, 0, effect ? Height() / 4 : 0);
     }
-    return UINT_MAX;
+    return effect ? vortex() : UINT_MAX;
   }
 
   unsigned Step(CGameMode& mode, const char* plugin) {
@@ -1144,7 +1148,7 @@ namespace preview {
     Undo();
     char category[32] = "";
     GetEnvironmentVariableA("RO_PREVIEW_CATEGORY", category, sizeof(category));
-    g_serving = Is(category, "Character") || Is(category, "Camera");
+    g_serving = Is(category, "Character") || Is(category, "Camera") || Is(category, "Chat");
     g_samples = Is(plugin, "Appearance");
     if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", g_setting, sizeof(g_setting)) >= sizeof(g_setting)) g_setting[0] = 0;
     g_lastElapsed = g_next = g_step = g_leg = 0;

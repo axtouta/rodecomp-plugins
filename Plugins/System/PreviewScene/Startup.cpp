@@ -121,16 +121,17 @@ namespace {
     return result;
   }
 
-  // RendererDX12 compiles its own shaders at each start (over a second, nearly all in two pixel shaders). It names its
-  // source; RenderLayer's compiles do not, and have their own cache. The key is everything that decides the output.
+  // RendererDX12 compiles its own shaders at each start (over a second, nearly all in two pixel shaders). RenderLayer's
+  // are kept here too: its own cache answers only calls that come straight from RenderLayer, and this hook is in between.
+  // The key is everything that decides the output.
   HRESULT WINAPI CompileDetour(LPCVOID source, SIZE_T size, LPCSTR name, const D3D_SHADER_MACRO* defines, ID3DInclude* include,
                                LPCSTR entry, LPCSTR target, UINT flags, UINT effectFlags, ID3DBlob** code, ID3DBlob** errors) {
-    if (g_shaders.empty() || !name || include || !source || !entry || !target || !code)
+    if (g_shaders.empty() || include || !source || !entry || !target || !code)
       return g_compile(source, size, name, defines, include, entry, target, flags, effectFlags, code, errors);
     Hash key;
     key.Add(&g_compilerId, sizeof(g_compilerId));
     key.Add(source, size);
-    for (const char* text : {name, entry, target}) key.Add(text, std::strlen(text) + 1);
+    for (const char* text : {name ? name : "", entry, target}) key.Add(text, std::strlen(text) + 1);
     for (const D3D_SHADER_MACRO* define = defines; define && define->Name; ++define) {
       key.Add(define->Name, std::strlen(define->Name) + 1);
       if (define->Definition) key.Add(define->Definition, std::strlen(define->Definition) + 1);
@@ -168,6 +169,18 @@ namespace {
       if (const auto create = reinterpret_cast<PFN_D3D12_CREATE_DEVICE>(GetProcAddress(d3d12, "D3D12CreateDevice")))
         create(nullptr, D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), reinterpret_cast<void**>(&device));
     }
+    return 0;
+  }
+
+  DWORD WINAPI LoadFonts(void*) {
+    static ULONG_PTR token;  // never shut down: the fonts stay with it
+    const Gdiplus::GdiplusStartupInput input;
+    if (Gdiplus::GdiplusStartup(&token, &input, nullptr) != Gdiplus::Ok) return 0;
+    Gdiplus::Bitmap bitmap(1, 1);
+    Gdiplus::Graphics graphics(&bitmap);
+    const Gdiplus::Font font(L"Segoe UI Semibold", 14.0f, Gdiplus::FontStyleRegular, Gdiplus::UnitPixel);
+    Gdiplus::RectF bounds;
+    graphics.MeasureString(L"0", 1, &font, Gdiplus::PointF{}, &bounds);
     return 0;
   }
 }
@@ -213,6 +226,13 @@ namespace preview {
     for (const char* option : {"RENDERERDX12_DEBUG", "RENDERERDX12_DRED"})
       if (GetEnvironmentVariableA(option, nullptr, 0)) return;
     if (const HANDLE thread = CreateThread(nullptr, 0, &LoadDriver, nullptr, 0, nullptr)) CloseHandle(thread);
+  }
+
+  void WarmFonts() {
+    if (const HANDLE thread = CreateThread(nullptr, 0, &LoadFonts, nullptr, 0, nullptr)) {
+      SetThreadPriority(thread, THREAD_PRIORITY_BELOW_NORMAL);
+      CloseHandle(thread);
+    }
   }
 
   void CompleteAccount() {

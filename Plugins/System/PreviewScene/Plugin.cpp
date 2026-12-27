@@ -22,6 +22,10 @@
 #include "UI/GameSettings/GameSettingsUI.h"
 #include <cstdio>
 
+#include "Client/Application/Timer.h"
+#include "UI/Window/UIRegisterMgr.h"
+#include "UI/Chat/UINewChatWnd.h"
+#include "Contents/Hotkeys/UserHotkeyMgr.h"
 #include "Client/Application/ApplicationWindow.h"
 #include "Client/Application/ApplicationMessages.h"
 #include "Client/Mode/ModeMgr.h"
@@ -150,6 +154,7 @@ namespace {
     void InitClientDataDetour() {
       Stage("client data start");
       preview::WarmDevice(g_provider);
+      if (g_replayMode) preview::WarmFonts();
       (this->*g_clientData)();
       // The indoor lab room uses the game's own indoor camera: add it to indoorRswTable.txt's sorted list so
       // CSession::IsIndoorMapName (and FreeIndoorCamera's hook on it) treat it like prt_in.
@@ -315,6 +320,8 @@ namespace {
   bool NeedsEveryFrame() {
     return preview::FpsCounterShown() || IsDemo("ThirdPerson") || IsDemo("SmoothSprites") || IsDemo("FixCameraShakeFps");
   }
+  // The user drags the divider: the manager's window has the mouse (its windows and the games' share one input queue).
+  bool DividerDragged() { return g_peer && GetCapture() == GetAncestor(g_container, GA_ROOT); }
   // Ends what the click began: the plugins see the game in the background again (ForegroundWindow). The cursor is
   // freed here as well, since a hidden or closing scene runs no further frame of the plugin that clipped it.
   void ReleaseInput() {
@@ -517,7 +524,9 @@ namespace {
         if (g_clipMs && !g_captureAt) g_captureAt = GetTickCount64() + 1200;
       }
     }
+    bool parked = false;
     while (g_scenePumps == 2 && g_sceneReady && !g_modalImmediate && !IsWindowVisible(g_container)) {
+      parked = true;
       if (!ValidContainer()) { g_modalImmediate = 1; return; }
       Mute(true);
       // No rendering or simulation while parked. Still handle the manager's handshake and shutdown.
@@ -526,6 +535,8 @@ namespace {
       MsgWaitForMultipleObjects(0, nullptr, FALSE, 40, QS_ALLINPUT);
       g_pump();
     }
+    // The game would now simulate every step of the time it stood still: seconds, for a crowd that waited half a minute.
+    if (parked) ResetTimer();
     // Woken by a request while still hidden, usually the switch to another scene: the scene being left must not play
     // its next events first (a renderer's would load a whole crowd).
     const bool playing = g_sceneReady && !g_modalImmediate && IsWindowVisible(g_container);
@@ -540,11 +551,13 @@ namespace {
       const bool minimized = IsIconic(GetAncestor(g_container, GA_ROOT)) != 0;
       // Vertical sync is off in previews. A scene about smooth motion follows the screen; one that compares frame rates
       // runs free.
-      if (!minimized && NeedsEveryFrame() && !preview::FpsCounterShown()) DwmFlush();
+      // While the divider moves, both clients follow the screen too, so that what it uncovers is as smooth as the divider.
+      const bool everyFrame = NeedsEveryFrame() || DividerDragged();
+      if (!minimized && everyFrame && !preview::FpsCounterShown()) DwmFlush();
       // On a common grid of the PC's clock, so that both clients of a pair draw the same moments, with the same random
       // numbers from the game's rand().
       const ULONGLONG now = GetTickCount64();
-      g_nextFrame = minimized ? now + 200 : NeedsEveryFrame() ? now : (now / 33 + 1) * 33;
+      g_nextFrame = minimized ? now + 200 : everyFrame ? now : (now / 33 + 1) * 33;
       std::srand(static_cast<unsigned>(now / 33));
     }
     if (playing && !g_modalImmediate) {
@@ -1344,6 +1357,12 @@ namespace {
   };
   int KeepSkin(std::string, int, bool) { return 0; }
 
+  // Window positions: false is its own answer for nothing to save.
+  struct ReadOnlyPositions : CUIRegisterMgr {
+    bool SkipSaveTemporary() { return false; }
+  };
+  void SkipChatSave() {}
+
   LSTATUS SkipDisplaySave() {
     return ERROR_SUCCESS;
   }
@@ -1415,7 +1434,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
                          ro::HookSystem(host, "shell32.dll", "ShellExecuteA", &OpenNoPage, g_openPage, kName))) &&
             SuppressSave(&CSession::SaveMiniPartyInfo) && SuppressSave(&UIWindowMgr::SaveShortcutItems) &&
             SuppressSave(&CSession::SaveOptionInfo) && SuppressSave(&UIWindowMgr::SaveUIRectInfo) &&
-            SuppressSave(&CNavigationManager::SaveSettings) &&
+            SuppressSave(&CNavigationManager::SaveSettings) && SuppressSave(&CUserHotkeyMgr::SaveUserHotkeys) &&
+            host->Replace(ro::Address(&UINewChatWnd::SaveChatWndInfo), ro::Address(&SkipChatSave), kName) &&
+            host->Replace(ro::Address(&CUIRegisterMgr::SaveTemporary), ro::Address(&ReadOnlyPositions::SkipSaveTemporary), kName) &&
             host->Replace(ro::Address(&SaveDisplayDeviceSettings), ro::Address(&SkipDisplaySave), kName);
   return g_ready;
 }

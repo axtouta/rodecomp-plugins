@@ -2,7 +2,7 @@
 //!
 //! egui-winit repaints the whole window for every `CursorMoved`, and winit turns each `WM_MOUSEMOVE` into one, so the
 //! frame rate followed the mouse's report rate, capped only by vsync, which Wine often does not honour. The hook lets
-//! one move through per [`INTERVAL`]; a move that comes sooner is held and delivered when the interval is over (by a
+//! one move through per [`INTERVAL`] ([`DRAG_INTERVAL`] in a drag); a move that comes sooner is held and delivered when the interval is over (by a
 //! window timer), so the last position always arrives. A held move is delivered first when another mouse message
 //! (button, wheel) comes, so egui sees the pointer where the click happened.
 
@@ -15,6 +15,10 @@ use winit::platform::windows::EventLoopBuilderExtWindows;
 
 /// The shortest time between two delivered moves: about 60 per second.
 const INTERVAL: Duration = Duration::from_millis(16);
+/// The same while the left button is held: a drag follows a fast screen (up to 240 Hz).
+const DRAG_INTERVAL: Duration = Duration::from_millis(4);
+/// WM_MOUSEMOVE's wParam flag for the left button.
+const MK_LBUTTON: usize = 1;
 /// The window timer that delivers a held move; any id the window doesn't use itself.
 const TIMER_ID: usize = 0x524f_504d;
 
@@ -38,7 +42,8 @@ pub fn install(builder: &mut eframe::EventLoopBuilder<eframe::UserEvent>) {
             }
             WM_MOUSEMOVE => {
                 let now = Instant::now();
-                let wait = last.map_or(Duration::ZERO, |last| INTERVAL.saturating_sub(now - last));
+                let interval = if msg.wParam & MK_LBUTTON != 0 { DRAG_INTERVAL } else { INTERVAL };
+                let wait = last.map_or(Duration::ZERO, |last| interval.saturating_sub(now - last));
                 if wait.is_zero() {
                     last = Some(now);
                     if held.take().is_some() {

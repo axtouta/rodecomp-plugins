@@ -243,19 +243,20 @@ The Windows manager automatically loads supported scenes in the right panel afte
 Switch off **Automatic live previews** in the gear menu to use only static media. Settings below the pinned view
 use the normal manager save behavior. The standalone developer command keeps changes temporary.
 
-The manager keeps up to six preview clients running, the visible ones included, each using 300 to 450 MiB: one for
-rooms, one for scenes with the game's windows, one for login screens, one for scenes with items, and two more for the
-side without the plugin. It starts them hidden, one after the other, once it opens; the second client of a scene starts
-once the first is on screen, unless less than 2 GiB of memory are free. Vertical sync is off in all of them, so that
+The manager keeps up to six preview clients running, the visible ones included, each using 300 to 450 MiB: two for
+rooms, two for scenes with the game's windows and two for login screens, one for each side of the before/after slider.
+It starts them hidden, one after the other, once it opens: one of each kind first, then the second ones while at least
+4 GiB of memory are free. Both sides then switch together. Without a ready client for it, the side without the plugin
+starts once the other is on screen, unless less than 2 GiB are free. Vertical sync is off in all of them, so that
 frame rates can be compared. Hidden scenes stop rendering. All of them are closed before starting the
 game or changing installed files. Selecting a plugin swaps it into the client for its kind of scene, without a new
 process, when every plugin that leaves or joins is `unload = "live"`. A plugin that is `unload = "restart"`, or that
-needs another renderer, has a client of its own, which comes on top of the six. The manager starts these at low priority,
+needs another renderer, has clients of its own, which come on top of the six. The manager starts these at low priority,
 one at a time, after three seconds without input while at least 4 GiB of memory are free, and stops the ones not in use
 when less than 2 GiB are. Resting the pointer on such a plugin in the list starts its client at once. The normal game
 archive remains the default.
 
-Preview clients keep the compiled form of large Lua tables and of the DirectX 12 renderer's shaders in
+Preview clients keep the compiled form of large Lua tables and of the shaders in
 `%TEMP%\ro-plugins-preview-state\compiled`, so only the first start after a change compiles them. The folder can be
 deleted at any time.
 

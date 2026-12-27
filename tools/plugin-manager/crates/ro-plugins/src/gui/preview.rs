@@ -276,6 +276,15 @@ impl Preview {
     /// Whether an edit is on its way to the screen in a worker that is running.
     pub(super) fn updating(&self) -> bool { self.session.as_ref().is_some_and(|s| s.switching) || self.ready() && self.needs_reload() }
 
+    /// Whether the scene on screen is about to load again for an edit.
+    pub(super) fn reload_pending(&self) -> bool { self.ready() && self.needs_reload() }
+
+    /// The scene as the game shows it without the plugin.
+    pub(super) fn without_plugin(mut self) -> Self {
+        (self.without, self.show_without, self.plan) = (true, true, None);
+        self
+    }
+
     /// Whether it still needs a worker, and none failed to start for it.
     pub(super) fn unstarted(&self) -> bool { self.session.is_none() && self.failure.is_none() }
 
@@ -768,7 +777,8 @@ impl Preview {
 
     pub(super) fn park(&mut self) -> bool {
         let Some(session) = self.session.as_mut() else { return false };
-        if !session.embedded || self.restart || self.comparison.is_some() { return false; }
+        // One on its way to a scene goes on hidden, for the next selection.
+        if session.stopping.is_some() || self.failure.is_some() || self.restart || self.comparison.is_some() { return false; }
         // SAFETY: this is our own STATIC, not the client HWND. A hidden container suspends the native loop.
         unsafe { ShowWindow(session.container.0, SW_HIDE) };
         session.hidden = true;
@@ -1258,12 +1268,9 @@ impl Snapshot {
 }
 
 /// The kind of scene a worker is started for: "login" (no replay), "hud" (a surface large enough for the game's
-/// windows, with the item tables), "items" (the item tables) or "room" (neither: the fastest start).
-fn kind(preview: &Preview, category: &str) -> &'static str {
-    if preview.replay.is_none() { return "login"; }
-    if preview.initial.hud { return "hud"; }
-    let items = matches!(category, "Character" | "Performance") || matches!(preview.provider.as_deref(), Some("MapDebug" | "DebugTools" | "MagicPowerGlow" | "WeaponTrails"));
-    if items { "items" } else { "room" }
+/// windows) or "room".
+fn kind(preview: &Preview) -> &'static str {
+    if preview.replay.is_none() { "login" } else if preview.initial.hud { "hud" } else { "room" }
 }
 
 /// The plugins a preview runs, read once for a start or a switch.
@@ -1286,7 +1293,6 @@ impl Plan {
         use std::hash::{DefaultHasher, Hash, Hasher};
         let (selected, night) = selected_manifests(found, dir, preview)?;
         let name = preview.provider.as_deref().unwrap_or_default();
-        let category = found.get(name).map_or("", |m| m.category.as_str());
         let example = found.get(name).map(|plugin| preview.example(plugin)).unwrap_or_default();
         let mut fixed = DefaultHasher::new();
         (name == "VSync").hash(&mut fixed);  // every other preview runs with it off (snapshot)
@@ -1300,7 +1306,7 @@ impl Plan {
                 (&setting.key, format!("{value:?}")).hash(&mut fixed);
             }
         }
-        let wiring = format!("{}|{}|{:x}", kind(preview, category), preview.backend().unwrap_or_default(), fixed.finish());
+        let wiring = format!("{}|{}|{:x}", kind(preview), preview.backend().unwrap_or_default(), fixed.finish());
         Ok(Self { selected, night, wiring })
     }
 }
@@ -1367,9 +1373,8 @@ fn environment(dir: &Path, preview: &Preview, state: &Path) -> io::Result<Vec<(&
     set("RO_PREVIEW_CHAT_COMMAND", command);
     set("RO_PREVIEW_CHAT_GRF", grf);
     set("RO_PREVIEW_SETTING", provider.and(preview.focus_setting.as_deref()).map(OsString::from));
-    // Fixed for the worker's life: kind() is part of its wiring.
-    let items = matches!(kind(preview, category.as_deref().and_then(|c| c.to_str()).unwrap_or_default()), "hud" | "items");
-    set("RO_PREVIEW_ITEMS", items.then(|| "1".into()));
+    // Fixed for the worker's life: kind() is part of its wiring. The login screens show no item.
+    set("RO_PREVIEW_ITEMS", (kind(preview) != "login").then(|| "1".into()));
     set("RO_PREVIEW_CATEGORY", category);
     let [map, x, y] = match preview.landscape.as_slice() { [m, x, y] => [Some(m), Some(x), Some(y)], _ => [None, None, None] };
     set("RO_PREVIEW_MAP", map.map(OsString::from));
@@ -1837,6 +1842,8 @@ impl Session {
         if !close && !self.control.waiting() && now < self.next_poll && self.bounds == bounds {
             return Ok(false);
         }
+        // A minimized window is not updated: that time does not count as the scene's loading time.
+        if !self.embedded { self.started += now.saturating_duration_since(self.next_poll + Duration::from_secs(1)); }
         if let Some(status) = self.child.try_wait()? {
             if close || self.stopping.is_some() {
                 return Ok(true);

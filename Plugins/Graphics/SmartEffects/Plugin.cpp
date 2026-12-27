@@ -4,7 +4,7 @@
 // ReduceFlash softens additive animation layers. Adaptive uses the renderer's FPS and
 // TargetFPS to lower non-self intensity in every path without dropping draws.
 #include "RoPlugin.h"
-#include "Policy.h"
+#include "DrawState.h"
 #include "Client/Session/Session.h"
 #include "Contents/Effects/Core/RagEffect.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
@@ -23,6 +23,7 @@
 namespace {
 constexpr char kName[] = "SmartEffects";
 smart::Settings opacity;
+smart::FrameOpacity cache;
 bool reduceFlash, adaptive;
 int target;
 decltype(&CRagEffect::Render) renderEffect;
@@ -42,10 +43,15 @@ int percent(const CRenderObject* actor) {
   const unsigned aid = actor->render.accountId;
   if (aid == g_session.m_aid)
     return opacity.self;
-  const bool party = g_session.IsPartyMember(aid, true) != 0;
-  const bool guild = !party && opacity.guild != opacity.other && inGuild(aid);
-  const int base = opacity.forActor(false, party, guild);
-  return adaptive && g_renderer ? smart::adapt(base, static_cast<int>(g_renderer->FPS()), target) : base;
+  auto resolve = [](unsigned id, const smart::Settings& levels) {
+    const bool party = g_session.IsPartyMember(id, true) != 0;
+    const bool guild = !party && levels.guild != levels.other && inGuild(id);
+    return levels.forActor(false, party, guild);
+  };
+  if (!g_renderer)
+    return resolve(aid, opacity);
+  return cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
+                   [] { return static_cast<int>(g_renderer->FPS()); }, resolve);
 }
 
 int percent(const CRagEffect* fx) {
@@ -154,25 +160,15 @@ struct HealHook : CHealEffect {
     const int p = forceRender || !smart::allowed(id) ? 100 : percent(FindRenderObject(actor));
     if (p >= 100)
       return (this->*renderHeal)();
-    static std::vector<int> alphas; // keeps its capacity between draws
-    alphas.clear();
-    for (auto* list : {&columnParticles, &coneParticles, &sparkParticles})
-      for (CParticle* particle : *list) {
-        alphas.push_back(particle->alpha);
-        if (particle->alpha > 0)
-          particle->alpha = std::max(1, (particle->alpha * p + 50) / 100);
-      }
+    smart::HealColors colors(columnParticles, coneParticles, sparkParticles, p);
     (this->*renderHeal)();
-    auto alpha = alphas.begin();
-    for (auto* list : {&columnParticles, &coneParticles, &sparkParticles})
-      for (CParticle* particle : *list)
-        particle->alpha = *alpha++;
   }
 };
 } // namespace
 RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!host || host->version < 6)
     return false;
+  cache = {};
   auto setting = [&](const char* key) { return smart::limit(static_cast<int>(host->SettingInt(kName, key))); };
   opacity = {setting("Self"), setting("Party"), setting("Guild"), setting("Others")};
   reduceFlash = host->SettingBool(kName, "ReduceFlash");

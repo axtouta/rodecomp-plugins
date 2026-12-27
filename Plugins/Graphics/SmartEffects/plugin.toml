@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.0.0"
+version = "1.0.1"
 unload = "live"
 description = "Dim selected hit and buff visuals by the player they are attached to. Monsters, unknown effects and forced indicators are left alone. All groups start at full strength. Lower a percentage to dim that group."
 

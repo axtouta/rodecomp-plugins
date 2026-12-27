@@ -1130,6 +1130,8 @@ CashShop.PreviewInTrader.label=Formato con vista previa en la lista del comercia
 CashShop.PreviewInTrader.description=Lee la lista de objetos del comerciante de puntos cash (ZC_PC_CASH_POINT_ITEMLIST) como registros de 0x19 bytes con sprite y posición de equipo, para la vista previa de equipo, en lugar de los registros de 0x0D bytes del juego. El servidor debe enviar ese formato; si no coincide, la lista sale mal.
 CashShop.BuyLimit.label=Máximo de un objeto por compra
 CashShop.BuyLimit.description=La mayor cantidad de un mismo objeto que acepta el carrito de la tienda de cash; el juego permite 100.
+CashShop.RememberTab.label=Reabrir la última pestaña
+CashShop.RememberTab.description=La Cash Shop se abre en la última pestaña que usaste. El juego la guarda, pero siempre abre la primera. Activado por defecto.
 CashShop.ManageTabs.label=Elegir las pestañas visibles y su orden
 CashShop.TabOrder.label=ID de pestañas de izquierda a derecha
 CashShop.TabOrder.description=Usa cada ID una sola vez. El juego muestra 0–7 y 9. El 8 se reserva para promociones y el 9 para límites por cuenta.
@@ -1343,6 +1345,29 @@ InputLimits.GuildNameSpaces.label=Permitir espacios en nombres de clan
 InputLimits.GuildNameSpaces.description=Crear un clan acepta un nombre con espacios.
 InputLimits.NonAsciiNames.label=Permitir nombres no ASCII
 InputLimits.NonAsciiNames.description=En langtype 1 (América), los nombres de personaje y los títulos de salas de chat y tiendas pueden contener bytes 0x80 o mayores (p. ej. letras coreanas o con tilde) en lugar de rechazarse.
+
+# InterfaceFixes
+InterfaceFixes.description=Corrige pequeños errores de las ventanas del juego: atajos, clan, misiones, salas de chat, diálogos de NPC, fusión de objetos, ver equipo y encantamiento de grado. Todas las correcciones vienen activadas salvo cerrar la ventana de atajos al cancelar.
+InterfaceFixes.HotkeyData.label=Corregir la carga y el guardado de atajos
+InterfaceFixes.HotkeyData.description=Los atajos sin descripción ya no cierran el juego con un error, y las entradas dañadas de los atajos guardados en tu cuenta se omiten en lugar de aplicarse. Activado por defecto.
+InterfaceFixes.CloseHotkeysOnCancel.label=Cancelar cierra la ventana de atajos
+InterfaceFixes.CloseHotkeysOnCancel.description=El botón Cancelar de la ventana de atajos descarta los cambios y cierra la ventana. El juego los descarta y deja la ventana abierta.
+InterfaceFixes.RememberGuildWindow.label=Recordar la ventana del clan
+InterfaceFixes.RememberGuildWindow.description=La posición y la última pestaña de la ventana del clan se conservan al cerrar el juego. El juego las olvida. Activado por defecto.
+InterfaceFixes.RestoreQuestWindow.label=Reabrir la ventana de misiones al cambiar de mapa
+InterfaceFixes.RestoreQuestWindow.description=La ventana de misiones se vuelve a abrir tras una pantalla de carga si estaba abierta, como las de inventario o habilidades. Activado por defecto.
+InterfaceFixes.OpenUntitledChatRooms.label=Abrir siempre la sala de chat a la que entras
+InterfaceFixes.OpenUntitledChatRooms.description=La ventana de la sala de chat se abre aunque el cartel sobre su dueño no se haya cargado. En ese caso el título queda vacío y se muestra como pública con un límite de 20. El juego no abre nada. Activado por defecto.
+InterfaceFixes.ShowChatRoomLimit.label=Mostrar el límite real de la sala de chat
+InterfaceFixes.ShowChatRoomLimit.description=Los ajustes de la sala de chat muestran su límite actual de miembros. El juego siempre muestra 20. Activado por defecto.
+InterfaceFixes.ReplaceNpcButtons.label=No acumular botones en los diálogos de NPC
+InterfaceFixes.ReplaceNpcButtons.description=Un nuevo botón Siguiente o Cerrar en un diálogo de NPC sustituye al anterior en lugar de añadirse a su lado. Activado por defecto.
+InterfaceFixes.KeepMergeOpen.label=Mantener abierta la fusión de objetos tras un rechazo
+InterfaceFixes.KeepMergeOpen.description=Cuando el servidor rechaza fusionar los objetos elegidos, la ventana sigue abierta para que elijas de nuevo. El juego la cierra. Activado por defecto.
+InterfaceFixes.RefreshViewedEquipment.label=Actualizar la ventana de equipo ajeno
+InterfaceFixes.RefreshViewedEquipment.description=Ver el equipo de otro jugador con esa ventana ya abierta muestra al nuevo jugador. El juego cierra la ventana y puede conservar el traje del jugador anterior. Activado por defecto.
+InterfaceFixes.KeepEnchantInfo.label=Conservar los materiales de encantamiento de grado tras un resultado
+InterfaceFixes.KeepEnchantInfo.description=Los materiales que envía el servidor mientras aún se muestra el resultado aparecen cuando este termina, así puedes encantar otra vez sin volver a colocar el objeto. El juego los ignora. Activado por defecto.
 
 # InventoryWindow
 InventoryWindow.description=Sube el límite de redimensionado de la ventana de inventario y la ampliación de inventario aceptada.

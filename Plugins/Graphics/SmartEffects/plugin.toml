@@ -1,8 +1,8 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.0.1"
+version = "1.1.0"
 unload = "live"
-description = "Dim selected hit and buff visuals by the player they are attached to. Monsters, unknown effects and forced indicators are left alone. All groups start at full strength. Lower a percentage to dim that group."
+description = "Lower a player group's opacity and choose which effects to dim on that group. Unchecked types stay at full brightness, even with adaptive opacity."
 
 [[preview]]
 type = "live"
@@ -38,6 +38,48 @@ label = "Other players (%)"
 default = 100
 min = 10
 max = 100
+
+[settings.DimHits]
+type = "bool"
+label = "Dim hits and attacks"
+description = "Holy Cross, Bash, elemental hits."
+default = true
+
+[settings.DimHealing]
+type = "bool"
+label = "Dim healing and SP recovery"
+description = "Heal, colored heals, SP recovery."
+default = true
+
+[settings.DimBuffs]
+type = "bool"
+label = "Dim buffs and shields"
+description = "Blessing, Kyrie, Gloria, Endure."
+default = true
+
+[settings.DimLevelUp]
+type = "bool"
+label = "Dim level-up effects"
+description = "Base and job level celebrations."
+default = true
+
+[settings.DimAuras]
+type = "bool"
+label = "Dim skill auras"
+description = "Lord Knight Concentration, Telekinesis Intense, Offertorium ring."
+default = false
+
+[settings.DimCrafting]
+type = "bool"
+label = "Dim crafting and refining"
+description = "Success and failure effects for refining, potions, runes and mixtures."
+default = false
+
+[settings.DimDebuffs]
+type = "bool"
+label = "Dim debuffs"
+description = "Lex Divina, Dark Crow, Chill."
+default = false
 
 [settings.ReduceFlash]
 type = "bool"

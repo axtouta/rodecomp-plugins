@@ -23,6 +23,7 @@
 namespace {
 constexpr char kName[] = "SmartEffects";
 smart::Settings opacity;
+smart::Categories categories;
 smart::FrameOpacity cache;
 bool reduceFlash, adaptive;
 int target;
@@ -55,7 +56,7 @@ int percent(const CRenderObject* actor) {
 }
 
 int percent(const CRagEffect* fx) {
-  if (!fx || fx->forceRender || fx->visibilityFlags || !smart::allowed(fx->type))
+  if (!fx || fx->forceRender || fx->visibilityFlags || !smart::allowed(fx->type, categories))
     return 100;
   return percent(fx->parent);
 }
@@ -157,7 +158,7 @@ struct PrimHook : CEffectPrim {
 
 struct HealHook : CHealEffect {
   void RenderDetour() {
-    const int p = forceRender || !smart::allowed(id) ? 100 : percent(FindRenderObject(actor));
+    const int p = forceRender || !smart::allowed(id, categories) ? 100 : percent(FindRenderObject(actor));
     if (p >= 100)
       return (this->*renderHeal)();
     smart::HealColors colors(columnParticles, coneParticles, sparkParticles, p);
@@ -171,11 +172,15 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   cache = {};
   auto setting = [&](const char* key) { return smart::limit(static_cast<int>(host->SettingInt(kName, key))); };
   opacity = {setting("Self"), setting("Party"), setting("Guild"), setting("Others")};
+  auto enabled = [&](const char* key) { return host->SettingBool(kName, key) != 0; };
+  categories = {enabled("DimHits"), enabled("DimHealing"), enabled("DimBuffs"), enabled("DimLevelUp"),
+                enabled("DimAuras"), enabled("DimCrafting"), enabled("DimDebuffs")};
   reduceFlash = host->SettingBool(kName, "ReduceFlash");
   adaptive = host->SettingBool(kName, "Adaptive");
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
-  if (!adaptive && opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100) {
-    host->Log("%s: all opacity levels at 100, no hooks needed", kName);
+  const bool full = opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100;
+  if (!categories.any() || (!adaptive && full)) {
+    host->Log("%s: no effects to dim, no hooks needed", kName);
     return true;
   }
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,

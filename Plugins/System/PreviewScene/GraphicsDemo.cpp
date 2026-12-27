@@ -784,10 +784,17 @@ namespace {
           g_guildInfo.AddMember(member);
         }
       }
-      // The same buff on the player and a bystander makes the groups comparable.
-      player.LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      // Compare the same effect on both actors, including when its category is disabled.
+      int effect = EF_BLESSING;
+      if (Edited("DimHits")) effect = EF_HOLYCROSS;
+      else if (Edited("DimHealing")) effect = EF_HEAL;
+      else if (Edited("DimLevelUp")) effect = EF_LVUP;
+      else if (Edited("DimAuras")) effect = EF_LKCONCENTRATION;
+      else if (Edited("DimCrafting")) effect = EF_REFINEOK;
+      else if (Edited("DimDebuffs")) effect = EF_LEXDIVINA;
+      player.LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
-        actor->LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+        actor->LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       return 2200;
     }
     if (Is(plugin, "PostProcessing")) {

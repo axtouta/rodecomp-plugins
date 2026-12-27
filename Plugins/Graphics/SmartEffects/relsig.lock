@@ -5,7 +5,7 @@
 ?Render@CEffectPrim@@UAEXH@Z 97ce7a9476c230f5
 ?Render@CHealEffect@@UAEXXZ fc3163f4bcf6b46f
 ?Render@CRagEffect@@UAEXH@Z 1b088bcea35a7539
-# source 241876ec54b8dd3b
+# source a56ff63e999c6776
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@USaved@HealColors@smart@@@std@@V?$_Vector_val@U?$_Simple_types@USaved@HealColors@smart@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@@HealColors@smart@@QAE@ABV?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@00H@Z 772126645fb107c5
@@ -163,7 +163,8 @@
 @ ?adapt@smart@@YAHHHH@Z f3ccebfc6f7cf6c0
 @ ?allocate@?$allocator@D@std@@QAEPADI@Z c6c70ab601946679
 @ ?allocate@?$allocator@USaved@HealColors@smart@@@std@@QAEPAUSaved@HealColors@smart@@I@Z a4a49007f3b11a1c
-@ ?allowed@smart@@YA_NH@Z 5a79786f06f5c7d6
+@ ?allowed@smart@@YA_NHABUCategories@1@@Z 8b60fbeb93fab396
+@ ?any@Categories@smart@@QBE_NXZ eac8c90fbed29e80
 @ ?assign@?$_Char_traits@DH@std@@SAPADQADID@Z 14b43a81757f21ae
 @ ?assign@?$_Narrow_char_traits@DH@std@@SAPADQADID@Z c815801afa8e6ea5
 @ ?assign@?$_Narrow_char_traits@DH@std@@SAXAADABD@Z 43497c97a4a07aa1
@@ -201,7 +202,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init e8766fbd69cab2fe
+@ _RoPlugin_Init 9dddb55a38bdbd5a
 @ _RoPlugin_Shutdown a1e928dac7d269cb
 @ _wmemcpy 5bcc5c06d718b520
 @ static:??$HookVirtual@$MP8CEffectPrim@@AEXH@Z1??_91@$BM@AEP8PrimHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8PrimHook@?A@@AEXH@ZAAP8CEffectPrim@@AEXH@ZPBD@Z c4acb7b776557217
@@ -209,21 +210,23 @@
 @ static:??$HookVirtual@$MP8CRagEffect@@AEXH@Z1??_91@$BM@AEP8EffectHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8EffectHook@?A@@AEXH@ZAAP8CRagEffect@@AEXH@ZPBD@Z 4b3028d1defae4a7
 @ static:??$get@V<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@@Z@V<lambda_1>@?1??23@YAH0@Z@@FrameOpacity@smart@@QAEHPBXIIIABUSettings@1@_NHV<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@@Z@V<lambda_1>@?1??45@YAH3@Z@@Z 1d3ec651723b3d4a
 @ static:??0<lambda_1>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QAE@AAPBU2@@Z e8f6a3b3591e8dbb
+@ static:??0<lambda_2>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QAE@AAPBU2@@Z e8f6a3b3591e8dbb
 @ static:??0LayerColors@?A@@QAE@XZ 3fefed02c964c209
 @ static:??0PrimColors@?A@@QAE@AAUEffectPrimitiveState@@H@Z 6c9881cd5d3af8f4
 @ static:??1LayerColors@?A@@QAE@XZ 630545d62d85dd4a
 @ static:??1PrimColors@?A@@QAE@XZ da09ae04b9e487a0
 @ static:??R<lambda_1>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QBE@PBD@Z 2accfe69474b33a6
 @ static:??R<lambda_1>@?1??percent@?A@@YAHPBVCRenderObject@@@Z@QBE@IABUSettings@smart@@@Z 29518d6bb41dd7f0
+@ static:??R<lambda_2>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QBE@PBD@Z ef64d7f7e9b8fc1a
 @ static:??R<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@@Z@QBE@XZ 8a7912b279fe0566
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 7e1e13fe2991cb39
-@ static:?RenderDetour@HealHook@?A@@QAEXXZ f080cc6c5a42d8b3
-@ static:?RenderDetour@PrimHook@?A@@QAEXH@Z 05ffb65ac628afb6
+@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z dab8895ff67da114
+@ static:?RenderDetour@HealHook@?A@@QAEXXZ 287aaa8256bab495
+@ static:?RenderDetour@PrimHook@?A@@QAEXH@Z a836b00cfcffeea8
 @ static:?dim@LayerColors@?A@@QAEXAAUEZeffectTransform@@H@Z aa15660b2ab8f68d
 @ static:?inGuild@?A@@YA_NI@Z 2d65a0a54213455d
-@ static:?percent@?A@@YAHPBUCRagEffect@@@Z 922c9de6cb26e07c
+@ static:?percent@?A@@YAHPBUCRagEffect@@@Z 8ef6edc87fa2c8ff
 @ static:?percent@?A@@YAHPBVCRenderObject@@@Z 586ca5dab492a79e
 @ static:__catch$??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@USaved@HealColors@smart@@V?$allocator@USaved@HealColors@smart@@@std@@@std@@AAEXIABU_Value_init_tag@1@@Z$0 b614699819da0587
 @ static:__ehhandler$??$?0V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@@HealColors@smart@@QAE@ABV?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@00H@Z e0f60febb5219d3d

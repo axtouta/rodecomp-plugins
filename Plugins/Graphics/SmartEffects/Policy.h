@@ -17,10 +17,13 @@ inline int adapt(int base, int fps, int target) {
   int ratio = fps * 100 / target;
   return limit((base * (ratio < 50 ? 50 : ratio) + 50) / 100);
 }
-// Only known hit, buff and cosmetic effect IDs. Unknown or new effects pass
-// through. EF_ASSUMPTIO and EF_AURABLADE2 only set flags on the actor, so they
-// have nothing to dim here.
-inline bool allowed(int id) {
+// Opt in to new categories. Unknown IDs and actor-only flags always pass through.
+struct Categories {
+  bool hits = true, healing = true, buffs = true, levelUp = true;
+  bool auras = false, crafting = false, debuffs = false;
+  bool any() const { return hits || healing || buffs || levelUp || auras || crafting || debuffs; }
+};
+inline bool allowed(int id, const Categories& types) {
   switch (id) {
   case EF_HIT1:
   case EF_HIT2:
@@ -41,6 +44,7 @@ inline bool allowed(int id) {
   case EF_ICECRASH:
   case EF_BASH:
   case EF_LIGHTBOLT:
+    return types.hits;
   case EF_HEAL:
   case EF_HEAL2:
   case EF_HEAL3:
@@ -49,6 +53,7 @@ inline bool allowed(int id) {
   case EF_HEAL_CYAN:
   case EF_HEAL_YELLOW:
   case EF_HEALSP:
+    return types.healing;
   case EF_ANGELUS:
   case EF_CURE:
   case EF_RECOVERY:
@@ -64,15 +69,33 @@ inline bool allowed(int id) {
   case EF_AGIUP:
   case EF_ASSUMPTIO2:
   case EF_AURABLADE:
+  case EF_ENDURE:
+  case EF_ENCHANTPOISON:
+    return types.buffs;
   case EF_LVUP:
   case EF_JOBLVUP:
   case EF_JOBLVUP50:
   case EF_ANGEL:
   case EF_ANGEL2:
   case EF_ANGEL3:
-  case EF_ENDURE:
-  case EF_ENCHANTPOISON:
-    return true;
+    return types.levelUp;
+  case EF_LKCONCENTRATION:
+  case EF_WL_TELEKINESIS_INTENSE:
+  case EF_AB_OFFERTORIUM_RING:
+    return types.auras;
+  case EF_REFINEOK:
+  case EF_REFINEFAIL:
+  case EF_PHARMACY_OK:
+  case EF_PHARMACY_FAIL:
+  case EF_RUN_MAKE_OK:
+  case EF_RUN_MAKE_FAILURE:
+  case EF_MIRESULT_MAKE_OK:
+  case EF_MIRESULT_MAKE_FAIL:
+    return types.crafting;
+  case EF_LEXDIVINA:
+  case EF_GC_DARKCROW:
+  case EF_NPC_CHILL:
+    return types.debuffs;
   default:
     return false;
   }

@@ -8,7 +8,7 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 2. Lower **Other players** to **25%** and keep **My character** at **100%**. The village preview repeats Blessing on your character and a bystander.
 3. For a crowded party, try **Party members** at **70%** and **Guild members** at **50%**. Party membership takes priority over guild membership. Guild detection uses the roster available to the client.
 
-All four sliders start at **100%** and go down to **10%**. Both switches start off. With these defaults the plugin installs no hooks.
+All four sliders start at **100%** and go down to **10%**. Adaptive opacity and flash softening start off. With these defaults the plugin installs no hooks.
 
 | Option | What changes |
 | --- | --- |
@@ -17,6 +17,22 @@ All four sliders start at **100%** and go down to **10%**. Both switches start o
 | Target FPS | Available when adaptive opacity is on. The default is 60 FPS. At 30 FPS, a 50% setting becomes 25%. The result never drops below 10%. |
 
 Adaptive opacity keeps drawing the effects. It is intended to reduce visual clutter and does not guarantee a higher frame rate.
+
+## Effect types
+
+Each switch controls which effects use the four player sliders, adaptive opacity and flash softening. Turn a type off to leave it untouched for everyone. For example, to dim attacks on strangers but keep their healing visible, set **Other players** to **25%**, leave **Dim hits and attacks** on and turn **Dim healing and SP recovery** off.
+
+| Type | Examples | Default | Village preview |
+| --- | --- | --- | --- |
+| Hits and attacks | Bash, elemental hits | On | Holy Cross |
+| Healing and SP recovery | Colored heals, SP recovery | On | Heal |
+| Buffs and shields | Kyrie, Gloria, Endure | On | Blessing |
+| Level-up effects | Base and job levels | On | Base level up |
+| Skill auras | Telekinesis Intense, Offertorium ring | Off | Lord Knight Concentration |
+| Crafting and refining | Potions, runes, mixtures, success and failure animations | Off | Successful refinement |
+| Debuffs | Dark Crow, Chill | Off | Lex Divina |
+
+Select a type in the village preview to compare its example on both characters. Lower **Other players** first so that toggling the type has a visible effect. With all types off, the plugin installs no hooks.
 
 ## Coverage
 

@@ -12,7 +12,7 @@ All four sliders start at **100%** and go down to **10%**. Both switches start o
 
 | Option | What changes |
 | --- | --- |
-| Soften additive flashes | Reduces RGB intensity by another 25% on dimmed additive animation layers. It does not filter the whole screen. |
+| Soften additive flashes | Reduces RGB intensity by another 25% on additive animation layers. Only affects groups dimmed below 100%, by their slider or by adaptive opacity. It does not filter the whole screen. |
 | Adaptive opacity | Dims other players further below the target frame rate. Your own effects stay at the level you chose. |
 | Target FPS | Available when adaptive opacity is on. The default is 60 FPS. At 30 FPS, a 50% setting becomes 25%. The result never drops below 10%. |
 

@@ -42,7 +42,7 @@ max = 100
 [settings.ReduceFlash]
 type = "bool"
 label = "Soften additive flashes"
-description = "Reduce RGB intensity by another 25% on dimmed additive animation layers."
+description = "Makes the bright, glowing parts of some effects another 25% dimmer. Only affects groups dimmed below 100%."
 default = false
 
 [settings.Adaptive]

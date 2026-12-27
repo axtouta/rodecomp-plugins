@@ -27,6 +27,7 @@
 #include "Contents/Effects/Core/EffectTypes.h"
 #include "Contents/Effects/Core/MsgEffect.h"
 #include "Contents/Effects/Core/RagEffect.h"
+#include "Contents/Guild/GuildInfo.h"
 #include "Contents/Jobs/JobId.h"
 #include "Contents/Jobs/JobInheritance.h"
 #include "Contents/Items/ItemDescription.h"
@@ -762,8 +763,28 @@ namespace {
     }
     if (Is(plugin, "SmartEffects")) {
       Frame(45, 240, 16);
-      if (!step) Village(game, 0);
-      // The same buff on the player and a bystander makes Self and Others comparable.
+      if (!step) {
+        Village(game, 0);
+        // The bystander joins the group whose setting is edited. Cleared first: scenes share one process.
+        g_session.ClearPartyMembers();
+        g_guildInfo.ClearMembers();
+        if (Edited("Party")) {
+          MessengerMember member;
+          member.accountId = kResidents + 1;
+          member.characterId = 0;
+          member.name = "Priest";
+          member.map = "prontera.gat";
+          member.leader = member.offline = 0;
+          member.job = JT_PRIEST;
+          member.level = 99;
+          g_session.AddPartyMember(member);
+        } else if (Edited("Guild")) {
+          GuildInfo::Member member{};
+          member.accountId = kResidents + 1;
+          g_guildInfo.AddMember(member);
+        }
+      }
+      // The same buff on the player and a bystander makes the groups comparable.
       player.LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
         actor->LaunchEffect(EF_BLESSING, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);

@@ -22,7 +22,7 @@ Adaptive opacity keeps drawing the effects. It is intended to reduce visual clut
 
 [Policy.h](Policy.h) lists the supported effect IDs. Monster effects, unknown IDs, forced or visibility-flagged effects and effects without an identifiable player parent pass through. The plugin respects the client's visibility checks. It cannot bring back effects hidden by the game or another plugin.
 
-Only supported animation blend modes and two primitive draw paths are adjusted. Parts of a composite effect may stay bright. The plugin restores colors after each draw.
+Animation layers with a supported blend mode and the primitives launched by a listed effect are adjusted. Effects the client creates through its separate effect manager, and glows drawn as part of the character, are not. The plugin restores colors after each draw.
 
 ## Build and verify
 

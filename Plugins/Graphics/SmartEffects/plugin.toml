@@ -7,7 +7,7 @@ description = "Dim selected hit and buff visuals by the player they are attached
 [[preview]]
 type = "live"
 scene = "village"
-example = { Self = 25, Party = 25, Guild = 25, Others = 25, ReduceFlash = true }
+example = { Self = 100, Party = 25, Guild = 25, Others = 25 }
 
 [settings.Self]
 type = "int"

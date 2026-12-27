@@ -18,7 +18,8 @@ inline int adapt(int base, int fps, int target) {
   return limit((base * (ratio < 50 ? 50 : ratio) + 50) / 100);
 }
 // Only known hit, buff and cosmetic effect IDs. Unknown or new effects pass
-// through.
+// through. EF_ASSUMPTIO and EF_AURABLADE2 only set flags on the actor, so they
+// have nothing to dim here.
 inline bool allowed(int id) {
   switch (id) {
   case EF_HIT1:
@@ -58,10 +59,8 @@ inline bool allowed(int id) {
   case EF_CONCENTRATION2:
   case EF_KYRIE:
   case EF_AGIUP:
-  case EF_ASSUMPTIO:
   case EF_ASSUMPTIO2:
   case EF_AURABLADE:
-  case EF_AURABLADE2:
   case EF_LVUP:
   case EF_JOBLVUP:
   case EF_JOBLVUP50:

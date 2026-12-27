@@ -1,7 +1,7 @@
-// Self, Party, Guild and Others scale selected player effects in CRagEffect::Render,
-// CEffectPrim::Render2DPrimitive and DrawEffectPrimitive15. ReduceFlash softens
-// additive layers in Render. Adaptive uses the renderer's FPS and TargetFPS
-// to lower non-self intensity in all three paths without dropping draws.
+// Self, Party, Guild and Others scale selected player effects in CRagEffect::Render
+// (animation layers) and CEffectPrim::Render (every primitive an effect launches).
+// ReduceFlash softens additive animation layers. Adaptive uses the renderer's FPS and
+// TargetFPS to lower non-self intensity in both paths without dropping draws.
 #include "RoPlugin.h"
 #include "Policy.h"
 #include "Client/Session/Session.h"
@@ -21,8 +21,7 @@ smart::Settings opacity;
 bool reduceFlash, adaptive;
 int target;
 decltype(&CRagEffect::Render) renderEffect;
-decltype(&CEffectPrim::Render2DPrimitive) draw2D;
-decltype(&CEffectPrim::DrawEffectPrimitive15) draw3D;
+decltype(&CEffectPrim::Render) renderPrim;
 
 bool inGuild(unsigned aid) {
   for (const auto& member : g_guildInfo.m_members)
@@ -97,23 +96,46 @@ struct EffectHook : CRagEffect {
     (this->*renderEffect)(arg);
   }
 };
-struct Tint {
-  std::uint32_t& color;
-  std::uint32_t old;
-  Tint(std::uint32_t& c, int p) : color(c), old(c) {
-    if (p != 100)
-      color = smart::scale(c, p);
+// The primitive renderers take their opacity from argb (textures, flashes, bands), records[].color
+// (rings, sprites) or slots[].alphaB (casting rings, panels, slashes). Scaling these inputs rather than
+// the submitted triangles also covers BatchedCastingCircles, which submits first and fills vertices later.
+// alphaT is left alone: some renderers keep an angle in it.
+struct PrimColors {
+  EffectPrimitiveState& state;
+  std::uint32_t argb;
+  std::uint32_t records[std::extent_v<decltype(EffectPrimitiveState::records)>];
+  std::int16_t slots[std::extent_v<decltype(EffectPrimitiveState::slots)>];
+  int count;
+
+  PrimColors(EffectPrimitiveState& s, int p)
+      : state(s), argb(s.argb), count(std::clamp(s.numSegment, 0, static_cast<int>(std::size(records)))) {
+    state.argb = smart::scale(argb, p);
+    for (int i = 0; i < count; ++i) {
+      records[i] = state.records[i].color;
+      state.records[i].color = smart::scale(records[i], p);
+    }
+    for (std::size_t i = 0; i < std::size(slots); ++i) {
+      slots[i] = state.slots[i].alphaB;
+      if (slots[i] > 0)
+        state.slots[i].alphaB = static_cast<std::int16_t>(std::max(1, (slots[i] * p + 50) / 100));
+    }
   }
-  ~Tint() { color = old; }
+  ~PrimColors() {
+    state.argb = argb;
+    for (int i = 0; i < count; ++i)
+      state.records[i].color = records[i];
+    for (std::size_t i = 0; i < std::size(slots); ++i)
+      state.slots[i].alphaB = slots[i];
+  }
 };
+
 struct PrimHook : CEffectPrim {
-  void sprite() {
-    Tint tint(state.argb, percent(state.master));
-    (this->*draw2D)();
-  }
-  void texture(matrix& view) {
-    Tint tint(state.argb, percent(state.master));
-    (this->*draw3D)(view);
+  void RenderDetour(int argument) {
+    const int p = percent(state.master);
+    if (p >= 100)
+      return (this->*renderPrim)(argument);
+    PrimColors colors(state, p);
+    (this->*renderPrim)(argument);
   }
 };
 } // namespace
@@ -132,9 +154,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
   return ro::HookVirtual<&CRagEffect::Render>(host, &EffectHook::RenderDetour, renderEffect, kName) &&
-         ro::Hook(host, &CEffectPrim::Render2DPrimitive, &PrimHook::sprite, draw2D, kName) &&
-         ro::Hook(host, &CEffectPrim::DrawEffectPrimitive15, &PrimHook::texture, draw3D, kName);
+         ro::HookVirtual<&CEffectPrim::Render>(host, &PrimHook::RenderDetour, renderPrim, kName);
 }
 
-// Draw state is restored on return. The host removes all three hooks.
+// Draw state is restored on return. The host removes both hooks.
 RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {}

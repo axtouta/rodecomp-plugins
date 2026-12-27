@@ -1,19 +1,24 @@
 // Self, Party, Guild and Others scale selected player effects in CRagEffect::Render
-// (animation layers) and CEffectPrim::Render (every primitive an effect launches).
+// (animation layers), CEffectPrim::Render (every primitive an effect launches) and
+// CHealEffect::Render (the heals CEffectMgr spawns, which are not CRagEffects).
 // ReduceFlash softens additive animation layers. Adaptive uses the renderer's FPS and
-// TargetFPS to lower non-self intensity in both paths without dropping draws.
+// TargetFPS to lower non-self intensity in every path without dropping draws.
 #include "RoPlugin.h"
 #include "Policy.h"
 #include "Client/Session/Session.h"
 #include "Contents/Effects/Core/RagEffect.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
+#include "Contents/Effects/Particles/Particle.h"
+#include "Contents/Effects/Skills/HealEffect.h"
 #include "Contents/Guild/GuildInfo.h"
+#include "Contents/World/World.h"
 #include "Render/Renderer.h"
 #include "Resource/Effects/EZeffectResource.h"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
 #include <type_traits>
+#include <vector>
 
 namespace {
 constexpr char kName[] = "SmartEffects";
@@ -22,6 +27,7 @@ bool reduceFlash, adaptive;
 int target;
 decltype(&CRagEffect::Render) renderEffect;
 decltype(&CEffectPrim::Render) renderPrim;
+decltype(&CHealEffect::Render) renderHeal;
 
 bool inGuild(unsigned aid) {
   for (const auto& member : g_guildInfo.m_members)
@@ -30,11 +36,8 @@ bool inGuild(unsigned aid) {
   return false;
 }
 
-int percent(const CRagEffect* fx) {
-  if (!fx || !g_session.m_aid || fx->forceRender || fx->visibilityFlags || !smart::allowed(fx->type))
-    return 100;
-  const auto* actor = fx->parent;
-  if (!actor || actor->render.isCharacter != 1 || !actor->render.accountId)
+int percent(const CRenderObject* actor) {
+  if (!g_session.m_aid || !actor || actor->render.isCharacter != 1 || !actor->render.accountId)
     return 100;
   const unsigned aid = actor->render.accountId;
   if (aid == g_session.m_aid)
@@ -43,6 +46,12 @@ int percent(const CRagEffect* fx) {
   const bool guild = !party && opacity.guild != opacity.other && inGuild(aid);
   const int base = opacity.forActor(false, party, guild);
   return adaptive && g_renderer ? smart::adapt(base, static_cast<int>(g_renderer->FPS()), target) : base;
+}
+
+int percent(const CRagEffect* fx) {
+  if (!fx || fx->forceRender || fx->visibilityFlags || !smart::allowed(fx->type))
+    return 100;
+  return percent(fx->parent);
 }
 
 // GraphicsCore owns RenderAniClip. Change only the active layers for the duration
@@ -59,7 +68,8 @@ struct LayerColors {
     if (!(t.crA >= 1 && t.crA <= 255))
       return;
     const bool additive = t.srcalpha == 2 && t.destalpha == 2;
-    const bool alpha = t.srcalpha == 5 && (t.destalpha == 2 || t.destalpha == 6);
+    // The scene has no destination alpha, so DESTALPHA (7) adds like ONE.
+    const bool alpha = t.srcalpha == 5 && (t.destalpha == 2 || t.destalpha == 6 || t.destalpha == 7);
     if (!additive && !alpha)
       return;
     saved[count++] = {&t, t.crR, t.crG, t.crB, t.crA};
@@ -67,7 +77,7 @@ struct LayerColors {
     float factor = additive ? p / 100.f : 1.f;
     if (alpha)
       t.crA = std::max(1.f, std::floor(t.crA * p / 100.f + 0.5f));
-    if (reduceFlash && t.destalpha == 2)
+    if (reduceFlash && t.destalpha != 6)
       factor *= 0.75f;
     t.crR *= factor;
     t.crG *= factor;
@@ -138,6 +148,27 @@ struct PrimHook : CEffectPrim {
     (this->*renderPrim)(argument);
   }
 };
+
+struct HealHook : CHealEffect {
+  void RenderDetour() {
+    const int p = forceRender || !smart::allowed(id) ? 100 : percent(FindRenderObject(actor));
+    if (p >= 100)
+      return (this->*renderHeal)();
+    static std::vector<int> alphas; // keeps its capacity between draws
+    alphas.clear();
+    for (auto* list : {&columnParticles, &coneParticles, &sparkParticles})
+      for (CParticle* particle : *list) {
+        alphas.push_back(particle->alpha);
+        if (particle->alpha > 0)
+          particle->alpha = std::max(1, (particle->alpha * p + 50) / 100);
+      }
+    (this->*renderHeal)();
+    auto alpha = alphas.begin();
+    for (auto* list : {&columnParticles, &coneParticles, &sparkParticles})
+      for (CParticle* particle : *list)
+        particle->alpha = *alpha++;
+  }
+};
 } // namespace
 RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!host || host->version < 6)
@@ -154,8 +185,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
   return ro::HookVirtual<&CRagEffect::Render>(host, &EffectHook::RenderDetour, renderEffect, kName) &&
-         ro::HookVirtual<&CEffectPrim::Render>(host, &PrimHook::RenderDetour, renderPrim, kName);
+         ro::HookVirtual<&CEffectPrim::Render>(host, &PrimHook::RenderDetour, renderPrim, kName) &&
+         ro::HookVirtual<&CHealEffect::Render>(host, &HealHook::RenderDetour, renderHeal, kName);
 }
 
-// Draw state is restored on return. The host removes both hooks.
+// Draw state is restored on return. The host removes the hooks.
 RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {}

@@ -45,6 +45,9 @@ inline bool allowed(int id) {
   case EF_HEAL2:
   case EF_HEAL3:
   case EF_HEAL4:
+  case EF_HEAL_PURPLE:
+  case EF_HEAL_CYAN:
+  case EF_HEAL_YELLOW:
   case EF_HEALSP:
   case EF_ANGELUS:
   case EF_CURE:

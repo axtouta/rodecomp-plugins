@@ -527,21 +527,30 @@ namespace {
       preview::TakePicture();
       return 0;
     }
+    // With an enlarged detail: the scaled pixels are too fine to compare at their own size.
     if (Is(plugin, "Upscaler")) {
       if (Edited("World")) {
         // Right up to the fruit stall: its small painted textures are enlarged several times.
         if (!step && !preview::UserInControl()) Place(game, 47, 42);
         Frame(65, 100, 14);  // past the torch post
+        if (!step) return 300;
+        preview::TakePicture(-0.30f, 0.31f);  // the painted melons
         return 0;
       }
       Frame(45, 100, 14);  // both enlarge: the characters, and the house behind them
-      Village(game, step);
-      return 2600;
+      if (!step) {
+        Village(game, 0);
+        return 300;
+      }
+      preview::TakePicture();
+      return 0;
     }
     if (Is(plugin, "Antialiasing")) {
       // The corner of two timber houses: beams, boards and window bars at shallow angles, where the stair steps are
       // longest, in both halves of the picture. She stands beside its middle, where the divider starts.
       Frame(45, 140, 10, 3.0f, 16.0f);
+      if (!step) return 300;
+      preview::TakePicture(-0.456f, 0.087f);  // a slanted beam before the roof tiles
       return 0;
     }
     if (Is(plugin, "StableModelDepth")) {
@@ -963,15 +972,19 @@ namespace {
     if (Is(plugin, "Critters")) {
       // The creatures are a few units across.
       if (Edited("Embers")) {
-        // All the flames whole and upright, with the dark air above them. Closer or from higher, the game's flame
-        // leans out of its bowl.
-        Frame(45, 300, 12);
+        // The flames with the dark air above them, where the embers rise: they are specks, so close.
+        Frame(45, 150, 12, 0.0f, 24.0f);
       }
       else if (EditedAny({"Pollen", "PollenAmount"})) Frame(45, 110, 60);
-      else if (Edited("Underwater")) Frame(45, 220, 16);
+      else if (Edited("Underwater")) Frame(45, 110, 16);
       else if (Edited("Splashes")) Frame(45, 100, 24);
-      else if (Edited("Dragonflies")) Frame(45, 100, 24);  // close, their wings readable against the water behind her
-      else Frame(45, 120, 35);
+      else if (Edited("CaveDrips")) Frame(45, 70, 24);
+      else if (Edited("Dragonflies")) {
+        // In the pool: they fly about her, over the water only.
+        if (!step && !preview::UserInControl()) Place(game, 24, 24);
+        Frame(45, 80, 24);
+      }
+      else Frame(45, 90, 30, 0.0f, 7.0f);  // she is whole in the manager's wide view too
       if (!Edited("Splashes") || preview::UserInControl()) return 0;
       // Pool bed cells 22..29 surround the dry centre 18..21 (scripts/preview_room.py).
       // Back and forth in the water itself: every stride splashes.

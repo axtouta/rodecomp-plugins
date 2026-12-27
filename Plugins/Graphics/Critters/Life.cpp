@@ -71,7 +71,7 @@ namespace critters {
     const float dusk = std::clamp((0.3f - f.day) / 0.3f, 0.0f, 1.0f);
     while (glows_.size() < 14) {
       Glow g;
-      g.at = Around(f.centre, 4.0f, 38.0f);
+      g.at = Around(f.centre, 4.0f * f.reach, 38.0f * f.reach);
       g.heading = Random() * 2.0f * kPi;
       g.phase = Random();
       g.period = 2.5f + 3.0f * Random();
@@ -79,7 +79,7 @@ namespace critters {
       glows_.push_back(g);
     }
     for (Glow& g : glows_) {
-      if (DistXz(g.at, f.centre) > 50.0f) g.at = Around(f.centre, 10.0f, 38.0f);  // left behind: elsewhere
+      if (DistXz(g.at, f.centre) > 50.0f) g.at = Around(f.centre, 10.0f * f.reach, 38.0f * f.reach);  // left behind: elsewhere
       g.heading += std::sin(float(f.now) * 0.7f + g.phase * 6.0f) * 0.9f * f.dt;
       g.at.x += std::cos(g.heading) * 0.5f * f.dt;
       g.at.z += std::sin(g.heading) * 0.5f * f.dt;
@@ -131,8 +131,8 @@ namespace critters {
       Fly x;
       x.dragonfly = haveB >= butterflies;
       if (x.dragonfly) {
-        x.at = Around(f.centre, 12.0f, 40.0f);
-      } else if (!InMeadow(f, f.centre, 6.0f, 40.0f, x.at)) {
+        x.at = Around(f.centre, 12.0f * f.reach, 40.0f * f.reach);
+      } else if (!InMeadow(f, f.centre, 6.0f * f.reach, 40.0f * f.reach, x.at)) {
         if (haveD >= dragonflies) break;  // no grass found this time: try again next frame
         haveB = butterflies;
         continue;
@@ -157,8 +157,8 @@ namespace critters {
         Flutter(x, f);
         continue;
       }
-      if (DistXz(x.at, f.centre) > 55.0f) {  // left behind: comes in again elsewhere
-        x.at = Around(f.centre, 15.0f, 40.0f);
+      if (DistXz(x.at, f.centre) > 55.0f * f.reach) {  // left behind: comes in again elsewhere
+        x.at = Around(f.centre, 15.0f * f.reach, 40.0f * f.reach);
         x.target = Around(x.at, 3.0f, 9.0f);
       }
       if (x.dragonfly) {
@@ -197,9 +197,9 @@ namespace critters {
     const float dt = f.dt, t = float(f.now);
     x.fade = std::clamp(x.fade + (x.leaving ? -dt : dt) * 0.5f, 0.0f, 1.0f);
     const float away = DistXz(x.at, f.centre);
-    if (away > 55.0f) {  // left behind: comes in again over other grass, in the air, or goes
+    if (away > 55.0f * f.reach) {  // left behind: comes in again over other grass, in the air, or goes
       Point p;
-      if (InMeadow(f, f.centre, 10.0f, 40.0f, p)) {
+      if (InMeadow(f, f.centre, 10.0f * f.reach, 40.0f * f.reach, p)) {
         x.at = x.home = p;
         x.flight = Flight::Flapping;
         x.altitude = x.cruise;
@@ -330,9 +330,10 @@ namespace critters {
         Mote m;
         m.kind = Ember;
         m.at = Point{c.x + (Random() - 0.5f) * 0.6f, c.y, c.z + (Random() - 0.5f) * 0.6f};
-        m.v = Point{(Random() - 0.5f) * 0.8f, -(2.0f + 2.0f * Random()), (Random() - 0.5f) * 0.8f};
-        m.life = 1.2f + 1.4f * Random();
-        m.size = 0.16f;
+        // Fast and long enough to leave the flame, whose tip is some 10 units over where they start.
+        m.v = Point{(Random() - 0.5f) * 1.6f, -(9.0f + 4.0f * Random()), (Random() - 0.5f) * 1.6f};
+        m.life = 2.0f + 1.4f * Random();
+        m.size = 0.24f;
         m.spin = Random() * 6.0f;
         if (motes_.size() < 400) motes_.push_back(m);
       }
@@ -360,7 +361,7 @@ namespace critters {
                    vents_.end());
       while (vents_.size() < 6) {
         Vent v;
-        v.at = Around(f.centre, 6.0f, 35.0f);
+        v.at = Around(f.centre, 6.0f * f.reach, 35.0f * f.reach);
         v.next = float(f.now) + Random();
         vents_.push_back(v);
       }
@@ -428,7 +429,7 @@ namespace critters {
                  drips_.end());
     while (drips_.size() < 5) {
       DripSpot d;
-      d.at = Around(f.centre, 5.0f, 30.0f);
+      d.at = Around(f.centre, 5.0f * f.reach, 30.0f * f.reach);
       d.period = 2.2f + 2.0f * Random();
       d.offset = Random() * d.period;
       drips_.push_back(d);

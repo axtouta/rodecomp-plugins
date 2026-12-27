@@ -80,6 +80,7 @@ namespace critters {
     bool waterKnown = false;
     float day = 1.0f;     // 0-1: daylight by the computer's clock (Daytime)
     float night = 0.0f;   // 0-1: the sky's night (DayNightCycle's; always 0 without it)
+    float reach = 1.0f;   // how far about the centre creatures come in, of the usual distance (the preview's is smaller)
     const Meadow* meadow = nullptr;  // where the butterflies may fly (none: no butterflies)
   };
 

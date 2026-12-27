@@ -352,6 +352,7 @@ namespace critters {
       g_building.last = now;
       const vector3d& me = world->player->placement.position;
       f.centre = Point{me.x, me.y, me.z};
+      f.reach = previewSky ? 0.35f : 1.0f;  // the preview's view is close: they are small, and keep to it
       f.steps.clear();
       if (g_settings.on.splashes) {
         g_building.feet.clear();

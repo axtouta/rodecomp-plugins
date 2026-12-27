@@ -279,12 +279,12 @@ action = "attack"
 damage = 320
 
 [forest]
-map = "ro_lab_grass"
+map = "ro_lab_wood"
 x = 20
 y = 20
 rotation = 45
-distance = 285
-tilt = 18
+distance = 320
+tilt = 14
 hud = false
 playback = "paused"
 min_distance = 150

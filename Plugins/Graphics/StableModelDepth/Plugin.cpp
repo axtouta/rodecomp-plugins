@@ -2,11 +2,10 @@
 // prontera.rsw, 시계탑벽.rsm is a 30-unit box placed every 28.3 units, so neighbours share 1.7 units of the same front,
 // back and top planes). Coplanar faces of two models get equal depths, and which copy wins a pixel changes with the
 // camera: the striped flicker at every joint. C3dActorV1::Draw and C3dActorV2::Draw are hooked to give each model a
-// fixed depth offset for the duration of its draw: g_projectionDepthOffset (10, the near plane) is used by
-// CRenderer::Project as z = (d - offset) * k / d, so raising it by s moves the model towards the camera in the depth
-// buffer only, by about s * d / 10 world units at distance d (position, size and fog are unchanged). RendererCore's
-// cached geometry reads the same global (WorldClipFromView), so the offset applies with every renderer; its projection
-// key includes the global, so cached models are re-placed (not rebuilt) each frame while this is on.
+// fixed depth offset for the duration of its draw. CRenderer::Project gives z = (d - 10) * k / d; CRenderer::Submit is
+// hooked to lower the z of the model's own vertices by s * k / d, as if the 10 were 10 + s. That moves the model
+// towards the camera in the depth buffer only, by about s * d / 10 world units at distance d (position, size and fog
+// are unchanged), with every renderer.
 //
 // Levels: on its first draw a model takes the lowest level (0, 1, 2, ...) not used by any already levelled model whose
 // world bounds (C3dActor::bounds, set by UpdateBounds) touch its own, and draws at level * Spacing. Models that
@@ -19,7 +18,8 @@
 #include "RoPlugin.h"
 
 #include "Contents/Models/ModelActor.h"
-#include "Render/Projection/RenderProjection.h"
+#include "Render/Primitives/RenderPrimitive.h"
+#include "Render/Renderer.h"
 #include "../../System/PreviewScene/ProviderApi.h"
 
 #include <cstdint>
@@ -40,6 +40,8 @@ namespace {
   decltype(&C3dActorV1::Draw) g_drawV1;
   decltype(&C3dActorV2::Draw) g_drawV2;
   void (C3dActor::*g_destroy)();
+  void (CRenderer::*g_submit)(RenderCommand*, int);
+  float g_offset;  // of the model being drawn, 0 outside a model's draw
   struct Config {
     bool separate;
     float spacing;
@@ -91,19 +93,27 @@ namespace {
 
   struct ActorV1Hook : C3dActorV1 {
     void DrawDetour(const float* matrix, bool clip) {
-      const float saved = g_projectionDepthOffset;
-      g_projectionDepthOffset = saved + Offset(*this);
+      g_offset = Offset(*this);
       (this->*g_drawV1)(matrix, clip);
-      g_projectionDepthOffset = saved;
+      g_offset = 0.0f;
     }
   };
 
   struct ActorV2Hook : C3dActorV2 {
     void DrawDetour(const float* matrix, bool clip) {
-      const float saved = g_projectionDepthOffset;
-      g_projectionDepthOffset = saved + Offset(*this);
+      g_offset = Offset(*this);
       (this->*g_drawV2)(matrix, clip);
-      g_projectionDepthOffset = saved;
+      g_offset = 0.0f;
+    }
+  };
+
+  struct RendererHook : CRenderer {
+    void SubmitDetour(RenderCommand* command, int flags) {
+      if (g_offset != 0.0f) {
+        const float shift = g_offset * 1.0067114f;
+        for (int i = 0; i < command->vertexCount; ++i) command->vertices[i].z -= shift * command->vertices[i].rhw;
+      }
+      (this->*g_submit)(command, flags);
     }
   };
 
@@ -115,7 +125,7 @@ namespace {
   };
 }
 
-// Each draw restores g_projectionDepthOffset; the levels are forgotten, since models freed while unloaded aren't seen.
+// The levels are forgotten, since models freed while unloaded aren't seen.
 RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {
   g_levelled.clear();
   g_index.clear();
@@ -154,6 +164,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   host->Log("%s: overlapping models %s, %.5f per level", kName, g_config.separate ? "separated" : "not separated", g_config.spacing);
   g_installed = ro::HookVirtual<&C3dActorV1::Draw>(host, &ActorV1Hook::DrawDetour, g_drawV1, kName) &&
                 ro::HookVirtual<&C3dActorV2::Draw>(host, &ActorV2Hook::DrawDetour, g_drawV2, kName) &&
+                ro::Hook(host, &CRenderer::Submit, &RendererHook::SubmitDetour, g_submit, kName) &&
                 ro::HookNamed(host, "??1C3dActor@@UAE@XZ", &ActorHook::DestroyDetour, g_destroy, kName);
   return g_installed;
 }

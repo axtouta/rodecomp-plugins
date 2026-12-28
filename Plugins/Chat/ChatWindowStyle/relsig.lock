@@ -4,7 +4,7 @@
 ?DrawTransBox@UINewChatWnd@@UAEXXZ 6b852517f640590b
 ?DrawTransBox@UISubChatHisWnd@@UAEXXZ 8fac4c5af3f97ebc
 ?DrawTransBox@UIWhisperWnd@@UAEXXZ 4d96b1d926900f43
-?ProcessInput@CGameMode@@QAEXXZ 0eede09aba40471f
+?ProcessInput@CGameMode@@QAEXXZ 32a374eb7088fb3c
 ?SetFocus@UIWindowMgr@@QAEXPAVUIWindow@@@Z caa4307fc21b4364
 ?ToScreen@UIWindow@@QBEXAAH0@Z 15f4fd638ecfe281
 # source cbec96217e94f897

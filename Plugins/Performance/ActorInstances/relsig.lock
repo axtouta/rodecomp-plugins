@@ -7,7 +7,7 @@
 ?GetRobeSprName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHEH@Z b8594bc6efcd088e
 ?Insert@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 1993f19d45eab8dd
 ?IsTopLayerRobe@CSession@@QAE_NH@Z 1333044a29e08c5f
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 8b728b1ac2987178
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
 ?RhwToDepth@@YAMM@Z 072935b8aff29e88
 ?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
 # source 97d0ae4d60d7424b

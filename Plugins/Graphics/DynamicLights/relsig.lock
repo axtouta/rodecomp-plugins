@@ -2,7 +2,7 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?SetRenderInfo@CGameActor@@UAEXPBMMM@Z 2c4a8871c9605663
-# source bc778a09b85d985f
+# source 245d44d14dc74165
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?RABMABM@?$less@X@std@@QBE_NABM0@Z 35c0aba5c941a6bf
 @ ??$Address@P8CGameActor@@AEXPBMMM@Z@ro@@YAPAXP8CGameActor@@AEXPBMMM@Z@Z 93e56a5b52f24625
@@ -110,8 +110,8 @@
 @ ??_Gexception@std@@UAEPAXI@Z 13d127dd5a8a8183
 @ ??_H@YGXPAXIIP6EPAX0@Z@Z d73ec0f7fa80cd8f
 @ ??__Finstance@?1??conv_error_category@jsoncons@@YAABVerror_category@std@@XZ@YAXXZ a1e928dac7d269cb
-@ ?AddActor@lighting@@YAXMMMMMM@Z 5782620af31c66a7
-@ ?AddLight@lighting@@YAXMMMMMMM@Z caf7e3c2290172fa
+@ ?AddActor@lighting@@YAXMMMMMM@Z 25fe72f7c7c71569
+@ ?AddLight@lighting@@YAXMMMMMMM@Z 6965d2a7285dd86a
 @ ?InstallActors@lighting@@YA_NPBURoHostApi@@@Z 3dc75866224f64e4
 @ ?InstallSpells@lighting@@YA_NPBURoHostApi@@@Z 4e4df08c62e81aa3
 @ ?_Adjust_manually_vector_aligned@std@@YAXAAPAXAAI@Z 978dd3dcbdfe1495
@@ -272,7 +272,7 @@
 @ static:??__Fg_scene@?A@lighting@@YAXXZ f0aee14f3168eac0
 @ static:??__Fg_slots@?A@lighting@@YAXXZ e888a7836866edfc
 @ static:??__Fg_uniforms@?A@lighting@@YAXXZ da0ebb107d459ddb
-@ static:?Begin@?A@lighting@@YA_NXZ 057fe1e4342091fc
+@ static:?Begin@?A@lighting@@YA_NXZ 4c179dbdccce589c
 @ static:?Capture@?A@lighting@@YA_NP6APBXPBX@Z@Z 7873fb38f460812d
 @ static:?Current@?A@lighting@@YA_NXZ 69c118c8197c632e
 @ static:?Demand@?A@lighting@@YA_NII@Z 8cf47e2f6d59b9b7

@@ -20,7 +20,6 @@
 #include "Contents/Models/ModelActor.h"
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/TextureQuad.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Resource/Bitmap/BitmapResource.h"
@@ -165,7 +164,7 @@ namespace trees {
       for (int i = 0; i < c.vertexCount; ++i) {
         const RenderVertex& v = c.vertices[i];
         if (!(v.rhw > 0.0f)) continue;
-        const float vz = g_projectionDepthNumerator / v.rhw;
+        const float vz = 1.0f / v.rhw;
         const float vx = (v.x - vp.centerX) / (v.rhw * vp.scaleX), vy = (v.y - vp.centerY) / (v.rhw * vp.scaleY);
         sx += vx * m[0] + vy * m[3] + vz * m[6] + m[9];
         sz += vx * m[2] + vy * m[5] + vz * m[8] + m[11];
@@ -197,7 +196,7 @@ namespace trees {
       rhw /= float(c.vertexCount);
       const RendererViewport& vp = g_renderer->viewport;
       const float* m = g_inputs.toWorld;
-      const float vz = g_projectionDepthNumerator / rhw;
+      const float vz = 1.0f / rhw;
       const float vx = ((x0 + x1) * 0.5f - vp.centerX) / (rhw * vp.scaleX), vy = ((y0 + y1) * 0.5f - vp.centerY) / (rhw * vp.scaleY);
       TreesCrown crown;
       crown.x = vx * m[0] + vy * m[3] + vz * m[6] + m[9];

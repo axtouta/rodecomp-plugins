@@ -3,7 +3,6 @@
 #include "CustomUI.h"
 
 #include "Contents/Quest/RenewQuestMgr.h"
-#include "Resource/Bitmap/TextureNames.h"
 #include "UI/Buttons/UIRadioButton.h"
 #include "UI/Edit/UIEditBoxEx.h"
 #include "UI/Quest/UIRenewQuestUI.h"
@@ -252,7 +251,7 @@ namespace {
         m_quests.clear();
         m_quests.reserve(list.data.size());
         visit([&](unsigned id, const RenewQuestInfo& q, bool tracked) {
-          std::string icon = g_uiTexturePathPrefix;
+          std::string icon = "유저인터페이스\\";
           icon += "renew_questui\\";
           icon += q.m_icon.empty() ? "ico_nq.bmp" : q.m_icon.c_str();
           m_quests.push_back({id, q.m_title.empty() ? "Quest #" + std::to_string(id) : ListText(*window, q.m_title),

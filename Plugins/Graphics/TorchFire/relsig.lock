@@ -16,7 +16,7 @@
 ?RenderSegmentSprites2@CEffectPrim@@QAEXAAUmatrix@@@Z 216f41a04ffa2802
 ?ScaleByMaster@CEffectPrim@@QBEXAAM@Z 602dc0c9ad0d55c0
 ?ScaleDistance@CRenderer@@QBEMM@Z 9022ab13d91e79e0
-# source 69b4a49d098f5159
+# source febfd7e7405d8cdd
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAHAAVCGameMode@@@Z 6510bd9579a24252
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAXAAVCGameMode@@H@Z 8cc806f6a0e68ae3
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__4@@CAHAAVCGameMode@@@Z 256eaa733e5813a2
@@ -1213,7 +1213,7 @@
 @ _GameControl_GetPanelV1 d681b6300b8ae674
 @ _GameControl_PageV1 0b8d49c6a9ea8e5a
 @ _PreviewSettingV1 0a4aa6ba85750af2
-@ _RoPlugin_Init 7ed652fe550fbd08
+@ _RoPlugin_Init 82d81c6ebd05dc3b
 @ _RoPlugin_Shutdown efb4ca05d6769184
 @ _TorchFire_Flames 844e2fc88221957d
 @ ___local_stdio_printf_options a431d737766799e3
@@ -1495,12 +1495,12 @@
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Now@?A@torchfire@@YANXZ 8e840243bb7c256d
 @ static:?Prepare@?A@torchfire@@YA_NABURenderLayerFrame@@@Z 49eae2045245b953
-@ static:?Publish@?A@torchfire@@YAXPAX@Z 35196a766ac7def1
+@ static:?Publish@?A@torchfire@@YAXPAX@Z 76c9310fca89d18a
 @ static:?Publish@?A@torchfire@@YAXV?$vector@MV?$allocator@M@std@@@std@@@Z 08c244d3ad062f3b
 @ static:?Quad@?A@torchfire@@YAXAAV?$vector@ULightVertex@?A@torchfire@@V?$allocator@ULightVertex@?A@torchfire@@@std@@@std@@ULightVertex@12@MMMM@Z aec3bb774062dc91
 @ static:?Release@?A@torchfire@@YAXPAUdevice@api@reshade@@PAX@Z b9c5d9437f091ffb
 @ static:?ReleaseSized@?A@torchfire@@YAXPAUdevice@api@reshade@@@Z c1f899a7c14b8522
-@ static:?RenderSegmentSprites2Detour@PrimHook@?A@torchfire@@QAEXAAUmatrix@@@Z 49541dfb1d9f6101
+@ static:?RenderSegmentSprites2Detour@PrimHook@?A@torchfire@@QAEXAAUmatrix@@@Z fcfb44c8b9886a2f
 @ static:?ReplayTorches@?A@torchfire@@YAXXZ d5de5fba15aa32c1
 @ static:?Stage@?A@torchfire@@YAXABURenderLayerFrame@@W4RenderLayerStage@@PAX@Z 1828a4602bd9be78
 @ static:?Take@?A@torchfire@@YA_NABUFlame@2@I@Z fd6c7353c9126e08

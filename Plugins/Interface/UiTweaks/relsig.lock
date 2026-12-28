@@ -23,7 +23,7 @@
 ?NormalizeLevels@UIRegisterPartyWnd@@AAEXXZ 70ac1e1e36e727f9
 ?OnCreate@UIAdvenPartyBoardWnd@@UAEXHH@Z 3ea9e58646776df6
 ?OnCreate@UIGuildPositionManageWnd@@UAEXHH@Z d27d1525cbae3d2e
-?OnCreate@UIHotkeyGuideWnd@@UAEXHH@Z 47a6440737d88baf
+?OnCreate@UIHotkeyGuideWnd@@UAEXHH@Z 60103cda39584c8d
 ?OnCreate@UIRegisterPartyWnd@@UAEXHH@Z 2fa7dfac6e9dd16a
 ?OnProcess@UIMerchantShopMakeWnd@@UAEXXZ 0f15f9e2dadef303
 ?Paint@UIRodexComposeWnd@@UAEXXZ f2c49c7fa56226c6
@@ -40,7 +40,7 @@
 ?SendMsg@UIGuildPositionManageWnd@@UAEHPAVUIWindow@@HHHHH@Z 2d0a1233f4760264
 ?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z e0165756668dddd6
 ?SetCursor@UIEditCtrl@@QAEXI@Z 8ad8925d30a71b1b
-?SetName@UINameBalloonText@@UAEXABVCActorNameCard@@_NE@Z e8acad29c99dd0b0
+?SetName@UINameBalloonText@@UAEXABVCActorNameCard@@_NE@Z c81acb88f30525c2
 ?StringFormat@@YAHPADIIPBDZZ 6625f176c01e5647
 ?Text@UIEditCtrl@@QAEPBDXZ 732e8d2572078e9d
 ?TextColor@UIEditCtrl@@QAEXHHHI@Z 57eb64d8a1d14ecb

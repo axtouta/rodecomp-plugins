@@ -10,7 +10,7 @@
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?UpdateWater@C3dGround15@@UAEXXZ 622407639190e64c
 ?WaterLevel@C3dGround15@@QBEMHH@Z 857ad9398501a031
-# source 40e91cdf386919e5
+# source 9d76ca78cee2e5fe
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCGameMode@@H@Z aba1d4bc576d526a
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAHAAVCGameMode@@@Z 6736705ec1f96dcb
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAXAAVCGameMode@@H@Z 55f09bee7b5a5796
@@ -874,7 +874,7 @@
 @ static:?At@?A@enhanced@@YAAAMAAV?$vector@MV?$allocator@M@std@@@std@@HH@Z e7dee450734b1e38
 @ static:?BuildShore@?A@enhanced@@YAXABVC3dGround15@@@Z 939d760e48d5d968
 @ static:?Byte@?A@enhanced@@YAEM@Z 84dafe03d8cf8986
-@ static:?CaptureFrame@?A@enhanced@@YA?AUWaterFrame@2@XZ 0add9dc35ecfc88e
+@ static:?CaptureFrame@?A@enhanced@@YA?AUWaterFrame@2@XZ ef9745256a374931
 @ static:?CellOf@?A@enhanced@@YA_NABVC3dGround15@@MMAAH1@Z 61e91f4f09ebf6ca
 @ static:?ClockFor@?A@enhanced@@YAABUFrameClock@12@I@Z 1ea0d5defdcf5240
 @ static:?CreateWakes@?A@enhanced@@YA_NABURenderLayerFrame@@@Z 20942810a161d6b8
@@ -904,9 +904,9 @@
 @ static:?Motion@?A@enhanced@@YA_NAAUFloater@12@ABUFrameClock@12@AAUmatrix@@@Z 5152ccd573e0cdf3
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Prepare@?A@enhanced@@YA_NABURenderLayerFrame@@@Z 769ff099f0be6b9a
-@ static:?Publish@?A@enhanced@@YAXPAX@Z c8a81e604df6ea9f
+@ static:?Publish@?A@enhanced@@YAXPAX@Z 0273b9c601ca5f41
 @ static:?Quads@PublishedFrame@?A@enhanced@@QBEABV?$PointerTable@UCorners@?A@enhanced@@@3@XZ 5b6791c82ccf8a8d
-@ static:?ReadBounds@?A@enhanced@@YAXAAUWaterFrame@2@ABV?$PointerTable@UCorners@?A@enhanced@@@2@@Z 5b15cc52ce72a38a
+@ static:?ReadBounds@?A@enhanced@@YAXAAUWaterFrame@2@ABV?$PointerTable@UCorners@?A@enhanced@@@2@@Z 451be35c1628844d
 @ static:?ReadPlants@?A@enhanced@@YAXXZ fbca1bd0f946d4e1
 @ static:?Reflections@?A@enhanced@@YAXAAUWaterFrame@2@@Z a11d6a38a46a5087
 @ static:?Release@?A@enhanced@@YAXPAUdevice@api@reshade@@PAX@Z 7c17331c19f701eb

@@ -14,7 +14,7 @@
 ??0TextContext@@QAE@AAVCDC@@@Z 199b83ba104ecd6b
 ??0UIAchBalloonText@@QAE@XZ 60b7eebc85896126
 ??1BarterMarketEntry@@QAE@XZ 7549008d6f4ed7dd
-??1CActorNameCard@@UAE@XZ 46f8324f55afa91b
+??1CActorNameCard@@UAE@XZ 1e858aa702e9aeb1
 ??1CGuild@@UAE@XZ e1244c313d513a16
 ??1CLuaInstance@@UAE@XZ 250d9fc4178fe236
 ??1CSkillInfo@@UAE@XZ 1797e21a760f2140
@@ -60,7 +60,7 @@
 ?EnsureBroadcastBalloon@CGameMode@@QAEPAVUIBroadcastBalloon@@XZ eb5fc4e0c5ca23c6
 ?EnsureItemDescription@@YAAAVITEM_DESC@@HAAV?$map@HVITEM_DESC@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHVITEM_DESC@@@std@@@3@@std@@@Z 1c3a9cbf2e536b1b
 ?EnsureNameBalloon@CGameMode@@QAEXAAPAVUINameBalloonText@@@Z a21c1848f89099a4
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?Execute@CLuaInstance@@QAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 163d1707bdd16238
 ?ExecuteTalkType@CGameMode@@QAEXHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z c352646c857bede6
 ?Exists@PakRegistry@@QBE_NPBD_N@Z 6dfa9c2f4b4eb5dd
@@ -70,7 +70,7 @@
 ?FadeOutMode@CMode@@QAEIH@Z a51c14f08d70e2c6
 ?FileName@ReplayFileList@@QBEPBDH@Z 8ed6e1635d271028
 ?FindChild@XmlNode@@QAEPAU1@PBD@Z 32dc233ab21e6ec0
-?FindMapInfo@CMapInfoMgr@@QAEPAUMapInfo@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 24c447e9a18fc3ae
+?FindMapInfo@CMapInfoMgr@@QAEPAUMapInfo@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z f66d191c4dc7cac1
 ?FindType@ResourceMgr@@QBEHPBD@Z c923827e82ba9018
 ?Free@PakRegistry@@QAEHPAX@Z a918665859079566
 ?FromUtf8@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV12@I@Z 57bb70c8ca724be7
@@ -115,12 +115,12 @@
 ?IsPaidItem@CPaidPackageItemMgr@NEO_PACKAGEITEM@@QAE_NH@Z b6b094e55217e842
 ?IsTransient@CRes@@UAE_NXZ bbc58e31feeae2a8
 ?LaunchEffect@CAbleToMakeEffect@@QAEPAUCRagEffect@@HUvector3d@@M@Z 354b2197d2421cdd
-?Layout@UITagTextViewer@@QAEXXZ ee0100410d2fcce1
+?Layout@UITagTextViewer@@QAEXXZ 81b81cb601106802
 ?Load@CEmblemRes@@UAE_NPBD@Z 37bb2dbc186c6896
 ?Load@CItemDBToIDMgr@@QAE_NXZ 25e666b051e89faf
 ?Load@CItemInfoMgr@@QAE_NXZ 00309cd67295b41a
 ?Load@CItemReformMgr@@QAE_NXZ c91b0376f83e4444
-?Load@ForbiddenWords@@QAE_NPBD@Z b13a7a5af0094a49
+?Load@ForbiddenWords@@QAE_NPBD@Z 67e8d8c428ee6ada
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?LoadFromBuffer@CRes@@UAE_NHHH@Z ee93a166c8ef3917
 ?LoadLogin@UILoginWnd@@QAEXXZ 1aa2763ef353cb54
@@ -138,7 +138,7 @@
 ?MissingFile@CRes@@UAEXPBD@Z 07c665b7f7e7829d
 ?MoveCursorToEnd@UIEditCtrl@@QAEXXZ 7f70d540feec3f26
 ?OnChangeState@CLoginMode@@UAEXH@Z d17246c3e493dcb1
-?OnProcess@CRagEffect@@UAE_NXZ a4dae39cd2a7eaac
+?OnProcess@CRagEffect@@UAE_NXZ 07d8ab43b385d410
 ?OnProcess@CRes@@UAEXXZ a1e928dac7d269cb
 ?Open@CGPakUpdate@myGPack@@QAE_NPBD@Z 521c6f6263cc05b6
 ?Open@ReplayFileList@@QAEHHHH@Z 950767adbd87395f
@@ -149,7 +149,7 @@
 ?ProcessEnterKey@UIWindowMgr@@QAE_NXZ 9e2f89507d61222f
 ?ProcessGroundClick@CGameMode@@QAEHH@Z 4dde8d0e01b02bcd
 ?ProcessHotkeyAction@UIWindowMgr@@QAE_NHH@Z a4c119121ceb36ea
-?ProcessInput@CGameMode@@QAEXXZ 0eede09aba40471f
+?ProcessInput@CGameMode@@QAEXXZ 32a374eb7088fb3c
 ?ProcessKeyDown@UIWindowMgr@@QAE_NHHH@Z b7f5ab64de9d6fc4
 ?ProcessShortcutKey@UIWindowMgr@@QAE_NH@Z 301c53fbcf34e296
 ?PumpApplicationMessages@@YAXXZ 7e1ca752ac0cee03
@@ -170,11 +170,11 @@
 ?ReceivePartyChat@CGameMode@@QAEXPBE@Z 33e7302f93543856
 ?ReceivePendingItem1718List@CGameMode@@QAEXPBE@Z 3a899f8d604b1d71
 ?ReceivePetAct@CGameMode@@QAEXPAE@Z 9e673d096043d8ff
-?ReceiveSkillUse@CGameMode@@QAEXGHII_N@Z ea8fc73b8d888aed
+?ReceiveSkillUse@CGameMode@@QAEXGHII_N@Z d39bcc84f14acd4e
 ?ReceiveTypedItemList@CGameMode@@QAEXPBE@Z e8f7b54f090627d6
 ?ReceiveWindow17Entries@CGameMode@@QAEXPBE@Z dc6f3f8822d1f5f9
 ?Refresh@ReplayFileList@@QAE_NXZ 421f8d516331c904
-?RefreshBounds@WorldSpatialTree@@QAEXH@Z ff71a5b029081695
+?RefreshBounds@WorldSpatialTree@@QAEXH@Z e7bd206253685e9d
 ?RefreshPartyWindows@CSession@@QAEXXZ 7c382b1023f98e38
 ?ReleaseRetainedWindow@UIWindowMgr@@QAEXH@Z 0c9cc398026d6bb6
 ?Remove@CPlayerSkillBundle@@QAEXI@Z d500135d45d7667c
@@ -274,7 +274,7 @@
 ?WindowProc@@YGJPAUHWND__@@IIJ@Z f922540cbe4b6b37
 ?WorldCell@CGameMode@@QBEXMMAAH0@Z ac7d8db4dd1ee394
 ?WorldSubcell@CGameMode@@QBEXMMAAH000@Z 6409187117b4c2fc
-?WrapText@UIBalloonText@@QAEXPBDH@Z 7da2852763d301fc
+?WrapText@UIBalloonText@@QAEXPBDH@Z 8770c9459930427d
 ?WriteFinalSection@Replay@@QAE_NXZ f5178fcc53916252
 ?WriteHeader@Replay@@QAEHH@Z 8805cd13780c4359
 ?WriteSection@Replay@@QAE_NHABV?$vector@EV?$allocator@E@std@@@std@@H@Z 38e0c99dc25fc16f
@@ -1514,6 +1514,7 @@ _lua_type b3019664bd51d904
 @ ??R<lambda_1>@?1??insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV23@IQBDI@Z@QBE@QAD0II0I@Z a5be3d491fa5d4a4
 @ ??R<lambda_1>@?1??push_back@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXD@Z@QBE@QADQBDID@Z afa1c9987ebdf45b
 @ ??R<lambda_1>@?1??replace@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV23@IIQBDI@Z@QBE@QAD0III0I@Z e79461a9bf78ca2f
+@ ??R<lambda_1>@?4??GetInstance@?$Singleton@VCPaidPackageItemMgr@NEO_PACKAGEITEM@@@@SAPAVCPaidPackageItemMgr@NEO_PACKAGEITEM@@XZ@QBE@XZ c523810cb2d705be
 @ ??R?$default_delete@UIJL15Properties@@@std@@QBEXPAUIJL15Properties@@@Z 928530106347cfb1
 @ ??R?$less@H@std@@QBE_NABH0@Z dd51f0b13ec12c82
 @ ??R?$less@I@std@@QBE_NABI0@Z 098b08555e3281f9
@@ -3286,6 +3287,7 @@ _lua_type b3019664bd51d904
 @ static:__ehhandler$??A?$map@HUSubChatWndInfo@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHUSubChatWndInfo@@@std@@@3@@std@@QAEAAUSubChatWndInfo@@ABH@Z cd0469b7bcae15aa
 @ static:__ehhandler$??R<lambda_1>@?1??Limits@?A@preview@@YAXXZ@QBE@HH@Z 9d6e66e51858f673
 @ static:__ehhandler$??R<lambda_1>@?4??Companions@?A@@YAIAAVCGameMode@@@Z@QBE@H@Z a1235f3375313c70
+@ static:__ehhandler$??R<lambda_1>@?4??GetInstance@?$Singleton@VCPaidPackageItemMgr@NEO_PACKAGEITEM@@@@SAPAVCPaidPackageItemMgr@NEO_PACKAGEITEM@@XZ@QBE@XZ 2cbcb422f8120413
 @ static:__ehhandler$??_G?$pair@$$CBHUSubChatWndInfo@@@std@@QAEPAXI@Z 9ea2873f65ae422d
 @ static:__ehhandler$??_G?$pair@$$CBIVCGuild@@@std@@QAEPAXI@Z 262b1c515f6951ef
 @ static:__ehhandler$??_GBitmap@Gdiplus@@UAEPAXI@Z ed1304b19033f6f9
@@ -3795,6 +3797,7 @@ _lua_type b3019664bd51d904
 @ static:__unwindfunclet$??R<lambda_1>@?1??Limits@?A@preview@@YAXXZ@QBE@HH@Z$4 9d6e66e51858f673
 @ static:__unwindfunclet$??R<lambda_1>@?1??Limits@?A@preview@@YAXXZ@QBE@HH@Z$5 9d6e66e51858f673
 @ static:__unwindfunclet$??R<lambda_1>@?4??Companions@?A@@YAIAAVCGameMode@@@Z@QBE@H@Z$0 a1235f3375313c70
+@ static:__unwindfunclet$??R<lambda_1>@?4??GetInstance@?$Singleton@VCPaidPackageItemMgr@NEO_PACKAGEITEM@@@@SAPAVCPaidPackageItemMgr@NEO_PACKAGEITEM@@XZ@QBE@XZ$0 2cbcb422f8120413
 @ static:__unwindfunclet$??_G?$pair@$$CBHUSubChatWndInfo@@@std@@QAEPAXI@Z$0 9ea2873f65ae422d
 @ static:__unwindfunclet$??_G?$pair@$$CBHUSubChatWndInfo@@@std@@QAEPAXI@Z$1 9ea2873f65ae422d
 @ static:__unwindfunclet$??_G?$pair@$$CBIVCGuild@@@std@@QAEPAXI@Z$0 262b1c515f6951ef

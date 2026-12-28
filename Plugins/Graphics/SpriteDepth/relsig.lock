@@ -4,13 +4,13 @@
 ?Cell@ActionFrame@@QBEABUSpriteFrameCell@@I@Z 1376cf974ca38945
 ?DrawQuad@CRenderObject@@QAEXABUSpriteQuad@@PBIHMMH@Z 28c88e0bc780c580
 ?DrawShadow@CCharacterRender@@QBEPAURenderPrimitive@@PBMM@Z 4cb8cb51091ebf20
-?DrawShadow@CRenderObject@@QAEXHM@Z 81064fdb831fed85
+?DrawShadow@CRenderObject@@QAEXHM@Z e3ebc9d6d4c0ba33
 ?DrawSprite@CRenderObject@@QAEXH_NM@Z cec6edd469040d91
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?PrepareSprite@CRenderObject@@UAE_NHHMABUSpriteFrameCell@@MMPBMMPAM2PBUSpriteRleImage@@PAUSpriteQuad@@PAUtagRECT@@PAIHH_N@Z 11ef4fb03bc42050
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 8b728b1ac2987178
-# source 682ad6b07c4b994b
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
+# source 43974c5cb3793dec
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$Address@P8CCharacterRender@@BEPAURenderPrimitive@@ABUSpriteQuad@@PBIHMM@Z@ro@@YAPAXP8CCharacterRender@@BEPAURenderPrimitive@@ABUSpriteQuad@@PBIHMM@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CCharacterRender@@BEPAURenderPrimitive@@PBMM@Z@ro@@YAPAXP8CCharacterRender@@BEPAURenderPrimitive@@PBMM@Z@Z 93e56a5b52f24625
@@ -129,7 +129,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init ce1517a7e994fcea
+@ _RoPlugin_Init 1bda5e29852ab551
 @ _RoPlugin_Shutdown 1700a500753de6f4
 @ _fabsf 840e1bbeeb6ca6a6
 @ _wmemcpy 5bcc5c06d718b520
@@ -141,16 +141,16 @@
 @ static:??$Hook@P8SpriteLayerRenderer@@AEXPBMHD@ZP8Layers@?A@@AEX0HD@Z@ro@@YA_NPBURoHostApi@@P8SpriteLayerRenderer@@AEXPBMHD@ZP8Layers@?A@@AEX1HD@ZAAP82@AEX1HD@ZPBD@Z 3b9af102a5b8e0b1
 @ static:??$HookVirtual@$MP8CRenderObject@@AE_NHHMABUSpriteFrameCell@@MMPBMMPAM2PBUSpriteRleImage@@PAUSpriteQuad@@PAUtagRECT@@PAIHH_N@Z1??_91@$BCE@AEP8Actor@?A@@AE_NHHM0MM1M223456HH7@Z@ro@@YA_NPBURoHostApi@@P8Actor@?A@@AE_NHHMABUSpriteFrameCell@@MMPBMMPAM3PBUSpriteRleImage@@PAUSpriteQuad@@PAUtagRECT@@PAIHH_N@ZAAP8CRenderObject@@AE_NHHM1MM2M334567HH8@ZPBD@Z 75842d249f7b488e
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
-@ static:?Build@Character@?A@@QBEPAURenderPrimitive@@ABUSpriteQuad@@PBIHMM@Z 892602459b7d4195
+@ static:?Build@Character@?A@@QBEPAURenderPrimitive@@ABUSpriteQuad@@PBIHMM@Z 5c60c7a0f83556d3
 @ static:?Draw@Actor@?A@@QAEXABUSpriteQuad@@PBIHMMH@Z 2b8b292ed1a94f40
 @ static:?DrawLayers@Layers@?A@@QAEXPBMHD@Z 581c477794e443d9
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Prepare@Actor@?A@@QAE_NHHMABUSpriteFrameCell@@MMPBMMPAM2PBUSpriteRleImage@@PAUSpriteQuad@@PAUtagRECT@@PAIHH_N@Z 4a6e5a7ac9290628
-@ static:?Project@?A@@YAXAAVCRenderer@@AAURenderCommand@@ABUvector3d@@MM_N@Z 85794d05ba5656f0
+@ static:?Project@?A@@YAXAAVCRenderer@@AAURenderCommand@@ABUvector3d@@MM_N@Z c91583b010cbd2d6
 @ static:?Shadow@Actor@?A@@QAEXHM@Z 4d6e622e36e09ee7
 @ static:?Shadow@Character@?A@@QBEPAURenderPrimitive@@PBMM@Z 32a2486c226aefa3
 @ static:?Sprite@Actor@?A@@QAEXH_NM@Z c7507d0a253ac18f
-@ static:?Submit@?A@@YAXAAVCRenderer@@PAURenderCommand@@H@Z 140df0343e11f205
+@ static:?Submit@?A@@YAXAAVCRenderer@@PAURenderCommand@@H@Z b9f0d73fb7967fe4
 @ static:?Surface@?A@@YAMABVC3dGround15@@MMM@Z 136ab043c8416dc2
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??0bad_alloc@std@@AAE@QBD@Z c224bd148281feab

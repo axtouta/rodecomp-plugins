@@ -10,7 +10,6 @@
 #include "Contents/World/World.h"
 #include "Render/DeviceContext/DeviceContext.h"
 #include "Render/Renderer.h"
-#include "Resource/Bitmap/TextureNames.h"
 #include "UI/Buttons/UIBitmapButton.h"
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UISpriteButton.h"
@@ -357,7 +356,7 @@ namespace {
         cui::Set(h, "label", m_label, std::string());
         if (changed) {
           if (!m_image.empty()) Rml::ReleaseTexture(m_image);
-          cui::Set(h, "image", m_image, cui::ResourceSource(std::string(g_uiTexturePathPrefix) + "map\\" + map + ".bmp"));
+          cui::Set(h, "image", m_image, cui::ResourceSource(std::string("유저인터페이스\\") + "map\\" + map + ".bmp"));
         }
         Hint(h, kGuide);
       }
@@ -419,7 +418,7 @@ namespace {
       const auto buttonPin = [&](const UIBitmapButton* button, int command) {
         AddButton(*button, command, static_cast<float>(button->geometry.x - kLeft), static_cast<float>(button->geometry.y - kTop));
       };
-      const auto icon = [](const char* name) { return cui::ResourceSource(std::string(g_uiTexturePathPrefix) + "minimap\\" + name); };
+      const auto icon = [](const char* name) { return cui::ResourceSource(std::string("유저인터페이스\\") + "minimap\\" + name); };
       if (!w.marks[2].empty()) {
         static const std::string warp = icon("warp.bmp");
         for (const auto& mark : w.marks[2]) {

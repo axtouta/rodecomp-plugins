@@ -35,7 +35,7 @@
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/World/World.h"
 #include "Render/Primitives/SpriteQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Resource/Sprites/ActionResource.h"
@@ -144,8 +144,8 @@ namespace torchfire {
         }
         const RendererViewport& vp = g_renderer->viewport;
         // The game projects x * numerator / z * scaleX (as Critters and FrameMeasure do): f0 = numerator * scaleX.
-        g_building.projection = {g_projectionDepthNumerator * vp.scaleX, g_projectionDepthNumerator * vp.scaleY, float(vp.clipCenterX),
-                                 float(vp.clipCenterY), g_projectionDepthOffset};
+        g_building.projection = {vp.scaleX, vp.scaleY, float(vp.clipCenterX),
+                                 float(vp.clipCenterY), kNearDepth};
         g_building.viewportWidth = float(vp.width);
         const float* m = wtm.values;
         // The torch's place: its map effect's (the primitive's master), its seed and its upright line out of the wall.
@@ -241,8 +241,8 @@ namespace torchfire {
       g_keeper.Update(out.flames, out.seeds, out.time);
       out.projection = g_building.projection;
       out.viewportWidth = g_building.viewportWidth;
-      out.depthOffset = g_projectionDepthOffset;
-      out.depthScale = 1.0067114f * g_projectionDepthNumerator;
+      out.depthOffset = kNearDepth;
+      out.depthScale = 1.0067114f;
       if (!out.flames.empty()) RenderLayer_RequestDepth();
     }
 

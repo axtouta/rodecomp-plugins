@@ -7,7 +7,7 @@
 ??0UIFrameWnd@@QAE@E@Z d892b8eed6121a2e
 ??0UIWindow@@QAE@E@Z 9c725814f9224214
 ??1CUIFrameWnd@@UAE@XZ f3dd55bc058dc4e9
-??1CUITitleBar@@UAE@XZ 3582c6e308e08126
+??1CUITitleBar@@UAE@XZ 6ffd1aef675d9b5a
 ??1UIFrameWnd@@UAE@XZ d73493458066ffb2
 ??1UIWindow@@UAE@XZ 39ee55bd0d1b66d3
 ?AddChild@UIWindow@@QAEXPAV1@@Z 2911dab4c7887028
@@ -28,7 +28,7 @@
 ?DrawRectOutline@UIWindow@@QAEXHHHHI@Z 240b3e5230a2f315
 ?DrawTextAt@UIWindow@@QAEXHHPBDHHHIEE@Z 7bcefe6d1782c54d
 ?DrawTransBox@UIWindow@@UAEXXZ a1e928dac7d269cb
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?FillRegion@UIWindow@@QAEXHHHHI@Z d7070a7539613005
 ?GetCustomTransBoxInfo@UIWindow@@UAE_NPAX@Z baf3ef37d41e475a
 ?GetEditWindow@UIWindow@@UAEPAV1@XZ 03ca90960a9ca28f
@@ -131,7 +131,7 @@
 ?Unlock@CRes@@QAEIXZ 99c2d17fceb46550
 ?Update@UIWindow@@UAE_NH@Z de812a3fe5e6a0bd
 ?VisitChildren@UIWindow@@UAEXXZ 3df36258f54d5b76
-# source f3ffa844f09d0a35
+# source b695f803784da446
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCGameMode@@H@Z 277263c1107b46f4
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAHAAVCGameMode@@@Z 9f40deb969a8c12b
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAXAAVCGameMode@@H@Z aab450b80fe69191
@@ -1145,7 +1145,7 @@
 @ ?Lift@lut@enhanced@@YA?AUColor@12@ABU312@M@Z 6bb5f914eaf59d9e
 @ ?LightPoolWanted@enhanced@@YA_NXZ f18f036b93859cb0
 @ ?Luma@lut@enhanced@@YAMABUColor@12@@Z 8088bfff0c2c7fb2
-@ ?MeasureFrame@enhanced@@YAXABVCView@@@Z 341f5de0471b0c81
+@ ?MeasureFrame@enhanced@@YAXABVCView@@@Z 212409944a4bff5b
 @ ?MeasureGray@enhanced@@YAMABVCView@@_NN@Z 6581c2a81c7b4095
 @ ?Mix@lut@enhanced@@YA?AUColor@12@ABU312@0M@Z 57c2e9cbe097f57d
 @ ?PersistentSetting@enhanced@@YAMH@Z c681555b4137c5d4
@@ -2005,7 +2005,7 @@
 @ static:?Initialize@GraphicsPanel@?A@enhanced@@UAEXXZ 3f3d555782e0e2f7
 @ static:?LoadSkin@Slider@?A@enhanced@@UAEX_N@Z 4de27f7bceb9311a
 @ static:?MapTowards@?A@enhanced@@YAXQAM@Z 71d5bd859cd56e7b
-@ static:?MeasureFocus@?A@enhanced@@YAXABVCView@@PBM@Z 3da598a98a8ce3c3
+@ static:?MeasureFocus@?A@enhanced@@YAXABVCView@@PBM@Z 1aba4770b420eba3
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnCreate@GraphicsPanel@?A@enhanced@@UAEXHH@Z dfa558ad52881a2d
 @ static:?OnExitFrameDetour@WorldHook@?A@enhanced@@QAEXXZ f81ffdea101d29b1

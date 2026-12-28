@@ -40,7 +40,7 @@
 ?IsModified@CUIGraphicsPage@GameSettingsUI@@QAE_NXZ 9177d3d1a442edcc
 ?Load@TextureCache@@QAEPAVCTexture@@PBDH_N11@Z 4d366775207d17c2
 ?Matches@RenderAdapterInfo@@QBE_NABU1@@Z c2faf9cf6a3a09c6
-?RefreshBounds@WorldSpatialTree@@QAEXH@Z ff71a5b029081695
+?RefreshBounds@WorldSpatialTree@@QAEXH@Z e7bd206253685e9d
 ?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
 ?SelectedRenderAdapter@@YA?AURenderAdapterInfo@@XZ c699e35e0e9ae058
 ?SetImageSize@CTexture@@QAEIII@Z 6d63fb37d13b5a39

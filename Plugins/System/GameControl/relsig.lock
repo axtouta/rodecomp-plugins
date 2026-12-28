@@ -5,7 +5,7 @@
 ??1CSkillInfo@@UAE@XZ 1797e21a760f2140
 ?ActorName@CGameMode@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z dc006e55e54be985
 ?AddIngredient@UILapineBox_IngredientListWnd@@QAEEI@Z 2bd45327a15ac9ea
-?Allows@ForbiddenWords@@QBE_NPBD@Z e80a8aef4f91d1d3
+?Allows@ForbiddenWords@@QBE_NPBD@Z eca2c1d91ee98a8b
 ?AssignShortcut@CSession@@QAEXEIHHH@Z 2f3831f994241472
 ?BeginDragBarterEntry@CGameMode@@QAEXHABUBarterMarketEntry@@HH@Z f3f00b9d3aa7515f
 ?BeginDragBarterItem@CGameMode@@QAEXHABUBarterMarketItem@@HH@Z e1a0a1f0c39cd511
@@ -32,7 +32,7 @@
 ?DisplayNavigationLink@CTagMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V23@@Z d04cb73f8e92e1c6
 ?EnableWhisperBlock@@YAXXZ 80fe729cdd32f710
 ?EncodeNavigationNumber@CTagMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z ebeb9af43d27b4fb
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?EnumerateFileNames@@YAXAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@PBD1@Z 5e7db2bcc67f1349
 ?EraseEntry@PartyBookingMgr@@QAEXH@Z 3e7040b76665cd57
 ?ExecuteTalkType@CGameMode@@QAEXHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z c352646c857bede6
@@ -248,7 +248,7 @@
 ?ToItemInfo@BarterMarketEntry@@QBE?AUITEM_INFO@@XZ 8156c93af4bb4317
 ?ToItemInfo@BarterMarketItem@@QBE?AUITEM_INFO@@XZ ee11f12f5192afac
 ?ToUtf8@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV12@I@Z f0cb01824269946d
-?ToggleTrackedAchievement@CSession@@QAE_NH@Z aa849e9c3a3c6ab4
+?ToggleTrackedAchievement@CSession@@QAE_NH@Z ae7edb651b5b2574
 ?Top@UIWindowMgr@@QBEPAVUIWindow@@XZ 8b164100deb52cff
 ?Update@CGameMode@@UAEXXZ 1ba0e459bfb6e914
 ?Update@CLoginMode@@UAEXXZ 9f1c5e0a0bf1c142
@@ -263,7 +263,7 @@
 ?WorldCell@CGameMode@@QBEXMMAAH0@Z ac7d8db4dd1ee394
 ?WriteChatToFile@UIChatRoomWnd@@QAEXXZ 81f95128cc817c11
 ?WriteChatToFile@UIWhisperWnd@@QAEXXZ 8d652eb65fdee3ea
-# source b1cc9fb4697d0bfb
+# source d9b862cf7b5fdcad
 @ ??$?0$$CBV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@?$key_value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@jsoncons@@QAE@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QBV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@1@@Z adb3ac68e183e96f
 @ ??$?0$$CBV?$basic_string_view@DU?$char_traits@D@std@@@std@@@?$key_value@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@jsoncons@@QAE@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$QBV?$basic_string_view@DU?$char_traits@D@std@@@3@@Z eb11191694e91eae
 @ ??$?0$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@$$Z$$V@?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@1@V?$tuple@$$V@1@@Z eb0fbca3e53da888
@@ -5456,6 +5456,7 @@
 @ ??R<lambda_1>@?1??reserve@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXI@Z@QBE@QADQBDI@Z 18a6ab2a2093fd86
 @ ??R<lambda_1>@?1??reserve@?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@QAEXI@Z@QBE@QA_WQB_WI@Z 3b60ad9df72cab58
 @ ??R<lambda_1>@?1??visit_end_object@?$json_decoder@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@D@std@@@jsoncons@@EAE_NABVser_context@3@AAVerror_code@std@@@Z@QBE@$$QAUstack_item@23@@Z 9dd08a5e87e9a646
+@ ??R<lambda_1>@?4??GetInstance@?$Singleton@VCEnchantMgr@@@@SAPAVCEnchantMgr@@XZ@QBE@XZ 574b2cbe52c041bc
 @ ??R<lambda_2>@?BI@??read_next_block@?$utf8_reader@V?$basic_string_view@DU?$char_traits@D@std@@@std@@@impl@v3@toml@@QAE_NXZ@QBEABUsource_position@45@XZ c1e9e03447211406
 @ ??R<lambda_4>@?BH@??parse_value@parser@impl_ex@impl@v3@toml@@QAE?AV?$unique_ptr@Vnode@v3@toml@@U?$default_delete@Vnode@v3@toml@@@std@@@std@@XZ@QBE@XZ e8c4a5091b8249e7
 @ ??R<lambda_5>@?CF@??parse_value@parser@impl_ex@impl@v3@toml@@QAE?AV?$unique_ptr@Vnode@v3@toml@@U?$default_delete@Vnode@v3@toml@@@std@@@std@@XZ@QBE@XZ c95181a4509bf93f
@@ -5648,7 +5649,7 @@
 @ ?CameraReset@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z cd95100c65de8b26
 @ ?CameraRotate@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z d72e2a86f47f1bbf
 @ ?CameraState@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 947a18c3fc8734f9
-@ ?CameraTilt@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z a5b9383332636960
+@ ?CameraTilt@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 798e84499764e2d1
 @ ?CameraZoom@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z f73ed4ea5a849275
 @ ?CancelCast@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 3b8f435b8068ba6b
 @ ?CancelSkill@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 44109d5d3c906941
@@ -6223,7 +6224,7 @@
 @ ?WhisperOpen@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z b0f5f9723ea1b2c2
 @ ?WhisperRequestList@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 4853541dea7a57bb
 @ ?WhisperSave@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z e38d625aef7460c7
-@ ?WindowShown@gamecontrol@@YA_NABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 21130bd184b96730
+@ ?WindowShown@gamecontrol@@YA_NABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 2e049f474ccb32dd
 @ ?WorldMap@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 1ac9c6bdf5895ccd
 @ ?WorldMapSearch@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV23@@Z 8ca851232ba63481
 @ ?WriteRegistry@gamecontrol@@YAXABURegistryState@1@@Z d12bb3457f1fa402
@@ -9948,7 +9949,7 @@
 @ static:?Offers@?A@gamecontrol@@YAPAVUIMerchantItemShopWnd@@_N@Z 12fa6f94842b8dda
 @ static:?OnProcessDetour@WorldHook@?A@gamecontrol@@QAEXXZ d2dd67bd18bb0388
 @ static:?Open@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV34@_N@Z 91bcf95e4a19177b
-@ static:?OpenWindow@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@ABV34@@Z 67c11f7a75784098
+@ static:?OpenWindow@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@ABV34@@Z 296a8c9fefa1ab6f
 @ static:?Order@?A@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV34@W4Partner@12@W4AICOMMAND@@@Z d0b2cab59ed6a63a
 @ static:?OtherMember@?A@gamecontrol@@YAABUMember@GuildInfo@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 5defb945ca31b199
 @ static:?OtherMember@?A@gamecontrol@@YAABUMessengerMember@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z 48b89a8c64cba004
@@ -11876,6 +11877,7 @@
 @ static:__ehhandler$??R<lambda_1>@?1??SpawnRelauncher@?A@gamecontrol@@YAXXZ@QBE@ABV?$basic_string@_WU?$char_traits@_W@std@@V?$allocator@_W@2@@std@@@Z 981a1eaa524694ba
 @ static:__ehhandler$??R<lambda_1>@?1??SwapState@gamecontrol@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@ABV34@@Z@QBE@ABUITEM_INFO@@HH@Z 28b2ede0e5ccd1bc
 @ static:__ehhandler$??R<lambda_1>@?1??visit_end_object@?$json_decoder@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@D@std@@@jsoncons@@EAE_NABVser_context@3@AAVerror_code@std@@@Z@QBE@$$QAUstack_item@23@@Z 3be7698dcad6e977
+@ static:__ehhandler$??R<lambda_1>@?4??GetInstance@?$Singleton@VCEnchantMgr@@@@SAPAVCEnchantMgr@@XZ@QBE@XZ 2cbcb422f8120413
 @ static:__ehhandler$??R<lambda_2>@?1??Mcp@?A@gamecontrol@@YAXIV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z@QBE@HPBD@Z ce861915fc099a2f
 @ static:__ehhandler$??R<lambda_2>@?6??CheckValue@?A@gamecontrol@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABVtable@v3@toml@@ABV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@Z@QBE@PBD@Z 6f50093d94b0bda4
 @ static:__ehhandler$??Y?$basic_bigint@V?$allocator@E@std@@@jsoncons@@QAEAAV01@ABV01@@Z a8000082d49a12ce
@@ -16065,6 +16067,7 @@
 @ static:__unwindfunclet$??R<lambda_1>@?1??visit_end_object@?$json_decoder@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@D@std@@@jsoncons@@EAE_NABVser_context@3@AAVerror_code@std@@@Z@QBE@$$QAUstack_item@23@@Z$0 3be7698dcad6e977
 @ static:__unwindfunclet$??R<lambda_1>@?1??visit_end_object@?$json_decoder@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@D@std@@@jsoncons@@EAE_NABVser_context@3@AAVerror_code@std@@@Z@QBE@$$QAUstack_item@23@@Z$1 3be7698dcad6e977
 @ static:__unwindfunclet$??R<lambda_1>@?1??visit_end_object@?$json_decoder@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@D@std@@@jsoncons@@EAE_NABVser_context@3@AAVerror_code@std@@@Z@QBE@$$QAUstack_item@23@@Z$2 3be7698dcad6e977
+@ static:__unwindfunclet$??R<lambda_1>@?4??GetInstance@?$Singleton@VCEnchantMgr@@@@SAPAVCEnchantMgr@@XZ@QBE@XZ$0 2cbcb422f8120413
 @ static:__unwindfunclet$??R<lambda_2>@?1??Mcp@?A@gamecontrol@@YAXIV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z@QBE@HPBD@Z$0 ce861915fc099a2f
 @ static:__unwindfunclet$??R<lambda_2>@?1??Mcp@?A@gamecontrol@@YAXIV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z@QBE@HPBD@Z$10 ce861915fc099a2f
 @ static:__unwindfunclet$??R<lambda_2>@?1??Mcp@?A@gamecontrol@@YAXIV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z@QBE@HPBD@Z$11 ce861915fc099a2f

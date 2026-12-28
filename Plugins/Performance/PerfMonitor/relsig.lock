@@ -7,7 +7,7 @@
 ?Draw@CRendererDX9@@UAE_NXZ eba5239f260c06ce
 ?DrawFadeIn@CMode@@QAEXXZ b60b31ed429ff643
 ?DrawLit@C3dGround15@@UAEXPBMPBH_N@Z 6fa8655fe7990164
-?DrawMiniMap@CGameMode@@QAEXXZ 0019f6b807ac27cd
+?DrawMiniMap@CGameMode@@QAEXXZ 5ad2d913c13ccb85
 ?DrawSprite@CRenderObject@@QAEXH_NM@Z cec6edd469040d91
 ?DrawWindows@UIWindowMgr@@QAEXXZ b99d192f528872d5
 ?Initialize@CGameMode@@UAEXPBD@Z 907157b632df1bc6
@@ -19,11 +19,11 @@
 ?Measure@TextContext@@QAEXPBDHPAUtagSIZE@@@Z 314c744c89a98e1c
 ?OnProcess@CEffectPrim@@UAE_NXZ 2fad5247c8a47947
 ?OnProcess@CItem@@UAE_NXZ fcb4f544d02f94c8
-?OnProcess@CMsgEffect@@UAE_NXZ 707843d52c88888e
+?OnProcess@CMsgEffect@@UAE_NXZ cac95d0dfdfa22cd
 ?OnProcess@CNpc@@UAE_NXZ 6b582314dee31c0a
 ?OnProcess@CPc@@UAE_NXZ 838ee2abeefbf3da
 ?OnProcess@CPlayer@@UAE_NXZ 822b75dabf389d2c
-?OnProcess@CRagEffect@@UAE_NXZ a4dae39cd2a7eaac
+?OnProcess@CRagEffect@@UAE_NXZ 07d8ab43b385d410
 ?OnProcess@CSkill@@UAE_NXZ c2eece02b79d5e54
 ?OnProcess@CWorld@@QAEXXZ 75e10170e49322d9
 ?OnUpdateEx@CLoginMode@@UAEXH@Z 45780d70bf2e07b1
@@ -32,8 +32,8 @@
 ?Present@CRendererDX9@@UAEX_N@Z ce64f7d603445529
 ?Process@CTimeScheduler@@QAEXXZ fac92510b1ab0d9c
 ?ProcessIncomingPackets@CGameMode@@QAEXXZ e5e44e7327f2265a
-?ProcessInput@CGameMode@@QAEXXZ 0eede09aba40471f
-?ProcessState@CGameActor@@UAE_NXZ 0ffaa3a88c81bd28
+?ProcessInput@CGameMode@@QAEXXZ 32a374eb7088fb3c
+?ProcessState@CGameActor@@UAE_NXZ 4f9d3546498adbac
 ?ProcessState@CPc@@UAE_NXZ 906226a01a8624c5
 ?PumpApplicationMessages@@YAXXZ 7e1ca752ac0cee03
 ?ReadPacket@CRagConnection@@QAE_NPAXPAG@Z f5e19a21924e121a

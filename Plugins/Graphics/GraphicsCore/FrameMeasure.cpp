@@ -9,7 +9,7 @@
 #include "Contents/Actors/Pc.h"
 #include "Contents/Camera/Camera.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "Projection.h"
 #include "Render/Renderer.h"
 
 #include <algorithm>
@@ -42,7 +42,7 @@ namespace enhanced {
       const double b[3][3] = {{m[0], m[3], m[6]}, {m[1], m[4], m[7]}, {m[2], m[5], m[8]}};
       const double det = b[0][0] * (b[1][1] * b[2][2] - b[1][2] * b[2][1]) - b[0][1] * (b[1][0] * b[2][2] - b[1][2] * b[2][0]) +
                          b[0][2] * (b[1][0] * b[2][1] - b[1][1] * b[2][0]);
-      const double sx = vp.scaleX * g_projectionDepthNumerator, sy = vp.scaleY * g_projectionDepthNumerator;
+      const double sx = vp.scaleX, sy = vp.scaleY;
       if (std::fabs(det) > 1e-12 && std::fabs(sx) > 1e-9 && std::fabs(sy) > 1e-9) {
         double inverse[3][3];
         for (int i = 0; i < 3; ++i) {
@@ -84,7 +84,7 @@ namespace enhanced {
     const vector3d& target = view.camera.target;
     const CGameMode* mode = g_modeMgr.GetGameMode();
     const float (&matrix)[12] = view.frame.view.values;
-    const double sx = vp.scaleX * g_projectionDepthNumerator, sy = vp.scaleY * g_projectionDepthNumerator;
+    const double sx = vp.scaleX, sy = vp.scaleY;
 
     // The ground plane through the camera target, in this frame's camera.
     PlaneProjection inverse;
@@ -104,8 +104,8 @@ namespace enhanced {
                             g_last.height == vp.height && dx * dx + dy * dy + dz * dz < 100.0f * 100.0f && mode &&
                             std::memcmp(g_last.mapName, mode->mapName, sizeof(g_last.mapName)) == 0;
     // Window lighting also reads world depth, even without a focus plane.
-    g_frame.depthDecode[0] = g_projectionDepthOffset;
-    g_frame.depthDecode[1] = 1.0067114f * g_projectionDepthNumerator;
+    g_frame.depthDecode[0] = kNearDepth;
+    g_frame.depthDecode[1] = 1.0067114f;
     if (g_settings.tiltShift > 0.0f) MeasureFocus(view, matrix);
     g_frame.gray = MeasureGray(view, continuous, dt);
 

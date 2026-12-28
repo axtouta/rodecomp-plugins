@@ -11,7 +11,7 @@
 ?DrawLightmappedPrimitive@CRendererDX9@@UAEXPAULightmappedPrimitive@@@Z 536c682d78f7142f
 ?DrawPrimitive@CRendererDX9@@UAEXPAURenderCommand@@@Z 58dcbd93ff03efc4
 ?DrawQueues@CRendererDX9@@QAEXXZ c690a1937cde55c2
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
 ?SelectIndex@CUITab@@QAE_NI@Z 703c85e99169b9b4
 ?SetPosition@CUIVScrollBar@@QAEXH@Z f75c0bb21429d513

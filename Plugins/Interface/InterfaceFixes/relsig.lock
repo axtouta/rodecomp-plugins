@@ -7,7 +7,7 @@
 ?Capture@CUserHotkeyMgr@@QAEXXZ ee8c62d9b7313786
 ?ChangeUserHotkey@CUserHotkeyMgr@@QAEXHHHHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 02c48c13ae30a94f
 ?CloseWindow@UIWindowMgr@@QAE_NH@Z 7763b4328645a858
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?ExportUserHotkey@CAccountLinkedUserDataMgr@@QAEXAAVValue@Json@@@Z c2c2101140fabc90
 ?GetGameActorByAID@CWorld@@QBEPAVCGameActor@@I@Z 96b462e41fed65c6
 ?HasUserAssignments@CUserHotkeyMgr@@QBE_NXZ 1f113f720be336f4

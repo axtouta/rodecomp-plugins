@@ -54,7 +54,7 @@
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Primitives/TextureQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../../Graphics/GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Utility/Math/AffineMatrix.h"
 #include "Utility/Math/Vector3d.h"
@@ -108,8 +108,8 @@ namespace {
 
   void Capture(Projector& p, const matrix& wtm, const vector3d& position) {
     std::memcpy(p.m, wtm.values, sizeof(p.m));
-    p.numerator = g_projectionDepthNumerator;
-    p.offset = g_projectionDepthOffset;
+    p.numerator = 1.0f;
+    p.offset = kNearDepth;
     p.scaleX = g_renderer->viewport.scaleX;
     p.scaleY = g_renderer->viewport.scaleY;
     p.centerX = static_cast<float>(g_renderer->viewport.centerX);
@@ -691,10 +691,8 @@ namespace {
         alpha = 255 - 2 * slot.flag1[1 + block];
       } else {
         alpha = 50;
-        if (y < g_effectHoverLowerY) {
-          alpha = static_cast<int>((y + g_effectIconRadius) * 15.0f + g_effectHoverBaseAlpha);
-        }
-        if (g_effectHoverUpperY < y) alpha = static_cast<int>(y * g_effectHoverAlphaScale);
+        if (y < -4.0f) alpha = static_cast<int>((y + 4.0f) * 15.0f + 50.0f);
+        if (y > -0.5f) alpha = static_cast<int>(y * -100.0f);
       }
       return alpha < 0 ? 0 : alpha;
     }
@@ -924,7 +922,7 @@ namespace {
       green = 255;
       blue = 255;
       faintAlpha = false;
-      textureV = g_projectionDepthNumerator;
+      textureV = 1.0f;
       switch (static_cast<int>(this->size)) {
         case TEI_RECT_WHITE_ALPHA_BLEND: blend = 6; break;
         case TEI_RECT_PALE_RED: red = 255; green = 175; blue = 175; break;

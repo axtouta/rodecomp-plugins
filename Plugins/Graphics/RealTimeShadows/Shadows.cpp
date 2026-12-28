@@ -50,7 +50,7 @@
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Primitives/SpriteQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "UI/GameSettings/TalkType.h"
 #include "Render/Renderer.h"
 
@@ -678,8 +678,8 @@ namespace enhanced {
     out.scaleY = viewport.scaleY;
     out.centerX = static_cast<float>(viewport.centerX);
     out.centerY = static_cast<float>(viewport.centerY);
-    out.numerator = g_projectionDepthNumerator;
-    out.offset = g_projectionDepthOffset;
+    out.numerator = 1.0f;
+    out.offset = kNearDepth;
     // The light comes from the time of day's sun or moon (Sun.h), or the map's own light without it: g_worldLightDirection
     // is the way that light travels (C3dGround15::Build). y grows downwards, so a light above the map has a
     // negative y towards it. Kept high enough that shadows stay finite: at most about 1.8 times as long as what casts

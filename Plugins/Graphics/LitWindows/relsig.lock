@@ -6,7 +6,7 @@
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z 0f63af569aaf3198
 ?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z e0165756668dddd6
-# source 18b87e83702379de
+# source 3b9f59375bf5f8b7
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAHAAVCGameMode@@@Z 23cabb89eed6f91a
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAXAAVCGameMode@@H@Z fe34d49f6af1a748
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAHAAVCGameMode@@@Z eed0b06889b95622
@@ -608,7 +608,7 @@
 @ ?DrawWindows@litwindows@@YAXABURenderLayerFrame@@ABUWindowFrame@1@@Z 97830317a04f5aae
 @ ?DumpMaterials@litwindows@@YAXPAU_iobuf@@@Z a71ac36082dcf8d6
 @ ?DumpOcclusion@litwindows@@YAXAAVCWorld@@ABUWindow@1@PAU_iobuf@@@Z c6f03a6ebb219082
-@ ?Install@litwindows@@YA_NXZ c1d6b5826509f04f
+@ ?Install@litwindows@@YA_NXZ 68dfa444acff8c8f
 @ ?Interactive@preview@@YA_NXZ 4d0dceb8e6df1abe
 @ ?Length@litwindows@@YAMUVec@1@@Z 4e930ffba1572fe2
 @ ?Live@litwindows@@YA?AULiveSettings@1@XZ b18364019570ecf6
@@ -1615,7 +1615,7 @@
 @ static:?Planes@?A@litwindows@@YA?AUresource_view@api@reshade@@ABURenderLayerFrame@@ABUWindow@2@ABV?$array@M$0EAAA@@std@@@Z 70c04f07de935e28
 @ static:?Point@?A@litwindows@@YA?AUVec@2@PBMU32@@Z ad5e41676b803101
 @ static:?Prepare@?A@litwindows@@YA_NABURenderLayerFrame@@ABUWindowView@2@@Z 1a9660721a97067a
-@ static:?Prepare@litwindows@@YAXABVCView@@_NM@Z cbdc612e2a93eb67
+@ static:?Prepare@litwindows@@YAXABVCView@@_NM@Z 404d5910040321fb
 @ static:?PublishFrame@?A@litwindows@@YAXPAX@Z f880012e4c1be6a6
 @ static:?Rasterize@?A@litwindows@@YAXABUShape@12@ABUBitmapImage@@MAAUWindowMask@2@@Z 8bd6837ce2647b83
 @ static:?Rasterize@Map@?A@litwindows@@QAEXABUVertex@3@00PBVCTexture@@UVec@3@M@Z 03557d8c0424e6b7

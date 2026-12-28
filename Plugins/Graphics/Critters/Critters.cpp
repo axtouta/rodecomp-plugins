@@ -18,7 +18,7 @@
 #include "Contents/Camera/Camera.h"
 #include "Contents/Ground/GroundGeometry.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Resource/Bitmap/BitmapResource.h"
@@ -378,9 +378,9 @@ namespace critters {
       g_building.world.Update(g_settings.on, f);
 
       // To the screen: the game's projection (game pixels).
-      const float f0 = g_projectionDepthNumerator * vp.scaleX, f1 = g_projectionDepthNumerator * vp.scaleY;
+      const float f0 = vp.scaleX, f1 = vp.scaleY;
       const float cx = static_cast<float>(vp.centerX), cy = static_cast<float>(vp.centerY);
-      const float nearZ = g_projectionDepthOffset;
+      const float nearZ = kNearDepth;
       const auto viewOf = [&](const Point& w, float v[3]) {
         v[0] = w.x * toView[0] + w.y * toView[3] + w.z * toView[6] + toView[9];
         v[1] = w.x * toView[1] + w.y * toView[4] + w.z * toView[7] + toView[10];
@@ -471,7 +471,7 @@ namespace critters {
       if (out.sprites.empty() && !out.seaLight && out.pollen.amount <= 0.0f) return;
       out.gameWidth = vp.width;
       out.nearZ = nearZ;
-      out.farScale = 1.0067114f * g_projectionDepthNumerator;
+      out.farScale = 1.0067114f;
       out.time = Foliage_ShaderTime();
       out.light = 1.0f - 0.65f * f.night;
       out.night = f.night;

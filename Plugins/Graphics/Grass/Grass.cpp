@@ -24,7 +24,7 @@
 #include "Contents/Ground/GroundGeometry.h"
 #include "Contents/Jobs/JobId.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 
 #include <algorithm>
@@ -548,12 +548,12 @@ namespace grass {
       const RendererViewport& vp = g_renderer->viewport;
       if (vp.width <= 0 || vp.height <= 0) return;
       std::copy_n(view->frame.view.values, 12, out.fromWorld);
-      out.f0 = g_projectionDepthNumerator * vp.scaleX;
-      out.f1 = g_projectionDepthNumerator * vp.scaleY;
+      out.f0 = vp.scaleX;
+      out.f1 = vp.scaleY;
       out.cx = static_cast<float>(vp.centerX);
       out.cy = static_cast<float>(vp.centerY);
-      out.nearZ = g_projectionDepthOffset;
-      out.farScale = 1.0067114f * g_projectionDepthNumerator;
+      out.nearZ = kNearDepth;
+      out.farScale = 1.0067114f;
       out.gameWidth = vp.width;
       out.gameHeight = vp.height;
       out.thin = g_settings.thin;

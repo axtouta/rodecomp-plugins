@@ -5,7 +5,7 @@
 ?Cell@ActionFrame@@QBEABUSpriteFrameCell@@I@Z 1376cf974ca38945
 ?Close@CFile@@QAEXXZ 51c6e2c447ed1c9b
 ?DrawTextAt@UIWindow@@QAEXHHPBDHHHIEE@Z 7bcefe6d1782c54d
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?Exists@ResourceMgr@@QAE_NPBD@Z f1059ccdcefec7a3
 ?Find@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 769212265f7498ab
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a

@@ -3,7 +3,7 @@
 ??0RenderCommand@@QAE@XZ 2a96596905097a57
 ?Default@TextureCache@@QAEPAVCTexture@@XZ 23c7f1475838b893
 ?DrawFadeIn@CMode@@QAEXXZ b60b31ed429ff643
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 231719db9c4700a8
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
 ?ExecuteTalkType@CGameMode@@QAEXHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z c352646c857bede6
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?GetTalkType@CSession@@QAEHPBDPAHPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 43d1074d386c2ecf

@@ -9,7 +9,7 @@
 #include "Contents/Camera/Camera.h"
 #include "Contents/Configuration/ServiceOptions.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "UI/GameSettings/TalkType.h"
 #include "UI/Window/UIEnums.h"
@@ -343,8 +343,8 @@ namespace litwindows {
     camera.scaleY = vp.scaleY;
     camera.centerX = static_cast<float>(vp.centerX);
     camera.centerY = static_cast<float>(vp.centerY);
-    camera.numerator = g_projectionDepthNumerator;
-    camera.offset = g_projectionDepthOffset;
+    camera.numerator = 1.0f;
+    camera.offset = kNearDepth;
     const auto& target = view.camera.target;
     camera.focus[0] = target.x;
     camera.focus[1] = target.y;

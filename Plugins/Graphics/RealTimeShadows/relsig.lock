@@ -3,11 +3,11 @@
 ?Compose@matrix@@QAEXABU1@0@Z 5003b75a0b5489a3
 ?DrawQuad@CRenderObject@@QAEXABUSpriteQuad@@PBIHMMH@Z 28c88e0bc780c580
 ?DrawShadow@CCharacterRender@@QBEPAURenderPrimitive@@PBMM@Z 4cb8cb51091ebf20
-?DrawShadow@CRenderObject@@QAEXHM@Z 81064fdb831fed85
+?DrawShadow@CRenderObject@@QAEXHM@Z e3ebc9d6d4c0ba33
 ?Get@ServiceOptions@@SA_NH@Z 653216127b78a451
 ?Lightmap@CGndRes@@QBEXHPAUGroundLightmapInfo@@@Z 6db75bacf0777150
 ?Render@CMsgEffect@@UAEXH@Z ce2786b107d50477
-# source d7dbd324f7693799
+# source cf1bdc166f215dbe
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@E@std@@V?$_Vector_val@U?$_Simple_types@E@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@UShadowBatch@enhanced@@@std@@V?$_Vector_val@U?$_Simple_types@UShadowBatch@enhanced@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -469,7 +469,7 @@
 @ ?BeginShadowFrame@enhanced@@YAXXZ f72691021f01d87e
 @ ?DrawShadows@enhanced@@YA_NABURenderLayerFrame@@ABUShadowView@1@ABUShadowCasters@1@ABUShadowGeometry@1@ABV?$vector@UShadowBatch@enhanced@@V?$allocator@UShadowBatch@enhanced@@@std@@@std@@Uresource_view@api@reshade@@@Z a78863edd776cc01
 @ ?DrawSpriteShadows@enhanced@@YAXABURenderLayerFrame@@ABUShadowView@1@ABUShadowCasters@1@@Z 089692e369157b90
-@ ?FinishShadowFrame@enhanced@@YAXABVCView@@QBMM@Z 860ab3618ab3f9b9
+@ ?FinishShadowFrame@enhanced@@YAXABVCView@@QBMM@Z 6587d6112d4911e6
 @ ?ForgetShadowWorld@enhanced@@YAXXZ a898f41ab5a43b73
 @ ?InstallShadows@enhanced@@YA_NPBURoHostApi@@@Z 468d25f4dee45db6
 @ ?OnShadowSubmit@enhanced@@YAXPAURenderCommand@@H@Z a83d5e5e6ebc3bc1

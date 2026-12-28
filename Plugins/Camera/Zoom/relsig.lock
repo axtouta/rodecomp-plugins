@@ -3,9 +3,9 @@
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?InitializeCamera@CGameMode@@QAEXXZ 312b1a346e4eeff3
 ?LookAt@matrix@@QAEXABUvector3d@@00@Z 517f69df7e42b909
-?MakeInverse@matrix@@QAEXABU1@@Z f2ce34130a7a1b3c
-?ProcessMouseWheel@CGameMode@@QAEXH@Z 5e5ce3a8b2878088
-?ProcessRightButtonDrag@CGameMode@@QAEXXZ 7f864ab45f9c41fa
+?MakeInverse@matrix@@QAEXABU1@@Z 9bfe029218e6e3ed
+?ProcessMouseWheel@CGameMode@@QAEXH@Z 3974db45f42a60e8
+?ProcessRightButtonDrag@CGameMode@@QAEXXZ 1234b447a38030cd
 ?SetSize@CRenderer@@QAEXHH@Z cc5b722dfa4d0103
 ?Update@CView@@UAEXXZ 37b3e3e9f3122455
 # source aeb27eb7865a17ba

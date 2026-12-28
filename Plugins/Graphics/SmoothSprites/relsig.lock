@@ -2,16 +2,16 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ?Animation@CActRes@@QBEABUActionAnimation@@I@Z 950a26845a508811
 ?Clear@SpriteAtlas@@QAEXXZ 2023a5d2775a1988
-?DrawLayer@SpriteLayerRenderer@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z f080c5996faa2611
+?DrawLayer@SpriteLayerRenderer@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z 3c4619f7be1346d3
 ?DrawSprite@CRenderObject@@QAEXH_NM@Z cec6edd469040d91
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a
 ?FrameCount@CActRes@@QBEHI@Z 60971df1290e320b
 ?GetEquipAction@CPc@@QBEPAVCRes@@I@Z e44a77c7e9b2f0d5
 ?IsSpecialMonsterJob@CSession@@QBE_NH@Z a64898d543ebdffe
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 8b728b1ac2987178
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
 ?Unload@CActRes@@UAEXXZ 02e715662ef2923d
 ?Unload@CSprRes@@UAEXXZ 31b26f792073871c
-# source c990993f1d815e5a
+# source 0c2152db065289c6
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@E@std@@V?$_Vector_val@U?$_Simple_types@E@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@M@std@@V?$_Vector_val@U?$_Simple_types@M@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759

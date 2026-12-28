@@ -4,7 +4,7 @@
 ?ClearUnused@ResourceMgr@@QAEXPBD@Z 7c645eab9e724431
 ?ClearUnused@ResourceMgr@@QAEXXZ 646c9fac9e368680
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
-?LoadAliases@ResourceMgr@@QAEXH@Z 0347fcc1f4b9cd26
+?LoadAliases@ResourceMgr@@QAEXH@Z e7b205789e534033
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z 0f63af569aaf3198
 ?UnloadAll@ResourceMgr@@QAEXXZ f8ccfe57a98e6ea8
 # source d15f1769e8444660

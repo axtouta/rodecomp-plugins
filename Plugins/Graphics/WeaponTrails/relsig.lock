@@ -7,10 +7,10 @@
 ?GetGameActorByAID@CWorld@@QBEPAVCGameActor@@I@Z 96b462e41fed65c6
 ?IsScreenShakeActive@CSession@@QAE_NXZ 8fecce4710d8a948
 ?QueueQuad@SpriteLayerRenderer@@QAEXHPBUSpriteQuad@@PBIH@Z ffa3c7a1f3030368
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 8b728b1ac2987178
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
 ?RhwToDepth@@YAMM@Z 072935b8aff29e88
 ?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
-# source 734cff9f8198c937
+# source 73ba72dcbb5c97fe
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0ABI$0A@@?$tuple@ABI@std@@QAE@ABI@Z e8f6a3b3591e8dbb
 @ ??$?0ABI@?$_Tuple_val@ABI@std@@QAE@ABI@Z e8f6a3b3591e8dbb

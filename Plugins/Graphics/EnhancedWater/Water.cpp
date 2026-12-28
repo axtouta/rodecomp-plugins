@@ -28,7 +28,7 @@
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Primitives/TextureQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 
 #include <algorithm>
@@ -388,7 +388,7 @@ namespace enhanced {
       frame.eye[2] = -(m[6] * m[9] + m[7] * m[10] + m[8] * m[11]);
       // The sun or moon of the time of day, else the map's own light, kept above the horizon.
       GraphicsCore_SunTowards(frame.towardsLight, -0.34f);
-      frame.numerator = g_projectionDepthNumerator;
+      frame.numerator = 1.0f;
       std::copy_n(m, 12, frame.view);
       const auto& viewport = g_renderer->viewport;
       frame.viewport[0] = viewport.scaleX;
@@ -406,8 +406,8 @@ namespace enhanced {
       const float ty = std::sqrt(1.0f - tx * tx - tz * tz);
       frame.sunShift[0] = tx / ty;
       frame.sunShift[1] = tz / ty;
-      frame.depthDecode[0] = g_projectionDepthOffset;
-      frame.depthDecode[1] = 1.0067114f * g_projectionDepthNumerator;
+      frame.depthDecode[0] = kNearDepth;
+      frame.depthDecode[1] = 1.0067114f;
       // Use the time sampled while queuing the water, not the time when it reaches the draw callback.
       frame.seconds = g_clock.seconds;
       frame.strength = g_water;
@@ -441,7 +441,7 @@ namespace enhanced {
       water.readWhole = false;
       float left = 1e30f, top = 1e30f, right = -1e30f, bottom = -1e30f;
       const float* m = water.view;
-      const float nearZ = g_projectionDepthOffset;
+      const float nearZ = kNearDepth;
       quads.ForEach([&](const Corners& corners) {
         for (const auto& p : corners.world) {
           const float d[3] = {p[0] - water.eye[0], p[1] - water.eye[1], p[2] - water.eye[2]};

@@ -784,16 +784,21 @@ namespace {
           g_guildInfo.AddMember(member);
         }
       }
+      if (EditedAny({"DimEquipment", "EquipmentPercent"})) {
+        // The village knight has a sword and a nearby target. A miss isolates the slash.
+        game.ReceiveActorAction(kResidents, kResidents + 4, g_session.GetServerTime(), 950, 288, 0, 1, DMG_NORMAL, 0, 0);
+        return 1250;
+      }
       // Compare the same effect on both actors, including when its category is disabled.
       int effect = EF_BLESSING;
-      if (Edited("DimHits")) effect = EF_HOLYCROSS;
-      else if (Edited("DimHealing")) effect = EF_HEAL;
-      else if (Edited("DimLevelUp")) effect = EF_LVUP;
-      else if (Edited("DimAuras")) effect = EF_LKCONCENTRATION;
-      else if (Edited("DimCrafting")) effect = EF_REFINEOK;
-      else if (Edited("DimDebuffs")) effect = EF_LEXDIVINA;
-      else if (Edited("DimTints")) effect = EF_BLUELIGHTBODY;
-      else if (Edited("DimAfterimages")) effect = EF_BUNSINJYUTSU2;
+      if (EditedAny({"DimHits", "HitsPercent"})) effect = EF_HOLYCROSS;
+      else if (EditedAny({"DimHealing", "HealingPercent"})) effect = EF_HEAL;
+      else if (EditedAny({"DimLevelUp", "LevelUpPercent"})) effect = EF_LVUP;
+      else if (EditedAny({"DimAuras", "AurasPercent"})) effect = EF_LKCONCENTRATION;
+      else if (EditedAny({"DimCrafting", "CraftingPercent"})) effect = EF_REFINEOK;
+      else if (EditedAny({"DimDebuffs", "DebuffsPercent"})) effect = EF_LEXDIVINA;
+      else if (EditedAny({"DimTints", "TintsPercent"})) effect = EF_BLUELIGHTBODY;
+      else if (EditedAny({"DimAfterimages", "AfterimagesPercent"})) effect = EF_BUNSINJYUTSU2;
       auto show = [effect](CGameActor& subject) {
         // These status effects normally last until the server removes them.
         if (effect == EF_BLUELIGHTBODY || effect == EF_BUNSINJYUTSU2) {
@@ -806,6 +811,10 @@ namespace {
       show(player);
       if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
         show(*actor);
+      if (EditedAny({"DistanceFade", "FadeStart"})) {
+        if (CGameActor* farActor = world.GetGameActorByAID(kResidents + 2))
+          show(*farActor);
+      }
       return 2200;
     }
     if (Is(plugin, "PostProcessing")) {

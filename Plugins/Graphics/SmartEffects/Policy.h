@@ -1,4 +1,5 @@
 #pragma once
+#include <initializer_list>
 #include "Contents/Effects/Core/EffectTypes.h"
 namespace smart {
 struct Settings {
@@ -17,14 +18,31 @@ inline int adapt(int base, int fps, int target) {
   int ratio = fps * 100 / target;
   return limit((base * (ratio < 50 ? 50 : ratio) + 50) / 100);
 }
-// Opt in to new categories. Unknown IDs and actor-only flags always pass through.
+// -1 bypasses the plugin entirely. Zero hides just the selected visual.
 struct Categories {
-  bool hits = true, healing = true, buffs = true, levelUp = true;
-  bool auras = false, crafting = false, debuffs = false;
-  bool tints = false, afterimages = false;
-  bool any() const { return hits || healing || buffs || levelUp || auras || crafting || debuffs || tints || afterimages; }
+  int hits = 100, healing = 100, buffs = 100, levelUp = 100;
+  int auras = -1, crafting = -1, debuffs = -1, tints = -1, afterimages = -1, equipment = -1;
+  bool active(bool full) const {
+    for (int p : {hits, healing, buffs, levelUp, auras, crafting, debuffs, tints, afterimages, equipment})
+      if (p >= 0 && (!full || p < 100))
+        return true;
+    return false;
+  }
 };
-inline bool allowed(int id, const Categories& types) {
+inline int combine(int group, int type) {
+  if (type < 0) return 100;
+  if (!type) return 0;
+  const int value = (group * type + 50) / 100;
+  return value ? value : 1;
+}
+inline int fade(int group, float distance, int cellSize, int start) {
+  if (cellSize <= 0 || !(distance > float(start) * cellSize))
+    return group;
+  const float cells = distance / cellSize - start;
+  const float factor = cells >= 10.f ? 0.25f : 1.f - cells * 0.075f;
+  return int(group * factor + 0.5f);
+}
+inline int intensity(int id, const Categories& types) {
   switch (id) {
   case EF_HIT1:
   case EF_HIT2:
@@ -115,7 +133,7 @@ inline bool allowed(int id, const Categories& types) {
   case EF_COLDSTATUS:
     return types.debuffs;
   default:
-    return false;
+    return -1;
   }
 }
 } // namespace smart

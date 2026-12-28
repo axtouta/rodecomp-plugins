@@ -1,8 +1,8 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.2.0"
+version = "1.3.0"
 unload = "live"
-description = "Lower a player group's opacity and choose which effects to dim on that group. Unchecked types stay at full brightness, even with adaptive opacity."
+description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 
 [[preview]]
 type = "live"
@@ -45,11 +45,27 @@ label = "Dim hits and attacks"
 description = "Holy Cross, Bash, elemental hits."
 default = true
 
+[settings.HitsPercent]
+when = { DimHits = true }
+type = "int"
+label = "Hits (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimHealing]
 type = "bool"
 label = "Dim healing and SP recovery"
 description = "Heal, colored heals, SP recovery."
 default = true
+
+[settings.HealingPercent]
+when = { DimHealing = true }
+type = "int"
+label = "Healing (%)"
+default = 100
+min = 0
+max = 100
 
 [settings.DimBuffs]
 type = "bool"
@@ -57,11 +73,27 @@ label = "Dim buffs and shields"
 description = "Blessing, Kyrie, Gloria, Endure."
 default = true
 
+[settings.BuffsPercent]
+when = { DimBuffs = true }
+type = "int"
+label = "Buffs (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimLevelUp]
 type = "bool"
 label = "Dim level-up effects"
 description = "Base and job level celebrations."
 default = true
+
+[settings.LevelUpPercent]
+when = { DimLevelUp = true }
+type = "int"
+label = "Level up (%)"
+default = 100
+min = 0
+max = 100
 
 [settings.DimAuras]
 type = "bool"
@@ -69,11 +101,27 @@ label = "Dim skill auras"
 description = "Lord Knight Concentration, Telekinesis Intense, Offertorium ring."
 default = false
 
+[settings.AurasPercent]
+when = { DimAuras = true }
+type = "int"
+label = "Auras (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimCrafting]
 type = "bool"
 label = "Dim crafting and refining"
 description = "Success and failure effects for refining, potions, runes and mixtures."
 default = false
+
+[settings.CraftingPercent]
+when = { DimCrafting = true }
+type = "int"
+label = "Crafting (%)"
+default = 100
+min = 0
+max = 100
 
 [settings.DimDebuffs]
 type = "bool"
@@ -81,17 +129,69 @@ label = "Dim debuffs"
 description = "Lex Divina, Dark Crow, Chill."
 default = false
 
+[settings.DebuffsPercent]
+when = { DimDebuffs = true }
+type = "int"
+label = "Debuffs (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimTints]
 type = "bool"
 label = "Dim red and blue body glows"
 description = "Soften the colored overlay without changing the character sprite."
 default = false
 
+[settings.TintsPercent]
+when = { DimTints = true }
+type = "int"
+label = "Body glows (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimAfterimages]
 type = "bool"
 label = "Dim afterimages"
 description = "Fade blur trails and ninja afterimages without changing stealth or the original character."
 default = false
+
+[settings.AfterimagesPercent]
+when = { DimAfterimages = true }
+type = "int"
+label = "Afterimages (%)"
+default = 100
+min = 0
+max = 100
+
+[settings.DimEquipment]
+type = "bool"
+label = "Dim equipment effects"
+description = "Weapon effects and supported headgear animations. Keeps the items visible."
+default = false
+
+[settings.EquipmentPercent]
+when = { DimEquipment = true }
+type = "int"
+label = "Equipment (%)"
+default = 100
+min = 0
+max = 100
+
+[settings.DistanceFade]
+type = "bool"
+label = "Fade distant effects"
+description = "Other players’ effects fade to 25% of their selected opacity over ten cells."
+default = false
+
+[settings.FadeStart]
+when = { DistanceFade = true }
+type = "int"
+label = "Start fading (cells)"
+default = 5
+min = 1
+max = 30
 
 [settings.ReduceFlash]
 type = "bool"
@@ -112,3 +212,10 @@ label = "Target FPS"
 default = 60
 min = 15
 max = 240
+
+[settings.SmoothAdaptive]
+when = { Adaptive = true }
+type = "bool"
+label = "Smooth adaptive opacity"
+description = "Gradually adjust brightness as FPS changes."
+default = true

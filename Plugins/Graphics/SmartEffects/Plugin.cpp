@@ -2,13 +2,17 @@
 // (animation layers), CEffectPrim::Render (every primitive an effect launches) and
 // CHealEffect::Render (the heals CEffectMgr spawns, which are not CRagEffects).
 // ReduceFlash softens additive animation layers. Adaptive uses the renderer's FPS and
-// TargetFPS to lower non-self intensity in every path without dropping draws.
+// TargetFPS to lower non-self intensity without changing game state. Only explicit zero intensity skips a draw.
 #include "RoPlugin.h"
 #include "DrawState.h"
 #include "Client/Session/Session.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Actors/Pc.h"
+#include "Contents/Sprites/SpriteLayerDrawing.h"
+#include "Contents/Sprites/SpriteLayerOrder.h"
+#include "Contents/Effects/Particles/EZ2STREffect.h"
+#include "Resource/World/TerrainResource.h"
 #include "Contents/Effects/Core/RagEffect.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/Effects/Particles/Particle.h"
@@ -28,8 +32,8 @@ constexpr char kName[] = "SmartEffects";
 smart::Settings opacity;
 smart::Categories categories;
 smart::FrameOpacity cache;
-bool reduceFlash, adaptive;
-int target;
+bool reduceFlash, adaptive, smooth, distanceFade;
+int target, fadeStart;
 decltype(&CRagEffect::Render) renderEffect;
 decltype(&CEffectPrim::Render) renderPrim;
 decltype(&CHealEffect::Render) renderHeal;
@@ -41,27 +45,44 @@ bool inGuild(unsigned aid) {
   return false;
 }
 
-int percent(const CRenderObject* actor) {
-  if (!g_session.m_aid || !actor || actor->render.isCharacter != 1 || !actor->render.accountId)
+int percent(const CRenderObject* actor, int type) {
+  if (type < 0 || !g_session.m_aid || !actor || actor->render.isCharacter != 1 || !actor->render.accountId)
     return 100;
   const unsigned aid = actor->render.accountId;
   if (aid == g_session.m_aid)
-    return opacity.self;
-  auto resolve = [](unsigned id, const smart::Settings& levels) {
-    const bool party = g_session.IsPartyMember(id, true) != 0;
+    return smart::combine(opacity.self, type);
+  auto resolve = [actor](unsigned id, const smart::Settings& levels) {
+    const bool checkParty = levels.party != levels.other || levels.guild != levels.other;
+    const bool party = checkParty && g_session.IsPartyMember(id, true) != 0;
     const bool guild = !party && levels.guild != levels.other && inGuild(id);
-    return levels.forActor(false, party, guild);
+    const int base = levels.forActor(false, party, guild);
+    if (!distanceFade)
+      return base;
+    auto* mode = g_modeMgr.GetGameMode();
+    auto* world = mode ? mode->scene : nullptr;
+    if (!world || !world->player || !world->terrain)
+      return base;
+    const auto& from = world->player->placement.position;
+    const auto& to = actor->placement.position;
+    const float dx = from.x - to.x, dz = from.z - to.z;
+    return smart::fade(base, std::sqrt(dx * dx + dz * dz), world->terrain->cellSize, fadeStart);
   };
   if (!g_renderer)
-    return resolve(aid, opacity);
-  return cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
-                   [] { return static_cast<int>(g_renderer->FPS()); }, resolve);
+    return smart::combine(resolve(aid, opacity), type);
+  // Cache only the group and distance result. Each draw still has its own type.
+  const unsigned now = adaptive && smooth && cache.frame != g_renderer->frame ? GetTickCount() : cache.filter.last;
+  const int group = cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
+                              [] { return static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
+  return smart::combine(group, type);
 }
 
 int percent(const CRagEffect* fx) {
-  if (!fx || fx->forceRender || fx->visibilityFlags || !smart::allowed(fx->type, categories))
+  if (!fx || fx->forceRender)
     return 100;
-  return percent(fx->parent);
+  // SetHatEffect marks its attached RagEffect with 1. Keep all other restrictions intact.
+  if (fx->visibilityFlags)
+    return fx->visibilityFlags == 1 ? percent(fx->parent, categories.equipment) : 100;
+  return percent(fx->parent, smart::intensity(fx->type, categories));
 }
 
 // GraphicsCore owns RenderAniClip. Change only the active layers for the duration
@@ -71,7 +92,9 @@ struct LayerColors {
     EZeffectTransform* layer;
     float r, g, b, a;
   };
-  Saved saved[std::extent_v<decltype(CRagEffect::transforms)>];
+  static constexpr auto capacity = std::max(std::extent_v<decltype(CRagEffect::transforms)>,
+                                            std::extent_v<decltype(CEZ2STRParticle::m_transforms)>);
+  Saved saved[capacity];
   int count = 0;
 
   void dim(EZeffectTransform& t, int p) {
@@ -108,6 +131,7 @@ struct EffectHook : CRagEffect {
   void RenderDetour(int arg) {
     LayerColors colors;
     const int p = percent(this);
+    if (!p) return;
     if (p < 100 && resourceData && resourceData->clipCount <= static_cast<int>(std::size(transforms))) {
       for (int i = 1; i < resourceData->clipCount; ++i)
         if (layerDrawn[i])
@@ -152,6 +176,7 @@ struct PrimColors {
 struct PrimHook : CEffectPrim {
   void RenderDetour(int argument) {
     const int p = percent(state.master);
+    if (!p) return;
     if (p >= 100)
       return (this->*renderPrim)(argument);
     if (state.count == PP_GUMGANG || state.count == PP_DOUBLEGUMGANG ||
@@ -174,7 +199,7 @@ CGameActor* ownerOf(unsigned aid) {
 decltype(&CRenderObject::DrawTintedQuad) drawTint;
 struct TintHook : CRenderObject {
   void DrawTintDetour(SpriteQuad& quad, short r, short g, short b, const std::uint32_t* palette) {
-    const int p = percent(this);
+    const int p = percent(this, categories.tints);
     if (p < 100) {
       auto* owner = ownerOf(render.accountId);
       const bool red = r == 255 && g == 5 && b == 5;
@@ -183,6 +208,7 @@ struct TintHook : CRenderObject {
         for (auto* fx : owner->effectList) {
           if (fx && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
               fx->parent == owner && !fx->forceRender && !fx->visibilityFlags) {
+            if (!p) return;
             r = short((r * p + 50) / 100);
             g = short((g * p + 50) / 100);
             b = short((b * p + 50) / 100);
@@ -201,12 +227,13 @@ struct BlurHook : CBlurPC {
     // The copy can outlive its owner. Never dereference the saved source pointer.
     auto* owner = ownerOf(render.accountId);
     if (owner && owner == blurSource) {
-      const int p = percent(owner);
+      const int p = percent(owner, categories.afterimages);
       if (p < 100) {
         for (auto* fx : owner->effectList) {
           if (!fx || fx->parent != owner || fx->forceRender || fx->visibilityFlags)
             continue;
           if (fx->type == EF_MAKEBLUR || fx->type == EF_BUNSINJYUTSU || fx->type == EF_BUNSINJYUTSU2) {
+            if (!p) return;
             struct Restore {
               std::uint32_t& color;
               std::uint32_t saved;
@@ -222,9 +249,49 @@ struct BlurHook : CBlurPC {
   }
 };
 
+// Only the extra weapon-effect layer is copied. The queue takes the quad by value.
+decltype(&SpriteLayerRenderer::QueueQuad) queueQuad;
+struct WeaponHook : SpriteLayerRenderer {
+  void QueueDetour(int layer, const SpriteQuad* quad, const std::uint32_t* palette, int blend) {
+    if (layer == SPRITE_LAYER_WEAPON_EFFECT && quad) {
+      const int p = percent(pc, categories.equipment);
+      if (!p) return;
+      if (p < 100) {
+        SpriteQuad copy = *quad;
+        copy.color = smart::scale(copy.color, p);
+        return (this->*queueQuad)(layer, &copy, palette, blend);
+      }
+    }
+    (this->*queueQuad)(layer, quad, palette, blend);
+  }
+};
+
+decltype(&CEZ2STREffect::Render) renderHat;
+struct HatHook : CEZ2STREffect {
+  void RenderDetour() {
+    // Other skills can also attach to the head. Require a cosmetic ID as well.
+    if (!forceRender && headAttached && id >= EF_HAT_EFFECT_BASE && actor && particle) {
+      const int p = percent(FindRenderObject(actor), categories.equipment);
+      if (!p) return;
+      if (p < 100) {
+        LayerColors colors;
+        if (particle->m_data && particle->m_data->clipCount <= static_cast<int>(std::size(particle->m_transforms))) {
+          for (int i = 0; i < particle->m_data->clipCount; ++i)
+            if (particle->m_active[i])
+              colors.dim(particle->m_transforms[i], p);
+        }
+        return (this->*renderHat)();
+      }
+    }
+    (this->*renderHat)();
+  }
+};
+
 struct HealHook : CHealEffect {
   void RenderDetour() {
-    const int p = forceRender || !smart::allowed(id, categories) ? 100 : percent(FindRenderObject(actor));
+    const int type = headAttached ? categories.equipment : smart::intensity(id, categories);
+    const int p = forceRender || type < 0 ? 100 : percent(FindRenderObject(actor), type);
+    if (!p) return;
     if (p >= 100)
       return (this->*renderHeal)();
     smart::HealColors colors(columnParticles, coneParticles, sparkParticles, p);
@@ -239,22 +306,41 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   auto setting = [&](const char* key) { return smart::limit(static_cast<int>(host->SettingInt(kName, key))); };
   opacity = {setting("Self"), setting("Party"), setting("Guild"), setting("Others")};
   auto enabled = [&](const char* key) { return host->SettingBool(kName, key) != 0; };
-  categories = {enabled("DimHits"), enabled("DimHealing"), enabled("DimBuffs"), enabled("DimLevelUp"),
-                enabled("DimAuras"), enabled("DimCrafting"), enabled("DimDebuffs"),
-                enabled("DimTints"), enabled("DimAfterimages")};
+  auto amount = [&](const char* toggle, const char* key) {
+    return enabled(toggle) ? std::clamp(static_cast<int>(host->SettingInt(kName, key)), 0, 100) : -1;
+  };
+  categories = {
+      amount("DimHits", "HitsPercent"),
+      amount("DimHealing", "HealingPercent"),
+      amount("DimBuffs", "BuffsPercent"),
+      amount("DimLevelUp", "LevelUpPercent"),
+      amount("DimAuras", "AurasPercent"),
+      amount("DimCrafting", "CraftingPercent"),
+      amount("DimDebuffs", "DebuffsPercent"),
+      amount("DimTints", "TintsPercent"),
+      amount("DimAfterimages", "AfterimagesPercent"),
+      amount("DimEquipment", "EquipmentPercent"),
+  };
+  distanceFade = enabled("DistanceFade");
+  fadeStart = std::clamp(static_cast<int>(host->SettingInt(kName, "FadeStart")), 1, 30);
+  smooth = enabled("SmoothAdaptive");
   reduceFlash = host->SettingBool(kName, "ReduceFlash");
   adaptive = host->SettingBool(kName, "Adaptive");
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
   const bool full = opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100;
-  if (!categories.any() || (!adaptive && full)) {
+  if (!categories.active(full && !adaptive && !distanceFade)) {
     host->Log("%s: no effects to dim, no hooks needed", kName);
     return true;
   }
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
-  if (categories.tints && !ro::Hook(host, &CRenderObject::DrawTintedQuad, &TintHook::DrawTintDetour, drawTint, kName))
+  if (categories.tints >= 0 && !ro::Hook(host, &CRenderObject::DrawTintedQuad, &TintHook::DrawTintDetour, drawTint, kName))
     return false;
-  if (categories.afterimages && !ro::HookVirtual<&CBlurPC::Render>(host, &BlurHook::RenderDetour, renderBlur, kName))
+  if (categories.afterimages >= 0 && !ro::HookVirtual<&CBlurPC::Render>(host, &BlurHook::RenderDetour, renderBlur, kName))
+    return false;
+  if (categories.equipment >= 0 &&
+      (!ro::Hook(host, &SpriteLayerRenderer::QueueQuad, &WeaponHook::QueueDetour, queueQuad, kName) ||
+       !ro::HookVirtual<&CEZ2STREffect::Render>(host, &HatHook::RenderDetour, renderHat, kName)))
     return false;
   return ro::HookVirtual<&CRagEffect::Render>(host, &EffectHook::RenderDetour, renderEffect, kName) &&
          ro::HookVirtual<&CEffectPrim::Render>(host, &PrimHook::RenderDetour, renderPrim, kName) &&

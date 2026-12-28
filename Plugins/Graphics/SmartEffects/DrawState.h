@@ -58,6 +58,21 @@ struct AuraColors {
   }
 };
 
+// One time-based sample per rendered frame, independent of the number of actors.
+struct SmoothRate {
+  float rate = 0;
+  unsigned last = 0;
+  int sample(int fps, unsigned now, bool smooth) {
+    const unsigned elapsed = now - last;
+    last = now;
+    if (!smooth || fps <= 0 || rate <= 0 || elapsed > 1000)
+      rate = float(fps);
+    else
+      rate += (fps - rate) * (float(elapsed) / (400.f + elapsed));
+    return int(rate + 0.5f);
+  }
+};
+
 // Direct mapping bounds the cost in crowded scenes. A collision only repeats
 // the roster lookup. No actor, roster or particle pointers survive a frame.
 struct FrameOpacity {
@@ -69,24 +84,26 @@ struct FrameOpacity {
   const void* renderer = nullptr;
   unsigned frame = 0, self = 0;
   Settings effective;
+  SmoothRate filter;
 
   template<class FPS, class Resolve>
   int get(const void* device, unsigned tick, unsigned player, unsigned aid, const Settings& settings,
-          bool adaptive, int target, FPS fps, Resolve resolve) {
+          bool adaptive, int target, FPS fps, Resolve resolve, bool distance, bool smooth, unsigned now = 0) {
     if (device != renderer || tick != frame || player != self) {
+      if (device != renderer || player != self) filter = {};
       renderer = device;
       frame = tick;
       self = player;
       std::fill_n(entries, std::size(entries), Entry{});
       effective = settings;
       if (adaptive) {
-        const int rate = fps();
+        const int rate = filter.sample(fps(), now, smooth);
         effective.party = adapt(settings.party, rate, target);
         effective.guild = adapt(settings.guild, rate, target);
         effective.other = adapt(settings.other, rate, target);
       }
     }
-    if (effective.party == effective.other && effective.guild == effective.other)
+    if (!distance && effective.party == effective.other && effective.guild == effective.other)
       return effective.other;
     auto& entry = entries[aid % std::size(entries)];
     if (entry.aid != aid)

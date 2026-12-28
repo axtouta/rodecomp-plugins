@@ -1,10 +1,63 @@
 #pragma once
 #include "Policy.h"
+#include "Contents/Effects/Core/EffectPrimId.h"
 #include <algorithm>
 #include <iterator>
 #include <vector>
 
 namespace smart {
+// These four renderers read opacity from specific height entries. Other entries
+// carry angles, offsets and texture selectors and must survive the draw unchanged.
+struct AuraColors {
+  struct Saved { float* field; float value; };
+  Saved saved[4 * 10];
+  int count = 0;
+
+  template<class Slot>
+  AuraColors(Slot (&slots)[4], int primitive, int percent) {
+    int first, last, step = 1;
+    switch (primitive) {
+    case PP_GUMGANG:
+    case PP_DOUBLEGUMGANG:
+      first = 1;
+      last = 13;
+      step = 4;
+      break;
+    case PP_RISING_FAN:
+      first = 1;
+      last = 10;
+      break;
+    case PP_SOULPARTICLE:
+      first = 12;
+      last = 14;
+      break;
+    default:
+      return;
+    }
+    for (auto& slot : slots) {
+      if (slot.life != 1)
+        continue;
+      for (int i = first; i <= last; i += step) {
+        float& field = slot.height[i];
+        // RenderDoubleGumGang caps alpha before submitting the rectangle.
+        float alpha = primitive == PP_DOUBLEGUMGANG ? std::min(field, float(slot.process)) : field;
+        if (!(alpha >= 1.f && alpha <= 255.f))
+          continue;
+        saved[count++] = {&field, field};
+        field = float(std::max(1, (int(alpha) * percent + 50) / 100));
+      }
+    }
+  }
+  AuraColors(const AuraColors&) = delete;
+  AuraColors& operator=(const AuraColors&) = delete;
+  ~AuraColors() {
+    while (count) {
+      const auto& item = saved[--count];
+      *item.field = item.value;
+    }
+  }
+};
+
 // Direct mapping bounds the cost in crowded scenes. A collision only repeats
 // the roster lookup. No actor, roster or particle pointers survive a frame.
 struct FrameOpacity {

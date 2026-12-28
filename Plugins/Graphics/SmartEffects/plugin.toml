@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.1.0"
+version = "1.2.0"
 unload = "live"
 description = "Lower a player group's opacity and choose which effects to dim on that group. Unchecked types stay at full brightness, even with adaptive opacity."
 
@@ -79,6 +79,18 @@ default = false
 type = "bool"
 label = "Dim debuffs"
 description = "Lex Divina, Dark Crow, Chill."
+default = false
+
+[settings.DimTints]
+type = "bool"
+label = "Dim red and blue body glows"
+description = "Soften the colored overlay without changing the character sprite."
+default = false
+
+[settings.DimAfterimages]
+type = "bool"
+label = "Dim afterimages"
+description = "Fade blur trails and ninja afterimages without changing stealth or the original character."
 default = false
 
 [settings.ReduceFlash]

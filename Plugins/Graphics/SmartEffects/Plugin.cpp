@@ -6,6 +6,9 @@
 #include "RoPlugin.h"
 #include "DrawState.h"
 #include "Client/Session/Session.h"
+#include "Client/Mode/CGameMode.h"
+#include "Client/Mode/ModeMgr.h"
+#include "Contents/Actors/Pc.h"
 #include "Contents/Effects/Core/RagEffect.h"
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/Effects/Particles/Particle.h"
@@ -151,8 +154,71 @@ struct PrimHook : CEffectPrim {
     const int p = percent(state.master);
     if (p >= 100)
       return (this->*renderPrim)(argument);
+    if (state.count == PP_GUMGANG || state.count == PP_DOUBLEGUMGANG ||
+        state.count == PP_RISING_FAN || state.count == PP_SOULPARTICLE) {
+      smart::AuraColors aura(state.slots, state.count, p);
+      return (this->*renderPrim)(argument);
+    }
     PrimColors colors(state, p);
     (this->*renderPrim)(argument);
+  }
+};
+
+// Only consider active, ordinary effects on the live owner. The red overlay
+// is also used by Earth Shaker, which must keep its original appearance.
+CGameActor* ownerOf(unsigned aid) {
+  auto* mode = g_modeMgr.GetGameMode();
+  return aid && mode && mode->scene ? mode->scene->GetGameActorByAidIncludeMe(aid) : nullptr;
+}
+
+decltype(&CRenderObject::DrawTintedQuad) drawTint;
+struct TintHook : CRenderObject {
+  void DrawTintDetour(SpriteQuad& quad, short r, short g, short b, const std::uint32_t* palette) {
+    const int p = percent(this);
+    if (p < 100) {
+      auto* owner = ownerOf(render.accountId);
+      const bool red = r == 255 && g == 5 && b == 5;
+      const bool blue = r == 5 && g == 5 && b == 255;
+      if (owner == static_cast<CRenderObject*>(this) && (red || blue) && !(red && owner->HasId(EF_EARTHSHAKER_BODY))) {
+        for (auto* fx : owner->effectList) {
+          if (fx && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
+              fx->parent == owner && !fx->forceRender && !fx->visibilityFlags) {
+            r = short((r * p + 50) / 100);
+            g = short((g * p + 50) / 100);
+            b = short((b * p + 50) / 100);
+            break;
+          }
+        }
+      }
+    }
+    (this->*drawTint)(quad, r, g, b, palette);
+  }
+};
+
+decltype(&CBlurPC::Render) renderBlur;
+struct BlurHook : CBlurPC {
+  void RenderDetour(int arg) {
+    // The copy can outlive its owner. Never dereference the saved source pointer.
+    auto* owner = ownerOf(render.accountId);
+    if (owner && owner == blurSource) {
+      const int p = percent(owner);
+      if (p < 100) {
+        for (auto* fx : owner->effectList) {
+          if (!fx || fx->parent != owner || fx->forceRender || fx->visibilityFlags)
+            continue;
+          if (fx->type == EF_MAKEBLUR || fx->type == EF_BUNSINJYUTSU || fx->type == EF_BUNSINJYUTSU2) {
+            struct Restore {
+              std::uint32_t& color;
+              std::uint32_t saved;
+              ~Restore() { color = saved; }
+            } restore{render.color, render.color};
+            render.color = smart::scale(render.color, p);
+            return (this->*renderBlur)(arg);
+          }
+        }
+      }
+    }
+    (this->*renderBlur)(arg);
   }
 };
 
@@ -174,7 +240,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   opacity = {setting("Self"), setting("Party"), setting("Guild"), setting("Others")};
   auto enabled = [&](const char* key) { return host->SettingBool(kName, key) != 0; };
   categories = {enabled("DimHits"), enabled("DimHealing"), enabled("DimBuffs"), enabled("DimLevelUp"),
-                enabled("DimAuras"), enabled("DimCrafting"), enabled("DimDebuffs")};
+                enabled("DimAuras"), enabled("DimCrafting"), enabled("DimDebuffs"),
+                enabled("DimTints"), enabled("DimAfterimages")};
   reduceFlash = host->SettingBool(kName, "ReduceFlash");
   adaptive = host->SettingBool(kName, "Adaptive");
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
@@ -185,6 +252,10 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
+  if (categories.tints && !ro::Hook(host, &CRenderObject::DrawTintedQuad, &TintHook::DrawTintDetour, drawTint, kName))
+    return false;
+  if (categories.afterimages && !ro::HookVirtual<&CBlurPC::Render>(host, &BlurHook::RenderDetour, renderBlur, kName))
+    return false;
   return ro::HookVirtual<&CRagEffect::Render>(host, &EffectHook::RenderDetour, renderEffect, kName) &&
          ro::HookVirtual<&CEffectPrim::Render>(host, &PrimHook::RenderDetour, renderPrim, kName) &&
          ro::HookVirtual<&CHealEffect::Render>(host, &HealHook::RenderDetour, renderHeal, kName);

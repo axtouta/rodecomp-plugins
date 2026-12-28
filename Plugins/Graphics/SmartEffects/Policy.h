@@ -21,7 +21,8 @@ inline int adapt(int base, int fps, int target) {
 struct Categories {
   bool hits = true, healing = true, buffs = true, levelUp = true;
   bool auras = false, crafting = false, debuffs = false;
-  bool any() const { return hits || healing || buffs || levelUp || auras || crafting || debuffs; }
+  bool tints = false, afterimages = false;
+  bool any() const { return hits || healing || buffs || levelUp || auras || crafting || debuffs || tints || afterimages; }
 };
 inline bool allowed(int id, const Categories& types) {
   switch (id) {
@@ -53,6 +54,8 @@ inline bool allowed(int id, const Categories& types) {
   case EF_HEAL_CYAN:
   case EF_HEAL_YELLOW:
   case EF_HEALSP:
+  case EF_HPTIME:
+  case EF_SPTIME:
     return types.healing;
   case EF_ANGELUS:
   case EF_CURE:
@@ -82,6 +85,17 @@ inline bool allowed(int id, const Categories& types) {
   case EF_LKCONCENTRATION:
   case EF_WL_TELEKINESIS_INTENSE:
   case EF_AB_OFFERTORIUM_RING:
+  case EF_GUMGANG:
+  case EF_STEELBODY:
+  case EF_DOUBLEGUMGANG:
+  case EF_HEARTASURA:
+  case EF_CHOOKGI_N:
+  case EF_SOULLIGHT:
+  case EF_SOULLIGHT2:
+  case EF_SOULLIGHT3:
+  case EF_CIRCLEPOWER3:
+  case EF_CIRCLEPOWER4:
+  case EF_CIRCLEPOWER5:
     return types.auras;
   case EF_REFINEOK:
   case EF_REFINEFAIL:
@@ -95,6 +109,10 @@ inline bool allowed(int id, const Categories& types) {
   case EF_LEXDIVINA:
   case EF_GC_DARKCROW:
   case EF_NPC_CHILL:
+  case EF_ORATIO:
+  case EF_VENOMIMPRESS:
+  case EF_FROSTMISTY:
+  case EF_COLDSTATUS:
     return types.debuffs;
   default:
     return false;

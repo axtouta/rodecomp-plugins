@@ -792,9 +792,20 @@ namespace {
       else if (Edited("DimAuras")) effect = EF_LKCONCENTRATION;
       else if (Edited("DimCrafting")) effect = EF_REFINEOK;
       else if (Edited("DimDebuffs")) effect = EF_LEXDIVINA;
-      player.LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      else if (Edited("DimTints")) effect = EF_BLUELIGHTBODY;
+      else if (Edited("DimAfterimages")) effect = EF_BUNSINJYUTSU2;
+      auto show = [effect](CGameActor& subject) {
+        // These status effects normally last until the server removes them.
+        if (effect == EF_BLUELIGHTBODY || effect == EF_BUNSINJYUTSU2) {
+          if (!subject.HasId(effect))
+            subject.LaunchEffect(effect, 55);
+        } else {
+          subject.LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+        }
+      };
+      show(player);
       if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
-        actor->LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+        show(*actor);
       return 2200;
     }
     if (Is(plugin, "PostProcessing")) {

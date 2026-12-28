@@ -125,6 +125,8 @@ fn cut([_, _, width, height]: [i32; 4], split: f32, scale: f32, after: bool) -> 
 
 /// The live info's width. The scene stays centred whether it has any, so both margins keep it free.
 const INFO_WIDTH: f32 = 240.0;
+/// The narrowest preview that still leaves CamAngle's scene a useful size beside its gauge.
+const MIN_GAUGE_WIDTH: f32 = 700.0;
 
 /// The size a new scene is rendered at in an area of `size`: a wide one leaves room for the live info.
 pub(super) fn scene_size(size: Vec2) -> Vec2 {
@@ -485,7 +487,15 @@ impl Preview {
             return true;
         }
         self.held_painted = false;
-        let area = ui.allocate_ui(size, |ui| { self.show(ui, frame, exe, false); }).response.rect;
+        ui.set_min_width(size.x);
+        let mut scene = size;
+        // CamAngle's gauge explains its settings: where the margin has no room for it, a smaller picture makes some.
+        if plugin.name == "CamAngle" && size.x >= MIN_GAUGE_WIDTH && let Some(session) = &self.session {
+            let fit = (size / session.surface).min_elem();
+            if size.x - session.surface.x * fit < 2.0 * INFO_WIDTH { scene.x -= INFO_WIDTH; }
+        }
+        let area = ui.allocate_ui(scene, |ui| { self.show(ui, frame, exe, false); }).response.rect;
+        let area = egui::Rect::from_min_size(area.min, size);
         if both { self.divider(ui, split); }
         if let Some(other) = other.as_mut() { other.follow(ui.ctx(), self, if both { *split } else { 0.0 }); }
         if self.closing_window && self.session.is_none() {
@@ -644,10 +654,10 @@ impl Preview {
                 Some(Value::Float(v)) => Some(*v as f32),
                 _ => None,
             };
-            // Without the plugin: the game's own.
-            let (start, range) = if self.without { (Some(45.0), Some(20.0)) } else { (number("Pitch").map(|pitch| -pitch), number("Range")) };
-            tilt_gauge(ui, tilt, start, range);
-            ui.add_space(8.0);
+            tilt_gauge(ui, tilt, number("Pitch").map(|pitch| -pitch), number("Range"));
+            ui.label(RichText::new(t!("preview.tilt_yours")).size(12.5).color(theme::ACCENT));
+            ui.label(RichText::new(t!("preview.tilt_game")).size(12.5).color(theme::MUTED));
+            ui.add_space(14.0);
         }
         let example = self.example_rows(plugin);
         if !example.is_empty() {
@@ -1102,7 +1112,7 @@ fn hint_icon(key: &str) -> &'static str {
 }
 
 /// CamAngle seen from the side, in degrees above the ground: the camera now, the angle a map starts at, and how far
-/// Shift + right-drag can go from the game's 45.
+/// Shift + right-drag can go from the game's 45. The inner arc is the game's own range.
 fn tilt_gauge(ui: &mut egui::Ui, tilt: f32, start: Option<f32>, range: Option<f32>) {
     const RADIUS: f32 = 104.0;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(200.0, RADIUS + 34.0), egui::Sense::hover());
@@ -1112,13 +1122,18 @@ fn tilt_gauge(ui: &mut egui::Ui, tilt: f32, start: Option<f32>, range: Option<f3
     let at = |degrees: f32, radius: f32| feet + Vec2::angled(-degrees.to_radians()) * radius;
     painter.hline(rect.left()..=rect.right(), feet.y, egui::Stroke::new(1.0, theme::MUTED));
     painter.text(feet, egui::Align2::CENTER_BOTTOM, icon::PERSON_SIMPLE, egui::FontId::proportional(26.0), theme::SOFT);
+    let limits = |range: f32| ((45.0 - range).max(0.0), 45.0 + range);
+    let arc = |range: f32, radius: f32, stroke: egui::Stroke| {
+        let (low, high) = limits(range);
+        painter.add(egui::Shape::line((0..=24).map(|i| at(low + (high - low) * i as f32 / 24.0, radius)).collect(), stroke));
+    };
+    arc(20.0, RADIUS - 22.0, egui::Stroke::new(4.0, theme::MUTED));
     if let Some(range) = range {
-        let (low, high) = ((45.0 - range).max(0.0), 45.0 + range);
-        let arc = |radius: f32| (0..=24).map(move |i| at(low + (high - low) * i as f32 / 24.0, radius));
-        painter.add(egui::Shape::line(arc(RADIUS).collect(), egui::Stroke::new(8.0, theme::ACCENT.gamma_multiply(0.35))));
+        let (low, high) = limits(range);
+        arc(range, RADIUS, egui::Stroke::new(8.0, theme::ACCENT.gamma_multiply(0.35)));
         for (end, align) in [(low, egui::Align2::LEFT_CENTER), (high, egui::Align2::LEFT_BOTTOM)] {
             painter.line_segment([at(end, 34.0), at(end, RADIUS)], egui::Stroke::new(1.0, theme::ACCENT.gamma_multiply(0.6)));
-            painter.text(at(end, RADIUS + 8.0), align, format!("{end:.0}°"), egui::FontId::proportional(12.0), theme::MUTED);
+            painter.text(at(end, RADIUS + 16.0), align, format!("{end:.0}°"), egui::FontId::proportional(12.0), theme::MUTED);
         }
     }
     if let Some(start) = start {

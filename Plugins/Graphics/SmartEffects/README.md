@@ -5,10 +5,23 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 ## Try it
 
 1. Open **Graphics > SmartEffects** in the plugin manager and enable the plugin.
-2. Lower **Other players** to **25%** and keep **My character** at **100%**. The village preview repeats Blessing on your character and a bystander.
+2. In **Players**, choose **Custom**. Lower **Other players** to **25%** and keep **My character** at **100%**. The village preview repeats Blessing on your character and a bystander.
 3. For a crowded party, try **Party members** at **70%** and **Guild members** at **50%**. Party membership takes priority over guild membership. Guild detection uses the roster available to the client.
 
-The four player sliders range from **10% to 100%**. Each enabled effect type has a second slider from **0% to 100%**. All sliders start at 100%. With the default settings the plugin installs no hooks.
+The four player sliders range from **10% to 100%**. Type sliders range from **0% to 100%**, except ground flashes, which have a **35%** minimum. Ground flashes start at 65% with dimming off. Other opacity sliders start at 100%. With the default settings the plugin installs no hooks.
+
+## Settings sections
+
+Choose a section at the top of SmartEffects. Switching sections leaves your other settings active. You can set a slider in advance. It takes effect when you enable the corresponding option. Player sliders apply only to **Custom**.
+
+| Section | Controls |
+| --- | --- |
+| Players | Preset, custom opacity by player group and effect IDs to keep at full brightness |
+| Combat | Hits, ground flashes, debuffs and additive flash softening |
+| Support | Healing, SP recovery, buffs, shields and skill auras |
+| Progression | Level-up effects, persistent level auras, crafting and refining |
+| Appearance | Body glows, afterimages, equipment effects and footprints |
+| Automatic | Adaptive opacity, distance fading and crowd mode |
 
 ## Presets
 

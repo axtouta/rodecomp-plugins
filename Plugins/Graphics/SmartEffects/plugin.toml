@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.5.0"
+version = "1.6.0"
 unload = "live"
 description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 
@@ -9,7 +9,22 @@ type = "live"
 scene = "village"
 example = { Self = 100, Party = 25, Guild = 25, Others = 25 }
 
+[settings.Section]
+type = "enum"
+label = "Settings section"
+description = "Switching sections only changes what you see here. Settings in every section stay active."
+default = "Players"
+values = ["Players", "Combat", "Support", "Progression", "Appearance", "Automatic"]
+[settings.Section.choices]
+Players = { label = "Players" }
+Combat = { label = "Combat" }
+Support = { label = "Support" }
+Progression = { label = "Progression" }
+Appearance = { label = "Appearance" }
+Automatic = { label = "Automatic" }
+
 [settings.Preset]
+when = { Section = "Players" }
 type = "enum"
 label = "Player opacity preset"
 description = "Sets opacity for self, party, guild and other players. Custom restores your sliders. Effect types stay as configured."
@@ -23,7 +38,7 @@ MVP = { label = "MVP (100 / 85 / 60 / 30)" }
 Minimal = { label = "Minimal (100 / 30 / 20 / 10)" }
 
 [settings.Self]
-when = { Preset = "Custom" }
+when = { Section = "Players" }
 type = "int"
 label = "My character (%)"
 default = 100
@@ -31,7 +46,7 @@ min = 10
 max = 100
 
 [settings.Party]
-when = { Preset = "Custom" }
+when = { Section = "Players" }
 type = "int"
 label = "Party members (%)"
 description = "Party takes priority over guild."
@@ -40,7 +55,7 @@ min = 10
 max = 100
 
 [settings.Guild]
-when = { Preset = "Custom" }
+when = { Section = "Players" }
 type = "int"
 label = "Guild members (%)"
 description = "Uses the guild roster available to the client."
@@ -49,7 +64,7 @@ min = 10
 max = 100
 
 [settings.Others]
-when = { Preset = "Custom" }
+when = { Section = "Players" }
 type = "int"
 label = "Other players (%)"
 default = 100
@@ -57,34 +72,37 @@ min = 10
 max = 100
 
 [settings.KeepEffects]
+when = { Section = "Players" }
 type = "list"
 of = "int"
 label = "Always keep at full brightness"
 description = "Add effect IDs to ignore all dimming, including 0%. Examples include 42 for Blessing and 312 for Heal."
 default = []
 
-[settings.CrowdMode]
+[settings.DimHits]
+when = { Section = "Combat" }
 type = "bool"
-label = "Crowd mode"
-description = "Gradually dim effects on other players as more visible players gather nearby. Your own effects stay unchanged."
-default = false
+label = "Dim hits and attacks"
+description = "Holy Cross, Bash, elemental hits."
+default = true
 
-[settings.CrowdRadius]
-when = { CrowdMode = true }
+[settings.HitsPercent]
+when = { Section = "Combat" }
 type = "int"
-label = "Crowd radius (cells)"
-default = 15
-min = 1
-max = 30
+label = "Hits (%)"
+default = 100
+min = 0
+max = 100
 
 [settings.DimGround]
+when = { Section = "Combat" }
 type = "bool"
 label = "Dim ground spell flashes"
 description = "Only glowing layers of verified player casts of Storm Gust, Meteor Storm and Lord of Vermilion. Area indicators stay visible."
 default = false
 
 [settings.GroundPercent]
-when = { DimGround = true }
+when = { Section = "Combat" }
 type = "int"
 label = "Ground flashes (%)"
 description = "Final opacity stays at or above 35% after all adjustments."
@@ -92,28 +110,37 @@ default = 65
 min = 35
 max = 100
 
-[settings.DimHits]
+[settings.DimDebuffs]
+when = { Section = "Combat" }
 type = "bool"
-label = "Dim hits and attacks"
-description = "Holy Cross, Bash, elemental hits."
-default = true
+label = "Dim debuffs"
+description = "Lex Divina, Dark Crow, Chill."
+default = false
 
-[settings.HitsPercent]
-when = { DimHits = true }
+[settings.DebuffsPercent]
+when = { Section = "Combat" }
 type = "int"
-label = "Hits (%)"
+label = "Debuffs (%)"
 default = 100
 min = 0
 max = 100
 
+[settings.ReduceFlash]
+when = { Section = "Combat" }
+type = "bool"
+label = "Soften additive flashes"
+description = "Makes the bright, glowing parts of some effects another 25% dimmer. Only affects groups dimmed below 100%."
+default = false
+
 [settings.DimHealing]
+when = { Section = "Support" }
 type = "bool"
 label = "Dim healing and SP recovery"
 description = "Heal, colored heals, SP recovery."
 default = true
 
 [settings.HealingPercent]
-when = { DimHealing = true }
+when = { Section = "Support" }
 type = "int"
 label = "Healing (%)"
 default = 100
@@ -121,27 +148,44 @@ min = 0
 max = 100
 
 [settings.DimBuffs]
+when = { Section = "Support" }
 type = "bool"
 label = "Dim buffs and shields"
 description = "Blessing, Kyrie, Gloria, Endure."
 default = true
 
 [settings.BuffsPercent]
-when = { DimBuffs = true }
+when = { Section = "Support" }
 type = "int"
 label = "Buffs (%)"
 default = 100
 min = 0
 max = 100
 
+[settings.DimAuras]
+when = { Section = "Support" }
+type = "bool"
+label = "Dim skill auras"
+description = "Lord Knight Concentration, Telekinesis Intense, Offertorium ring."
+default = false
+
+[settings.AurasPercent]
+when = { Section = "Support" }
+type = "int"
+label = "Auras (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimLevelUp]
+when = { Section = "Progression" }
 type = "bool"
 label = "Dim level-up effects"
 description = "Base and job level celebrations."
 default = true
 
 [settings.LevelUpPercent]
-when = { DimLevelUp = true }
+when = { Section = "Progression" }
 type = "int"
 label = "Level up (%)"
 default = 100
@@ -149,69 +193,44 @@ min = 0
 max = 100
 
 [settings.DimLevelAuras]
+when = { Section = "Progression" }
 type = "bool"
 label = "Dim persistent level auras"
 description = "Rings, sparkles and orbs around high-level characters. Level-up celebrations have their own setting."
 default = false
 
 [settings.LevelAurasPercent]
-when = { DimLevelAuras = true }
+when = { Section = "Progression" }
 type = "int"
 label = "Level auras (%)"
 default = 100
 min = 0
 max = 100
 
-[settings.DimAuras]
-type = "bool"
-label = "Dim skill auras"
-description = "Lord Knight Concentration, Telekinesis Intense, Offertorium ring."
-default = false
-
-[settings.AurasPercent]
-when = { DimAuras = true }
-type = "int"
-label = "Auras (%)"
-default = 100
-min = 0
-max = 100
-
 [settings.DimCrafting]
+when = { Section = "Progression" }
 type = "bool"
 label = "Dim crafting and refining"
 description = "Success and failure effects for refining, potions, runes and mixtures."
 default = false
 
 [settings.CraftingPercent]
-when = { DimCrafting = true }
+when = { Section = "Progression" }
 type = "int"
 label = "Crafting (%)"
 default = 100
 min = 0
 max = 100
 
-[settings.DimDebuffs]
-type = "bool"
-label = "Dim debuffs"
-description = "Lex Divina, Dark Crow, Chill."
-default = false
-
-[settings.DebuffsPercent]
-when = { DimDebuffs = true }
-type = "int"
-label = "Debuffs (%)"
-default = 100
-min = 0
-max = 100
-
 [settings.DimTints]
+when = { Section = "Appearance" }
 type = "bool"
 label = "Dim red and blue body glows"
 description = "Soften the colored overlay without changing the character sprite."
 default = false
 
 [settings.TintsPercent]
-when = { DimTints = true }
+when = { Section = "Appearance" }
 type = "int"
 label = "Body glows (%)"
 default = 100
@@ -219,13 +238,14 @@ min = 0
 max = 100
 
 [settings.DimAfterimages]
+when = { Section = "Appearance" }
 type = "bool"
 label = "Dim afterimages"
 description = "Fade blur trails and ninja afterimages without changing stealth or the original character."
 default = false
 
 [settings.AfterimagesPercent]
-when = { DimAfterimages = true }
+when = { Section = "Appearance" }
 type = "int"
 label = "Afterimages (%)"
 default = 100
@@ -233,13 +253,14 @@ min = 0
 max = 100
 
 [settings.DimEquipment]
+when = { Section = "Appearance" }
 type = "bool"
 label = "Dim equipment effects"
 description = "Weapon effects and supported headgear animations. Keeps the items visible."
 default = false
 
 [settings.EquipmentPercent]
-when = { DimEquipment = true }
+when = { Section = "Appearance" }
 type = "int"
 label = "Equipment (%)"
 default = 100
@@ -247,47 +268,29 @@ min = 0
 max = 100
 
 [settings.DimFootprints]
+when = { Section = "Appearance" }
 type = "bool"
 label = "Dim decorative footprints"
 description = "Static and animated costume trails. Requires a footprint effect equipped in the game."
 default = false
 
 [settings.FootprintsPercent]
-when = { DimFootprints = true }
+when = { Section = "Appearance" }
 type = "int"
 label = "Footprints (%)"
 default = 100
 min = 0
 max = 100
 
-[settings.DistanceFade]
-type = "bool"
-label = "Fade distant effects"
-description = "Other players’ effects fade to 25% of their selected opacity over ten cells."
-default = false
-
-[settings.FadeStart]
-when = { DistanceFade = true }
-type = "int"
-label = "Start fading (cells)"
-default = 5
-min = 1
-max = 30
-
-[settings.ReduceFlash]
-type = "bool"
-label = "Soften additive flashes"
-description = "Makes the bright, glowing parts of some effects another 25% dimmer. Only affects groups dimmed below 100%."
-default = false
-
 [settings.Adaptive]
+when = { Section = "Automatic" }
 type = "bool"
 label = "Adaptive opacity"
 description = "Dim other players further when measured FPS falls below the target. Does not skip rendering."
 default = false
 
 [settings.TargetFPS]
-when = { Adaptive = true }
+when = { Section = "Automatic" }
 type = "int"
 label = "Target FPS"
 default = 60
@@ -295,8 +298,38 @@ min = 15
 max = 240
 
 [settings.SmoothAdaptive]
-when = { Adaptive = true }
+when = { Section = "Automatic" }
 type = "bool"
 label = "Smooth adaptive opacity"
 description = "Gradually adjust brightness as FPS changes."
 default = true
+
+[settings.DistanceFade]
+when = { Section = "Automatic" }
+type = "bool"
+label = "Fade distant effects"
+description = "Other players’ effects fade to 25% of their selected opacity over ten cells."
+default = false
+
+[settings.FadeStart]
+when = { Section = "Automatic" }
+type = "int"
+label = "Start fading (cells)"
+default = 5
+min = 1
+max = 30
+
+[settings.CrowdMode]
+when = { Section = "Automatic" }
+type = "bool"
+label = "Crowd mode"
+description = "Gradually dim effects on other players as more visible players gather nearby. Your own effects stay unchanged."
+default = false
+
+[settings.CrowdRadius]
+when = { Section = "Automatic" }
+type = "int"
+label = "Crowd radius (cells)"
+default = 15
+min = 1
+max = 30

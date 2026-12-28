@@ -210,7 +210,7 @@ namespace {
       add(edit->cursor);
       add(edit->textColor);
     }
-    if (const CLanguageBase* language = g_serverLanguage) {
+    if (const CLanguage* language = g_serverLanguage) {
       add(language->cursor);
       add(language->anchor);
       addText(language->candidate);

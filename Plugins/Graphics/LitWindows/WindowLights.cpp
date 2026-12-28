@@ -218,7 +218,7 @@ namespace litwindows {
             continue;
           Lamp& lamp = scene.lamps[slot.owner];
           Vec p = lamp.origin;
-          if (p.x >= model->minimum[0] - 75 && p.x <= model->maximum[0] + 75 && p.z >= model->minimum[2] - 75 && p.z <= model->maximum[2] + 75)
+          if (p.x >= model->bounds.minimum.x - 75 && p.x <= model->bounds.maximum.x + 75 && p.z >= model->bounds.minimum.z - 75 && p.z <= model->bounds.maximum.z + 75)
             lamp.stale = true;
         }
         // Old RSWs store -1 instead of a placement index. Publication order depends on spawn position,

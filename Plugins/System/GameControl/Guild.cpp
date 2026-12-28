@@ -226,7 +226,7 @@ Json GuildTabOpen(CGameMode&, const Json& args) {
 }
 
 Json GuildCreate(CGameMode& game, const Json& args) {
-  if (g_guildInfo.m_guildId || game.scene->player->hasSp == 1) throw runtime_error("Leave your guild or clan first.");
+  if (g_guildInfo.m_guildId || game.scene->player->isClanMember == 1) throw runtime_error("Leave your guild or clan first.");
   const auto name = Text(args, "name", 23);
   // The client probes the first and last two bytes before checking the length.
   if (name.size() < 2 || name.find_first_of(" \t\r\n") != name.npos || name.compare(0, 2, "\xA1\xA1") == 0 ||
@@ -252,7 +252,7 @@ Json GuildInvite(CGameMode& game, const Json& args) {
   if (Has(args, "id")) {
     const auto id = static_cast<unsigned>(Integer(args, "id", 1, UINT_MAX));
     auto& actor = Target(game, id);
-    if (actor.GetGdid() || actor.hasSp) throw runtime_error("Player already belongs to a guild or clan.");
+    if (actor.GetGdid() || actor.isClanMember) throw runtime_error("Player already belongs to a guild or clan.");
     game.SendMsg(MM_REQ_JOIN_GUILD, static_cast<int>(id), 0, 0, 0);
   } else {
     const auto name = Text(args, "name", 23);
@@ -263,7 +263,7 @@ Json GuildInvite(CGameMode& game, const Json& args) {
 }
 
 Json GuildRespond(CGameMode& game, const Json& args) {
-  if (Bool(args, "accept", false) && (g_guildInfo.m_guildId || game.scene->player->hasSp)) throw runtime_error("Already in a guild or clan.");
+  if (Bool(args, "accept", false) && (g_guildInfo.m_guildId || game.scene->player->isClanMember)) throw runtime_error("Already in a guild or clan.");
   return Reply(g_windowMgr.joinGuildAcceptWnd, args);
 }
 

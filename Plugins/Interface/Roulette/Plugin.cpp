@@ -1,5 +1,5 @@
 // Roulette window tweaks (NEMO ChangeRouletteSpeed, ChangeRoulette{Gold,Silver,Bronze}Limit, AllowCloseRoulletteByEsc).
-// - SpinDelay: RouletteMgr::StartSpin sets m_interval (35 ms, the delay between wheel frames, which then grows by a
+// - SpinDelay: CRoulletteMgr::StartSpin sets m_interval (35 ms, the delay between wheel frames, which then grows by a
 //   third every cycle); after it, m_interval is the setting.
 // - Gold/Silver/BronzeCost: UIRoulletteWnd::UpdateButtons (the Start button) and CoinType (which coin a spin uses)
 //   test m_goldPoint >= 10, m_silverPoint >= 10 and m_bronzePoint > 0 (1). While they run, each count is scaled so
@@ -49,12 +49,12 @@ namespace {
     }
   };
 
-  void (RouletteMgr::*g_startSpin)(int, int, int, int);
+  void (CRoulletteMgr::*g_startSpin)(int, int, int, int);
   void (UIRoulletteWnd::*g_updateButtons)();
   int (UIRoulletteWnd::*g_coinType)() const;
   bool (UIWindowMgr::*g_processHotkeyAction)(int, int);
 
-  struct RouletteHook : RouletteMgr {
+  struct RouletteHook : CRoulletteMgr {
     void StartSpinDetour(int x, int y, int originX, int originY) {
       (this->*g_startSpin)(x, y, originX, originY);
       this->m_interval = static_cast<unsigned long>(g_spinDelay);
@@ -101,7 +101,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     host->Log("%s: every setting is the game's, nothing to do", kName);
     return true;
   }
-  return (!speed || ro::Hook(host, &RouletteMgr::StartSpin, &RouletteHook::StartSpinDetour, g_startSpin, kName)) &&
+  return (!speed || ro::Hook(host, &CRoulletteMgr::StartSpin, &RouletteHook::StartSpinDetour, g_startSpin, kName)) &&
          (!costs || (ro::Hook(host, &UIRoulletteWnd::UpdateButtons, &WindowHook::UpdateButtonsDetour, g_updateButtons, kName) &&
                      ro::Hook(host, &UIRoulletteWnd::CoinType, &WindowHook::CoinTypeDetour, g_coinType, kName))) &&
          (!esc || ro::Hook(host, &UIWindowMgr::ProcessHotkeyAction, &WindowMgrHook::ProcessHotkeyActionDetour, g_processHotkeyAction, kName));

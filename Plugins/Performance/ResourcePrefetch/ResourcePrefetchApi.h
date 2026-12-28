@@ -11,8 +11,8 @@
 #define RESOURCEPREFETCH_API __declspec(dllimport)
 #endif
 
-// Totals since the game started. An archive read is a PakRegistry::ReadArchive call (every file the game reads from
-// a GRF, from any thread).
+// Totals since the game started. An archive read is a CGPak::Extract call of the game (every file it reads from a GRF,
+// from any thread).
 struct ResourcePrefetchStats {
   std::uint64_t hits;          // reads answered from memory read ahead
   std::uint64_t waitedHits;    // of those, reads that waited for a background read already under way

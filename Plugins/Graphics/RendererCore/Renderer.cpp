@@ -421,7 +421,7 @@ void PluginRenderer::Snapshot(PluginFrameQueues& q) {
   }
   for (auto* queue : {&q.depthSortedAlpha, &q.alphaTested, &q.noDepthAlpha, &q.alpha, &q.secondaryAlpha, &q.depthSortedAdditive,
                       &q.additive, &q.noDepthAdditive, &q.topmostAlpha, &q.highAlphaRef, &q.noDepthCustomBlend}) {
-    for (DepthPrimitive& entry : *queue) visit(entry.primitive);
+    for (DepthPrimitive& entry : *queue) visit(entry.second);
   }
   // Auxiliary commands are members of effects (NyanggrassEffect): copied whole with their vertices.
   std::size_t lightmappedVertexCount = 0;

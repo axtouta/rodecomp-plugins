@@ -1,7 +1,7 @@
-// Water. GroundGeometry::DrawWaterCell (hooked) builds one quad per water cell and submits it; the shared
+// Water. C3dGround15::DrawWaterCell (hooked) builds one quad per water cell and submits it; the shared
 // CRenderer::Submit hook hands it to OnWaterSubmit.
 // - CWorld::InitializeSpatial: include the water plane in terrain culling before the first visibility query.
-// - GroundGeometry::UpdateWater (hooked) timestamps the native wave for interpolation on the fallback path.
+// - C3dGround15::UpdateWater (hooked) timestamps the native wave for interpolation on the fallback path.
 // - DirectX 9 and 12 (RenderLayer): the quad is remembered with its corners in the world. RenderLayer's draw callback
 //   runs for each command the renderer's queues draw: a remembered quad is drawn by the water pass instead
 //   (WaterEffect.h), in the game's own order among the sprites, so a character standing in the water is seen through
@@ -106,8 +106,8 @@ namespace enhanced {
       }
     };
 
-    void (GroundGeometry::*g_update)();
-    void (GroundGeometry::*g_draw)(int, int, GroundCell&, const float*, const float*);
+    void (C3dGround15::*g_update)();
+    void (C3dGround15::*g_draw)(int, int, GroundCell&, const float*, const float*);
 
     // GameMode advances water once per simulation tick (InitTimer(60) uses integer milliseconds).
     constexpr double kTickSeconds = (1000 / 60) * 0.001;
@@ -134,7 +134,7 @@ namespace enhanced {
       g_grown.clear();
     }
 
-    void BuildShore(const GroundGeometry& ground) {
+    void BuildShore(const C3dGround15& ground) {
       const int w = ground.width, h = ground.height;
       std::vector<float> distance(w * h);
       const Terrain terrain;
@@ -227,7 +227,7 @@ namespace enhanced {
     };
     const CellScope* g_cell;
 
-    struct GroundHook : GroundGeometry {
+    struct GroundHook : C3dGround15 {
       void UpdateDetour() {
         (this->*g_update)();
         QueryPerformanceCounter(&g_updated);
@@ -608,8 +608,8 @@ namespace enhanced {
                nullptr, nullptr, nullptr, DrawQuad}) &&
            GraphicsCore_RegisterCleanup(ForgetShore) && InstallWakes(host) &&
            ro::Hook(host, &CWorld::InitializeSpatial, &WorldHook::InitializeSpatialDetour, g_initializeSpatial, kName) &&
-           ro::HookVirtual<&GroundGeometry::UpdateWater>(host, &GroundHook::UpdateDetour, g_update, kName) &&
-           ro::Hook(host, &GroundGeometry::DrawWaterCell, &GroundHook::DrawDetour, g_draw, kName) &&
+           ro::HookVirtual<&C3dGround15::UpdateWater>(host, &GroundHook::UpdateDetour, g_update, kName) &&
+           ro::Hook(host, &C3dGround15::DrawWaterCell, &GroundHook::DrawDetour, g_draw, kName) &&
            RenderLayer_AddPublishCallback(&Publish, nullptr) && RenderLayer_AddDrawCallback(&DrawQuad, nullptr, &IsQuad) &&
            (RenderLayer_SetDrawDemand(&DrawQuad, &HasQuads), true) &&
            (!GpuTiming() || RenderLayer_AddStageCallback(&MarkWater, nullptr)) &&

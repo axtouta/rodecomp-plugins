@@ -229,7 +229,7 @@ namespace grass {
       std::vector<Foot> feet, trampleFeet;
       std::vector<float> sums;
       std::vector<std::shared_ptr<std::vector<std::uint8_t>>> texels;  // BuildTrample's buffers, reused
-      const GroundGeometry* waterGround = nullptr;
+      const C3dGround15* waterGround = nullptr;
       float waterTop = 1e9f;
       TrampleGrid lastTrample;   // the steps' grid last built, and its revision
       unsigned trampleSteps = 0;  // the tracker's revision it was built from
@@ -253,7 +253,7 @@ namespace grass {
 
     // The highest the map's water comes (its level less its waves; up is -y), when some ground lies under it (the
     // game draws a water cell only there); none: far below.
-    float WaterTop(const GroundGeometry& ground) {
+    float WaterTop(const C3dGround15& ground) {
       float top = 1e9f;
       for (const GroundWater& water : ground.waterSurfaces) top = std::min(top, water.parameters.level - std::fabs(water.parameters.height));
       if (top >= 1e9f) return top;
@@ -274,7 +274,7 @@ namespace grass {
 
     // World: the chunks kept, by column + row * across.
     struct Residency {
-      const GroundGeometry* ground = nullptr;
+      const C3dGround15* ground = nullptr;
       const GroundCell* cells = nullptr;
       float waterTop = 0.0f;
       float flowers = 0.0f;
@@ -384,7 +384,7 @@ namespace grass {
     }
 
     // Keeps the chunks about the camera, then lists those in view.
-    void PublishWorld(GrassFrame& out, const GroundGeometry& ground, const vector3d& target, float flowers) {
+    void PublishWorld(GrassFrame& out, const C3dGround15& ground, const vector3d& target, float flowers) {
       Residency& r = g_residency;
       Timed timedResidency(Profile::Residency);
       if (g_rebuild || r.ground != &ground || r.cells != ground.cells.data() || r.waterTop != out.waterTop || r.flowers != flowers) {
@@ -540,7 +540,7 @@ namespace grass {
         return;
       }
       if (submitted != &view->spatial && !RenderLayer_ReplayingWorld()) return;
-      const GroundGeometry& ground = *world->ground;
+      const C3dGround15& ground = *world->ground;
       if (ground.width <= 0 || ground.height <= 0 || ground.cellSize <= 0.0f || ground.cells.size() != static_cast<size_t>(ground.width) * ground.height) {
         ForgetResidency();
         return;

@@ -18,8 +18,9 @@
 // and names 32003 (phases 3, 4, 5, 5b), resolve every id at a consistent index (8, 9c, 10, 11b: custom ids never take
 // the costume path, IsSecondJob stays 4332..4349), and load Lua through LuaScript (cj_loadfile, error popup: Load
 // shows its own error box); the null actor resource guard (6) patched a crash of WARP's broken table writes.
-// HideLoadFailures (phase 6b): ResourceFailures::Report, the three "Resource File Loading fail" chat lines a missing
-// file (e.g. a custom job's .imf) prints, returns without them.
+// HideLoadFailures (phase 6b): UIWindowMgr::SendNotice drops the three chat lines a missing file (e.g. a custom job's
+// .imf) prints: "Resource File Loading fail", then the requested and the resolved name. The game's reporter is local to
+// ResourceMgr.cpp, so it can't be hooked itself; it sends the three back to back from one thread.
 extern "C" {
 #include "../ThirdParty/lua/src/lua.h"
 }
@@ -29,8 +30,9 @@ extern "C" {
 
 #include "Client/Session/Session.h"
 #include "Contents/Jobs/JobId.h"
-#include "Resource/ResourceFailures.h"
 #include "Script/LuaScript.h"
+#include "UI/Window/UIEnums.h"
+#include "UI/Window/UIWindowMgr.h"
 
 #include <cstdint>
 #include <cstdlib>
@@ -171,10 +173,23 @@ namespace {
     }
   };
 
-  void (ResourceFailures::*g_report)(std::string, std::string);
+  decltype(&UIWindowMgr::SendNotice) g_sendNotice;
+  thread_local int g_failureLines;  // lines of the current report still to drop
 
-  struct FailuresHook : ResourceFailures {
-    void ReportDetour(std::string, std::string) {}
+  struct FailuresHook : UIWindowMgr {
+    int SendNoticeDetour(int selector, std::intptr_t a, std::intptr_t b, std::intptr_t c, std::intptr_t d, std::intptr_t e) {
+      if (selector == UIM_PUSHINTOCHATHISTORY) {
+        if (g_failureLines > 0) {
+          --g_failureLines;
+          return 0;
+        }
+        if (a && std::strcmp(reinterpret_cast<const char*>(a), "Resource File Loading fail") == 0) {
+          g_failureLines = 2;
+          return 0;
+        }
+      }
+      return (this->*g_sendNotice)(selector, a, b, c, d, e);
+    }
   };
 }
 
@@ -191,7 +206,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     return true;
   }
   if (host->SettingBool(kName, "HideLoadFailures") &&
-      !ro::Hook(host, &ResourceFailures::Report, &FailuresHook::ReportDetour, g_report, kName)) {
+      !ro::Hook(host, &UIWindowMgr::SendNotice, &FailuresHook::SendNoticeDetour, g_sendNotice, kName)) {
     return false;
   }
   for (const char* file : kFiles) {

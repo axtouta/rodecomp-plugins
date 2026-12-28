@@ -171,7 +171,7 @@ namespace {
   constexpr char kNotFoundPrefix[] = "Not found Quest Info";
 
   int (UIWindowMgr::*g_originalConfirm)(const char*, int, int, int, int, const char*, int, int, unsigned char);
-  void (UIRenewDetailQuestInfoWnd::*g_originalSetQuest)(unsigned int, bool);
+  void (UIRenewDetailQuestInfoWnd::*g_originalSetQuest)(unsigned long, bool);
 
   struct ConfirmHook : UIWindowMgr {
     int Confirm(const char* text, int type, int defaultAccept, int replace, int timeout, const char* caption, int width, int height,
@@ -185,7 +185,7 @@ namespace {
   };
 
   struct DetailQuestHook : UIRenewDetailQuestInfoWnd {
-    void SetQuest(unsigned int questId, bool recommended) {
+    void SetQuest(unsigned long questId, bool recommended) {
       if (questId == 0) {
         return;
       }

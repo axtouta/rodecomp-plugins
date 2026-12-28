@@ -192,14 +192,14 @@ void Inspect(CGameMode& game, const C3dActor& actor, int index, Snapshot& s) {
   s.sections.push_back(std::move(transform));
 
   Section bounds{L"Bounds (world)"};
-  const float* lo = actor.minimum;
-  const float* hi = actor.maximum;
-  bounds.fields.push_back({Kind::Vec, L"Center", {}, {(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2}});
-  bounds.fields.push_back({Kind::Vec, L"Size", {}, {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}});
-  bounds.fields.push_back({Kind::Vec, L"Min", {}, {lo[0], lo[1], lo[2]}});
-  bounds.fields.push_back({Kind::Vec, L"Max", {}, {hi[0], hi[1], hi[2]}});
+  const vector3d& lo = actor.bounds.minimum;
+  const vector3d& hi = actor.bounds.maximum;
+  bounds.fields.push_back({Kind::Vec, L"Center", {}, {(lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2}});
+  bounds.fields.push_back({Kind::Vec, L"Size", {}, {hi.x - lo.x, hi.y - lo.y, hi.z - lo.z}});
+  bounds.fields.push_back({Kind::Vec, L"Min", {}, {lo.x, lo.y, lo.z}});
+  bounds.fields.push_back({Kind::Vec, L"Max", {}, {hi.x, hi.y, hi.z}});
   const auto& o = actor.oriented;
-  bounds.fields.push_back({Kind::Vec, L"Model size", {}, {o.halfSize[0] * 2, o.halfSize[1] * 2, o.halfSize[2] * 2}});
+  bounds.fields.push_back({Kind::Vec, L"Model size", {}, {o.halfSize.x * 2, o.halfSize.y * 2, o.halfSize.z * 2}});
   s.sections.push_back(std::move(bounds));
 
   Section placement{L"Map placement (RSW)"};
@@ -282,9 +282,10 @@ void Line3(CGameMode& game, const float* a, const float* b, float width, std::ui
   if (Project(game, a, ax, ay) && Project(game, b, bx, by)) Line(ax, ay, bx, by, width, color);
 }
 void Box(CGameMode& game, const C3dActor& actor, float width, std::uint32_t color) {
-  // corners[] follows FinishBounds: bit 0 = x max, bit 1 = y max, bit 2 = z max.
+  // corners[] follows UpdateBounds: bit 0 = x max, bit 1 = y max, bit 2 = z max.
   constexpr int edges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-  for (const auto& e : edges) Line3(game, actor.corners[e[0]].values, actor.corners[e[1]].values, width, color);
+  const vector3d* corners = actor.oriented.corners;
+  for (const auto& e : edges) Line3(game, &corners[e[0]].x, &corners[e[1]].x, width, color);
 }
 
 // 5x7 bitmap glyphs (DebugTools' style) for labels: digits, '#' and a few letters.
@@ -318,7 +319,7 @@ void Label(float x, float y, const char* text, std::uint32_t background) {
 }
 void LabelAbove(CGameMode& game, const C3dActor& actor, int index, std::uint32_t background) {
   // Above the box: world Y increases downwards, so minimum[1] is the top.
-  const float top[3] = {(actor.minimum[0] + actor.maximum[0]) / 2, actor.minimum[1], (actor.minimum[2] + actor.maximum[2]) / 2};
+  const float top[3] = {(actor.bounds.minimum.x + actor.bounds.maximum.x) / 2, actor.bounds.minimum.y, (actor.bounds.minimum.z + actor.bounds.maximum.z) / 2};
   float x, y;
   if (!Project(game, top, x, y)) return;
   char text[16];
@@ -326,8 +327,9 @@ void LabelAbove(CGameMode& game, const C3dActor& actor, int index, std::uint32_t
   Label(x - std::strlen(text) * 6, y - 26, text, background);
 }
 void Axes(CGameMode& game, const C3dActor& actor) {
-  const float* c = actor.oriented.center;
-  const float length = std::max({actor.oriented.halfSize[0], actor.oriented.halfSize[1], actor.oriented.halfSize[2], 5.0f}) * 1.25f;
+  const float* c = &actor.oriented.center.x;
+  const vector3d& half = actor.oriented.halfSize;
+  const float length = std::max({half.x, half.y, half.z, 5.0f}) * 1.25f;
   const vector3d* axes[] = {&actor.oriented.u, &actor.oriented.v, &actor.oriented.w};
   constexpr std::uint32_t colors[] = {0xFFE8403Au, 0xFF8BD93Au, 0xFF3A8FE8u};  // Unity's X red, Y green, Z blue
   for (int i = 0; i < 3; ++i) {
@@ -361,9 +363,9 @@ C3dActor* Pick(CGameMode& game, float x, float y) {
     if (!model) continue;
     float minX = 1e9f, minY = 1e9f, maxX = -1e9f, maxY = -1e9f;
     int seen = 0;
-    for (const auto& corner : model->corners) {
+    for (const auto& corner : model->oriented.corners) {
       float px, py;
-      if (!Project(game, corner.values, px, py)) continue;
+      if (!Project(game, &corner.x, px, py)) continue;
       ++seen;
       minX = std::min(minX, px), maxX = std::max(maxX, px), minY = std::min(minY, py), maxY = std::max(maxY, py);
     }

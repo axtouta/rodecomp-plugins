@@ -77,7 +77,7 @@ namespace {
   constexpr std::uint16_t kEffectOwner = 0xFFFF;  // unit table mark of an effect slab (chunks use 1..kMaxChunks)
   static_assert(kEffectSize != sizeof(CEffectPrim) && kEffectsPerSlab >= 16);
 
-  constexpr std::size_t kTriangles = offsetof(CEffectPrim, state) + offsetof(EffectPrimitiveState, triangles);
+  constexpr std::size_t kTriangles = offsetof(CEffectPrim, triangles);
   constexpr std::size_t kTriangleCount = 512;
   constexpr std::size_t kTriangleStride = sizeof(RenderTriangle);
   constexpr std::size_t kVertexBytes = sizeof(RenderVertex) * 3;

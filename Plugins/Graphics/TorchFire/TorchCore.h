@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 
-class GroundGeometry;
+class C3dGround15;
 
 namespace torchfire {
   // Where the flame is in its 128x128 frames: the base at row 103, the tip at rows 43-54, columns 52-78.
@@ -47,7 +47,7 @@ namespace torchfire {
   uint32_t SeedAt(float x, float z);
   // A place set into the wall it stands in (its cell's top more than 3 units above it), moved out to the nearest side
   // within 6 units.
-  void OutOfWall(const GroundGeometry& ground, float place[3]);
+  void OutOfWall(const C3dGround15& ground, float place[3]);
   // The points of the upright line through `anchor` (view; `up` the world's up in the view) seen at the flame's base
   // and tip; false when they are not in front of the camera or the base lies below the anchor.
   bool UprightPoints(const Flame& f, const float anchor[3], const float up[3], const Projection& p, float base[3], float tip[3]);

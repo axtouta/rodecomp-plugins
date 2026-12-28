@@ -9,7 +9,7 @@
 // key includes the global, so cached models are re-placed (not rebuilt) each frame while this is on.
 //
 // Levels: on its first draw a model takes the lowest level (0, 1, 2, ...) not used by any already levelled model whose
-// world bounds (C3dActor::minimum/maximum, set by UpdateBounds) touch its own, and draws at level * Spacing. Models that
+// world bounds (C3dActor::bounds, set by UpdateBounds) touch its own, and draws at level * Spacing. Models that
 // overlap therefore never share a level, whatever their load or draw order. The RSW placement index (C3dActor::color)
 // can't be used: maps before RSW 2.7, Prontera included, store -1 for every model. ~C3dActor is hooked to forget a
 // model, since the exe reuses freed addresses for the next map's models.
@@ -33,8 +33,7 @@ namespace {
 
   struct Levelled {
     const C3dActor* actor;
-    float minimum[3];
-    float maximum[3];
+    BoundingBox bounds;
     unsigned level;
   };
 
@@ -51,12 +50,10 @@ namespace {
   std::unordered_map<const C3dActor*, unsigned> g_index;  // actor -> position in g_levelled
 
   bool Touch(const Levelled& entry, const C3dActor& actor) {
-    for (int axis = 0; axis < 3; ++axis) {
-      if (entry.minimum[axis] > actor.maximum[axis] + kTouch || actor.minimum[axis] > entry.maximum[axis] + kTouch) {
-        return false;
-      }
-    }
-    return true;
+    const auto apart = [](const vector3d& low, const vector3d& high) {
+      return low.x > high.x + kTouch || low.y > high.y + kTouch || low.z > high.z + kTouch;
+    };
+    return !apart(entry.bounds.minimum, actor.bounds.maximum) && !apart(actor.bounds.minimum, entry.bounds.maximum);
   }
 
   unsigned Level(const C3dActor& actor) {
@@ -70,8 +67,7 @@ namespace {
     unsigned level = 0;
     while (level < 64 && (used >> level & 1)) ++level;
 
-    Levelled entry{&actor, {actor.minimum[0], actor.minimum[1], actor.minimum[2]},
-                   {actor.maximum[0], actor.maximum[1], actor.maximum[2]}, level};
+    Levelled entry{&actor, actor.bounds, level};
     g_index.emplace(&actor, static_cast<unsigned>(g_levelled.size()));
     g_levelled.push_back(entry);
     return level;

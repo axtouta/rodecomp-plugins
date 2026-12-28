@@ -174,7 +174,7 @@ namespace grass {
     }
 
     struct MapState {
-      const GroundGeometry* ground = nullptr;
+      const C3dGround15* ground = nullptr;
       const GroundCell* cells = nullptr;  // a new map may reuse the ground object: its cells are new
       float waterTop = 1e9f;
       int across = 0, down = 0;
@@ -209,7 +209,7 @@ namespace grass {
     return std::clamp((n - 0.22f) / 0.56f, 0.0f, 1.0f);
   }
 
-  void GrassMapUse(const GroundGeometry* ground, float waterTop) {
+  void GrassMapUse(const C3dGround15* ground, float waterTop) {
     const GroundCell* cells = ground ? ground->cells.data() : nullptr;
     if (ground == g_map.ground && cells == g_map.cells && waterTop == g_map.waterTop) return;
     CancelRequests();

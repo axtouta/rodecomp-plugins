@@ -412,7 +412,7 @@ void cui::FitMapLayer(Rml::Element& canvas, std::size_t first, float x, float y,
   const auto bounds = Rml::Rectanglef::FromPositionSize(pos, size).IntersectIfValid(scissor);
   size_t next = first;
   for (size_t i = first; i < queue.size(); ++i) {
-    auto& command = *queue[i].primitive;
+    auto& command = *queue[i].second;
     if (command.vertexCount != 4 || command.indices || command.primitiveType != D3DPT_TRIANGLESTRIP) {
       if (next != i) queue[next] = queue[i];
       ++next;

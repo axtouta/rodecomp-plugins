@@ -95,7 +95,7 @@ namespace enhanced {
       FrameInputs frame;
       bool gathering = false;  // between BeginShadowFrame and FinishShadowFrame, with the shadows turned on
       bool unavailable = false;  // the fallback decision is the same for every actor this frame
-      const GroundGeometry* ground = nullptr;  // the map the fixed casters were built for
+      const C3dGround15* ground = nullptr;  // the map the fixed casters were built for
       bool terrainBuilt = false;
       bool smoothTerrain = false;
       int built = 0;                           // world.models[0, built) are in them
@@ -159,16 +159,16 @@ namespace enhanced {
       });
       range.count = static_cast<unsigned>(s.batches.size()) - range.first;
       if (range.count == 0) return;
-      const float dx = (model.maximum[0] - model.minimum[0]) * 0.5f, dz = (model.maximum[2] - model.minimum[2]) * 0.5f;
-      range.x = model.minimum[0] + dx;
-      range.z = model.minimum[2] + dz;
+      const float dx = (model.bounds.maximum.x - model.bounds.minimum.x) * 0.5f, dz = (model.bounds.maximum.z - model.bounds.minimum.z) * 0.5f;
+      range.x = model.bounds.minimum.x + dx;
+      range.z = model.bounds.minimum.z + dz;
       range.radius = std::sqrt(dx * dx + dz * dz);
       s.models.push_back(range);
     }
 
     // The ground as a caster: every cell's top and its two walls, in blocks of cells that are drawn into the depth map
     // only near the view, like the models.
-    void AddTerrain(const GroundGeometry& ground) {
+    void AddTerrain(const C3dGround15& ground) {
       Building& s = g_building;
       constexpr int kBlock = 16;
       const Terrain terrain;
@@ -217,7 +217,7 @@ namespace enhanced {
       }
     }
 
-    void ResetWorld(const GroundGeometry* ground) {
+    void ResetWorld(const C3dGround15* ground) {
       Building& s = g_building;
       s.ground = ground;
       s.built = 0;
@@ -230,13 +230,13 @@ namespace enhanced {
       s.fixedBatches = nullptr;
     }
 
-    bool GroundUsable(const GroundGeometry& ground) {
+    bool GroundUsable(const C3dGround15& ground) {
       return ground.width > 0 && ground.cellSize > 0.0f && ground.cells.size() == static_cast<std::size_t>(ground.width) * ground.height;
     }
 
     // The height of the drawn ground at (x, z), from the cell's four corner heights; `fallback` outside the map.
     // The ground must be GroundUsable.
-    float GroundHeight(const GroundGeometry& ground, const Terrain& terrain, float x, float z, float fallback) {
+    float GroundHeight(const C3dGround15& ground, const Terrain& terrain, float x, float z, float fallback) {
       const float fx = x / ground.cellSize + static_cast<float>(ground.width / 2), fz = z / ground.cellSize + static_cast<float>(ground.height / 2);
       // Left of or above the map is outside it; inside, truncation is the floor.
       if (!(fx >= 0.0f) || !(fz >= 0.0f)) return fallback;
@@ -268,7 +268,7 @@ namespace enhanced {
     // follows the ground's slope across the card.
     // `cached`: the actor's projection is computed once per run of cards with the same pivot (the optimization);
     // otherwise once per card, as before. Both give the same casters.
-    void BuildCards(const GroundGeometry& ground, ShadowCasters& casters, bool cached) {
+    void BuildCards(const C3dGround15& ground, ShadowCasters& casters, bool cached) {
       const Building& s = g_building;
       const ShadowView& view = s.frame.view;
       const float* m = view.view;
@@ -384,7 +384,7 @@ namespace enhanced {
     }
 
     // Verify: builds the frame's casters again without the per-actor reuse and compares them bit for bit.
-    void VerifyCards(const GroundGeometry& ground) {
+    void VerifyCards(const C3dGround15& ground) {
       static ShadowCasters reference;
       static std::uint64_t cards, vertices, mismatches;
       static unsigned logged;
@@ -634,7 +634,7 @@ namespace enhanced {
     CWorld* world = view.scene;
     if (!world || !world->ground || !g_renderer) return;
     if (s.ground != world->ground) ResetWorld(world->ground);
-    const GroundGeometry& ground = *world->ground;
+    const C3dGround15& ground = *world->ground;
     const bool addTerrain = !s.terrainBuilt && ground.width > 0 && ground.cells.size() == static_cast<std::size_t>(ground.width) * ground.height;
     // Models load on a worker thread; the game publishes them in order (CWorld::OnProcess), and only those are safe.
     const int published = std::min(world->published, static_cast<int>(world->models.size()));
@@ -681,7 +681,7 @@ namespace enhanced {
     out.numerator = g_projectionDepthNumerator;
     out.offset = g_projectionDepthOffset;
     // The light comes from the time of day's sun or moon (Sun.h), or the map's own light without it: g_worldLightDirection
-    // is the way that light travels (GroundGeometry::Build). y grows downwards, so a light above the map has a
+    // is the way that light travels (C3dGround15::Build). y grows downwards, so a light above the map has a
     // negative y towards it. Kept high enough that shadows stay finite: at most about 1.8 times as long as what casts
     // them under the moving sun, and a level map light is given a sun 20 degrees up.
     std::copy_n(towards, 3, out.towardsLight);

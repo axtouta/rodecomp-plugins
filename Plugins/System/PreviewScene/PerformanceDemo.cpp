@@ -1,7 +1,7 @@
 // Performance previews.
 //
 // Live scenes: each makes the game do, many times over, the work its plugin saves, through the game's own paths (actor
-// entries, EffectActor::LaunchEffect, CGameMode::SpawnCorpse, its windows), so that the frame rate in the picture's corner
+// entries, CAbleToMakeEffect::LaunchEffect, CGameMode::SpawnCorpse, its windows), so that the frame rate in the picture's corner
 // (FpsCounter) shows the gain. Nothing depends on chance: both sides of the comparison draw the same.
 //
 // Benchmark authoring (scripts/performance_previews.py) sets RO_PREVIEW_BENCH_OUT to an absolute JSON path. Then
@@ -126,7 +126,7 @@ namespace {
     // The same workload in every window: the BenchmarkScene crowd copies this monster, and an effect every second.
     if (!mode->scene->GetGameActorByAID(kMonsterGid)) preview::Spawn(*mode, 1002, 22, 20);
     if (elapsed >= nextEffect) {
-      static_cast<EffectActor*>(mode->scene->player)->LaunchEffect(EF_MAGNUMBREAK, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      static_cast<CAbleToMakeEffect*>(mode->scene->player)->LaunchEffect(EF_MAGNUMBREAK, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       nextEffect = elapsed + 1000;
     }
     ULONG64 cycles = 0;

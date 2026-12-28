@@ -232,9 +232,9 @@ namespace {
     return mode ? mode->scene : nullptr;
   }
 
-  // GroundGeometry builds the top faces relative to integer half extents. At a shared edge or corner
+  // C3dGround15 builds the top faces relative to integer half extents. At a shared edge or corner
   // the faces can have different heights; keep the eye above the higher one (world y grows down).
-  float DrawnHeight(const GroundGeometry* ground, float x, float z) {
+  float DrawnHeight(const C3dGround15* ground, float x, float z) {
     const float nan = std::numeric_limits<float>::quiet_NaN();
     if (!ground || ground->width <= 0 || ground->height <= 0 || !(ground->cellSize > 0.0f) ||
         ground->cells.size() < static_cast<std::size_t>(ground->width) * static_cast<std::size_t>(ground->height)) {
@@ -270,16 +270,18 @@ namespace {
   bool ModelBox(const C3dActor& model, behind::Box& b) {
     const OrientedBounds& o = model.oriented;
     const vector3d* axes[3] = {&o.u, &o.v, &o.w};
+    const float half[3] = {o.halfSize.x, o.halfSize.y, o.halfSize.z};
+    const float centre[3] = {o.center.x, o.center.y, o.center.z};
     float most = 0.0f;
     for (int i = 0; i < 3; ++i) {
-      b.half[i] = o.halfSize[i];
-      b.centre[i] = o.center[i];
+      b.half[i] = half[i];
+      b.centre[i] = centre[i];
       b.axis[i][0] = axes[i]->x;
       b.axis[i][1] = axes[i]->y;
       b.axis[i][2] = axes[i]->z;
       const float len = std::sqrt(axes[i]->x * axes[i]->x + axes[i]->y * axes[i]->y + axes[i]->z * axes[i]->z);
-      if (!std::isfinite(len) || !std::isfinite(o.halfSize[i]) || !std::isfinite(o.center[i])) return false;
-      most = std::max(most, std::fabs(o.halfSize[i]) * len);
+      if (!std::isfinite(len) || !std::isfinite(half[i]) || !std::isfinite(centre[i])) return false;
+      most = std::max(most, std::fabs(half[i]) * len);
     }
     // Small things (a barrel, a sign) are no walls.
     return most >= 3.0f && most < 5000.0f;

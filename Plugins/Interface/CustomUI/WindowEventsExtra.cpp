@@ -2,8 +2,8 @@
 // the card's monster picture (WID_MONSTERDISPLAYWND) and the paid-shop purchase result (WID_PARARESULTWND).
 // Roulette: g_rouletteMgr's stages and prizes as UIRoulletteWnd::Paint lays them out (row = stage, column), the coins,
 // and the window's own ID_ROULETTE_GENERATE / ID_ROULETTE_RECEIVE_ITEM / ID_CLOSE (closing refused while spinning).
-// The spin's highlight only advances inside RouletteMgr::Draw, which the game calls while drawing its (now hidden)
-// window: the document calls RouletteMgr::Update itself and highlights the slot under the moving quad.
+// The spin's highlight only advances inside CRoulletteMgr::Draw, which the game calls while drawing its (now hidden)
+// window: the document calls CRoulletteMgr::Update itself and highlights the slot under the moving quad.
 // Replay selection: ReplayFileList's names in the window's list (UM_SETCURITEM selects, UpdateInfo reads the header),
 // its texts, ID_OK (play), ID_CANCEL (back to servers), ID_EXIT (quit, confirmed).
 // Replay recording: its modes (idle, recording, options, file name) with the window's own commands and check boxes.
@@ -43,17 +43,17 @@ namespace {
   public:
     Roulette() : ControlsWindow(WID_ROULLETTEWND, "roulette", "Roulette", 520, Command(ID_CLOSE)) {}
 
-    // The column under the highlight quad (RouletteMgr::SetQuad: x = (stage + column) * 36 + 173 + window origin).
+    // The column under the highlight quad (CRoulletteMgr::SetQuad: x = (stage + column) * 36 + 173 + window origin).
     static int HighlightColumn() {
-      const RouletteMgr& r = *g_rouletteMgr;
+      const CRoulletteMgr& r = *g_rouletteMgr;
       const float originX = static_cast<float>(static_cast<int>(g_renderer->viewport.width * 0.5 - 320.0));
       const float centre = (r.m_currentQuad.vertices[0].x + r.m_currentQuad.vertices[1].x) * 0.5f - originX;
       return static_cast<int>(std::lround((centre - 173.0f) / 36.0f)) - r.m_stage;
     }
 
     std::uint64_t Stamp(UIWindow& w) const override {
-      const RouletteMgr& r = *g_rouletteMgr;
-      // RouletteMgr::Draw's Update: the spin advances only while something draws it.
+      const CRoulletteMgr& r = *g_rouletteMgr;
+      // CRoulletteMgr::Draw's Update: the spin advances only while something draws it.
       if (r.m_spinning) g_rouletteMgr->Update();
       Hash h;
       for (int v : {r.m_stage, r.m_goldPoint, r.m_silverPoint, r.m_bronzePoint, static_cast<int>(r.m_spinning),
@@ -68,7 +68,7 @@ namespace {
 
     void Build(Controls& c, UIWindow& w) override {
       auto& wnd = static_cast<UIRoulletteWnd&>(w);
-      const RouletteMgr& r = *g_rouletteMgr;
+      const CRoulletteMgr& r = *g_rouletteMgr;
       c.Label("Gold " + to_string(r.m_goldPoint) + "   Silver " + to_string(r.m_silverPoint) + "   Bronze " + to_string(r.m_bronzePoint));
       const int highlight = r.m_spinning || r.m_resultShown ? HighlightColumn() : -1;
       // Stages from the top (row 6) down, as the board stacks them.

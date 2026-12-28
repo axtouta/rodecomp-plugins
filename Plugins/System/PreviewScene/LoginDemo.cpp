@@ -38,6 +38,7 @@
 #include "Resource/ResourceMgr.h"
 #include "UI/Dialogs/UIMessageBox.h"
 #include "UI/Edit/UIEditCtrl.h"
+#include "UI/Buttons/UISlotBmpButton.h"
 #include "UI/Login/UIEmailAddressWnd.h"
 #include "UI/Login/UILoginWnd.h"
 #include "UI/Login/UINewMakeCharWnd.h"

@@ -23,7 +23,7 @@ const RoHostApi* g_host;
 decltype(&CWorld::InitWorld) g_init;
 bool g_loading;
 decltype(&CWorld::LoadMapEffects) g_load;
-decltype(&GroundGeometry::DrawLightmapped) g_draw;
+decltype(&C3dGround15::DrawLightmapped) g_draw;
 std::unordered_map<const GroundQuad*, TerrainPatch> g_patches;
 
 std::vector<GroundQuad> g_parts;
@@ -68,7 +68,7 @@ GroundVertex Sample(const GroundVertex* corners, float x, float z) {
   return result;
 }
 
-// GroundGeometry::Build already lights the original corners. Apply only the change in diffuse
+// C3dGround15::Build already lights the original corners. Apply only the change in diffuse
 // response from the new tangent plane, preserving painted colour and ambient lighting.
 float Response(float dx, float dz, float step) {
   const auto& l = g_worldLightDirection;
@@ -130,7 +130,7 @@ void Build(const CWorld& world) {
   };
   for (const auto* model : world.models) if (model) protect(model->position.x, model->position.z);
   for (const auto& pending : g_deferredWorldModels) {
-    const auto& p = pending.placement->position;
+    const auto& p = pending.second->position;
     protect(p.x, p.z);
   }
 
@@ -303,7 +303,7 @@ struct WorldHook : CWorld {
     (this->*g_load)();
   }
 };
-struct GroundHook : GroundGeometry {
+struct GroundHook : C3dGround15 {
   void DrawDetour(const float* matrix, const GroundQuad& quad, bool clip) {
     const auto* patch = SmoothTerrain_PatchV2(&quad);
     if (!patch || quad.selected) return (this->*g_draw)(matrix, quad, clip);
@@ -323,5 +323,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   g_host = host;
   return ro::Hook(host, &CWorld::InitWorld, &WorldHook::InitDetour, g_init, kName) &&
          ro::Hook(host, &CWorld::LoadMapEffects, &WorldHook::LoadDetour, g_load, kName) &&
-         ro::Hook(host, &GroundGeometry::DrawLightmapped, &GroundHook::DrawDetour, g_draw, kName);
+         ro::Hook(host, &C3dGround15::DrawLightmapped, &GroundHook::DrawDetour, g_draw, kName);
 }

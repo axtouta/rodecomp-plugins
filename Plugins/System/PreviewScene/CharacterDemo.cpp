@@ -51,7 +51,6 @@ extern "C" {
 #include "Resource/Bitmap/EmblemResource.h"
 #include "Resource/MSGSTRINGID.h"
 #include "Resource/Models/ModelResource.h"
-#include "Resource/ResourceFailures.h"
 #include "Resource/ResourceMgr.h"
 #include "Script/LuaScript.h"
 #include "UI/GameSettings/TalkType.h"
@@ -602,8 +601,12 @@ namespace {
     const bool failures = Edited("HideLoadFailures");
     if (failures) {
       if (!g_step) preview::ShowChat();
-      // The game reports each missing file once.
-      std::erase_if(g_resourceFailures.m_reported, [](const std::string& name) { return name.find("winter_guard") != std::string::npos; });
+      // The game reports each missing file once: every turn asks for another name.
+      static unsigned turn;
+      char hands[64];
+      std::snprintf(hands, sizeof(hands), "PCHands = { [%d] = 'winter_guard%u' }", kSampleJob, ++turn);
+      RunLua(hands);
+      g_session.InitJobNameTable();
     }
     Player(mode, kFirst, -2, 2, {.job = JT_KNIGHT, .head = 5}, "Knight");
     Player(mode, kFirst + 1, 2, 2, {.job = kSampleJob, .head = 5}, "Job 4400");
@@ -965,7 +968,7 @@ namespace {
       return 3500;
     }
     if (Edited("AllowGuildInClan")) {
-      world.player->hasSp = 1;  // in a clan
+      world.player->isClanMember = 1;  // in a clan
       preview::LiveInfo("command.typed", "/guild Scouts");
       preview::LiveInfo("party.you", "@party.clan");
       g_guildAsked = true;
@@ -1093,7 +1096,7 @@ namespace {
   unsigned Fixes(CGameMode& mode) {
     const auto vortex = [&mode] {
       static constexpr int kPillars[] = {EF_TETRA_FIRE, EF_TETRA_WATER, EF_TETRA_WIND, EF_TETRA_GROUND};
-      static_cast<EffectActor*>(mode.scene->player)->LaunchEffect(kPillars[g_step % 4], vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+      static_cast<CAbleToMakeEffect*>(mode.scene->player)->LaunchEffect(kPillars[g_step % 4], vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
       return 1700u;
     };
     // Both until one is edited: the item text is under the character, so that the divider crosses each.

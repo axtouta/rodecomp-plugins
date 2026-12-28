@@ -1206,7 +1206,7 @@ namespace {
     void InitializeDetour(const char* name) {
       // Start directly at the login form, not a service-specific warning or an automatic connection.
       g_session.m_launchPassCommandLine = false;
-      g_session.m_loginErrorText[0] = '\0';
+      g_session.m_loginToken[0] = '\0';
       if (!IsDemo("LoginFlow") || (g_loginStartMode != LOGIN_STATE_WARNING && g_loginStartMode != LOGIN_STATE_LICENSE &&
                                    g_loginStartMode != LOGIN_STATE_SELECT_ACCOUNT)) g_loginStartMode = LOGIN_STATE_LOGIN;
       Stage("login");

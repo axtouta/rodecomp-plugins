@@ -332,10 +332,10 @@ namespace {
 
     void UpdateGraphics(Rml::DataModelHandle model, GameSettingsUI::CUIGraphicsPage& page, bool reload) {
       const bool backend = m_backends.Sync(model, "backends", page.m_graphicsApi->m_combo, reload,
-                                           [](const RenderBackend& b) { return b.name.c_str(); });
+                                           [](const RenderSystemInfo& b) { return b.name.c_str(); });
       const bool adapter = m_adapters.Sync(model, "adapters", page.m_graphics->m_adapterCombo, backend,
-                                           [](const RenderAdapter& a) { return a.description.c_str(); });
-      m_modes.Sync(model, "modes", page.m_graphics->m_modeCombo, adapter, [](const DisplayMode& m) { return m.description.c_str(); });
+                                           [](const RenderAdapterInfo& a) { return a.description.c_str(); });
+      m_modes.Sync(model, "modes", page.m_graphics->m_modeCombo, adapter, [](const RenderResolutionInfo& m) { return m.description.c_str(); });
       cui::Set(model, "sprites", m_sprites, page.m_spriteDetailLevel->m_slider->position);
       cui::Set(model, "textures", m_textures, page.m_textureDetailLevel->m_slider->position);
       cui::Set(model, "fullscreen", m_fullscreen, page.m_fullscreen->m_onButton->checked);

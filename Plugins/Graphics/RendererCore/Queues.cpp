@@ -37,9 +37,9 @@ namespace {
     items.resize(n);
     bool ordered = true;
     for (std::size_t i = 0; i < n; ++i) {
-      const auto bits = DepthOrder(queue[i].depth);
+      const auto bits = DepthOrder(queue[i].first);
       static_assert(sizeof(void*) == 4, "the command address fits the key's low half");
-      const auto address = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(frame.OrderKey(queue[i].primitive)));
+      const auto address = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(frame.OrderKey(queue[i].second)));
       items[i] = {std::uint64_t(bits) << 32 | address, queue[i]};
       ordered = ordered && (i == 0 || items[i - 1].key <= items[i].key);
     }
@@ -588,29 +588,29 @@ void PluginRenderer::DrawQueues(PluginFrameQueues& queues) {
     // Entries at depth >= 0.99 draw with plain alpha blending instead of their own (CRendererDX9::DrawQueues).
     const auto& entries = this->m_queues->noDepthCustomBlend;
     const auto source = [&](std::size_t k) {
-      return entries[k].depth >= 0.99f ? DWORD(D3DBLEND_SRCALPHA) : DWORD(entries[k].primitive->sourceBlend);
+      return entries[k].first >= 0.99f ? DWORD(D3DBLEND_SRCALPHA) : DWORD(entries[k].second->sourceBlend);
     };
     const auto destination = [&](std::size_t k) {
-      return entries[k].depth >= 0.99f ? DWORD(D3DBLEND_INVSRCALPHA) : DWORD(entries[k].primitive->destinationBlend);
+      return entries[k].first >= 0.99f ? DWORD(D3DBLEND_INVSRCALPHA) : DWORD(entries[k].second->destinationBlend);
     };
     const auto apply = [&](std::size_t k) {
-      const RenderCommand& command = *entries[k].primitive;
+      const RenderCommand& command = *entries[k].second;
       this->device->state.SetTexture(0, this->Texture(command.texture));
       this->SetTextureMode(command.textureMode);
       this->device->state.SetRenderState(D3DRS_SRCBLEND, source(k));
       this->device->state.SetRenderState(D3DRS_DESTBLEND, destination(k));
     };
     QueueBatch::DrawRuns<RenderVertex>(
-      entries.size(), [&](std::size_t k) { return entries[k].primitive; },
+      entries.size(), [&](std::size_t k) { return entries[k].second; },
       [&](std::size_t first, std::size_t k) {
-        const RenderCommand& a = *entries[first].primitive;
-        const RenderCommand& b = *entries[k].primitive;
+        const RenderCommand& a = *entries[first].second;
+        const RenderCommand& b = *entries[k].second;
         return a.texture == b.texture && a.textureMode == b.textureMode && source(first) == source(k) &&
                destination(first) == destination(k) && !wanted(b);
       },
       [&](std::size_t k) {
         apply(k);
-        this->DrawPrimitive(entries[k].primitive);
+        this->DrawPrimitive(entries[k].second);
       },
       [&](std::size_t first, const QueueBatch::Batch<RenderVertex>& batch, unsigned commands) {
         apply(first);
@@ -627,7 +627,7 @@ bool PluginRenderer::PrepareSortedSprites(const std::vector<DepthPrimitive>& ent
   auto* ext = device->extensions;
   if (!m_queues->batchSprites || entries.size() < 32 || (ext && ext->HasDrawCallbacks())) return false;
   for (const auto& entry : entries) {
-    const auto& cmd = *entry.primitive;
+    const auto& cmd = *entry.second;
     if (cmd.vertexCount != 4 || cmd.indices || cmd.primitiveType != D3DPT_TRIANGLESTRIP) return false;
   }
   ReserveCounted(m_sortedSprites, entries.size());
@@ -635,7 +635,7 @@ bool PluginRenderer::PrepareSortedSprites(const std::vector<DepthPrimitive>& ent
   const CTexture* previous = nullptr;
   GpuResource* resource = nullptr;
   for (std::size_t i = 0; i < entries.size(); ++i) {
-    const auto& cmd = *entries[i].primitive;
+    const auto& cmd = *entries[i].second;
     if (cmd.texture != previous) {
       previous = cmd.texture;
       resource = Texture(previous);
@@ -664,7 +664,7 @@ void PluginRenderer::DrawSortedSprites(std::vector<DepthPrimitive>& entries) {
     } else {
       for (std::size_t i = first; i < first + n; ++i) {
         device->state.SetTexture(0, m_sortedSprites[i].texture);
-        DrawPrimitive(entries[i].primitive);
+        DrawPrimitive(entries[i].second);
       }
     }
     first += n;
@@ -741,12 +741,12 @@ void PluginRenderer::DrawSpriteRuns(const std::vector<DepthPrimitive>& entries, 
   };
   const std::size_t size = entries.size();
   for (std::size_t first = 0; first < size;) {
-    const DWORD value = policy(*entries[first].primitive);
+    const DWORD value = policy(*entries[first].second);
     if (!fixed) device->state.SetRenderState(alphaRef ? D3DRS_ALPHAREF : D3DRS_ZWRITEENABLE, value);
     if (m_queues->batchSprites) {
       UINT n = 0;
       while (first + n < size && n < std::size(m_sprites)) {
-        const auto& cmd = *entries[first + n].primitive;
+        const auto& cmd = *entries[first + n].second;
         if (cmd.vertexCount != 4 || cmd.indices || cmd.primitiveType != D3DPT_TRIANGLESTRIP || policy(cmd) != value) break;
         // Filters inspect the published frame on the drawing thread. Leave the selected command
         // at the head of the next run so DrawPrimitive invokes the original callback chain.
@@ -767,18 +767,18 @@ void PluginRenderer::DrawSpriteRuns(const std::vector<DepthPrimitive>& entries, 
       }
     }
     first = QueueBatch::DrawRun<RenderVertex>(
-      first, size, [&](std::size_t k) { return entries[k].primitive; },
+      first, size, [&](std::size_t k) { return entries[k].second; },
       [&](std::size_t head, std::size_t k) {
-        const RenderCommand& b = *entries[k].primitive;
-        return entries[head].primitive->texture == b.texture && policy(b) == value && !(drawCallbacks && ext->DrawWanted(&b));
+        const RenderCommand& b = *entries[k].second;
+        return entries[head].second->texture == b.texture && policy(b) == value && !(drawCallbacks && ext->DrawWanted(&b));
       },
       [&](std::size_t k) {
-        RenderCommand* cmd = entries[k].primitive;
+        RenderCommand* cmd = entries[k].second;
         device->state.SetTexture(0, Texture(cmd->texture));
         DrawPrimitive(cmd);
       },
       [&](std::size_t head, const QueueBatch::Batch<RenderVertex>& batch, unsigned commands) {
-        device->state.SetTexture(0, Texture(entries[head].primitive->texture));
+        device->state.SetTexture(0, Texture(entries[head].second->texture));
         DrawBatch(*device, batch, commands, false);
       });
   }

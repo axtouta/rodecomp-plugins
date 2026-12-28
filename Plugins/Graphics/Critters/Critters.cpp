@@ -97,8 +97,8 @@ namespace critters {
       // set on their braziers, so the embers rise from where its flames burn; flameSerial its list's, as last read.
       unsigned (*flames)(float*, unsigned, unsigned*) = nullptr;
       unsigned flameSerial = ~0u;
-      const GroundGeometry* waterGround = nullptr;
-      const GroundGeometry* meadowGround = nullptr;
+      const C3dGround15* waterGround = nullptr;
+      const C3dGround15* meadowGround = nullptr;
       const GroundCell* meadowCells = nullptr;  // a new map may reuse the ground object: its cells are new
       Meadow meadow;
       std::unordered_map<std::string, TextureLook> textureLooks;  // by texture name
@@ -164,7 +164,7 @@ namespace critters {
 
     // The map's grassy cells, once a map: a cell whose top's texture looks like grass (LookOf) and stands above the
     // water, on a map where Grass would grow (Foliage_GrassGrows). Logs how many cells and textures pass.
-    void ReadMeadow(const GroundGeometry& ground) {
+    void ReadMeadow(const C3dGround15& ground) {
       g_building.meadowGround = &ground;
       g_building.meadowCells = ground.cells.data();
       Meadow& m = g_building.meadow;
@@ -288,7 +288,7 @@ namespace critters {
     }
 
     // The highest the map's water comes, when some ground lies under it (up is -y).
-    void ReadWater(const GroundGeometry& ground) {
+    void ReadWater(const C3dGround15& ground) {
       g_building.waterGround = &ground;
       g_building.waterKnown = false;
       float level = 1e9f;

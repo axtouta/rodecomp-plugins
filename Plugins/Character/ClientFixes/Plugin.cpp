@@ -135,7 +135,7 @@ namespace {
     void TetraVortexPillarDetour(char kind) {
       (this->*g_tetraVortexPillar)(kind);
       if (kind == 4 && this->lastPrim != nullptr) {
-        this->lastPrim->state.slots[0].life = 0;
+        this->lastPrim->slots[0].life = 0;
       }
     }
   };

@@ -163,7 +163,7 @@ namespace {
         g_windowMgr.Confirm(LookupMessage(MSI_NAMELENGTH_TOO_LONG), 0, true, false, 0, "Message", 280, 120, 0);
         return 0;
       }
-      if (g_modeMgr.GetGameMode()->scene->player->hasSp == 1) {
+      if (g_modeMgr.GetGameMode()->scene->player->isClanMember == 1) {
         std::sprintf(text, LookupMessage(MSI_JOINED_IN_CLAN));
         g_windowMgr.SendNotice(UIM_PUSHINTOCHATHISTORY, reinterpret_cast<std::intptr_t>(text), 0x6E96FF, 0, 0, 0);
         return 0;

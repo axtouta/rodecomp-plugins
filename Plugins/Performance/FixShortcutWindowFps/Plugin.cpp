@@ -5,7 +5,7 @@
 //
 // Paint does two things, and only one of them is per frame:
 // - it draws the bar onto the window's surface: frames, the highlighted slot, icons, levels and item counts;
-// - it queues this frame's cooldown overlays (CooldownOwner::Draw), which UIWindowMgr::DrawWindows submits right
+// - it queues this frame's cooldown overlays (CCooltimerMgr::Draw), which UIWindowMgr::DrawWindows submits right
 //   after drawing the window, and drops the timers that ran out.
 //
 // So, for each bar:

@@ -12,8 +12,8 @@
 // Inside them, the functions a crowd of actors and effects multiplies, so a frame that grows with the scene says why:
 //   in CWorld::OnProcess, the actors' OnProcess (CPc, CPlayer, CNpc, CSkill, CItem) and their ProcessState
 //   (CGameActor, CPc), the effects' (CRagEffect, CMsgEffect) and their particles' (CEffectPrim) and the particles'
-//   creation (CRagEffect::LaunchEffectPrim); anywhere, a new effect (EffectActor::LaunchEffect, both);
-//   in CView::Render, the models (C3dActorV1/V2::Draw), the ground (GroundGeometry::DrawLit, ::RenderLod), the
+//   creation (CRagEffect::LaunchEffectPrim); anywhere, a new effect (CAbleToMakeEffect::LaunchEffect, both);
+//   in CView::Render, the models (C3dActorV1/V2::Draw), the ground (C3dGround15::DrawLit, ::RenderLod), the
 //   actors' Render (CPc, CNpc, CSkill, CItem) and their sprites (CRenderObject::DrawSprite), the effects' and the
 //   particles' Render (CRagEffect, CMsgEffect, CEffectPrim); in UIWindowMgr::DrawWindows, TextContext::Measure.
 // They are called up to tens of thousands of times a frame in a crowd, so they are timed only after perf_set_zones
@@ -173,8 +173,8 @@ namespace {
   void (CDCBitmap::*g_uploadTexture)(CTexture*&);
 
   bool HookSubZones(const RoHostApi* host) {
-    using LaunchAt = CRagEffect* (EffectActor::*)(int, vector3d, float);
-    using LaunchFor = CRagEffect* (EffectActor::*)(int, int);
+    using LaunchAt = CRagEffect* (CAbleToMakeEffect::*)(int, vector3d, float);
+    using LaunchFor = CRagEffect* (CAbleToMakeEffect::*)(int, int);
     return HookVirtualZone<&CPc::OnProcess, ZoneActorUpdate>(host) &&
            HookVirtualZone<&CPlayer::OnProcess, ZoneActorUpdate>(host) &&
            HookVirtualZone<&CNpc::OnProcess, ZoneActorUpdate>(host) &&
@@ -185,13 +185,13 @@ namespace {
            HookVirtualZone<&CRagEffect::OnProcess, ZoneEffectUpdate>(host) &&
            HookVirtualZone<&CMsgEffect::OnProcess, ZoneEffectUpdate>(host) &&
            HookVirtualZone<&CEffectPrim::OnProcess, ZoneParticleUpdate>(host) &&
-           HookZone<static_cast<LaunchAt>(&EffectActor::LaunchEffect), ZoneEffectLaunch>(host) &&
-           HookZone<static_cast<LaunchFor>(&EffectActor::LaunchEffect), ZoneEffectLaunch>(host) &&
+           HookZone<static_cast<LaunchAt>(&CAbleToMakeEffect::LaunchEffect), ZoneEffectLaunch>(host) &&
+           HookZone<static_cast<LaunchFor>(&CAbleToMakeEffect::LaunchEffect), ZoneEffectLaunch>(host) &&
            HookZone<&CRagEffect::LaunchEffectPrim, ZoneParticleLaunch>(host) &&
            HookVirtualZone<&C3dActorV1::Draw, ZoneModels>(host) &&
            HookVirtualZone<&C3dActorV2::Draw, ZoneModels>(host) &&
-           HookVirtualZone<&GroundGeometry::DrawLit, ZoneGround>(host) &&
-           HookVirtualZone<&GroundGeometry::RenderLod, ZoneGround>(host) &&
+           HookVirtualZone<&C3dGround15::DrawLit, ZoneGround>(host) &&
+           HookVirtualZone<&C3dGround15::RenderLod, ZoneGround>(host) &&
            HookVirtualZone<&CPc::Render, ZoneActorDraw>(host) &&
            HookVirtualZone<&CNpc::Render, ZoneActorDraw>(host) &&
            HookVirtualZone<&CSkill::Render, ZoneActorDraw>(host) &&

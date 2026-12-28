@@ -78,7 +78,7 @@ Json StoreSearchState(CGameMode&, const Json&) {
   if (!window) return Json(jsoncons::json_object_arg, {{"open", false}});
   const bool pending = Pending(*window);
   Json state(jsoncons::json_object_arg, {{"open", true}, {"pending", pending}, {"status", Utf8(window->m_statusText)},
-    {"remaining", g_session.storeSearchCount}, {"requires_confirmation", g_session.m_storeSearchPage != 0},
+    {"remaining", g_session.storeSearchCount}, {"requires_confirmation", g_session.m_storeSearchEffect != 0},
     {"type", window->m_searchType}, {"partial", window->m_partialMatch != 0}, {"name", Utf8(window->m_edits[1]->Text())},
     {"card", Utf8(window->m_edits[0]->Text())}, {"min_price", Utf8(window->m_edits[2]->Text())},
     {"max_price", Utf8(window->m_edits[3]->Text())}, {"page", window->m_page},

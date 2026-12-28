@@ -40,7 +40,7 @@ public:
   DeviceDX12(const DeviceDX12&) = delete;
   DeviceDX12& operator=(const DeviceDX12&) = delete;
 
-  // displayDevice: the GDI display device name of the selected adapter (RenderAdapter::deviceName, "\\.\DISPLAY1");
+  // displayDevice: the GDI display device name of the selected adapter (RenderAdapterInfo::deviceName, "\\.\DISPLAY1");
   // the DXGI adapter driving that output is used, the default adapter when none matches or it cannot run D3D12.
   HRESULT Initialize(HWND window, UINT width, UINT height, const char* displayDevice, bool uncapped) override;
   void Close();

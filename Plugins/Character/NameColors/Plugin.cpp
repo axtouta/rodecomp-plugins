@@ -2,7 +2,7 @@
 // Font 0 keeps the game's colour. Per Scope:
 // - Foot: CGameMode::PlaceWindowAtActor places the pointed-at name (nameBalloon / itemNameBalloon) after
 //   UpdateNameBalloon set its colour; the detour recolours it for player characters (render.isCharacter). As WARP,
-//   your own name and actors whose emblemVersion is your account use your font.
+//   your own name and actors whose ownerAid is your account use your font.
 // - OverHead: CGameActor::SendMsg(AM_CHAT) builds the chat bubble with m_fontMode = the font, which picks one of the
 //   @font typefaces. The detour runs it with the font cleared (normal typeface, sizes fitted to it) and then colours
 //   the bubble, replacing any line colours (WARP's over-head part does the same in UITransBalloonText::Paint).
@@ -73,7 +73,7 @@ namespace {
     void PlaceWindowAtActorDetour(UIWindow* window, CRenderObject* actor) {
       if (g_footOn && (window == this->nameBalloon || window == this->itemNameBalloon) && actor->render.isCharacter) {
         const std::uint32_t self = g_session.m_aid;
-        const unsigned font = actor->render.accountId == self || static_cast<CGameActor*>(actor)->emblemVersion == static_cast<int>(self)
+        const unsigned font = actor->render.accountId == self || static_cast<CGameActor*>(actor)->ownerAid == static_cast<int>(self)
                                 ? static_cast<unsigned char>(g_session.chatFont)
                                 : actor->render.font;
         if (HasColor(font)) {

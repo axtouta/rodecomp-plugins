@@ -191,7 +191,7 @@ namespace {
       const UIPcGage* gauge = nullptr;
       if (const auto* pc = dynamic_cast<const CPc*>(actor)) {
         gauge = pc->gaugeWindow;
-        if (actor->objectType == PC_TYPE) entry.insert_or_assign("gid", const_cast<CPc*>(pc)->GetPkState());
+        if (actor->objectType == PC_TYPE) entry.insert_or_assign("gid", const_cast<CPc*>(pc)->GetGid());
       } else if (const auto* npc = dynamic_cast<const CNpc*>(actor)) {
         gauge = npc->pcGaugeWindow;
       }
@@ -711,7 +711,7 @@ namespace {
     CGameActor& target = LivingActor(game, arguments, "target");
     if (target.objectType != PC_TYPE) throw runtime_error("Only players can be followed.");
     // Shift + right click on a player (GameModeActorPick.cpp:1282): CGameMode::Update walks after that GID.
-    g_hoverActorGid = target.GetPkState();
+    g_hoverActorGid = target.GetGid();
     game.isAutoMoveClickOn = 0;
     return Json(jsoncons::json_object_arg, {{"ok", true}, {"following", true}});
   }

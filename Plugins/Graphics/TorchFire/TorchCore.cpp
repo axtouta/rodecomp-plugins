@@ -29,7 +29,7 @@ namespace torchfire {
     }
 
     // The ground's top at (x, z), y down; false off the map.
-    bool HeightAt(const GroundGeometry& g, float x, float z, float& y) {
+    bool HeightAt(const C3dGround15& g, float x, float z, float& y) {
       if (g.cellSize <= 0.0f || g.cells.size() < static_cast<size_t>(g.width) * static_cast<size_t>(g.height)) return false;
       const float fx = x / g.cellSize + g.width * 0.5f, fz = z / g.cellSize + g.height * 0.5f;
       const float cx = std::floor(fx), cz = std::floor(fz);
@@ -107,7 +107,7 @@ namespace torchfire {
     return Mix(static_cast<uint32_t>(i) * 0x9E3779B1u ^ Mix(static_cast<uint32_t>(j) + 0x632BE5ABu));
   }
 
-  void OutOfWall(const GroundGeometry& g, float place[3]) {
+  void OutOfWall(const C3dGround15& g, float place[3]) {
     constexpr float kSetIn = 3.0f, kMostSetIn = 6.0f;
     float top = 0.0f;
     if (!HeightAt(g, place[0], place[2], top) || !(top < place[1] - kSetIn)) return;  // up along -y

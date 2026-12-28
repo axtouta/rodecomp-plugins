@@ -48,7 +48,7 @@ namespace {
   constexpr float kLayer = 8.0f / 16777216.0f;
 
   // Sample the strip's actual two triangles, including SmoothTerrain subdivisions.
-  float Surface(const GroundGeometry& ground, float x, float z, float fallback) {
+  float Surface(const C3dGround15& ground, float x, float z, float fallback) {
     const float u = x / ground.cellSize + ground.width / 2, v = z / ground.cellSize + ground.height / 2;
     if (u < 0 || v < 0 || u >= ground.width || v >= ground.height) return fallback;
     const int col = int(u), row = int(v);

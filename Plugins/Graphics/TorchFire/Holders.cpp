@@ -86,7 +86,7 @@ namespace torchfire {
         float bestDistance = kReach;
         for (const C3dActor* model : world.models) {
           if (!model) continue;
-          const float cx = (model->minimum[0] + model->maximum[0]) * 0.5f, cz = (model->minimum[2] + model->maximum[2]) * 0.5f;
+          const float cx = (model->bounds.minimum.x + model->bounds.maximum.x) * 0.5f, cz = (model->bounds.minimum.z + model->bounds.maximum.z) * 0.5f;
           const float d = std::hypot(cx - p.x, cz - p.z);
           if (d <= bestDistance) {
             bestDistance = d;
@@ -98,7 +98,7 @@ namespace torchfire {
           places.insert(places.end(), {p.x, p.y - kFlameLift, p.z});
           continue;
         }
-        Holder h{(best->minimum[0] + best->maximum[0]) * 0.5f, best->minimum[1], (best->minimum[2] + best->maximum[2]) * 0.5f};
+        Holder h{(best->bounds.minimum.x + best->bounds.maximum.x) * 0.5f, best->bounds.minimum.y, (best->bounds.minimum.z + best->bounds.maximum.z) * 0.5f};
         if (!(std::fabs(h.y - p.y) <= kMostRise)) h.y = p.y;  // up is -y: the top is the box's least y
         g_map.holders.emplace(seed, h);
         places.insert(places.end(), {h.x, h.y == p.y ? h.y - kFlameLift : h.y, h.z});

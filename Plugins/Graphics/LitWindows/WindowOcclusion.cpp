@@ -165,7 +165,7 @@ namespace litwindows {
         }
       }
 
-      void Ground(const GroundGeometry& ground) const {
+      void Ground(const C3dGround15& ground) const {
         const float size = ground.cellSize;
         if (size <= 0 || ground.cells.size() != static_cast<size_t>(ground.width) * ground.height) return;
         const int col = static_cast<int>(std::floor(window.origin.x / size)) + ground.width / 2;
@@ -199,9 +199,9 @@ namespace litwindows {
         const Vec p = window.origin;
         for (int i = 0; i < published; ++i) {
           C3dActor* model = world.models[i];
-          if (!model || model->maximum[0] < p.x - reach || model->minimum[0] > p.x + reach ||
-              model->maximum[1] < p.y - reach || model->minimum[1] > p.y + reach ||
-              model->maximum[2] < p.z - reach || model->minimum[2] > p.z + reach) continue;
+          if (!model || model->bounds.maximum.x < p.x - reach || model->bounds.minimum.x > p.x + reach ||
+              model->bounds.maximum.y < p.y - reach || model->bounds.minimum.y > p.y + reach ||
+              model->bounds.maximum.z < p.z - reach || model->bounds.minimum.z > p.z + reach) continue;
           enhanced::VisitModelFaces(*model, g_points, [&](const C3dNode& node, int face, const vector3d& a, const vector3d& b, const vector3d& c) {
             const Vec pa = Local(window, {a.x, a.y, a.z}), pb = Local(window, {b.x, b.y, b.z}), pc = Local(window, {c.x, c.y, c.z});
             const bool textured = !node.textures.empty() && static_cast<size_t>(face) < node.faceState.size();

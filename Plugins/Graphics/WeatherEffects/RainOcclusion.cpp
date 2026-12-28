@@ -18,7 +18,7 @@ namespace enhanced {
     constexpr int kBlockTexels = 1 << kBlockShift;
 
     struct State {
-      const GroundGeometry* ground = nullptr;  // the map the height map was built for
+      const C3dGround15* ground = nullptr;  // the map the height map was built for
       const C3dAttr* terrain = nullptr;
       int columns = 0, rows = 0;               // ground cells
       int width = 0, height = 0;               // texels
@@ -95,7 +95,7 @@ namespace enhanced {
       float water = FLT_MAX;
       if (s.water) {
         for (const float level : s.ground->waterLevels) water = std::min(water, level);
-        // GroundGeometry::WaterLevel answers 0 past the end of the list.
+        // C3dGround15::WaterLevel answers 0 past the end of the list.
         if (s.ground->waterLevels.size() < static_cast<std::size_t>(s.ground->waterColumns) * s.ground->waterRows) water = std::min(water, 0.0f);
       }
       for (int bz = 0; bz < s.blockRows; ++bz) {
@@ -136,7 +136,7 @@ namespace enhanced {
 
   void PrepareRainOcclusion(CWorld& world) {
     State& s = g_state;
-    const GroundGeometry* ground = world.ground;
+    const C3dGround15* ground = world.ground;
     if (!ground || !world.terrain || ground->width <= 0 || ground->height <= 0) {
       s.ground = nullptr;
       s.terrain = nullptr;
@@ -150,10 +150,10 @@ namespace enhanced {
       s.width = s.columns * kTexelsPerCell;
       s.height = s.rows * kTexelsPerCell;
       s.texel = ground->cellSize / kTexelsPerCell;
-      // GroundBase::SpatialCell: column = floor(x / cellSize) + width / 2.
+      // C3dGround::SpatialCell: column = floor(x / cellSize) + width / 2.
       s.originX = -static_cast<float>(s.columns / 2) * ground->cellSize;
       s.originZ = -static_cast<float>(s.rows / 2) * ground->cellSize;
-      // GroundGeometry::WaterLevel divides by these.
+      // C3dGround15::WaterLevel divides by these.
       s.water = ground->waterColumns > 0 && ground->waterRows > 0 && s.columns >= ground->waterColumns && s.rows >= ground->waterRows;
       s.heights.assign(static_cast<std::size_t>(s.width) * s.height, FLT_MAX);
       s.built = 0;

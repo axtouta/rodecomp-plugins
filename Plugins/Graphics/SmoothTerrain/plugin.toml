@@ -1,6 +1,6 @@
 name = "SmoothTerrain"
 category = "Graphics"
-version = "2.1.0"
+version = "2.1.1"
 unload = "live"
 description = "Rounds natural slopes and shorelines without changing where you can walk. Turn off to use the original terrain."
 

@@ -8,7 +8,7 @@
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Camera/Camera.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include <algorithm>
 #include <atomic>
@@ -59,12 +59,12 @@ namespace lighting {
       s.ready = true;
       std::copy_n(game->camera->frame.view.values, 12, s.view);
       float* c = s.frame.camera;
-      c[0] = g_projectionDepthNumerator * vp.scaleX / vp.width;
-      c[1] = g_projectionDepthNumerator * vp.scaleY / vp.height;
+      c[0] = vp.scaleX / vp.width;
+      c[1] = vp.scaleY / vp.height;
       c[2] = (vp.clipCenterX + 0.5f) / vp.width;
       c[3] = (vp.clipCenterY + 0.5f) / vp.height;
-      c[6] = g_projectionDepthOffset;
-      c[7] = 1.0067114f * g_projectionDepthNumerator;
+      c[6] = kNearDepth;
+      c[7] = 1.0067114f;
       float sun[3];
       enhanced::GraphicsCore_SunTowards(sun, -0.34f);
       const auto* m = s.view;

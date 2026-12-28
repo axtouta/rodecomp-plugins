@@ -1,5 +1,5 @@
 // Body and hair resource names, per setting:
-// - BodyPalettes / HeadPalettes / DoramHeadPalettes: EquipmentResourceMgr::GetBodyPalName and GetHeadPalName are
+// - BodyPalettes / HeadPalettes / DoramHeadPalettes: CUIResourceMgr::GetBodyPalName and GetHeadPalName are
 //   reimplemented and build WARP's shared names (the body / head names without the job or hair style, and without the
 //   sex for Unisex) instead of the per job / per style ones. Default keeps the game's names.
 // - Allow65kHairs: GetHeadName and GetHeadPalName clamp the style to the 46-entry human (11-entry Doram) name tables;
@@ -37,12 +37,12 @@ namespace {
   std::vector<Outfit> g_outfits;
   const Outfit* g_scope;  // the outfit whose body name is being built
 
-  std::string (EquipmentResourceMgr::*g_getBodyPalName)(int, int, int, int, int, int);
-  std::string (EquipmentResourceMgr::*g_getHeadPalName)(int, int, int, int);
-  std::string (EquipmentResourceMgr::*g_getHeadName)(int, int, int, int*);
-  std::string (EquipmentResourceMgr::*g_getAccessoryResourceName)(int, int, int, int, int);
-  std::string (EquipmentResourceMgr::*g_getBodyResourceName)(int, int, int, int, int);
-  std::string (EquipmentResourceMgr::*g_getRaceBodyResourceName)(int, int, int, int, int);
+  std::string (CUIResourceMgr::*g_getBodyPalName)(int, int, int, int, int, int);
+  std::string (CUIResourceMgr::*g_getHeadPalName)(int, int, int, int);
+  std::string (CUIResourceMgr::*g_getHeadName)(int, int, int, int*);
+  std::string (CUIResourceMgr::*g_getAccessoryResourceName)(int, int, int, int, int);
+  std::string (CUIResourceMgr::*g_getBodyResourceName)(int, int, int, int, int);
+  std::string (CUIResourceMgr::*g_getRaceBodyResourceName)(int, int, int, int, int);
   bool (CSession::*g_isSecondJob)(int);
   int (CSession::*g_getSpriteJob)(int, int, bool);
 
@@ -112,7 +112,7 @@ namespace {
     return std::to_string(head);
   }
 
-  struct ResourceHook : EquipmentResourceMgr {
+  struct ResourceHook : CUIResourceMgr {
     std::string GetBodyPalName(int job, int sex, int palette, int costumeJob, int costume, int unused) {
       const OutfitScope scope(FindOutfit(costumeJob));
       const int style = g_scope ? palette : g_session.GetBodyStyle(job, palette, costumeJob);
@@ -282,18 +282,18 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
 
   bool ok = true;
   if (g_body != kDefault || !g_outfits.empty()) {
-    ok = ok && ro::Hook(host, &EquipmentResourceMgr::GetBodyPalName, &ResourceHook::GetBodyPalName, g_getBodyPalName, kName);
+    ok = ok && ro::Hook(host, &CUIResourceMgr::GetBodyPalName, &ResourceHook::GetBodyPalName, g_getBodyPalName, kName);
   }
   if (g_head != kDefault || g_hairs) {
-    ok = ok && ro::Hook(host, &EquipmentResourceMgr::GetHeadPalName, &ResourceHook::GetHeadPalName, g_getHeadPalName, kName);
+    ok = ok && ro::Hook(host, &CUIResourceMgr::GetHeadPalName, &ResourceHook::GetHeadPalName, g_getHeadPalName, kName);
   }
   if (g_hairs) {
-    ok = ok && ro::Hook(host, &EquipmentResourceMgr::GetHeadName, &ResourceHook::GetHeadName, g_getHeadName, kName) &&
-         ro::Hook(host, &EquipmentResourceMgr::GetAccessoryResourceName, &ResourceHook::GetAccessoryResourceName, g_getAccessoryResourceName, kName);
+    ok = ok && ro::Hook(host, &CUIResourceMgr::GetHeadName, &ResourceHook::GetHeadName, g_getHeadName, kName) &&
+         ro::Hook(host, &CUIResourceMgr::GetAccessoryResourceName, &ResourceHook::GetAccessoryResourceName, g_getAccessoryResourceName, kName);
   }
   if (!g_outfits.empty()) {
-    ok = ok && ro::Hook(host, &EquipmentResourceMgr::GetBodyResourceName, &ResourceHook::GetBodyResourceName, g_getBodyResourceName, kName) &&
-         ro::Hook(host, &EquipmentResourceMgr::GetRaceBodyResourceName, &ResourceHook::GetRaceBodyResourceName, g_getRaceBodyResourceName, kName) &&
+    ok = ok && ro::Hook(host, &CUIResourceMgr::GetBodyResourceName, &ResourceHook::GetBodyResourceName, g_getBodyResourceName, kName) &&
+         ro::Hook(host, &CUIResourceMgr::GetRaceBodyResourceName, &ResourceHook::GetRaceBodyResourceName, g_getRaceBodyResourceName, kName) &&
          ro::Hook(host, &CSession::IsSecondJob, &SessionHook::IsSecondJob, g_isSecondJob, kName) &&
          ro::Hook(host, &CSession::GetSpriteJob, &SessionHook::GetSpriteJob, g_getSpriteJob, kName);
   }

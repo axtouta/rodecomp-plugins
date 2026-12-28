@@ -31,7 +31,7 @@ namespace {
     if (!Bool(args, "confirm", false)) throw invalid_argument("Explicit confirmation is required.");
   }
 
-  RodexMailStore& Store() {
+  CRodexSystemMgr& Store() {
     if (!g_rodexMailStore || !g_rodexMailStore->m_isValid) throw runtime_error("RODEX is unavailable.");
     return *g_rodexMailStore;
   }

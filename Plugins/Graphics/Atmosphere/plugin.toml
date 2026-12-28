@@ -1,6 +1,6 @@
 name = "Atmosphere"
 category = "Graphics"
-version = "1.3.1"
+version = "1.3.2"
 unload = "live"
 description = "Adds light shafts, haze and drifting mist to the world. All four effects are on by default. Set any strength to 0 to turn it off."
 

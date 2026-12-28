@@ -19,7 +19,7 @@
 //   CGameMode::Update sees g_followUpdateTick / g_followLostTick shifted against its 1000 / 10000 ms tests.
 // - AllowPartyLeaderLeave: CGameMode::SendMsg(MM_REQ_LEAVE_GROUP) handles "members online, none on this map" with the
 //   game's own disband prompt and leave request instead of the refusal.
-// - AllowGuildInClan: MM_REQ_MAKE_GUILD / MM_REQ_JOIN_GUILD run with the clan flag (hasSp) of the actor cleared.
+// - AllowGuildInClan: MM_REQ_MAKE_GUILD / MM_REQ_JOIN_GUILD run with the clan flag (isClanMember) of the actor cleared.
 // - SkipFriendCheck / SkipGuildCheck: CSession::IsFriendNameDifferent / IsGuildMemberNameDifferent return 0.
 // - ModelCulling: C3dActor::MarkOccluded enables occlusion on the model first, so Draw fades it.
 //   CGameMode::MarkWorldOcclusion aims its ray one pixel beside the player: for a ray along an axis (the default camera,
@@ -413,13 +413,13 @@ namespace {
         return g_leaderLeave && LeaderLeave(this) ? 0 : original();
       case MM_REQ_MAKE_GUILD:
         if (g_guildInClan && this->scene && this->scene->player) {
-          return With(this->scene->player->hasSp, static_cast<unsigned char>(0), original);
+          return With(this->scene->player->isClanMember, static_cast<unsigned char>(0), original);
         }
         break;
       case MM_REQ_JOIN_GUILD:
         if (g_guildInClan && this->scene) {
           if (CGameActor* actor = this->scene->GetGameActorByAID(static_cast<std::uint32_t>(a1))) {
-            return With(actor->hasSp, static_cast<unsigned char>(0), original);
+            return With(actor->isClanMember, static_cast<unsigned char>(0), original);
           }
         }
         break;

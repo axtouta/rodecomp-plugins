@@ -102,7 +102,7 @@ namespace {
     cleared = 0;
     for (int plane = 0; plane < 6; ++plane) {
       if (!(test & (1u << plane))) continue;
-      const PlaneNormal& n = view.normals[plane];
+      const vector3d& n = view.normals[plane];
       const float radius = (std::fabs(n.x * node.half[0]) + std::fabs(n.y * node.half[1])) + std::fabs(n.z * node.half[2]);
       const float distance = ((n.x * node.center[0] + n.y * node.center[1]) + n.z * node.center[2]) + view.planes[plane][3];
       if (!(distance > radius)) {

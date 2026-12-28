@@ -1,6 +1,6 @@
 // Every player with a robe re-derives the robe's appearance each frame in SpriteLayerRenderer::DrawRobe, twice (behind
 // and on top of the body): CSession::GetRobeSprName and GetRobeActName build the file names through
-// EquipmentResourceMgr::GetRobeResourceName (string formatting, a Lua table lookup for the robe's name and an archive
+// CUIResourceMgr::GetRobeResourceName (string formatting, a Lua table lookup for the robe's name and an archive
 // lookup with ResourceMgr::Exists), and CSession::IsTopLayerRobe asks Lua's IsTopLayer. The answers depend only on
 // their arguments: the robe tables are loaded once at start and the game's archives do not change while it runs.
 //

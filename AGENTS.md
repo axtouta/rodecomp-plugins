@@ -113,7 +113,7 @@ python scripts/build.py --no-exe --install <client> --exe-name Ragexe.exe --tool
 
 ## plugin.toml
 
-- `name` = folder, `category` = parent folder; categories: Audio, Camera, Character, Chat, Data, Graphics,
+- `name` = folder, `category` = parent folder; categories: Camera, Character, Chat, Data, Graphics,
   Interface, Login, Network, System, Window. A category with one plugin is a sign the plugin is the category.
 - **Players read `description`, `label` and setting descriptions** in the manager: plain English, what it does, the
   game's own value. No patch names (WARP, kit), no implementation details. Code comments may name origins.

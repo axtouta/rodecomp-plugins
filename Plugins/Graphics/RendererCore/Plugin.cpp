@@ -97,8 +97,8 @@ namespace {
     return stock == 2 && Registered(saved) ? saved : ResolveBackend(stock);
   }
 
-  std::vector<RenderBackend> AvailableBackends() {
-    std::vector<RenderBackend> backends;
+  std::vector<RenderSystemInfo> AvailableBackends() {
+    std::vector<RenderSystemInfo> backends;
     backends.reserve(BackendVulkan);
     backends.push_back({1, "DirectX 7"});
     backends.push_back({2, "DirectX 9"});
@@ -108,23 +108,23 @@ namespace {
     return backends;
   }
 
-  std::vector<RenderAdapter> AvailableAdapters(int backend) {
+  std::vector<RenderAdapterInfo> AvailableAdapters(int backend) {
     if (backend == 1) return EnumerateAdaptersDX7();
     if (backend == 2) return EnumerateAdaptersDX9();
     if (!Registered(backend)) return {};
     auto adapters = EnumerateAdaptersDX9();
-    for (RenderAdapter& adapter : adapters) adapter.backend = backend;
+    for (RenderAdapterInfo& adapter : adapters) adapter.backend = backend;
     return adapters;
   }
 
-  std::vector<DisplayMode> AvailableModes(int backend, unsigned deviceIndex) {
+  std::vector<RenderResolutionInfo> AvailableModes(int backend, unsigned deviceIndex) {
     if (backend == 1) return EnumerateDisplayModesDX7(deviceIndex);
     if (backend == 2 || Registered(backend)) return EnumerateDisplayModesDX9(deviceIndex);
     return {};
   }
 
-  RenderAdapter SelectedAdapter() {
-    RenderAdapter selected{};
+  RenderAdapterInfo SelectedAdapter() {
+    RenderAdapterInfo selected{};
     selected.backend = ResolveBackend(g_configuredRenderBackend);
     if (selected.backend == 1) {
       selected.drawGuid = g_guidDriver;
@@ -136,8 +136,8 @@ namespace {
     return selected;
   }
 
-  struct AdapterHook : RenderAdapter {
-    bool Matches(const RenderAdapter& selected) const {
+  struct AdapterHook : RenderAdapterInfo {
+    bool Matches(const RenderAdapterInfo& selected) const {
       if (this->backend == 1 && selected.backend == 1) {
         return std::memcmp(&this->drawGuid, &selected.drawGuid, sizeof(GUID)) == 0 &&
                std::memcmp(&this->renderGuid, &selected.renderGuid, sizeof(GUID)) == 0;
@@ -187,7 +187,7 @@ namespace {
       GameSettingsUI::CUIGraphicsPage* page = this->m_graphicsPage;
       // After ApplySettings, m_adapter is the applied adapter; store it as ApplySettings does for backend 2.
       if (IsPluginBackend(g_configuredRenderBackend) && page->m_graphicsApi->m_backend == g_configuredRenderBackend) {
-        const RenderAdapter& adapter = page->m_graphics->m_adapter;
+        const RenderAdapterInfo& adapter = page->m_graphics->m_adapter;
         g_configuredDeviceGuid = adapter.deviceGuid;
         strncpy_s(g_configuredDeviceName, sizeof(g_configuredDeviceName), adapter.deviceName.c_str(), _TRUNCATE);
       }
@@ -277,7 +277,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          host->Replace(FunctionAddress(&EnumerateRenderAdapters), FunctionAddress(&AvailableAdapters), kName) &&
          host->Replace(FunctionAddress(&EnumerateDisplayModes), FunctionAddress(&AvailableModes), kName) &&
          host->Replace(FunctionAddress(&SelectedRenderAdapter), FunctionAddress(&SelectedAdapter), kName) &&
-         host->Replace(ro::Address(&RenderAdapter::Matches), ro::Address(&AdapterHook::Matches), kName) &&
+         host->Replace(ro::Address(&RenderAdapterInfo::Matches), ro::Address(&AdapterHook::Matches), kName) &&
          host->Replace(ro::Address(&RenderSystemHolder::Initialize), ro::Address(&HolderHook::Initialize), kName) &&
          host->Replace(ro::Address(&CUIGameSettingsUI::UpdateApplyButton), ro::Address(&SettingsHook::UpdateApplyButton), kName) &&
          host->Replace(ro::Address(&CSession::GetOptionInteger), ro::Address(&SessionHook::GetOptionInteger), kName) &&

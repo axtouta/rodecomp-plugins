@@ -1,17 +1,16 @@
-// ResourcePrefetch: every file the game reads from its archives goes through PakRegistry::ReadArchive (from CFile::Open
-// through PakRegistry::Read), which finds the entry (CGPak::Find), allocates the result with VirtualAlloc, decrypts and
-// inflates it (CGPak::Extract, under the archive's own lock), checks it against RagHash (CGGHashMgr::VerifyBuffer) and
-// returns it; the caller frees it with PakRegistry::Free (VirtualFree). The game does that on the thread that needs the
-// file, so a map change and every new monster, character or skill effect waits on the disk and on zlib.
+// ResourcePrefetch: every file the game reads from its archives goes through PakRegistry::Read (from CFile::Open), which
+// finds the entry (CGPak::Find), allocates the result with VirtualAlloc, decrypts and inflates it (CGPak::Extract, under
+// the archive's own lock), checks it against RagHash (CGGHashMgr::VerifyBuffer) and returns it. The game does that on the
+// thread that needs the file, so a map change and every new monster, character or skill effect waits on the disk and on
+// zlib.
 // - CModeMgr::Switch (mode 1, a new map): queues the map's .rsw. Background readers read it, parse it (without the
 //   game's code) for its .gnd, .gat and models, read those, parse the .gnd and the models for their textures, and read
 //   those too. Then the files the game read on this map last time (the journal, below): sprites, palettes, effects,
 //   sounds. Mode 0 (back to login) only cancels what is still queued.
-// - PakRegistry::ReadArchive: a file read ahead is handed over instead of read again: the same bytes, allocated the
-//   same way (VirtualAlloc of size + 8, so PakRegistry::Free releases it), with the same RagHash check, which runs here
-//   on the caller's thread as in the original. Only wait briefly for a read already in progress; a file
-//   still queued is taken off the queue. Anything else calls the original. Every call on a map is remembered (by name,
-//   per map) for the journal.
+// - CGPak::Extract: a file read ahead from the same archive is copied into the game's buffer instead of read again. The
+//   game still chooses the archive (or a loose file) and runs the RagHash check itself. Only wait briefly for a read
+//   already in progress; a file still queued is taken off the queue. Anything else, and the readers' own calls, go to
+//   the original. Every call on a map is remembered (by name, per map) for the journal.
 // - PakRegistry::Add, PakRegistry::ApplyAuxiliary: the only code that changes the archive list and the keys of sealed
 //   entries. Each waits for the readers to finish the file they are reading, forgets every file read ahead (an added
 //   archive may override it) and runs the original alone.
@@ -33,7 +32,6 @@
 
 #include "Archive/PakRegistry.h"
 #include "Client/Mode/ModeMgr.h"
-#include "Utility/Hash/GGHashMgr.h"
 
 #include <windows.h>
 
@@ -56,7 +54,8 @@ namespace {
   constexpr std::uint32_t kGranularity = 64 * 1024;
 
   const RoHostApi* g_host;
-  void* (PakRegistry::*g_readArchive)(const char*, std::uint32_t*);
+  bool (CGPak::*g_extract)(const myGPack::PakEntry*, void*);
+  thread_local bool g_reader;  // a background reader: its Extract calls are the reads themselves
   bool (PakRegistry::*g_add)(const char*);
   void (PakRegistry::*g_applyAuxiliary)(std::span<const std::uint8_t>);
   void (CModeMgr::*g_run)(int, const char*);
@@ -73,10 +72,11 @@ namespace {
   enum class Tier { Map, Journal };
 
   struct Entry {
-    std::string key;    // lowercased archive path, as ReadArchive receives it lowercased
+    std::string key;    // lowercased archive path
     std::string map;    // the map it was queued for (journal entries: whose journal named it)
     Tier tier;
     State state = State::Queued;
+    const CGPak* archive = nullptr;  // where `data` was read from
     void* data = nullptr;
     std::uint32_t size = 0;
     std::uint32_t reserved = 0;  // bytes counted against the budget
@@ -494,9 +494,8 @@ namespace {
 
   // ---- background readers ----
 
-  // Reads `key` from the archives as PakRegistry::ReadArchive does, without the RagHash check (left to the caller's
-  // thread). False with `buffer` null when no archive has it; false with g_stats.skippedMemory raised when it does not
-  // fit.
+  // Reads `key` from the archives as PakRegistry::Read does, without the RagHash check (left to the game). False when no
+  // archive has it; false with g_stats.skippedMemory raised when it does not fit.
   bool ReadFromArchives(Entry& entry) {
     for (const auto& archive : g_pakRegistry.m_archives) {
       CGPak* pak = archive.second;
@@ -517,6 +516,7 @@ namespace {
       }
       void* buffer = VirtualAlloc(nullptr, found.originalSize + 8, MEM_COMMIT, PAGE_READWRITE);
       if (buffer && pak->Extract(&found, buffer)) {
+        entry.archive = pak;
         entry.data = buffer;
         entry.size = found.originalSize;
         entry.reserved = reserved;
@@ -530,6 +530,7 @@ namespace {
   }
 
   DWORD WINAPI Reader(void* parameter) {
+    g_reader = true;
     if (parameter) {
       JournalLoad();
       JournalFlush();
@@ -658,12 +659,12 @@ namespace {
                 static_cast<unsigned>(g_entries.size()), g_bytesHeld / 1024);
   }
 
-  struct RegistryHook : PakRegistry {
-    void* ReadArchiveDetour(const char* filename, std::uint32_t* size) {
-      std::string key(filename);
+  struct PakHook : CGPak {
+    bool ExtractDetour(const myGPack::PakEntry* wanted, void* buffer) {
+      if (g_reader) return (this->*g_extract)(wanted, buffer);
+      std::string key(wanted->name.m_name);
       Lower(key);
       void* data = nullptr;
-      std::uint32_t bytes = 0;
       do {
         Exclusive lock(&g_lock);
         if (!CheckSwitch()) break;
@@ -695,12 +696,11 @@ namespace {
             break;
           }
           g_entries.erase(found);
-          if (entry->absent) {
-            delete entry;
+          if (entry->absent || entry->archive != this || entry->size != wanted->originalSize) {
+            FreeReady(entry);
             break;
           }
           data = entry->data;
-          bytes = entry->size;
           g_bytesHeld -= entry->reserved;
           delete entry;
           break;
@@ -713,12 +713,14 @@ namespace {
           if (late) ++g_stats.lateMisses;
         }
       } while (false);
-      if (!data) return (this->*g_readArchive)(filename, size);
-      *size = bytes;
-      g_ggHashMgr->VerifyBuffer(filename, static_cast<const unsigned char*>(data), bytes);
-      return data;
+      if (!data) return (this->*g_extract)(wanted, buffer);
+      std::memcpy(buffer, data, wanted->originalSize);
+      VirtualFree(data, 0, MEM_RELEASE);
+      return true;
     }
+  };
 
+  struct RegistryHook : PakRegistry {
     bool AddDetour(const char* filename) {
       Exclusive archives(&g_archiveLock);
       {
@@ -835,7 +837,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   g_exeBegin = reinterpret_cast<std::uintptr_t>(exe);
   g_exeEnd = g_exeBegin + nt->OptionalHeader.SizeOfImage;
   return ro::HookSystem(host, "ucrtbase.dll", "exit", &ExitDetour, g_exit, kName) &&
-         ro::Hook(host, &PakRegistry::ReadArchive, &RegistryHook::ReadArchiveDetour, g_readArchive, kName) &&
+         ro::Hook(host, &CGPak::Extract, &PakHook::ExtractDetour, g_extract, kName) &&
          ro::Hook(host, &PakRegistry::Add, &RegistryHook::AddDetour, g_add, kName) &&
          ro::Hook(host, &PakRegistry::ApplyAuxiliary, &RegistryHook::ApplyAuxiliaryDetour, g_applyAuxiliary, kName) &&
          ro::Hook(host, &CModeMgr::Run, &ModeMgrHook::RunDetour, g_run, kName) &&

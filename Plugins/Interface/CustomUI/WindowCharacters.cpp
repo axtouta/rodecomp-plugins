@@ -9,6 +9,7 @@
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "UI/Buttons/UICheckBox.h"
+#include "UI/Buttons/UISlotBmpButton.h"
 #include "UI/Items/UISecondCostumeWnd.h"
 #include "UI/Lists/UIComboBoxDefWnd.h"
 #include "UI/Lists/UIListBox.h"

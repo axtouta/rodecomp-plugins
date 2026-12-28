@@ -1,4 +1,4 @@
-// EquipmentResourceMgr::GetShieldResourceName maps a shield item to its sprite type with CSession::GetItemDescription40
+// CUIResourceMgr::GetShieldResourceName maps a shield item to its sprite type with CSession::GetItemDescription40
 // (its only caller), checks the type with CSession::HasJobShieldSprite and names it with CSession::GetRobeName (the
 // shield suffixes, also its only use). ShieldTable and ShieldTable_F are loaded with LuaFiles after jobName_F into
 // g_session.m_hotkeyScript, the same state as WARP. Then:

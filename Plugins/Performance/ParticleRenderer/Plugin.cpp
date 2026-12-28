@@ -50,12 +50,12 @@ namespace {
     void SubmitDetour(RenderCommand* command, int flags) {
       const auto before = additiveQueue.size();
       (this->*g_submit)(command, flags);
-      if (!g_group || additiveQueue.size() <= before || additiveQueue.back().primitive != command || !OptimizeSwitch_Enabled()) return;
+      if (!g_group || additiveQueue.size() <= before || additiveQueue.back().second != command || !OptimizeSwitch_Enabled()) return;
 
       // Encode the aligned x86 address as a unique positive normal float, not a rounded numeric cast.
       static_assert(sizeof(std::uintptr_t) == 4);
       const auto image = reinterpret_cast<std::uintptr_t>(command->texture);
-      additiveQueue.back().depth = std::bit_cast<float>(0x00800000u + (image >> 2));
+      additiveQueue.back().first = std::bit_cast<float>(0x00800000u + (image >> 2));
     }
 
     void SubmitTriangleDetour(RenderTriangle& triangle, int flags) {
@@ -90,7 +90,7 @@ namespace {
 
   struct PrimHook : CEffectPrim {
     void RenderDetour(int argument) {
-      if (g_density < 100 && SpriteParticle(this->state.count) && OptimizeSwitch_Enabled()) {
+      if (g_density < 100 && SpriteParticle(this->count) && OptimizeSwitch_Enabled()) {
         // A particle's address is fixed for its life: the same particles stay hidden.
         std::uint32_t h = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(this) >> 4);
         h ^= h >> 16;

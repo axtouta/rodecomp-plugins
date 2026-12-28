@@ -13,7 +13,7 @@
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Camera/Camera.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "../../System/PreviewScene/ProviderApi.h"
 #include <algorithm>
@@ -42,19 +42,19 @@ namespace {
     const auto* game = g_modeMgr.GetGameMode();
     if (!game || !game->camera || !game->camera->scene) return;
     const auto& vp = g_renderer->viewport;
-    if (!vp.width || !vp.height || !vp.scaleX || !vp.scaleY || !g_projectionDepthNumerator) return;
+    if (!vp.width || !vp.height || !vp.scaleX || !vp.scaleY) return;
     const auto& view = *game->camera;
     const auto& target = view.camera.target;
     const auto* m = view.frame.view.values;
     const float focus = target.x*m[2] + target.y*m[5] + target.z*m[8] + m[11];
     if (focus <= 0.f) return;
     auto& a = slot.air;
-    a[0][0] = g_projectionDepthNumerator * vp.scaleX / vp.width;
-    a[0][1] = g_projectionDepthNumerator * vp.scaleY / vp.height;
+    a[0][0] = vp.scaleX / vp.width;
+    a[0][1] = vp.scaleY / vp.height;
     a[0][2] = (vp.clipCenterX + 0.5f) / vp.width;
     a[0][3] = (vp.clipCenterY + 0.5f) / vp.height;
-    a[1][2] = g_projectionDepthOffset;
-    a[1][3] = 1.0067114f * g_projectionDepthNumerator;
+    a[1][2] = kNearDepth;
+    a[1][3] = 1.0067114f;
 
     // Invert the linear part of the view; y grows downwards and is relative to the
     // focus plane. Keep absolute x/z so moving the camera does not drag the banks.

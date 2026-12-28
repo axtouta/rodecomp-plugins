@@ -13,7 +13,7 @@
 // GraphicsCore's since it depends on it, draws the flames and glow over the graded picture.
 // A map may place a torch's effect beside or below the brazier or cup it burns in: once the map's models are loaded, each
 // torch is set on the top centre of the model standing right under it, if any (Holders.cpp).
-// Light > 0: GroundGeometry::Build (hooked) bakes each map torch's warm light into the ground's lightmap when the map
+// Light > 0: C3dGround15::Build (hooked) bakes each map torch's warm light into the ground's lightmap when the map
 // loads (Lightmap.cpp), with the pass's falloff; the pass then adds only the rest of the light, which flickers.
 // Settings: Torches (on/off), Flame, FlameBrightness, Glow, Light, Flicker. GameControl previews them live; each frame
 // hands the pass its own copy (TorchFrame::settings), so the render thread never reads settings being changed.
@@ -35,7 +35,7 @@
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/World/World.h"
 #include "Render/Primitives/SpriteQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Resource/Sprites/ActionResource.h"
@@ -129,7 +129,7 @@ namespace torchfire {
       }
 
       void RenderSegmentSprites2Detour(matrix& wtm) {
-        CRagEffect* master = this->state.master;
+        CRagEffect* master = this->master;
         if (!master || master->type != EF_TORCH || g_failed || !enhanced::GraphicsCore_InWorldRender() || !RenderLayer_Active() || !g_renderer) {
           (this->*g_renderSprites)(wtm);
           return;
@@ -144,8 +144,8 @@ namespace torchfire {
         }
         const RendererViewport& vp = g_renderer->viewport;
         // The game projects x * numerator / z * scaleX (as Critters and FrameMeasure do): f0 = numerator * scaleX.
-        g_building.projection = {g_projectionDepthNumerator * vp.scaleX, g_projectionDepthNumerator * vp.scaleY, float(vp.clipCenterX),
-                                 float(vp.clipCenterY), g_projectionDepthOffset};
+        g_building.projection = {vp.scaleX, vp.scaleY, float(vp.clipCenterX),
+                                 float(vp.clipCenterY), kNearDepth};
         g_building.viewportWidth = float(vp.width);
         const float* m = wtm.values;
         // The torch's place: its map effect's (the primitive's master), its seed and its upright line out of the wall.
@@ -176,8 +176,8 @@ namespace torchfire {
                                  m[2] * place[0] + m[5] * place[1] + m[8] * place[2] + m[11]};
         const float up[3] = {-m[3], -m[4], -m[5]};  // the world's up (-y) in the view
 
-        for (int seg = 0; seg < this->state.numSegment; ++seg) {
-          const EffectPrimitiveRecord& record = this->state.records[seg];
+        for (int seg = 0; seg < this->numSegment; ++seg) {
+          const EffectPrimitiveRecord& record = this->records[seg];
           const vector3d& position = record.position;
           const float depth = position.y * m[5] + m[2] * position.x + m[8] * position.z + m[11];
           float screenX, screenY, reciprocalDepth;
@@ -201,10 +201,10 @@ namespace torchfire {
             quad.image = image;
             quad.bottomRhw = 1.0f / ((quad.bottom - screenY) * g_tangent + depth) + 0.0001f;
             quad.topRhw = 1.0f / ((quad.top - screenY) * g_tangent + depth) + 0.0001f;
-            quad.color = (this->state.pattern & 0x200) != 0
+            quad.color = (this->pattern & 0x200) != 0
                            ? (cell.colorChannels.alpha << 24) + (cell.colorChannels.red << 16) + (cell.colorChannels.green << 8) + cell.colorChannels.blue
                            : record.color;
-            quad.angle = float(cell.rotation) + this->state.roll;
+            quad.angle = float(cell.rotation) + this->roll;
             Corner corners[4];
             Flame f;
             if (cell.imageType == 1 && Corners(quad, corners) && FlameOf(corners, f)) {
@@ -218,7 +218,7 @@ namespace torchfire {
             if (quad.top >= float(vp.height) || quad.bottom <= 0.0f || std::min(quad.left, quad.right) >= float(vp.width) ||
                 std::max(quad.left, quad.right) <= 0.0f)
               continue;
-            this->DrawQuad(quad, sprite->palette, this->state.renderFlag, 0.0f, 0.0f, 0);
+            this->DrawQuad(quad, sprite->palette, this->renderFlag, 0.0f, 0.0f, 0);
           }
         }
       }
@@ -241,8 +241,8 @@ namespace torchfire {
       g_keeper.Update(out.flames, out.seeds, out.time);
       out.projection = g_building.projection;
       out.viewportWidth = g_building.viewportWidth;
-      out.depthOffset = g_projectionDepthOffset;
-      out.depthScale = 1.0067114f * g_projectionDepthNumerator;
+      out.depthOffset = kNearDepth;
+      out.depthScale = 1.0067114f;
       if (!out.flames.empty()) RenderLayer_RequestDepth();
     }
 

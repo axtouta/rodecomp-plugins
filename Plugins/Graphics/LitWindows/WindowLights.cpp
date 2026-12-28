@@ -9,7 +9,7 @@
 #include "Contents/Camera/Camera.h"
 #include "Contents/Configuration/ServiceOptions.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "UI/GameSettings/TalkType.h"
 #include "UI/Window/UIEnums.h"
@@ -218,7 +218,7 @@ namespace litwindows {
             continue;
           Lamp& lamp = scene.lamps[slot.owner];
           Vec p = lamp.origin;
-          if (p.x >= model->minimum[0] - 75 && p.x <= model->maximum[0] + 75 && p.z >= model->minimum[2] - 75 && p.z <= model->maximum[2] + 75)
+          if (p.x >= model->bounds.minimum.x - 75 && p.x <= model->bounds.maximum.x + 75 && p.z >= model->bounds.minimum.z - 75 && p.z <= model->bounds.maximum.z + 75)
             lamp.stale = true;
         }
         // Old RSWs store -1 instead of a placement index. Publication order depends on spawn position,
@@ -343,8 +343,8 @@ namespace litwindows {
     camera.scaleY = vp.scaleY;
     camera.centerX = static_cast<float>(vp.centerX);
     camera.centerY = static_cast<float>(vp.centerY);
-    camera.numerator = g_projectionDepthNumerator;
-    camera.offset = g_projectionDepthOffset;
+    camera.numerator = 1.0f;
+    camera.offset = kNearDepth;
     const auto& target = view.camera.target;
     camera.focus[0] = target.x;
     camera.focus[1] = target.y;

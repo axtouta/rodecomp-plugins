@@ -1,6 +1,6 @@
 name = "IgnoreErrors"
 category = "Interface"
-version = "2.3.1"
+version = "2.3.2"
 unload = "live"
 description = "Suppresses the client's Lua, palette, quest and resource error message boxes, sending the text to the debug output instead."
 

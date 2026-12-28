@@ -266,46 +266,46 @@ struct EffectHook : CRagEffect {
 // the submitted triangles also covers BatchedCastingCircles, which submits first and fills vertices later.
 // alphaT is left alone: some renderers keep an angle in it.
 struct PrimColors {
-  EffectPrimitiveState& state;
+  CEffectPrim& prim;
   std::uint32_t argb;
-  std::uint32_t records[std::extent_v<decltype(EffectPrimitiveState::records)>];
-  std::int16_t slots[std::extent_v<decltype(EffectPrimitiveState::slots)>];
+  std::uint32_t records[std::extent_v<decltype(CEffectPrim::records)>];
+  std::int16_t slots[std::extent_v<decltype(CEffectPrim::slots)>];
   int count;
 
-  PrimColors(EffectPrimitiveState& s, int p)
-      : state(s), argb(s.argb), count(std::clamp(s.numSegment, 0, static_cast<int>(std::size(records)))) {
-    state.argb = smart::scale(argb, p);
+  PrimColors(CEffectPrim& target, int p)
+      : prim(target), argb(target.argb), count(std::clamp(target.numSegment, 0, static_cast<int>(std::size(records)))) {
+    prim.argb = smart::scale(argb, p);
     for (int i = 0; i < count; ++i) {
-      records[i] = state.records[i].color;
-      state.records[i].color = smart::scale(records[i], p);
+      records[i] = prim.records[i].color;
+      prim.records[i].color = smart::scale(records[i], p);
     }
     for (std::size_t i = 0; i < std::size(slots); ++i) {
-      slots[i] = state.slots[i].alphaB;
+      slots[i] = prim.slots[i].alphaB;
       if (slots[i] > 0)
-        state.slots[i].alphaB = static_cast<std::int16_t>(std::max(1, (slots[i] * p + 50) / 100));
+        prim.slots[i].alphaB = static_cast<std::int16_t>(std::max(1, (slots[i] * p + 50) / 100));
     }
   }
   ~PrimColors() {
-    state.argb = argb;
+    prim.argb = argb;
     for (int i = 0; i < count; ++i)
-      state.records[i].color = records[i];
+      prim.records[i].color = records[i];
     for (std::size_t i = 0; i < std::size(slots); ++i)
-      state.slots[i].alphaB = slots[i];
+      prim.slots[i].alphaB = slots[i];
   }
 };
 
 struct PrimHook : CEffectPrim {
   void RenderDetour(int argument) {
-    const int p = percent(state.master);
+    const int p = percent(this->master);
     if (!p) return;
     if (p >= 100)
       return (this->*renderPrim)(argument);
-    if (state.count == PP_GUMGANG || state.count == PP_DOUBLEGUMGANG ||
-        state.count == PP_RISING_FAN || state.count == PP_SOULPARTICLE) {
-      smart::AuraColors aura(state.slots, state.count, p);
+    if (this->count == PP_GUMGANG || this->count == PP_DOUBLEGUMGANG ||
+        this->count == PP_RISING_FAN || this->count == PP_SOULPARTICLE) {
+      smart::AuraColors aura(this->slots, this->count, p);
       return (this->*renderPrim)(argument);
     }
-    PrimColors colors(state, p);
+    PrimColors colors(*this, p);
     (this->*renderPrim)(argument);
   }
 };

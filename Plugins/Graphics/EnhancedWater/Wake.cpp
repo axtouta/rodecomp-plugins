@@ -193,19 +193,19 @@ namespace enhanced {
     float g_floating = 0.0f;   // the panel's amounts, eased (0..2): boats, sea plants
     float g_swaying = 0.0f;
 
-    const GroundGeometry* Ground() {
+    const C3dGround15* Ground() {
       CGameMode* mode = g_modeMgr.GetGameMode();
       return mode && mode->scene ? mode->scene->ground : nullptr;
     }
 
-    bool CellOf(const GroundGeometry& ground, float x, float z, int& column, int& row) {
+    bool CellOf(const C3dGround15& ground, float x, float z, int& column, int& row) {
       column = static_cast<int>(std::floor(x / ground.cellSize + ground.width / 2));
       row = static_cast<int>(std::floor(z / ground.cellSize + ground.height / 2));
       return column >= 0 && row >= 0 && column < ground.width && row < ground.height;
     }
 
     // World y grows downwards: the bed is deeper than the water where its y is larger.
-    bool WaterAt(const GroundGeometry& ground, float x, float z, float& level, float& bed) {
+    bool WaterAt(const C3dGround15& ground, float x, float z, float& level, float& bed) {
       int column, row;
       if (!CellOf(ground, x, z, column, row)) return false;
       const GroundCell& cell = ground.cells[row * ground.width + column];
@@ -214,7 +214,7 @@ namespace enhanced {
       return bed > level;
     }
 
-    void Stir(const CGameActor& actor, const GroundGeometry& ground, float dt, float amount) {
+    void Stir(const CGameActor& actor, const C3dGround15& ground, float dt, float amount) {
       Tracked& track = g_actors[&actor];
       if (track.seen == g_pass) return;  // the player can be listed twice
       const bool known = track.seen == g_pass - 1;
@@ -329,32 +329,32 @@ namespace enhanced {
     // A model floats when its hull dips into the water, its middle doesn't reach the bed and most of it lies over
     // water (a boat, even one pulled up to the beach), unlike piers, posts and rocks, which stand on the bed, or
     // bridges and decks, which never reach the water. Each decision on a model that meets the water is logged once.
-    void Judge(const C3dActor& model, const GroundGeometry& ground, Floater& out) {
+    void Judge(const C3dActor& model, const C3dGround15& ground, Floater& out) {
       out.position = model.position;
       out.floats = false;
       out.stiffness = 0.0f;
       out.heave = 0.0f;
-      if (model.minimum[0] > model.maximum[0]) return;  // no bounds yet
+      if (model.bounds.minimum.x > model.bounds.maximum.x) return;  // no bounds yet
       if (!g_plantsRead) ReadPlants();
       for (const Plant& plant : g_plants) {
         if (std::memcmp(&plant.position, &model.position, sizeof(vector3d)) != 0) continue;
         // Only a plant whose foot is under water sways; one left on the sand stays still.
         float level, bed;
-        out.center[0] = (model.minimum[0] + model.maximum[0]) * 0.5f;
-        out.center[1] = (model.minimum[2] + model.maximum[2]) * 0.5f;
-        out.base = model.maximum[1];
-        out.tall = std::max(model.maximum[1] - model.minimum[1], 1.0f);
+        out.center[0] = (model.bounds.minimum.x + model.bounds.maximum.x) * 0.5f;
+        out.center[1] = (model.bounds.minimum.z + model.bounds.maximum.z) * 0.5f;
+        out.base = model.bounds.maximum.y;
+        out.tall = std::max(model.bounds.maximum.y - model.bounds.minimum.y, 1.0f);
         if (WaterAt(ground, out.center[0], out.center[1], level, bed) && out.base > level + 0.3f) {
           out.stiffness = plant.stiffness;
           out.phase = std::fmod(std::abs(model.position.x * 0.37f + model.position.z * 0.61f), 6.2831853f);
         }
         return;
       }
-      const float top = model.minimum[1], bottom = model.maximum[1];
-      out.center[0] = (model.minimum[0] + model.maximum[0]) * 0.5f;
-      out.center[1] = (model.minimum[2] + model.maximum[2]) * 0.5f;
-      out.half[0] = (model.maximum[0] - model.minimum[0]) * 0.5f;
-      out.half[1] = (model.maximum[2] - model.minimum[2]) * 0.5f;
+      const float top = model.bounds.minimum.y, bottom = model.bounds.maximum.y;
+      out.center[0] = (model.bounds.minimum.x + model.bounds.maximum.x) * 0.5f;
+      out.center[1] = (model.bounds.minimum.z + model.bounds.maximum.z) * 0.5f;
+      out.half[0] = (model.bounds.maximum.x - model.bounds.minimum.x) * 0.5f;
+      out.half[1] = (model.bounds.maximum.z - model.bounds.minimum.z) * 0.5f;
       float level, bed;
       if (!WaterAt(ground, out.center[0], out.center[1], level, bed)) return;
       out.level = level;
@@ -463,7 +463,7 @@ namespace enhanced {
     // with B * view rises and tilts a boat about its waterline centre, or bends a plant. False to draw it as it is.
     bool Float(const C3dActor& model, matrix& motion) {
       if ((g_floating <= 0.0f && g_swaying <= 0.0f) || g_water <= 0.0f) return false;
-      const GroundGeometry* ground = Ground();
+      const C3dGround15* ground = Ground();
       if (!ground) return false;
       Floater& f = g_floaters[&model];
       if (!f.judged || std::memcmp(&f.position, &model.position, sizeof(vector3d)) != 0) {
@@ -518,7 +518,7 @@ namespace enhanced {
     g_floating = floating;
     g_swaying = swaying;
     CGameMode* mode = g_modeMgr.GetGameMode();
-    const GroundGeometry* ground = Ground();
+    const C3dGround15* ground = Ground();
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     const double elapsed = g_grid.last.QuadPart ? (now.QuadPart - g_grid.last.QuadPart) * g_secondsPerCount : 0.0;

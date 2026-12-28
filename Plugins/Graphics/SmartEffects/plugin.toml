@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.8.0"
+version = "1.8.1"
 unload = "live"
 description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 

@@ -33,12 +33,12 @@ namespace torchfire {
     constexpr float kPeak = 72.0f;                      // added to the lightmap's colour (0-255) under the flame, at Light 100 %
     constexpr int kTile = 8, kTilesPerAtlas = 1024, kAtlasSide = 256;
 
-    void (GroundGeometry::*g_build)(CGndRes&, const float*, const float*, const float*);
+    void (C3dGround15::*g_build)(CGndRes&, const float*, const float*, const float*);
     std::atomic<bool> g_baked{false};
 
     // What the bake changed on the current map's ground, as the game built it, for UnbakeTorches.
     struct Unbaked {
-      GroundGeometry* ground = nullptr;
+      C3dGround15* ground = nullptr;
       std::vector<std::pair<int, std::vector<uint32_t>>> atlases;  // atlas index, its pixels without the torches
       std::vector<std::pair<int, GroundLightmap>> lightmaps;       // lightmap index, its colours without the torches
       std::vector<std::array<unsigned char, 3>> cells;             // every cell's colour, in cell order
@@ -76,7 +76,7 @@ namespace torchfire {
       return f * f / (1.0f + d2 / (0.2f * r2));
     }
 
-    struct GroundHook : GroundGeometry {
+    struct GroundHook : C3dGround15 {
       void BuildDetour(CGndRes& resource, const float* direction, const float* diffuse, const float* ambient) {
         (this->*g_build)(resource, direction, diffuse, ambient);
         g_baked = false;
@@ -178,7 +178,7 @@ namespace torchfire {
               pixels[at] = shadow | (uint32_t(rgb[0]) << 16) | (uint32_t(rgb[1]) << 8) | rgb[2];
             }
             if (!add) continue;
-            // The colours the game reads off a tile (the models' light, GroundGeometry::LightmapSample) follow.
+            // The colours the game reads off a tile (the models' light, C3dGround15::LightmapSample) follow.
             GroundLightmap& map = set.lightmaps[first + tile];
             g_unbaked.lightmaps.emplace_back(first + tile, map);
             std::copy_n(info.specular[4][4], 3, map.color);
@@ -198,7 +198,7 @@ namespace torchfire {
             ++atlases;
           }
         }
-        // A cell's colour is its top tile's lightmap colour doubled (GroundGeometry::Build).
+        // A cell's colour is its top tile's lightmap colour doubled (C3dGround15::Build).
         for (GroundCell& cell : this->cells)
           if (cell.top && cell.top->lightmap)
             for (int c = 0; c < 3; ++c) cell.color[c] = static_cast<unsigned char>(std::min(255u, 2u * cell.top->lightmap->color[c]));
@@ -210,7 +210,7 @@ namespace torchfire {
   }
 
   bool InstallLightmap(const RoHostApi* host) {
-    return ro::HookVirtual<&GroundGeometry::Build>(host, &GroundHook::BuildDetour, g_build, kName);
+    return ro::HookVirtual<&C3dGround15::Build>(host, &GroundHook::BuildDetour, g_build, kName);
   }
 
   bool TorchesBaked() {

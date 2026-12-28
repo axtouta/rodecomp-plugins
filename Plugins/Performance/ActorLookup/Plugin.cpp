@@ -495,14 +495,13 @@ namespace {
   // must stay the list's order (a particle reads its effect's position, updated by the effect's own OnProcess), so
   // the batch is a lookahead: while one object updates, the ones a few nodes ahead are already being fetched.
   constexpr int kObjectLookahead = 4;
-  constexpr std::size_t kPrimState = offsetof(CEffectPrim, state);
   constexpr std::size_t kHotOffsets[] = {
       0,                                                         // vptr, placement
-      kPrimState + offsetof(EffectPrimitiveState, master),
-      kPrimState + offsetof(EffectPrimitiveState, argb),         // argb .. fadeOutCnt: count, pattern, stateCnt, duration
-      kPrimState + offsetof(EffectPrimitiveState, maxAlpha),
-      kPrimState + offsetof(EffectPrimitiveState, alpha),        // alpha, alphaSpeed, longSpeed ...
-      kPrimState + offsetof(EffectPrimitiveState, slots),        // slots[0].life
+      offsetof(CEffectPrim, master),
+      offsetof(CEffectPrim, argb),                               // argb .. fadeOutCnt: count, pattern, stateCnt, duration
+      offsetof(CEffectPrim, maxAlpha),
+      offsetof(CEffectPrim, alpha),                              // alpha, alphaSpeed, longSpeed ...
+      offsetof(CEffectPrim, slots),                              // slots[0].life
   };
 
   // Prefetches never fault, so the offsets past a smaller object's end are harmless.

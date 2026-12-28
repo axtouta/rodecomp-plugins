@@ -62,7 +62,7 @@ namespace {
       for (int tab = 0; tab < 4; ++tab) c.Tab(Msg(kTabs[tab]), q.m_tab == tab, Message(UM_TAB, tab));
       c.EndRow();
 
-      const std::vector<unsigned>& ids = q.m_questIds[q.m_tab < 0 || q.m_tab > 3 ? 0 : q.m_tab];
+      const auto& ids = q.m_questIds[q.m_tab < 0 || q.m_tab > 3 ? 0 : q.m_tab];
       c.BeginList();
       for (unsigned index = 0; index < ids.size(); ++index) {
         const unsigned id = ids[index];

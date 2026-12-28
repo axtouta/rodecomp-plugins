@@ -8,7 +8,6 @@
 #include "Contents/World/World.h"
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/RenderQueues.h"
-#include "Render/Projection/RenderProjection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Render/Textures/TextureCache.h"
@@ -199,7 +198,7 @@ namespace enhanced {
 
     // Drops between the eye and the scene would be huge on screen: they fade out as they approach the eye.
     float NearFade(float rhw) {
-      const float depth = g_projectionDepthNumerator / rhw;
+      const float depth = 1.0f / rhw;
       return std::clamp((depth - 90.0f) / 110.0f, 0.0f, 1.0f);
     }
 

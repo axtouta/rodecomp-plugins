@@ -269,7 +269,7 @@ void CopyLog() {
 // One Segoe MDL2 Assets glyph per plugin category (the Plugins/<Category> folders).
 wchar_t CategoryIcon(const std::string& category) {
   static constexpr struct { const char* name; wchar_t glyph; } table[] = {
-    {"Audio",0xE767},{"Camera",0xE722},{"Character",0xE77B},{"Chat",0xE8BD},{"Data",0xE7B8},{"Graphics",0xE790},
+    {"Camera",0xE722},{"Character",0xE77B},{"Chat",0xE8BD},{"Data",0xE7B8},{"Graphics",0xE790},
     {"Interface",0xE8A1},{"Login",0xE72E},{"Network",0xE968},{"Performance",0xE945},{"System",0xE713},{"Window",0xE7F4}};
   for (const auto& entry : table) if (category == entry.name) return entry.glyph;
   return 0xE74C;

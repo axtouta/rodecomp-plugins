@@ -161,7 +161,7 @@ void setText(UIBmpRadioBtn& button, const char* value, int id, bool tooltip) {
 void configureTabs(UICashShopWnd& w) {
   if (manage && visible(CASHSHOP_TAB_BARGAIN)) {
     auto* special = new UIBmpRadioBtn();
-    const std::string prefix = std::string(g_uiTexturePathPrefix) + "cashshop\\img_shop_tap8_";
+    const std::string prefix = "유저인터페이스\\cashshop\\img_shop_tap8_";
     const char* states[] = {"off.bmp", "off.bmp", "on.bmp", "disable.bmp"};
     for (int i = 0; i < 4; ++i) {
       if (!special->SetBitmap((prefix + states[i]).c_str(), i)) {
@@ -277,7 +277,7 @@ struct ShopHook : UICashShopWnd {
     // The Cash Shop sprite is an open-ended search bar cap. RODEX supplies a
     // standalone magnifier in the same skin, including hover and pressed states.
     const int searchRight = button.geometry.x + button.geometry.width;
-    const std::string prefix = std::string(g_uiTexturePathPrefix) + "basic_interface\\rodexsystem\\renewal\\btn_search_";
+    const std::string prefix = "유저인터페이스\\basic_interface\\rodexsystem\\renewal\\btn_search_";
     const std::string states[] = {prefix + "out.bmp", prefix + "over.bmp", prefix + "press.bmp"};
     for (const auto& path : states) {
       if (!ResourceMgr::Instance().Load(Resolve(path.c_str()))) {
@@ -406,8 +406,8 @@ struct ShopHook : UICashShopWnd {
     paintingShop = nullptr;
     if (zeroSecondaryPoints) m_secondaryPoints = balance;
     if (!customize) return;
-    static const std::string regular = std::string(g_uiTexturePathPrefix) + "cashshop\\img_shop_bg.bmp";
-    static const std::string limited = std::string(g_uiTexturePathPrefix) + "cashshop\\img_shop_bg2.bmp";
+    static const std::string regular = "유저인터페이스\\cashshop\\img_shop_bg.bmp";
+    static const std::string limited = "유저인터페이스\\cashshop\\img_shop_bg2.bmp";
     const auto& skin = m_selectedTab == CASHSHOP_TAB_ACCOUNT_LIMITED ? limited : regular;
     auto* bg = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(skin.c_str())));
     if (bg && !g_session.m_launchPassCommandLine) paintPointsRow(bg->image);

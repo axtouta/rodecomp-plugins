@@ -174,8 +174,8 @@ J Query(CGameMode& game,std::string_view name,const J& args) {
   if(name=="bounds") {
     J rows(arr);
     for(int i=0;i<int(world.models.size());++i) if(const auto* m=world.models[i])
-      rows.push_back(J(obj,{{"index",i},{"xyz",Vec(m->position)},{"min",Array(m->minimum)},
-        {"max",Array(m->maximum)},{"occluded",bool(m->occluded)},{"enabled",bool(m->enabled)}}));
+      rows.push_back(J(obj,{{"index",i},{"xyz",Vec(m->position)},{"min",Vec(m->bounds.minimum)},
+        {"max",Vec(m->bounds.maximum)},{"occluded",bool(m->occluded)},{"enabled",bool(m->enabled)}}));
     return rows;
   }
   if(name=="overlay") {

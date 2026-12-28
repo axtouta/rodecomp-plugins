@@ -127,20 +127,20 @@ namespace {
       {"count", room.memberCount}, {"limit", room.memberLimit}});
   }
 
-  void ReadRoom(const Json& args, ChatRoomSetting& setting) {
+  void ReadRoom(const Json& args, ChatRoomTitleInfo& setting) {
     setting.title = Line(args, "title", 36);
     if (g_forbiddenWords.Contains(setting.title.c_str()) || (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(setting.title.c_str()))) {
       throw invalid_argument("The client rejects this title.");
     }
-    setting.limit = Int(args, "limit", 2, 20);
-    if (setting.limit != 2 && setting.limit != 3 && setting.limit % 5) throw invalid_argument("limit must be 2, 3, 5, 10, 15 or 20.");
+    setting.memberLimit = Int(args, "limit", 2, 20);
+    if (setting.memberLimit != 2 && setting.memberLimit != 3 && setting.memberLimit % 5) throw invalid_argument("limit must be 2, 3, 5, 10, 15 or 20.");
     if (Has(args, "password")) {
       setting.password = Line(args, "password", 8);
       if (setting.password.size() < 4) throw invalid_argument("Private rooms require a 4-8 byte password.");
     }
-    setting.isPublic = setting.password.empty();
+    setting.type = setting.password.empty() ? CHAT_ROOM_TYPE_PUBLIC : CHAT_ROOM_TYPE_PRIVATE;
     setting.memberCount = 0;
-    setting.roomId = -1;
+    setting.id = -1;
   }
 
   void RequireOutsideRoom(CGameMode& game) {
@@ -338,7 +338,7 @@ Json ChatroomCreate(CGameMode& game, const Json& args) {
   RequireOutsideRoom(game);
   if (g_windowMgr.merchantShopMakeWnd || g_windowMgr.merchantItemMyShopWnd || g_session.IsTrickDeadActive() ||
       g_windowMgr.HasTitleAtActorCell(g_session.m_aid)) throw runtime_error("Cannot make a chat room here.");
-  ChatRoomSetting setting;
+  ChatRoomTitleInfo setting;
   ReadRoom(args, setting);
   game.SendMsg(MM_CREATE_CHATROOM, reinterpret_cast<int>(&setting), 0, 0, 0);
   g_windowMgr.CloseWindow(WID_CHATROOMMAKEWND);
@@ -347,7 +347,7 @@ Json ChatroomCreate(CGameMode& game, const Json& args) {
 
 Json ChatroomChange(CGameMode& game, const Json& args) {
   Room(true);
-  ChatRoomSetting setting;
+  ChatRoomTitleInfo setting;
   ReadRoom(args, setting);
   game.SendMsg(MM_CHANGE_CHATROOM, reinterpret_cast<int>(&setting), 0, 0, 0);
   g_windowMgr.CloseWindow(WID_CHATROOMCHANGEWND);

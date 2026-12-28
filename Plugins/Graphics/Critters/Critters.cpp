@@ -18,7 +18,7 @@
 #include "Contents/Camera/Camera.h"
 #include "Contents/Ground/GroundGeometry.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
 #include "Resource/Bitmap/BitmapResource.h"
@@ -97,8 +97,8 @@ namespace critters {
       // set on their braziers, so the embers rise from where its flames burn; flameSerial its list's, as last read.
       unsigned (*flames)(float*, unsigned, unsigned*) = nullptr;
       unsigned flameSerial = ~0u;
-      const GroundGeometry* waterGround = nullptr;
-      const GroundGeometry* meadowGround = nullptr;
+      const C3dGround15* waterGround = nullptr;
+      const C3dGround15* meadowGround = nullptr;
       const GroundCell* meadowCells = nullptr;  // a new map may reuse the ground object: its cells are new
       Meadow meadow;
       std::unordered_map<std::string, TextureLook> textureLooks;  // by texture name
@@ -164,7 +164,7 @@ namespace critters {
 
     // The map's grassy cells, once a map: a cell whose top's texture looks like grass (LookOf) and stands above the
     // water, on a map where Grass would grow (Foliage_GrassGrows). Logs how many cells and textures pass.
-    void ReadMeadow(const GroundGeometry& ground) {
+    void ReadMeadow(const C3dGround15& ground) {
       g_building.meadowGround = &ground;
       g_building.meadowCells = ground.cells.data();
       Meadow& m = g_building.meadow;
@@ -288,7 +288,7 @@ namespace critters {
     }
 
     // The highest the map's water comes, when some ground lies under it (up is -y).
-    void ReadWater(const GroundGeometry& ground) {
+    void ReadWater(const C3dGround15& ground) {
       g_building.waterGround = &ground;
       g_building.waterKnown = false;
       float level = 1e9f;
@@ -378,9 +378,9 @@ namespace critters {
       g_building.world.Update(g_settings.on, f);
 
       // To the screen: the game's projection (game pixels).
-      const float f0 = g_projectionDepthNumerator * vp.scaleX, f1 = g_projectionDepthNumerator * vp.scaleY;
+      const float f0 = vp.scaleX, f1 = vp.scaleY;
       const float cx = static_cast<float>(vp.centerX), cy = static_cast<float>(vp.centerY);
-      const float nearZ = g_projectionDepthOffset;
+      const float nearZ = kNearDepth;
       const auto viewOf = [&](const Point& w, float v[3]) {
         v[0] = w.x * toView[0] + w.y * toView[3] + w.z * toView[6] + toView[9];
         v[1] = w.x * toView[1] + w.y * toView[4] + w.z * toView[7] + toView[10];
@@ -471,7 +471,7 @@ namespace critters {
       if (out.sprites.empty() && !out.seaLight && out.pollen.amount <= 0.0f) return;
       out.gameWidth = vp.width;
       out.nearZ = nearZ;
-      out.farScale = 1.0067114f * g_projectionDepthNumerator;
+      out.farScale = 1.0067114f;
       out.time = Foliage_ShaderTime();
       out.light = 1.0f - 0.65f * f.night;
       out.night = f.night;

@@ -3,19 +3,6 @@
 # One `key=value` line per text; `\n` is a line break. A text missing here shows in English.
 
 
-# SoundSettings
-SoundSettings.description=Audio tweaks: no map/login background music, 44.1 kHz output, running without an audio device, muting while the window is inactive, first-frame animation sounds.
-SoundSettings.NoBgm.label=Disable map and login BGM
-SoundSettings.NoBgm.description=Map BGM lookups and the login screen's bgm\\01.mp3 play nothing; server-driven BGM still plays.
-SoundSettings.Force44kHz.label=Force 44.1 kHz audio
-SoundSettings.Force44kHz.description=The digital audio sample rate is 44.1 kHz whatever the sound settings select.
-SoundSettings.ContinueWithoutAudio.label=Run without an audio device
-SoundSettings.ContinueWithoutAudio.description=When no audio output can be opened (e.g. a monitor's speakers while it sleeps), the game runs silently instead of showing "Audio System Init Failed" and quitting.
-SoundSettings.AutoMute.label=Mute when inactive
-SoundSettings.AutoMute.description=Music pauses and sound effects are muted while the window is inactive; both come back when it becomes active again.
-SoundSettings.FirstFrameSounds.label=Play first-frame animation sounds
-SoundSettings.FirstFrameSounds.description=A sound on frame 0 of an animation that just replaced another one (e.g. many monster death sounds) is played instead of skipped.
-
 # CamAngle
 CamAngle.description=Starts every map without view parameters at the chosen camera angle, and sets how far Shift+right-drag can tilt the camera.
 CamAngle.Pitch.label=Starting camera angle

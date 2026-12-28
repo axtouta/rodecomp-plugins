@@ -14,7 +14,6 @@
 #include "Contents/CashEmotion/CashEmotionMgr.h"
 #include <timeapi.h>
 #include "Contents/Sound/SoundMgr.h"
-#include "Render/Projection/RenderProjection.h"
 #include "UI/Repute/UIReputeWnd.h"
 #include "Network/Connection/Connection.h"
 #include "Network/Packets/PacketId.h"
@@ -199,7 +198,7 @@ Json CameraRotate(CGameMode& game, const Json& args) {
 
 Json CameraTilt(CGameMode& game, const Json& args) {
   auto& c = ViewFor(game).camera;
-  const float range = game.canRotateView ? 20.f : g_projectionDepthOffset;
+  const float range = game.canRotateView ? 20.f : 10.f;
   const float low = game.hasViewParameters ? float(game.viewParameters[7]) : -45.f - range;
   const float high = game.hasViewParameters ? float(game.viewParameters[6]) : range - (c.desiredDistance <= g_serviceOptionJitterScale ? 45.f : 70.f);
   c.desiredPitch = g_cameraPitch = std::min(high, std::max(low, c.desiredPitch + Int(args, "degrees", -90, 90)));

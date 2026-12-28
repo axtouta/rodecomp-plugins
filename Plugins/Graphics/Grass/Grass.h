@@ -10,7 +10,7 @@
 #include <vector>
 
 struct RoHostApi;
-class GroundGeometry;
+class C3dGround15;
 
 namespace grass {
   constexpr const char* kName = "Grass";
@@ -99,7 +99,7 @@ namespace grass {
 
   // GrassMap.cpp, on the game's thread: which chunks of the current map's ground are green (from its own textures);
   // their blades are built off the game's thread from a snapshot of the map and cached.
-  void GrassMapUse(const GroundGeometry* ground, float waterTop);  // null: forget the map (queued and in-flight dropped)
+  void GrassMapUse(const C3dGround15* ground, float waterTop);  // null: forget the map (queued and in-flight dropped)
   int GrassMapAcross();
   int GrassMapDown();
   // The chunk's box (its ground, the blades' room above it); false: no green ground in it.

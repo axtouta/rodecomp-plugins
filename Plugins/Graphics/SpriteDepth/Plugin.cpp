@@ -13,7 +13,7 @@
 #include "Contents/Sprites/SpriteLayerDrawing.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Primitives/SpriteQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Contents/Ground/GroundGeometry.h"
 #include "Contents/World/World.h"
@@ -48,7 +48,7 @@ namespace {
   constexpr float kLayer = 8.0f / 16777216.0f;
 
   // Sample the strip's actual two triangles, including SmoothTerrain subdivisions.
-  float Surface(const GroundGeometry& ground, float x, float z, float fallback) {
+  float Surface(const C3dGround15& ground, float x, float z, float fallback) {
     const float u = x / ground.cellSize + ground.width / 2, v = z / ground.cellSize + ground.height / 2;
     if (u < 0 || v < 0 || u >= ground.width || v >= ground.height) return fallback;
     const int col = int(u), row = int(v);
@@ -77,7 +77,7 @@ namespace {
     // In view space the card spans camera-right and world vertical. Its plane is
     // m[4] Z - m[5] Y = d. Substitute screen Y/Z: reciprocal Z is affine in screen Y.
     const auto& vp = renderer.viewport;
-    if (z <= g_projectionDepthOffset) return;
+    if (z <= kNearDepth) return;
     float d = m[4] * z - m[5] * y;
     // Follow the lower-edge ray to the local terrain. Limit the search to the
     // footprint so a distant cliff cannot pull the actor away from its cell.
@@ -102,14 +102,14 @@ namespace {
           depth = (lo + hi) * 0.5f;
         }
       }
-      if (depth > g_projectionDepthOffset) {
+      if (depth > kNearDepth) {
         d = depth * (m[4] - m[5] * ray);
         if (submit) enhanced::GraphicsCore_SetSpriteContact(eye.x + dx * depth, eye.y + vertical * depth, eye.z + dz * depth);
       }
     }
-    if (std::abs(d) < g_projectionDepthOffset) return;
-    const float scale = 1.0067114f * g_projectionDepthOffset / d;
-    const float base = (1.0067114f - scale * m[4]) * g_projectionDepthNumerator - bias;
+    if (std::abs(d) < kNearDepth) return;
+    const float scale = 1.0067114f * kNearDepth / d;
+    const float base = (1.0067114f - scale * m[4]) - bias;
     const float slope = scale * m[5] / vp.scaleY;
     const float center = static_cast<float>(vp.centerY) + 0.5f;
     for (int i = 0; i < 4; ++i) {
@@ -135,7 +135,7 @@ namespace {
     const int order = animated ? animation.order : current.layer;
     // DrawQuad adds 1e-6 to reciprocal depth per queued layer before RhwToDepth.
     // Keep that separation even when the weapon and body enter different queues.
-    const float step = queued ? 1.0067114f * g_projectionDepthOffset * 1e-6f : kLayer;
+    const float step = queued ? 1.0067114f * kNearDepth * 1e-6f : kLayer;
     Project(renderer, *command, actor.placement.position, bottom, order * step + tie * kLayer, true);
   }
 

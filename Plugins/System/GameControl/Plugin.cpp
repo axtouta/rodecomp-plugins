@@ -111,6 +111,7 @@
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/GameSettings/TalkType.h"
 #include "UI/Lists/UIListBox.h"
+#include "UI/Buttons/UISlotBmpButton.h"
 #include "UI/Login/UILoginWnd.h"
 #include "UI/Login/UINewMakeCharWnd.h"
 #include "UI/Login/UIChangeNameWnd.h"

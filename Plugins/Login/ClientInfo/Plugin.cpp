@@ -48,12 +48,12 @@
 // - SsoLogin (WARP UseSSOLogin): the reverse of Y, and it wins over it when both are on: the same detour shows every
 //   other service type as 0 so OnChangeState(4) sends the SSO packet 0x825 (the launcher-password 0xC0E path is
 //   left alone), and CConnection::Send fixes that packet's client type. With SsoTokenPassword and no token from the
-//   server, m_loginErrorText (the token 0x825 sends) holds the typed password for that one packet.
+//   server, m_loginToken (the token 0x825 sends) holds the typed password for that one packet.
 // - SsoTokenPassword: rAthena's TC_RESULT supplies the literal "token" as the SSO token (TC_RESULT unknown2, error 0),
 //   but logclif_parse_reqauth_sso compares that token to the account password, so login fails with "invalid password".
 //   The LOGIN_ERROR_CONNECT_ACCOUNT_SERVER case of ReceiveLoginErrorDetail/ReceiveLoginError copies the token into
-//   g_session.m_loginErrorText, which OnChangeState(LOGIN_STATE_CONNECT_ACCOUNT_SERVER) then broadcasts as the SSO
-//   token. We hook both handlers and overwrite g_session.m_loginErrorText with CLoginMode::m_password (the plaintext
+//   g_session.m_loginToken, which OnChangeState(LOGIN_STATE_CONNECT_ACCOUNT_SERVER) then broadcasts as the SSO
+//   token. We hook both handlers and overwrite g_session.m_loginToken with CLoginMode::m_password (the plaintext
 //   password typed in the login window) so the SSO login authenticates with the real password.
 // - API (ClientInfoApi.h): ClientInfo_LoginServer returns the login server address and port applied above, for
 //   NetworkTweaks' Proxy mode.
@@ -455,7 +455,7 @@ namespace {
       RestoreServiceType();
       if (g_tokenFilled) {
         g_tokenFilled = false;
-        std::memset(g_session.m_loginErrorText, 0, sizeof(g_session.m_loginErrorText));
+        std::memset(g_session.m_loginToken, 0, sizeof(g_session.m_loginToken));
       }
       if (!g_listShown) {
         return;
@@ -488,24 +488,24 @@ namespace {
         g_hiddenServiceType = g_serviceType;
         g_serviceType = ServiceKorea;
       }
-      // 0x825 sends m_loginErrorText as the token; without one from the server, the typed password stands in for it.
-      if (g_ssoTokenPassword && g_session.m_loginErrorText[0] == '\0') {
-        std::strncpy(g_session.m_loginErrorText, this->m_password, sizeof(g_session.m_loginErrorText) - 1);
+      // 0x825 sends m_loginToken as the token; without one from the server, the typed password stands in for it.
+      if (g_ssoTokenPassword && g_session.m_loginToken[0] == '\0') {
+        std::strncpy(g_session.m_loginToken, this->m_password, sizeof(g_session.m_loginToken) - 1);
         g_tokenFilled = true;
       }
     }
 
     // SsoTokenPassword: after LOGIN_ERROR_CONNECT_ACCOUNT_SERVER writes the poinchy SSO token into
-    // g_session.m_loginErrorText, replace it with the password the player typed (rAthena compares that token to the
+    // g_session.m_loginToken, replace it with the password the player typed (rAthena compares that token to the
     // account password). Only act when we're still in the account-login state; other states (OTP retries, etc.) keep
     // the server's token so it can validate the code.
     void FixSsoTokenIfLoginState(const int error, const int state) {
       if (!g_ssoTokenPassword || !g_accountLogin || state != kAccountLoginState || error != LOGIN_ERROR_CONNECT_ACCOUNT_SERVER) {
         return;
       }
-      // m_password is always NUL-terminated within m_password[0x40]; m_loginErrorText has room for 500 bytes.
-      std::strncpy(g_session.m_loginErrorText, this->m_password, sizeof(g_session.m_loginErrorText) - 1);
-      g_session.m_loginErrorText[sizeof(g_session.m_loginErrorText) - 1] = '\0';
+      // m_password is always NUL-terminated within m_password[0x40]; m_loginToken has room for 500 bytes.
+      std::strncpy(g_session.m_loginToken, this->m_password, sizeof(g_session.m_loginToken) - 1);
+      g_session.m_loginToken[sizeof(g_session.m_loginToken) - 1] = '\0';
     }
 
     void ReceiveLoginErrorDetour(const LoginErrorPacket* packet) {

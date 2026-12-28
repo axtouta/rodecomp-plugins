@@ -30,7 +30,7 @@
 // - NotifyGameMode (FrostJoke or Scream): drops value 1 when FrostJoke is on, value 0 when Scream is on.
 // - ReceiveSkillUse (FrostJoke or Scream): marks BA_FROSTJOKE only when FrostJoke is on, DC_SCREAM only when Scream is on.
 // - SetFrameSequence (FrostJoke or Scream) / SetSequenceInterval (FrostJoke): skip by the marked skill's exact arguments.
-// - EffectActor::LaunchEffect (FrostJoke, Scream or Blindness): skips the marked skill's talk effect for its caster, and
+// - CAbleToMakeEffect::LaunchEffect (FrostJoke, Scream or Blindness): skips the marked skill's talk effect for its caster, and
 //   EF_BLIND while ReapplySkillEffects runs with Blindness on.
 #include "RoPlugin.h"
 
@@ -79,7 +79,7 @@ namespace {
   void (CGameMode::*g_originalReceiveSkillUse)(std::uint16_t, int, std::uint32_t, std::uint32_t, bool);
   void (CRenderObject::*g_originalSetSequenceInterval)(unsigned char);
   void (CRenderObject::*g_originalSetFrameSequence)(int, int, int, int, int, int, std::uint32_t, int);
-  CRagEffect* (EffectActor::*g_originalLaunchEffect)(int, vector3d, float);
+  CRagEffect* (CAbleToMakeEffect::*g_originalLaunchEffect)(int, vector3d, float);
 
   struct RagEffectHook : CRagEffect {
     void NotifyGameMode(char value) {
@@ -129,7 +129,7 @@ namespace {
     }
   };
 
-  struct EffectActorHook : EffectActor {
+  struct EffectActorHook : CAbleToMakeEffect {
     CRagEffect* LaunchEffect(int effectId, vector3d deltaPos, float rotation) {
       if (g_skillId != 0 && this->render.accountId == g_sourceAid &&
           ((g_skillId == BA_FROSTJOKE && effectId == EF_TALK_FROSTJOKE) || (g_skillId == DC_SCREAM && effectId == EF_TALK_SCREAM))) {
@@ -152,7 +152,7 @@ namespace {
   }
 
   bool HookLaunchEffect(const RoHostApi* host) {
-    CRagEffect* (EffectActor::*launchEffect)(int, vector3d, float) = &EffectActor::LaunchEffect;
+    CRagEffect* (CAbleToMakeEffect::*launchEffect)(int, vector3d, float) = &CAbleToMakeEffect::LaunchEffect;
     return ro::Hook(host, launchEffect, &EffectActorHook::LaunchEffect, g_originalLaunchEffect, kName);
   }
 

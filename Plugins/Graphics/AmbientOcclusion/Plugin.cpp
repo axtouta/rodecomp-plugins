@@ -5,7 +5,7 @@
 #include "../../System/PreviewScene/ProviderApi.h"
 #include "OcclusionShader.h"
 #include "Client/Mode/ModeMgr.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include <atomic>
 #include <string>
@@ -29,13 +29,13 @@ namespace {
     c = {};
     if (g_failed || !g_renderer || !g_modeMgr.GetGameMode() || !RenderLayer_Active()) return;
     const auto& vp = g_renderer->viewport;
-    if (!vp.width || !vp.height || !vp.scaleX || !vp.scaleY || !g_projectionDepthNumerator) return;
-    c.fx = g_projectionDepthNumerator * vp.scaleX / vp.width;
-    c.fy = g_projectionDepthNumerator * vp.scaleY / vp.height;
+    if (!vp.width || !vp.height || !vp.scaleX || !vp.scaleY) return;
+    c.fx = vp.scaleX / vp.width;
+    c.fy = vp.scaleY / vp.height;
     c.cx = (vp.clipCenterX + 0.5f) / vp.width;
     c.cy = (vp.clipCenterY + 0.5f) / vp.height;
-    c.offset = g_projectionDepthOffset;
-    c.inverseScale = 1.f / (1.0067114f * g_projectionDepthNumerator);
+    c.offset = kNearDepth;
+    c.inverseScale = 1.f / 1.0067114f;
     c.radius = g_radius;
     c.inverseRadiusSquared = 1.f / (g_radius * g_radius);
     c.strength = g_strength;

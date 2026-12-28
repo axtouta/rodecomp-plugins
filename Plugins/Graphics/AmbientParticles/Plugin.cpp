@@ -9,7 +9,7 @@
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Camera/Camera.h"
 #include "Contents/World/World.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 #include "Resource/World/TerrainResource.h"
 
@@ -71,9 +71,9 @@ namespace {
     const float halfZ = float(terrain.height) * terrain.cellSize * 0.5f;
     const auto& centre = mode->camera->camera.target;
     const auto* m = mode->camera->frame.view.values;
-    const float fx = g_projectionDepthNumerator * vp.scaleX;
-    const float fy = g_projectionDepthNumerator * vp.scaleY;
-    const float farScale = 1.0067114f * g_projectionDepthNumerator;
+    const float fx = vp.scaleX;
+    const float fy = vp.scaleY;
+    const float farScale = 1.0067114f;
     const float dx = 2.f / vp.width, dy = 2.f / vp.height;
     const double now = Foliage_Seconds();
     const Air air = Atmosphere();
@@ -111,9 +111,9 @@ namespace {
           const float y = terrain.Height(x0, z0) - 30.f - 93.f * Unit(Mix(seed + 3))
                         - air.rise * (age - 0.5f) + 3.f * std::sin(a * 1.7f);
           const float vz = x*m[2] + y*m[5] + z*m[8] + m[11];
-          if (vz <= g_projectionDepthOffset) continue;
+          if (vz <= kNearDepth) continue;
           const float inv = 1.f / vz;
-          const float depth = farScale * (1.f - g_projectionDepthOffset * inv);
+          const float depth = farScale * (1.f - kNearDepth * inv);
           if (depth >= 1.f) continue;
           const float px = vp.clipCenterX + 0.5f + (x*m[0] + y*m[3] + z*m[6] + m[9]) * fx * inv;
           const float py = vp.clipCenterY + 0.5f + (x*m[1] + y*m[4] + z*m[7] + m[10]) * fy * inv;

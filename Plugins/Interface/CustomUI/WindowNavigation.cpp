@@ -3,7 +3,6 @@
 #include "Contents/Navigation/NavigationManager.h"
 #include "Render/DeviceContext/DeviceContext.h"
 #include "Render/Renderer.h"
-#include "Resource/Bitmap/TextureNames.h"
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Lists/UIComboBoxDefWnd.h"
@@ -16,7 +15,7 @@
 
 namespace {
   std::string Art(const std::string& file) {
-    return cui::ResourceSource(std::string(g_uiTexturePathPrefix) + "navigation_interface3\\" + file + ".bmp");
+    return cui::ResourceSource("유저인터페이스\\navigation_interface3\\" + file + ".bmp");
   }
 
   // Crop only the dynamic atlas or portrait. Paint owns NPC costumes, route dots, player position and shared-map marks.

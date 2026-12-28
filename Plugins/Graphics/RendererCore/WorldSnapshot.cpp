@@ -69,7 +69,7 @@ namespace {
       for (auto*& cmd : *list) if (cmd) fn(cmd);
     for (auto* list : {&q.depthSortedAlpha, &q.alphaTested, &q.noDepthAlpha, &q.alpha, &q.secondaryAlpha,
                        &q.depthSortedAdditive, &q.additive, &q.noDepthAdditive, &q.topmostAlpha, &q.highAlphaRef, &q.noDepthCustomBlend})
-      for (auto& entry : *list) if (entry.primitive) fn(entry.primitive);
+      for (auto& entry : *list) if (entry.second) fn(entry.second);
   }
 }
 
@@ -235,8 +235,8 @@ void RendererCore_EndWorldCapture() {
   // the normal ordering check and full sort if necessary.
   if (q.depthSortedAlpha.size() >= 128) {
     std::sort(q.depthSortedAlpha.begin(), q.depthSortedAlpha.end(), [](const auto& a, const auto& b) {
-      const auto left = DepthOrder(a.depth), right = DepthOrder(b.depth);
-      return left != right ? left < right : std::less<RenderCommand*>{}(a.primitive, b.primitive);
+      const auto left = DepthOrder(a.first), right = DepthOrder(b.first);
+      return left != right ? left < right : std::less<RenderCommand*>{}(a.second, b.second);
     });
   }
   saved.valid = true;

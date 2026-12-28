@@ -1,7 +1,7 @@
-// Water. GroundGeometry::DrawWaterCell (hooked) builds one quad per water cell and submits it; the shared
+// Water. C3dGround15::DrawWaterCell (hooked) builds one quad per water cell and submits it; the shared
 // CRenderer::Submit hook hands it to OnWaterSubmit.
 // - CWorld::InitializeSpatial: include the water plane in terrain culling before the first visibility query.
-// - GroundGeometry::UpdateWater (hooked) timestamps the native wave for interpolation on the fallback path.
+// - C3dGround15::UpdateWater (hooked) timestamps the native wave for interpolation on the fallback path.
 // - DirectX 9 and 12 (RenderLayer): the quad is remembered with its corners in the world. RenderLayer's draw callback
 //   runs for each command the renderer's queues draw: a remembered quad is drawn by the water pass instead
 //   (WaterEffect.h), in the game's own order among the sprites, so a character standing in the water is seen through
@@ -28,7 +28,7 @@
 #include "Render/Primitives/RenderPrimitive.h"
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Primitives/TextureQuad.h"
-#include "Render/Projection/RenderProjection.h"
+#include "../GraphicsCore/Projection.h"
 #include "Render/Renderer.h"
 
 #include <algorithm>
@@ -106,8 +106,8 @@ namespace enhanced {
       }
     };
 
-    void (GroundGeometry::*g_update)();
-    void (GroundGeometry::*g_draw)(int, int, GroundCell&, const float*, const float*);
+    void (C3dGround15::*g_update)();
+    void (C3dGround15::*g_draw)(int, int, GroundCell&, const float*, const float*);
 
     // GameMode advances water once per simulation tick (InitTimer(60) uses integer milliseconds).
     constexpr double kTickSeconds = (1000 / 60) * 0.001;
@@ -134,7 +134,7 @@ namespace enhanced {
       g_grown.clear();
     }
 
-    void BuildShore(const GroundGeometry& ground) {
+    void BuildShore(const C3dGround15& ground) {
       const int w = ground.width, h = ground.height;
       std::vector<float> distance(w * h);
       const Terrain terrain;
@@ -227,7 +227,7 @@ namespace enhanced {
     };
     const CellScope* g_cell;
 
-    struct GroundHook : GroundGeometry {
+    struct GroundHook : C3dGround15 {
       void UpdateDetour() {
         (this->*g_update)();
         QueryPerformanceCounter(&g_updated);
@@ -388,7 +388,7 @@ namespace enhanced {
       frame.eye[2] = -(m[6] * m[9] + m[7] * m[10] + m[8] * m[11]);
       // The sun or moon of the time of day, else the map's own light, kept above the horizon.
       GraphicsCore_SunTowards(frame.towardsLight, -0.34f);
-      frame.numerator = g_projectionDepthNumerator;
+      frame.numerator = 1.0f;
       std::copy_n(m, 12, frame.view);
       const auto& viewport = g_renderer->viewport;
       frame.viewport[0] = viewport.scaleX;
@@ -406,8 +406,8 @@ namespace enhanced {
       const float ty = std::sqrt(1.0f - tx * tx - tz * tz);
       frame.sunShift[0] = tx / ty;
       frame.sunShift[1] = tz / ty;
-      frame.depthDecode[0] = g_projectionDepthOffset;
-      frame.depthDecode[1] = 1.0067114f * g_projectionDepthNumerator;
+      frame.depthDecode[0] = kNearDepth;
+      frame.depthDecode[1] = 1.0067114f;
       // Use the time sampled while queuing the water, not the time when it reaches the draw callback.
       frame.seconds = g_clock.seconds;
       frame.strength = g_water;
@@ -441,7 +441,7 @@ namespace enhanced {
       water.readWhole = false;
       float left = 1e30f, top = 1e30f, right = -1e30f, bottom = -1e30f;
       const float* m = water.view;
-      const float nearZ = g_projectionDepthOffset;
+      const float nearZ = kNearDepth;
       quads.ForEach([&](const Corners& corners) {
         for (const auto& p : corners.world) {
           const float d[3] = {p[0] - water.eye[0], p[1] - water.eye[1], p[2] - water.eye[2]};
@@ -608,8 +608,8 @@ namespace enhanced {
                nullptr, nullptr, nullptr, DrawQuad}) &&
            GraphicsCore_RegisterCleanup(ForgetShore) && InstallWakes(host) &&
            ro::Hook(host, &CWorld::InitializeSpatial, &WorldHook::InitializeSpatialDetour, g_initializeSpatial, kName) &&
-           ro::HookVirtual<&GroundGeometry::UpdateWater>(host, &GroundHook::UpdateDetour, g_update, kName) &&
-           ro::Hook(host, &GroundGeometry::DrawWaterCell, &GroundHook::DrawDetour, g_draw, kName) &&
+           ro::HookVirtual<&C3dGround15::UpdateWater>(host, &GroundHook::UpdateDetour, g_update, kName) &&
+           ro::Hook(host, &C3dGround15::DrawWaterCell, &GroundHook::DrawDetour, g_draw, kName) &&
            RenderLayer_AddPublishCallback(&Publish, nullptr) && RenderLayer_AddDrawCallback(&DrawQuad, nullptr, &IsQuad) &&
            (RenderLayer_SetDrawDemand(&DrawQuad, &HasQuads), true) &&
            (!GpuTiming() || RenderLayer_AddStageCallback(&MarkWater, nullptr)) &&

@@ -29,6 +29,10 @@ pub const ESSENTIAL: &[&str] = &[
     "TerrainPickCache", "TextWidthCache", "UiTweaks", "VSync", "WindowFrame", "WindowIcon",
 ];
 
+/// Plugins of past releases that no longer exist. Setup and update delete them, unless the set still ships them. Any
+/// other plugin missing from the set stays: it may come from someone else.
+pub const RETIRED: &[&str] = &["EnhancedGraphics", "SmoothMapAnimations", "SoundSettings"];
+
 /// Setting values a plugin gets when setup or update installs it into a client for the first time, where they differ
 /// from its plugin.toml default. A plugin already installed keeps the user's values.
 pub const RECOMMENDED_SETTINGS: &[(&str, &str, RecommendedValue)] = &[
@@ -436,15 +440,21 @@ fn install_set(
         staging.copy(&set.host, &client.dir.join(HOST_DLL))?;
         let plan = client.plan_install(&set.plugins, &[])?;
         out.extend(plan.notes.iter().filter(|note| note.starts_with("build: ")).cloned());
-        out.extend(plan.problems.iter().map(|problem| format!("warning: {problem}")));
+        let retired: Vec<&str> =
+            RETIRED.iter().copied().filter(|name| !plan.items.iter().any(|item| item.manifest.name == *name)).collect();
+        out.extend(plan.problems.iter().filter(|problem| !retired.contains(&problem.plugin())).map(|problem| format!("warning: {problem}")));
         let existing = manifest::read_disabled(&client.plugins);
         let migration = CashShopMigration::prepare(&client, &plan, &existing)?;
         let mut new = stage_plugins(&client, &plan, migration.as_ref(), &mut staging, true, out)?;
         if migration.as_ref().is_some_and(|m| m.has_predecessor()) {
             new.retain(|name| name != "CashShop");
         }
-        let available = plan.items.into_iter().map(|item| (item.manifest.name.clone(), item.manifest)).collect();
+        let available: Manifests = plan.items.into_iter().map(|item| (item.manifest.name.clone(), item.manifest)).collect();
         let (mut disabled, off) = disabled_after(&available, &existing, &new);
+        let (installed, _) = client.manifests();
+        for name in &retired {
+            staging.previews(&client.plugins, installed.get(*name), None)?;
+        }
 
         // Everything is copied; from here on only renames.
         swap_exe(&mut staging, out)?;
@@ -455,6 +465,18 @@ fn install_set(
                 fs::remove_file(&leftover).map_err(|error| io_refused("removing", &leftover, error))?;
             }
         }
+        // Before disabled.txt forgets them: a file that can't be deleted must not turn its plugin back on.
+        for name in &retired {
+            if !client.remove_files(name)?.is_empty() {
+                out.push(format!("removed {name}: this version no longer has it"));
+                let users: Vec<String> =
+                    resolve::dependents(&installed, name).into_iter().filter(|user| !available.contains_key(user)).collect();
+                if !users.is_empty() {
+                    out.push(format!("warning: {} needed {name} and will not load", users.join(", ")));
+                }
+            }
+        }
+        disabled.retain(|name| !retired.iter().any(|gone| gone.eq_ignore_ascii_case(name)));
         if let Some(migration) = &migration {
             migration.reconcile(&mut disabled);
         }
@@ -763,6 +785,50 @@ mod tests {
             assert_eq!(is_disabled(&names, "CashShop"), disabled);
             assert!(!is_disabled(&names, "CashShopCustomization"));
         }
+    }
+
+    #[test]
+    fn update_removes_retired_plugins_and_keeps_foreign_ones() {
+        let (dir, exe, set) = fixture(false).unwrap();
+        let processes = Processes::new();
+        setup(&exe, &set, None, &processes, &mut Vec::new()).unwrap();
+        let plugins = client_of(&exe).plugins;
+        let preview = "\n[[preview]]\ntype='image'\nsource='preview/a.png'\n";
+        dir.write("client/plugins/SoundSettings.toml", &(plugin("SoundSettings", "") + preview));
+        dir.write("client/plugins/SoundSettings/preview/a.png", "image");
+        // A broken manifest does not keep a retired plugin.
+        dir.write("client/plugins/SmoothMapAnimations.toml", "not toml");
+        dir.write("client/plugins/Foreign.toml", &plugin("Foreign", "SoundSettings"));
+        for name in ["SoundSettings", "SmoothMapAnimations", "EnhancedGraphics", "Foreign"] {
+            dir.write(&format!("client/plugins/{name}.dll"), name);
+        }
+        dir.write("client/plugins/SoundSettings.pdb", "pdb");
+        dir.write("client/plugins/disabled.txt", "# mine\nsoundsettings\nForeign\n");
+        // A set that still ships a retired name (an older release) installs it.
+        dir.write("build/plugins/EnhancedGraphics.toml", &plugin("EnhancedGraphics", ""));
+        dir.write("build/plugins/EnhancedGraphics.dll", "shipped");
+
+        // A failed update removes nothing.
+        fs::rename(set.plugins.join("Zoom.dll"), set.plugins.join("Zoom.away")).unwrap();
+        assert!(update(&exe, &set, None, &processes, &mut Vec::new()).is_err());
+        assert!(plugins.join("SoundSettings.dll").exists() && plugins.join("SoundSettings/preview/a.png").exists());
+        fs::rename(set.plugins.join("Zoom.away"), set.plugins.join("Zoom.dll")).unwrap();
+
+        let mut out = Vec::new();
+        update(&exe, &set, None, &processes, &mut out).unwrap();
+        for file in ["SoundSettings.dll", "SoundSettings.pdb", "SoundSettings.toml", "SoundSettings", "SmoothMapAnimations.dll", "SmoothMapAnimations.toml"] {
+            assert!(!plugins.join(file).exists(), "{file}");
+        }
+        assert_eq!(read(&plugins.join("EnhancedGraphics.dll")), "shipped");
+        assert_eq!(read(&plugins.join("Foreign.dll")), "Foreign");
+        let disabled = manifest::read_disabled(&plugins);
+        assert!(is_disabled(&disabled, "Foreign") && !is_disabled(&disabled, "SoundSettings"), "{disabled:?}");
+        assert!(out.iter().any(|line| line.starts_with("removed SoundSettings")), "{out:#?}");
+        assert!(out.iter().any(|line| line.contains("Foreign needed SoundSettings")), "{out:#?}");
+
+        out.clear();
+        update(&exe, &set, None, &processes, &mut out).unwrap();
+        assert!(!out.iter().any(|line| line.starts_with("removed ")), "{out:#?}");
     }
 
     #[test]

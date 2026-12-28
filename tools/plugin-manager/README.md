@@ -82,6 +82,8 @@ ro-plugins list | info NAME | enable NAME | disable NAME
 - `--build` is where new plugins come from (default: the `build/` folder of this repository).
 - `set` takes a TOML value: `true`, `3`, `0.5`, `'"text"'`, `'["a.grf", "b.grf"]'`. `reset` restores the default.
 - `setup` turns plugins on for a game, `update` installs a newer build, `restore` puts the original game back.
+  `setup` and `update` also delete the plugins that past releases had and that no longer exist; plugins from
+  elsewhere stay.
 - Exit codes: `0` ok, `1` refused or failed, `2` bad usage, `3` the game is running.
 
 Nothing changes while the game is running from that folder. If the folder needs administrator rights, the manager

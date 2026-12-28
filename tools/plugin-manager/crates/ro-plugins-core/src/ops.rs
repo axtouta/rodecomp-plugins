@@ -314,15 +314,7 @@ impl Client {
         }
         staging.commit_all()?;
         for target in &targets {
-            let mut removed = Vec::new();
-            for suffix in ["dll", "pdb", manifest::EXTENSION, "plugin"] {
-                let file = format!("{target}.{suffix}");
-                let path = self.plugins.join(&file);
-                if path.exists() {
-                    fs::remove_file(&path).map_err(|error| io_refused("removing", &path, error))?;
-                    removed.push(file);
-                }
-            }
+            let removed = self.remove_files(target)?;
             out.push(format!("uninstalled {target} {}: removed {}", found[target.as_str()].version, removed.join(", ")));
         }
         let left: Vec<String> =
@@ -331,6 +323,20 @@ impl Client {
             self.write_disabled(&left)?;
         }
         Ok(EXIT_OK)
+    }
+
+    /// Deletes the files of plugin `name` (its preview media goes through [`Staging::previews`]) and names them.
+    pub(crate) fn remove_files(&self, name: &str) -> Result<Vec<String>, Refused> {
+        let mut removed = Vec::new();
+        for suffix in ["dll", "pdb", manifest::EXTENSION, "plugin"] {
+            let file = format!("{name}.{suffix}");
+            let path = self.plugins.join(&file);
+            if path.exists() {
+                fs::remove_file(&path).map_err(|error| io_refused("removing", &path, error))?;
+                removed.push(file);
+            }
+        }
+        Ok(removed)
     }
 
     /// Plans installing `wanted` (every built plugin when empty) from `source`, plus missing dependencies.
@@ -551,6 +557,15 @@ pub enum PlanProblem {
     Missing { name: String, version: String, dependency: String, range: String },
     /// `name` `version` needs `dependency` `range`, but the install would leave `would_have`.
     WrongVersion { name: String, version: String, dependency: String, range: String, would_have: String },
+}
+
+impl PlanProblem {
+    /// The plugin whose dependency is unsatisfied.
+    pub fn plugin(&self) -> &str {
+        match self {
+            PlanProblem::Missing { name, .. } | PlanProblem::WrongVersion { name, .. } => name,
+        }
+    }
 }
 
 impl fmt::Display for PlanProblem {

@@ -110,113 +110,59 @@ inline int fade(int group, float distance, int cellSize, int start) {
 }
 inline int intensity(int id, const Categories& types) {
   switch (id) {
-  case EF_HIT1:
-  case EF_HIT2:
-  case EF_HIT3:
-  case EF_HIT4:
-  case EF_HIT5:
-  case EF_HIT6:
-  case EF_COLDHIT:
-  case EF_WINDHIT:
-  case EF_EARTHHIT:
-  case EF_HOLYHIT:
-  case EF_MAGICALATTHIT:
-  case EF_SHOCKWAVEHIT:
-  case EF_SONICBLOW2:
-  case EF_ARROWSHOT:
-  case EF_HOLYCROSS:
-  case EF_FIREHIT:
-  case EF_FIREHIT2:
-  case EF_ICECRASH:
-  case EF_BASH:
-  case EF_LIGHTBOLT:
-    return types.hits;
-  case EF_HEAL:
-  case EF_HEAL2:
-  case EF_HEAL3:
-  case EF_HEAL4:
-  case EF_HEAL_PURPLE:
-  case EF_HEAL_CYAN:
-  case EF_HEAL_YELLOW:
-  case EF_HEALSP:
-  case EF_HPTIME:
-  case EF_SPTIME:
-    return types.healing;
-  case EF_ANGELUS:
-  case EF_CURE:
-  case EF_RECOVERY:
-  case EF_BLESSING:
-  case EF_INCAGILITY:
-  case EF_GLORIA:
-  case EF_MAGNIFICAT:
-  case EF_IMPOSITIO:
-  case EF_SUFFRAGIUM:
-  case EF_CONCENTRATION:
-  case EF_CONCENTRATION2:
-  case EF_KYRIE:
-  case EF_AGIUP:
-  case EF_ASSUMPTIO2:
-  case EF_AURABLADE:
-  case EF_ENDURE:
-  case EF_ENCHANTPOISON:
-    return types.buffs;
-  case EF_LEVEL99:
-  case EF_LEVEL99_ORB1:
-  case EF_LEVEL99_ORB2:
-  case EF_LEVEL150:
-  case EF_LEVEL150_SUB:
-  case EF_LEVEL160:
-  case EF_LEVEL160_SUB:
-  case EF_LEVEL185:
-  case EF_LEVEL185_SUB:
-  case EF_LEVEL4TH:
-  case EF_LEVEL4TH_SUB:
-    return types.levelAuras;
-  case EF_FOOTPRINT:
-  case EF_FOOTPRINT_STR:
-    return types.footprints;
-  case EF_LVUP:
-  case EF_JOBLVUP:
-  case EF_JOBLVUP50:
-  case EF_ANGEL:
-  case EF_ANGEL2:
-  case EF_ANGEL3:
-    return types.levelUp;
-  case EF_LKCONCENTRATION:
-  case EF_WL_TELEKINESIS_INTENSE:
-  case EF_AB_OFFERTORIUM_RING:
-  case EF_GUMGANG:
-  case EF_STEELBODY:
-  case EF_DOUBLEGUMGANG:
-  case EF_HEARTASURA:
-  case EF_CHOOKGI_N:
-  case EF_SPHEREWIND2:
-  case EF_SOULLIGHT:
-  case EF_SOULLIGHT2:
-  case EF_SOULLIGHT3:
-  case EF_CIRCLEPOWER3:
-  case EF_CIRCLEPOWER4:
-  case EF_CIRCLEPOWER5:
-    return types.auras;
-  case EF_REFINEOK:
-  case EF_REFINEFAIL:
-  case EF_PHARMACY_OK:
-  case EF_PHARMACY_FAIL:
-  case EF_RUN_MAKE_OK:
-  case EF_RUN_MAKE_FAILURE:
-  case EF_MIRESULT_MAKE_OK:
-  case EF_MIRESULT_MAKE_FAIL:
-    return types.crafting;
-  case EF_LEXDIVINA:
-  case EF_GC_DARKCROW:
-  case EF_NPC_CHILL:
-  case EF_ORATIO:
-  case EF_VENOMIMPRESS:
-  case EF_FROSTMISTY:
-  case EF_COLDSTATUS:
-    return types.debuffs;
-  default:
-    return -1;
+#define EFFECT(symbol, number, field, label) static_assert(symbol == number); case symbol: return types.field;
+#define SPECIAL(symbol, number, field, label) static_assert(symbol == number);
+#include "Catalog.inc"
+#undef SPECIAL
+#undef EFFECT
+  default: return -1;
   }
 }
+
+// Zero means inherit. Store percent + 1 so an explicit 0% remains distinct.
+// Parsing and hook selection happen once per load, never during a draw.
+struct Overrides {
+  unsigned char values[EF_FOOTPRINT_STR + 1]{};
+
+  static bool number(const char*& s, int max, int& value) {
+    if (*s < '0' || *s > '9') return false;
+    value = 0;
+    do {
+      value = value * 10 + (*s++ - '0');
+      if (value > max) return false;
+    } while (*s >= '0' && *s <= '9');
+    return true;
+  }
+  bool set(const char* s) {
+    int id, p;
+    if (!s || !number(s, EF_FOOTPRINT_STR, id) || *s != '=') return false;
+    ++s;
+    if (!number(s, 100, p) || *s) return false;
+    switch (id) {
+#define EFFECT(symbol, number, field, label) static_assert(symbol <= EF_FOOTPRINT_STR); case symbol:
+#define SPECIAL EFFECT
+#include "Catalog.inc"
+#undef SPECIAL
+#undef EFFECT
+      values[id] = static_cast<unsigned char>((groundEffect(id) ? groundOpacity(p) : p) + 1);
+      return true;
+    default: return false;
+    }
+  }
+  int get(int id, int fallback) const {
+    return fallback >= 0 && unsigned(id) < sizeof(values) && values[id] ? values[id] - 1 : fallback;
+  }
+  bool active(const Categories& types, int ground, bool groundOnly) const {
+    for (int id = 0; id <= EF_FOOTPRINT_STR; ++id) {
+      if (!values[id] || values[id] == 101 || groundOnly != groundEffect(id)) continue;
+      if (groundOnly) return ground >= 0;
+      if (id == EF_BLUELIGHTBODY || id == EF_REDLIGHTBODY) {
+        if (types.tints >= 0) return true;
+      } else if (id == EF_MAKEBLUR || id == EF_BUNSINJYUTSU || id == EF_BUNSINJYUTSU2) {
+        if (types.afterimages >= 0) return true;
+      } else if (intensity(id, types) >= 0) return true;
+    }
+    return false;
+  }
+};
 } // namespace smart

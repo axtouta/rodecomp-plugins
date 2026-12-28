@@ -40,7 +40,11 @@ fn estimate<'a>(get: impl Fn(&str) -> Option<&'a Value>) -> Option<[i64; 4]> {
         "Minimal" => [100, 30, 20, 10],
         _ => return None,
     };
-    let buffs = number("BuffsPercent")?.clamp(0, 100);
+    let custom = match get("EffectOpacity") {
+        Some(Value::List(items)) => super::catalog::percent(items, 42),
+        _ => None,
+    };
+    let buffs = custom.unwrap_or(number("BuffsPercent")?).clamp(0, 100);
     let target = number("TargetFPS")?.clamp(15, 240);
     let distance = (15 - number("FadeStart")?.clamp(1, 30)).clamp(0, 10);
     let combine = |a: i64, b: i64| if b == 0 { 0 } else { ((a * b + 50) / 100).max(1) };
@@ -135,7 +139,7 @@ mod tests {
                 events, ..Default::default()
             };
             let mut output = ctx.run_ui(input, |ui| {
-                edit = setting_field(ui, &plugin.name, setting, &mut value, true, None);
+                edit = setting_field(ui, &plugin.name, setting, &mut value, true, None, None);
             });
             output.textures_delta.clear();
             (edit, value.clone())
@@ -172,6 +176,9 @@ mod tests {
         let levels = |m: &Manifest| estimate(|k| m.setting(k).map(Setting::current)).unwrap();
         let set = |m: &mut Manifest, k: &str, v| m.settings.iter_mut().find(|s| s.key == k).unwrap().value = Some(v);
         assert_eq!(levels(&plugin), [100; 4]);
+        set(&mut plugin, "EffectOpacity", Value::List(vec![Value::Str("42=33".into())]));
+        assert_eq!(levels(&plugin), [33; 4]);
+        set(&mut plugin, "EffectOpacity", Value::List(vec![]));
         set(&mut plugin, "Preset", Value::Str("WoE".into()));
         assert_eq!(levels(&plugin), [100, 65, 40, 15]);
         set(&mut plugin, "Preset", Value::Str("Custom".into()));

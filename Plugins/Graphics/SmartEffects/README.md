@@ -16,12 +16,26 @@ Choose a section at the top of SmartEffects. Switching sections leaves your othe
 
 | Section | Controls |
 | --- | --- |
-| Players | Preset, custom opacity by player group and effect IDs to keep at full brightness |
+| Players | Preset and custom opacity by player group |
 | Combat | Hits, ground flashes, debuffs and additive flash softening |
 | Support | Healing, SP recovery, buffs, shields and skill auras |
 | Progression | Level-up effects, persistent level auras, crafting and refining |
 | Appearance | Body glows, afterimages, equipment effects and footprints |
 | Automatic | Adaptive opacity, distance fading and crowd mode |
+| Catalog | Search, per-effect percentages and full-brightness exceptions |
+
+## Effect catalog
+
+Open **Catalog** and search by name, client symbol or exact ID. Select a type to narrow the 104 entries, or use **Only changed** for overrides and exceptions. The catalog includes 101 character effects and three ground spell flashes. Weapon layers without an ID still use the equipment setting.
+
+1. Enable the corresponding type, such as **Dim buffs and shields** in **Support**.
+2. Select **Blessing** (42) and move the slider to 75%. This replaces the buff percentage for Blessing alone. At 40% player opacity the result is 30% before other adjustments.
+3. Choose **Use type** to inherit the category again. **Keep at 100%** overrides both percentages. Unchecking it restores the saved rule.
+4. In a running village preview, use **Preview** for supported examples. The manager maps 11 IDs to existing scene actions. Other entries have no dedicated preview.
+
+Disabled types ignore their overrides. Ground flashes retain a 35% minimum. If multiple effects share an afterimage, the brightest eligible source wins. An active protected source keeps the entire trail at full brightness.
+
+Older managers can edit the `EffectOpacity` string list directly, for example `value = ["42=75", "312=80", "75=20"]`. Use decimal IDs and whole percentages from 0 to 100. Invalid entries are ignored and the last valid value for an ID wins. Existing `KeepEffects` IDs are preserved and remain editable under **Edit IDs manually**.
 
 ## Presets
 
@@ -123,4 +137,4 @@ python scripts/build.py --plugin SmartEffects,PreviewScene
 
 Use the matching executable, host and plugins from the same build. PreviewScene is only needed for the manager preview. Do not mix DLLs from different client builds.
 
-To check the result, compare the two Blessing effects in the preview, then check a party member who is also in your guild. To restore normal rendering, choose Custom, reset the player and type sliders to 100% and turn off adaptive opacity, distance fading, crowd mode and ground spell dimming.
+To check the result, compare the two Blessing effects in the preview, then check a party member who is also in your guild. Use **Reset all** to restore the plugin defaults, including empty override and exception lists.

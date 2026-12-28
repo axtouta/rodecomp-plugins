@@ -11,6 +11,7 @@ mod media;
 mod model;
 mod search;
 mod smart_effects;
+mod catalog;
 mod theme;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -2193,6 +2194,11 @@ impl App {
             };
             let shown: Vec<&Setting> = display_order(&manifest.settings).into_iter().filter(|setting| smart_effects::visible(&name, setting, value_of)).collect();
             smart_effects::summary(ui, &name, value_of);
+            #[cfg(windows)]
+            let can_preview = !self.static_tab && self.live.as_ref().is_some_and(preview::Preview::ready);
+            #[cfg(not(windows))]
+            let can_preview = false;
+            let mut catalog = catalog::Catalog::new(&name, value_of, can_preview);
             let changed = smart_effects::can_reset(&name, &manifest.settings, &shown);
             ui.horizontal(|ui| {
                 ui.label(RichText::new(note).size(12.5).color(if running { theme::AMBER } else { theme::MUTED }));
@@ -2220,7 +2226,11 @@ impl App {
                     let feedback = self.feedback.get(&(name.clone(), Some(setting.key.clone())));
                     #[cfg(windows)]
                     let top = ui.cursor().min;
-                    let edit = setting_field(ui, &name, setting, &mut value, !running, feedback);
+                    let edit = setting_field(ui, &name, setting, &mut value, !running, feedback, catalog.as_mut());
+                    #[cfg(windows)]
+                    if let Some(key) = catalog.as_mut().and_then(|c| c.preview.take()) && let Some(live) = &mut self.live {
+                        live.catalog_effect(key);
+                    }
                     #[cfg(windows)]
                     if ui.rect_contains_pointer(egui::Rect::from_min_max(top, egui::pos2(ui.max_rect().right(), ui.cursor().min.y)))
                         && self.hovered_setting.as_ref().is_none_or(|(plugin, key, _)| *plugin != name || *key != setting.key) {
@@ -3750,7 +3760,7 @@ fn slider_field(ui: &mut Ui, key: &str, number: &mut f64, range: std::ops::Range
 
 /// One setting: label (with a marker when it differs from its default), description, the inline save result, a reset
 /// button on changed rows, its control by type, and the error of an invalid value in the file.
-fn setting_field(ui: &mut Ui, plugin: &str, setting: &Setting, value: &mut Value, enabled: bool, feedback: Option<&Feedback>) -> Edit {
+fn setting_field(ui: &mut Ui, plugin: &str, setting: &Setting, value: &mut Value, enabled: bool, feedback: Option<&Feedback>, catalog: Option<&mut catalog::Catalog>) -> Edit {
     let label = setting_text(plugin, &setting.key, "label", &setting.label);
     let description = setting_text(plugin, &setting.key, "description", &setting.description);
     let mut edit = Edit::None;
@@ -3832,7 +3842,11 @@ fn setting_field(ui: &mut Ui, plugin: &str, setting: &Setting, value: &mut Value
             });
             if let (Kind::List(element), Value::List(items)) = (&setting.kind, &mut *value) {
                 ui.add_space(6.0);
-                edit.or(list_editor(ui, element, items));
+                edit.or(match (catalog, setting.key.as_str(), element) {
+                    (Some(c), "EffectOpacity", Element::String) => c.picker(ui, items),
+                    (Some(c), "KeepEffects", Element::Int) => c.exceptions(ui, items),
+                    _ => list_editor(ui, element, items),
+                });
             }
             if let (Kind::Enum(choices), Value::Str(chosen)) = (&setting.kind, &mut *value) {
                 ui.add_space(8.0);

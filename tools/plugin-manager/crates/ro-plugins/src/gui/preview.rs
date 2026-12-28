@@ -739,6 +739,14 @@ impl Preview {
         Some(next)
     }
 
+    pub(super) fn catalog_effect(&mut self, key: &'static str) {
+        if self.provider.as_deref() != Some("SmartEffects") { return; }
+        self.focus_setting = Some(key.into());
+        self.show_without = false;
+        self.edited = None;
+        self.restart = true;
+    }
+
     pub(super) fn change(&mut self, name: &str, setting: &settings::Setting, value: &Value) {
         let key = setting.key.as_str();
         if self.provider.as_deref() != Some(name) { return; }
@@ -748,7 +756,7 @@ impl Preview {
         }
         // The first edit replaces the example values, which the running plugin still has: load it again.
         let example = std::mem::take(&mut self.shows_example);
-        self.focus_setting = Some(key.to_owned());
+        self.focus_setting = Some(super::catalog::focus(name, key, value).to_owned());
         // An edit shows only with the plugin.
         self.show_without = false;
         // SAFETY: no arguments.
@@ -896,6 +904,7 @@ impl Preview {
             let lookup = |key: &str| self.drafts.get(&(plugin.name.clone(), key.to_owned()))
                 .or_else(|| plugin.setting(key).map(|s| s.current()));
             super::smart_effects::summary(ui, &plugin.name, lookup);
+            let mut catalog = super::catalog::Catalog::new(&plugin.name, lookup, session.embedded);
             let shown: Vec<_> = settings::display_order(&plugin.settings).into_iter()
                 .filter(|s| super::smart_effects::visible(&plugin.name, s, lookup)).collect();
             for setting in shown {
@@ -932,16 +941,21 @@ impl Preview {
                                     for choice in choices { ui.selectable_value(v, choice.value.clone(), caption(choice)); }
                                 });
                             }
-                            _ => { super::setting_field(ui, &plugin.name, setting, &mut value, true, None); }
+                            _ => { super::setting_field(ui, &plugin.name, setting, &mut value, true, None, catalog.as_mut()); }
                         }
                     });
                 });
+                if let Some(key) = catalog.as_mut().and_then(|c| c.preview.take()) {
+                    self.focus_setting = Some(key.into());
+                    self.show_without = false;
+                    self.restart = true;
+                }
                 if value == previous { continue; }
                 if plugin.name == "SmartEffects" && setting.key == "Section" {
                     self.drafts.insert(id, value);
                     continue;
                 }
-                self.focus_setting = Some(setting.key.clone());
+                self.focus_setting = Some(super::catalog::focus(&plugin.name, &setting.key, &value).to_owned());
                 self.edited = (!matches!(setting.kind, settings::Kind::Bool | settings::Kind::Enum(_))).then(Instant::now);
                 // SAFETY: no arguments.
                 controls.tick = unsafe { GetTickCount() };

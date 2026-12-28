@@ -46,6 +46,11 @@ int crowdRadius, crowdPercent, groundPercent;
 smart::Crowd crowd;
 smart::GroundOwners groundOwners;
 std::vector<int> keep;
+smart::Overrides overrides;
+
+int effectAmount(int id) {
+  return overrides.get(id, smart::intensity(id, categories));
+}
 
 bool protectedId(int id) {
   return !keep.empty() && std::binary_search(keep.begin(), keep.end(), id);
@@ -127,7 +132,7 @@ int percent(const CRagEffect* fx) {
   // SetHatEffect marks its attached RagEffect with 1. Keep all other restrictions intact.
   if (fx->visibilityFlags)
     return fx->visibilityFlags == 1 ? percent(fx->parent, categories.equipment) : 100;
-  return percent(fx->parent, smart::intensity(fx->type, categories));
+  return percent(fx->parent, effectAmount(fx->type));
 }
 
 CGameActor* ownerOf(unsigned aid);
@@ -177,7 +182,7 @@ int groundLevel(const CRagEffect& fx) {
   if (!entry.aid) return 100;
   auto* owner = ownerOf(entry.aid);
   if (!owner || owner->identity != entry.caster) return 100;
-  return smart::groundOpacity(percent(owner, groundPercent));
+  return smart::groundOpacity(percent(owner, overrides.get(fx.type, groundPercent)));
 }
 
 // GraphicsCore owns RenderAniClip. Change only the active layers for the duration
@@ -314,12 +319,12 @@ CGameActor* ownerOf(unsigned aid) {
 decltype(&CRenderObject::DrawTintedQuad) drawTint;
 struct TintHook : CRenderObject {
   void DrawTintDetour(SpriteQuad& quad, short r, short g, short b, const std::uint32_t* palette) {
-    const int p = percent(this, categories.tints);
+    const bool red = r == 255 && g == 5 && b == 5;
+    const bool blue = r == 5 && g == 5 && b == 255;
+    const int p = (red || blue) ? percent(this, overrides.get(red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY, categories.tints)) : 100;
     if (p < 100) {
       auto* owner = ownerOf(render.accountId);
-      const bool red = r == 255 && g == 5 && b == 5;
-      const bool blue = r == 5 && g == 5 && b == 255;
-      if (owner == static_cast<CRenderObject*>(this) && (red || blue) && !(red && owner->HasId(EF_EARTHSHAKER_BODY))) {
+      if (owner == static_cast<CRenderObject*>(this) && !(red && owner->HasId(EF_EARTHSHAKER_BODY))) {
         for (auto* fx : owner->effectList) {
           if (fx && !protectedId(fx->type) && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
               fx->parent == owner && !fx->forceRender && !fx->visibilityFlags) {
@@ -348,22 +353,24 @@ struct BlurHook : CBlurPC {
           (protectedId(EF_BUNSINJYUTSU) && owner->HasId(EF_BUNSINJYUTSU)) ||
           (protectedId(EF_BUNSINJYUTSU2) && owner->HasId(EF_BUNSINJYUTSU2)))
         return (this->*renderBlur)(arg);
-      const int p = percent(owner, categories.afterimages);
+      // Shared copies cannot be separated. Use the brightest eligible source.
+      int amount = -1;
+      for (auto* fx : owner->effectList) {
+        if (!fx || fx->parent != owner || fx->forceRender || fx->visibilityFlags)
+          continue;
+        if (fx->type == EF_MAKEBLUR || fx->type == EF_BUNSINJYUTSU || fx->type == EF_BUNSINJYUTSU2)
+          amount = std::max(amount, overrides.get(fx->type, categories.afterimages));
+      }
+      const int p = percent(owner, amount);
       if (p < 100) {
-        for (auto* fx : owner->effectList) {
-          if (!fx || fx->parent != owner || fx->forceRender || fx->visibilityFlags)
-            continue;
-          if (fx->type == EF_MAKEBLUR || fx->type == EF_BUNSINJYUTSU || fx->type == EF_BUNSINJYUTSU2) {
-            if (!p) return;
-            struct Restore {
-              std::uint32_t& color;
-              std::uint32_t saved;
-              ~Restore() { color = saved; }
-            } restore{render.color, render.color};
-            render.color = smart::scale(render.color, p);
-            return (this->*renderBlur)(arg);
-          }
-        }
+        if (!p) return;
+        struct Restore {
+          std::uint32_t& color;
+          std::uint32_t saved;
+          ~Restore() { color = saved; }
+        } restore{render.color, render.color};
+        render.color = smart::scale(render.color, p);
+        return (this->*renderBlur)(arg);
       }
     }
     (this->*renderBlur)(arg);
@@ -408,7 +415,7 @@ struct HatHook : CEZ2STREffect {
 // time and restore all emitter colors before the next simulation update.
 int cosmeticPercent(const CEffect& fx) {
   if (!fx.actor || fx.forceRender || protectedId(fx.id)) return 100;
-  const int type = smart::intensity(fx.id, categories);
+  const int type = effectAmount(fx.id);
   return type < 0 ? 100 : percent(ownerOf(fx.actor), type);
 }
 
@@ -449,7 +456,7 @@ struct FootprintStrHook : CFootprintStrEffect {
 
 struct HealHook : CHealEffect {
   void RenderDetour() {
-    const int type = headAttached ? categories.equipment : smart::intensity(id, categories);
+    const int type = headAttached ? categories.equipment : effectAmount(id);
     const int p = forceRender || protectedId(id) || type < 0 ? 100 : percent(FindRenderObject(actor), type);
     if (!p) return;
     if (p >= 100)
@@ -466,6 +473,11 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   crowd = {};
   crowdPercent = 100;
   groundOwners = {};
+  overrides = {};
+  const int entries = host->SettingCount(kName, "EffectOpacity");
+  for (int i = 0; i < entries; ++i)
+    if (!overrides.set(host->SettingItem(kName, "EffectOpacity", i)))
+      host->Log("%s: ignoring invalid EffectOpacity entry %d", kName, i);
   keep.clear();
   const int count = host->SettingCount(kName, "KeepEffects");
   for (int i = 0; i < count; ++i) {
@@ -506,8 +518,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
   const bool full = opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100;
   const bool unchanged = full && !adaptive && !distanceFade && !crowdMode;
-  const bool groundActive = groundPercent >= 0 && (!unchanged || groundPercent < 100);
-  if (!categories.active(unchanged) && !groundActive) {
+  const bool groundActive = groundPercent >= 0 && (!unchanged || groundPercent < 100 ||
+      overrides.active(categories, groundPercent, true));
+  if (!categories.active(unchanged) && !groundActive && !overrides.active(categories, groundPercent, false)) {
     host->Log("%s: no effects to dim, no hooks needed", kName);
     return true;
   }

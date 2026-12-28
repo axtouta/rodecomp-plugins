@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.6.0"
+version = "1.7.0"
 unload = "live"
 description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 
@@ -14,7 +14,7 @@ type = "enum"
 label = "Settings section"
 description = "Switching sections only changes what you see here. Settings in every section stay active."
 default = "Players"
-values = ["Players", "Combat", "Support", "Progression", "Appearance", "Automatic"]
+values = ["Players", "Combat", "Support", "Progression", "Appearance", "Automatic", "Catalog"]
 [settings.Section.choices]
 Players = { label = "Players" }
 Combat = { label = "Combat" }
@@ -22,6 +22,7 @@ Support = { label = "Support" }
 Progression = { label = "Progression" }
 Appearance = { label = "Appearance" }
 Automatic = { label = "Automatic" }
+Catalog = { label = "Catalog" }
 
 [settings.Preset]
 when = { Section = "Players" }
@@ -71,8 +72,16 @@ default = 100
 min = 10
 max = 100
 
+[settings.EffectOpacity]
+when = { Section = "Catalog" }
+type = "list"
+of = "string"
+label = "Effect catalog"
+description = "Choose an effect to override its type percentage. Enable the type first. Player opacity still applies. Ground flashes have a 35% minimum."
+default = []
+
 [settings.KeepEffects]
-when = { Section = "Players" }
+when = { Section = "Catalog" }
 type = "list"
 of = "int"
 label = "Always keep at full brightness"

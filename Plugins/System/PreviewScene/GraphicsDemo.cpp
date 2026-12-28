@@ -790,6 +790,18 @@ namespace {
           g_guildInfo.AddMember(member);
         }
       }
+      if (EditedAny({"DimLevelAuras", "LevelAurasPercent"})) {
+        player.SendMsg(nullptr, AM_MAKE_LEVEL99_EFFECT, 0, 0, 0, 0, 0, 0);
+        if (auto* priest = world.GetGameActorByAID(kResidents + 1))
+          priest->SendMsg(nullptr, AM_MAKE_LEVEL99_EFFECT, 0, 0, 0, 0, 0, 0);
+        return 0;
+      }
+      if (EditedAny({"DimFootprints", "FootprintsPercent"})) {
+        // Footprint resources are selected by the equipped costume in the client.
+        // Do not substitute an unrelated spell or guess a server-specific item ID.
+        if (step) Village(game, step);
+        return 2600;
+      }
       if (EditedAny({"DimGround", "GroundPercent"})) {
         if (auto* wizard = world.GetGameActorByAID(kResidents + 2)) {
           const int skill[] = {WZ_STORMGUST, 0, 40, 40, 1};

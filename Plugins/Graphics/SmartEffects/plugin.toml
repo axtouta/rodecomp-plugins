@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.4.0"
+version = "1.5.0"
 unload = "live"
 description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 
@@ -148,6 +148,20 @@ default = 100
 min = 0
 max = 100
 
+[settings.DimLevelAuras]
+type = "bool"
+label = "Dim persistent level auras"
+description = "Rings, sparkles and orbs around high-level characters. Level-up celebrations have their own setting."
+default = false
+
+[settings.LevelAurasPercent]
+when = { DimLevelAuras = true }
+type = "int"
+label = "Level auras (%)"
+default = 100
+min = 0
+max = 100
+
 [settings.DimAuras]
 type = "bool"
 label = "Dim skill auras"
@@ -228,6 +242,20 @@ default = false
 when = { DimEquipment = true }
 type = "int"
 label = "Equipment (%)"
+default = 100
+min = 0
+max = 100
+
+[settings.DimFootprints]
+type = "bool"
+label = "Dim decorative footprints"
+description = "Static and animated costume trails. Requires a footprint effect equipped in the game."
+default = false
+
+[settings.FootprintsPercent]
+when = { DimFootprints = true }
+type = "int"
+label = "Footprints (%)"
 default = 100
 min = 0
 max = 100

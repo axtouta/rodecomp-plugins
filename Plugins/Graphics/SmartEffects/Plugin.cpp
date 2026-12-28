@@ -19,6 +19,11 @@
 #include "Contents/Effects/Primitives/EffectPrim.h"
 #include "Contents/Effects/Particles/Particle.h"
 #include "Contents/Effects/Skills/HealEffect.h"
+#include "Contents/Effects/Skills/Level99Effect.h"
+#include "Contents/Effects/Skills/Level99Orb1Effect.h"
+#include "Contents/Effects/Skills/Level99Orb2Effect.h"
+#include "Contents/Effects/Skills/Level150Effect.h"
+#include "Contents/Effects/Skills/MonsterSkillEffects.h"
 #include "Contents/Guild/GuildInfo.h"
 #include "Contents/World/World.h"
 #include "Render/Renderer.h"
@@ -185,6 +190,8 @@ struct LayerColors {
   static constexpr auto capacity = std::max(std::extent_v<decltype(CRagEffect::transforms)>,
                                             std::extent_v<decltype(CEZ2STRParticle::m_transforms)>);
   Saved saved[capacity];
+  // A trail can contain several animations, each with its own layer array.
+  std::vector<Saved> extra;
   int count = 0;
 
   void dim(EZeffectTransform& t, int p, bool ground = false) {
@@ -198,7 +205,11 @@ struct LayerColors {
       return;
     if (!additive && !alpha)
       return;
-    saved[count++] = {&t, t.crR, t.crG, t.crB, t.crA};
+    const Saved original{&t, t.crR, t.crG, t.crB, t.crA};
+    if (count < capacity)
+      saved[count++] = original;
+    else
+      extra.push_back(original);
     // ONE/ONE ignores source alpha. SRCALPHA uses the layer's opacity.
     float factor = additive ? p / 100.f : 1.f;
     if (alpha)
@@ -209,14 +220,24 @@ struct LayerColors {
     t.crG *= factor;
     t.crB *= factor;
   }
+  void animation(CEZ2STRParticle* particle, int p) {
+    if (!particle || !particle->m_data ||
+        particle->m_data->clipCount > static_cast<int>(std::size(particle->m_transforms)))
+      return;
+    for (int i = 1; i < particle->m_data->clipCount; ++i)
+      if (particle->m_active[i])
+        dim(particle->m_transforms[i], p);
+  }
+  static void restore(const Saved& s) {
+    s.layer->crR = s.r;
+    s.layer->crG = s.g;
+    s.layer->crB = s.b;
+    s.layer->crA = s.a;
+  }
   ~LayerColors() {
-    for (int i = 0; i < count; ++i) {
-      auto& s = saved[i];
-      s.layer->crR = s.r;
-      s.layer->crG = s.g;
-      s.layer->crB = s.b;
-      s.layer->crA = s.a;
-    }
+    for (auto it = extra.rbegin(); it != extra.rend(); ++it)
+      restore(*it);
+    while (count) restore(saved[--count]);
   }
 };
 
@@ -375,15 +396,54 @@ struct HatHook : CEZ2STREffect {
       if (!p) return;
       if (p < 100) {
         LayerColors colors;
-        if (particle->m_data && particle->m_data->clipCount <= static_cast<int>(std::size(particle->m_transforms))) {
-          for (int i = 0; i < particle->m_data->clipCount; ++i)
-            if (particle->m_active[i])
-              colors.dim(particle->m_transforms[i], p);
-        }
+        colors.animation(particle, p);
         return (this->*renderHat)();
       }
     }
     (this->*renderHat)();
+  }
+};
+
+// These native effects own lists of particles. Resolve the live player at draw
+// time and restore all emitter colors before the next simulation update.
+int cosmeticPercent(const CEffect& fx) {
+  if (!fx.actor || fx.forceRender || protectedId(fx.id)) return 100;
+  const int type = smart::intensity(fx.id, categories);
+  return type < 0 ? 100 : percent(ownerOf(fx.actor), type);
+}
+
+template<class Effect, auto... Lists>
+struct ParticleHook : Effect {
+  static inline decltype(&Effect::Render) original;
+  void DrawDetour() {
+    const int p = cosmeticPercent(*this);
+    if (!p) return;
+    if (p >= 100) return (this->*original)();
+    smart::ParticleColors colors(p, (this->*Lists)...);
+    (this->*original)();
+  }
+  static bool install(const RoHostApi* host) {
+    return ro::HookVirtual<&Effect::Render>(host, &ParticleHook::DrawDetour, original, kName);
+  }
+};
+
+using Aura99 = ParticleHook<CLevel99Effect, &CLevel99Effect::sparkles, &CLevel99Effect::sprites>;
+using Orb1 = ParticleHook<CLevel99Orb1Effect, &CLevel99Orb1Effect::particles>;
+using Orb2 = ParticleHook<CLevel99Orb2Effect, &CLevel99Orb2Effect::particles>;
+using Aura150 = ParticleHook<CLevel150Effect, &CLevel150Effect::bubbles, &CLevel150Effect::shocks>;
+using AuraSub = ParticleHook<CLevel150SubEffect, &CLevel150SubEffect::particles>;
+using Footprints = ParticleHook<CFootprintEffect, &CFootprintEffect::emitters>;
+
+decltype(&CFootprintStrEffect::Render) renderFootprints;
+struct FootprintStrHook : CFootprintStrEffect {
+  void DrawDetour() {
+    const int p = cosmeticPercent(*this);
+    if (!p) return;
+    if (p >= 100) return (this->*renderFootprints)();
+    LayerColors colors;
+    for (auto* emitter : emitters) colors.animation(emitter, p);
+    for (auto* emitter : topEmitters) colors.animation(emitter, p);
+    (this->*renderFootprints)();
   }
 };
 
@@ -394,7 +454,7 @@ struct HealHook : CHealEffect {
     if (!p) return;
     if (p >= 100)
       return (this->*renderHeal)();
-    smart::HealColors colors(columnParticles, coneParticles, sparkParticles, p);
+    smart::ParticleColors colors(p, columnParticles, coneParticles, sparkParticles);
     (this->*renderHeal)();
   }
 };
@@ -432,6 +492,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
       amount("DimTints", "TintsPercent"),
       amount("DimAfterimages", "AfterimagesPercent"),
       amount("DimEquipment", "EquipmentPercent"),
+      amount("DimLevelAuras", "LevelAurasPercent"),
+      amount("DimFootprints", "FootprintsPercent"),
   };
   crowdMode = enabled("CrowdMode");
   crowdRadius = std::clamp(static_cast<int>(host->SettingInt(kName, "CrowdRadius")), 1, 30);
@@ -451,6 +513,14 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
+  if (categories.levelAuras >= 0 &&
+      (!Aura99::install(host) || !Orb1::install(host) || !Orb2::install(host) ||
+       !Aura150::install(host) || !AuraSub::install(host)))
+    return false;
+  if (categories.footprints >= 0 &&
+      (!Footprints::install(host) ||
+       !ro::HookVirtual<&CFootprintStrEffect::Render>(host, &FootprintStrHook::DrawDetour, renderFootprints, kName)))
+    return false;
   if (groundActive &&
       (!ro::Hook(host, &CGameActor::PlayGroundSkillEffect, &CastHook::PlayDetour, playGround, kName) ||
        !ro::Hook(host, &CGameMode::LaunchDummyEffect, &LauncherHook::LaunchDetour, launchDummy, kName)))

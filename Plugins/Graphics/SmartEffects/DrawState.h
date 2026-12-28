@@ -114,22 +114,23 @@ struct FrameOpacity {
 
 // Each draw owns its snapshot, including nested draws. Allocate overflow
 // storage before touching particles so allocation failure cannot leave a tint.
-struct HealColors {
+struct ParticleColors {
   struct Saved { int* alpha; int value; };
   Saved local[128];
   std::vector<Saved> overflow;
   Saved* saved = local;
   std::size_t count = 0;
 
-  template<class List>
-  HealColors(const List& columns, const List& cones, const List& sparks, int p) {
-    const auto size = columns.size() + cones.size() + sparks.size();
+  template<class List, class... More>
+  ParticleColors(int p, const List& first, const More&... rest) {
+    const auto size = (first.size() + ... + rest.size());
     if (size > std::size(local)) {
       overflow.resize(size);
       saved = overflow.data();
     }
-    for (auto* list : {&columns, &cones, &sparks})
+    for (auto* list : {&first, &rest...})
       for (auto* particle : *list) {
+        if (!particle) continue;
         int& alpha = particle->alpha;
         if (alpha > 0) {
           saved[count++] = {&alpha, alpha};
@@ -137,9 +138,9 @@ struct HealColors {
         }
       }
   }
-  HealColors(const HealColors&) = delete;
-  HealColors& operator=(const HealColors&) = delete;
-  ~HealColors() {
+  ParticleColors(const ParticleColors&) = delete;
+  ParticleColors& operator=(const ParticleColors&) = delete;
+  ~ParticleColors() {
     while (count) {
       const auto& item = saved[--count];
       *item.alpha = item.value;

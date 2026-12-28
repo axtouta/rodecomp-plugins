@@ -87,8 +87,9 @@ inline int adapt(int base, int fps, int target) {
 struct Categories {
   int hits = 100, healing = 100, buffs = 100, levelUp = 100;
   int auras = -1, crafting = -1, debuffs = -1, tints = -1, afterimages = -1, equipment = -1;
+  int levelAuras = -1, footprints = -1;
   bool active(bool full) const {
-    for (int p : {hits, healing, buffs, levelUp, auras, crafting, debuffs, tints, afterimages, equipment})
+    for (int p : {hits, healing, buffs, levelUp, auras, crafting, debuffs, tints, afterimages, equipment, levelAuras, footprints})
       if (p >= 0 && (!full || p < 100))
         return true;
     return false;
@@ -115,6 +116,7 @@ inline int intensity(int id, const Categories& types) {
   case EF_HIT4:
   case EF_HIT5:
   case EF_HIT6:
+  case EF_COLDHIT:
   case EF_WINDHIT:
   case EF_EARTHHIT:
   case EF_HOLYHIT:
@@ -158,6 +160,21 @@ inline int intensity(int id, const Categories& types) {
   case EF_ENDURE:
   case EF_ENCHANTPOISON:
     return types.buffs;
+  case EF_LEVEL99:
+  case EF_LEVEL99_ORB1:
+  case EF_LEVEL99_ORB2:
+  case EF_LEVEL150:
+  case EF_LEVEL150_SUB:
+  case EF_LEVEL160:
+  case EF_LEVEL160_SUB:
+  case EF_LEVEL185:
+  case EF_LEVEL185_SUB:
+  case EF_LEVEL4TH:
+  case EF_LEVEL4TH_SUB:
+    return types.levelAuras;
+  case EF_FOOTPRINT:
+  case EF_FOOTPRINT_STR:
+    return types.footprints;
   case EF_LVUP:
   case EF_JOBLVUP:
   case EF_JOBLVUP50:
@@ -173,6 +190,7 @@ inline int intensity(int id, const Categories& types) {
   case EF_DOUBLEGUMGANG:
   case EF_HEARTASURA:
   case EF_CHOOKGI_N:
+  case EF_SPHEREWIND2:
   case EF_SOULLIGHT:
   case EF_SOULLIGHT2:
   case EF_SOULLIGHT3:

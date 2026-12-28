@@ -61,18 +61,20 @@ Each switch controls which effects use the four player sliders and adaptive opac
 
 | Type | Examples | Default | Village preview |
 | --- | --- | --- | --- |
-| Hits and attacks | Bash, elemental hits | On | Holy Cross |
+| Hits and attacks | Bash, cold and other elemental hits | On | Holy Cross |
 | Healing and SP recovery | Colored heals, HP and SP recovery orbs | On | Heal |
 | Buffs and shields | Kyrie, Gloria, Endure | On | Blessing |
 | Level-up effects | Base and job levels | On | Base level up |
-| Skill auras | Steel Body, Soul Light, Telekinesis Intense, Offertorium ring | Off | Lord Knight Concentration |
+| Persistent level auras | Rings, sparkles and orbs | Off | Level 99 aura |
+| Skill auras | Steel Body, Moon rings, Soul Light, Telekinesis Intense, Offertorium ring | Off | Lord Knight Concentration |
 | Crafting and refining | Potions, runes, mixtures, success and failure animations | Off | Successful refinement |
 | Debuffs | Dark Crow, Chill, Oratio, Venom Impress, Frost Misty | Off | Lex Divina |
 | Red and blue body glows | Red and blue light overlays | Off | Blue glow |
 | Afterimages | Blur trails and ninja afterimages | Off | Ninja afterimages |
 | Equipment | Weapon effect layer and supported headgear animations | Off | Knight swinging a sword |
+| Decorative footprints | Static and animated costume trails | Off | Requires a footprint costume |
 
-Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types off, the plugin installs no hooks.
+Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types and ground flashes off, the plugin installs no hooks.
 
 ## Coverage
 
@@ -83,6 +85,20 @@ Animation layers with a supported blend mode, the primitives launched by a liste
 **Red and blue body glows** scales only the extra color layer for `EF_REDLIGHTBODY` and `EF_BLUELIGHTBODY`. The red layer stays unchanged while Earth Shaker is active. **Afterimages** adjusts the fading copies created by `EF_MAKEBLUR`, `EF_BUNSINJYUTSU` and `EF_BUNSINJYUTSU2` while the source effect is active. The original sprite, its tint, stealth, hallucinations and decoys are left alone. Both switches start off. To see the trail clearly in play, move while the effect is active.
 
 **Equipment** adjusts the separate weapon effect layer and headgear animations identified by the client. The weapon, shield, hat sprites and ordinary skill effects keep their own rendering. Head attachment alone does not identify a cosmetic STR particle, so the particle must also carry a hat effect ID. Some cosmetic effects share skill IDs or use other renderers and remain unchanged.
+
+**Persistent level auras** controls the native ring, sparkle and orb effects for levels 99, 150, 160, 185 and fourth jobs. The regular level-up animation still uses **Dim level-up effects**. To keep a whole aura at full brightness, add all its IDs to the exception list.
+
+| Aura | Effect IDs |
+| --- | --- |
+| 99 | 200, 976, 977 |
+| 150 | 978, 979 |
+| 160 | 1022, 1023 |
+| 185 | 1226, 1227 |
+| Fourth job | 2275, 2276 |
+
+Custom costume auras rendered by the separate Auras plugin (1325–1346) are outside this setting.
+
+**Decorative footprints** affects PNG tracks (2411) and both the ground and upper layers of supported STR tracks (2412). The game selects these assets from the equipped costume. The preview does not equip a costume. Test with a character wearing a footprint item, walk several cells and compare 100%, 25% and 0%. The in-game option to hide other players’ footprints still takes precedence.
 
 ## Build and verify
 

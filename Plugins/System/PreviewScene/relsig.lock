@@ -296,7 +296,7 @@ _lua_settop f4f4fbae9484195a
 _lua_tolstring f73b14ff9a8775aa
 _lua_tonumber 7e29dc9defc247d5
 _lua_type b3019664bd51d904
-# source 3311a858dc63ce57
+# source 62578c79216e2f22
 @ ??$?0$$QAH$$Z$$V@?$pair@$$CBHUSubChatWndInfo@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAH@1@V?$tuple@$$V@1@@Z 9b80a98707e04c5b
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_Vector_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -1565,7 +1565,7 @@ _lua_type b3019664bd51d904
 @ ?GetInstance@?$Singleton@VCPaidPackageItemMgr@NEO_PACKAGEITEM@@@@SAPAVCPaidPackageItemMgr@NEO_PACKAGEITEM@@XZ 7e4f86a7bc7c611c
 @ ?GetLastStatus@FontFamily@Gdiplus@@QBE?AW4Status@2@XZ 8aedf31f0bab678c
 @ ?GetState@LuaScript@@QBEPAUlua_State@@XZ afd9af5832996bc9
-@ ?GraphicsDemo@preview@@YAXPAVCGameMode@@PBDI@Z a5f3fbede11e5071
+@ ?GraphicsDemo@preview@@YAXPAVCGameMode@@PBDI@Z be1c8e454328a652
 @ ?InitPerformanceTiming@preview@@YA_NPBURoHostApi@@@Z cf32efc573a5d7eb
 @ ?InitWindowDemo@preview@@YAXPBURoHostApi@@@Z eafc71f45179ada8
 @ ?InstallCharacterDemo@preview@@YA_NPBURoHostApi@@@Z 1976fdff6330fecb
@@ -2500,7 +2500,7 @@ _lua_type b3019664bd51d904
 @ static:??0<lambda_5>@?NF@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QAE@0@Z e8f6a3b3591e8dbb
 @ static:??0<lambda_6>@?OG@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QAE@0@Z e8f6a3b3591e8dbb
 @ static:??0<lambda_7>@?PM@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QAE@ABH@Z 885aaa5cd55a6a4a
-@ static:??0<lambda_8>@?BFB@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QAE@0@Z e8f6a3b3591e8dbb
+@ static:??0<lambda_8>@?BFL@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QAE@0@Z e8f6a3b3591e8dbb
 @ static:??0<unnamed-type-packet>@?1??GroundItems@?A@preview@@YAXPAVCGameMode@@@Z@QAE@XZ 03b58266cdd1eb82
 @ static:??0<unnamed-type-packet>@?1??GroundUnit@?A@@YAXAAVCGameMode@@HHHI@Z@QAE@XZ 9b24fa8310f3e179
 @ static:??0<unnamed-type-packet>@?1??SkillHit@?A@@YAXAAVCGameMode@@IGIHF@Z@QAE@XZ becacc2a4ad48e73
@@ -2537,7 +2537,7 @@ _lua_type b3019664bd51d904
 @ static:??R<lambda_5>@?NF@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QBE@1H@Z 2ae9f1fd8e2b63c6
 @ static:??R<lambda_6>@?OG@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QBE@1H@Z 2ae9f1fd8e2b63c6
 @ static:??R<lambda_7>@?PM@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QBE@AAVCGameActor@@@Z b8e92dad9c6b88cd
-@ static:??R<lambda_8>@?BFB@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QBE@H@Z 2a0146286ecd8e38
+@ static:??R<lambda_8>@?BFL@??Event@?A@@YAIAAVCGameMode@@PBDI@Z@QBE@H@Z 2a0146286ecd8e38
 @ static:??__Edrag@?A@preview@@YAXXZ cf0a7e0fcd40f9ce
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:??__Eg_cache@?A@@YAXXZ 86dff6108c88c04f
@@ -2660,7 +2660,7 @@ _lua_type b3019664bd51d904
 @ static:?Enlarge@?A@preview@@YAXXZ 499f6b547a89a384
 @ static:?Enter@Keys@?A@@QAE_NXZ ae0876067e65e7fc
 @ static:?Event@?A@@YAIAAVCGameMode@@PBD@Z b48f8fe16560f54f
-@ static:?Event@?A@@YAIAAVCGameMode@@PBDI@Z 416f7d651179f76e
+@ static:?Event@?A@@YAIAAVCGameMode@@PBDI@Z ed06e87ec25fd1ef
 @ static:?Event@FlagPreview@?A@preview@@QAEHHHHHH@Z 77ae9e14c2740029
 @ static:?ExistsDetour@Files@?A@@QBE_NPBD_N@Z 704726c6c08d15a6
 @ static:?ExistsDetour@Files@?A@preview@@QAE_NPBD@Z b73e164db29c5496

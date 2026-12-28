@@ -3,6 +3,7 @@
 // overlays and inspector.
 #include "WindowDemo.h"
 #include "CameraDemo.h"
+#include "Card.h"
 #include "ChatDemo.h"
 #include "LiveInfo.h"
 #include "OverlayApi.h"
@@ -87,6 +88,14 @@ namespace {
     *height = 768;
   }
 
+  // A saved resolution and the one the game starts at.
+  struct Start {
+    SIZE saved, used;
+  };
+  Start starts[2];
+  bool startsKnown;
+  Card sizes;
+
   // What becomes of resolutions a player may have saved: the function the plugin applies at each start.
   void Limits() {
     const HMODULE module = GetModuleHandleA("MinResolution.dll");
@@ -104,12 +113,51 @@ namespace {
     LiveInfo("limit.hd", result(1920, 1080));
     LiveInfo("limit.uhd", result(3840, 2160));
     LiveInfo("limit.huge", result(16000, 12000));
-    // The resolution the next start would use, where the player reads it.
-    if (auto* settings = static_cast<CUIGameSettingsUI*>(g_windowMgr.EnsureWindow(WID_GAMESETTINGSUI))) {
-      settings->m_tab->SelectIndex(3);  // Graphics
-      settings->Move((std::max)(0, (g_renderer->viewport.width - settings->geometry.width) / 2),
-                     (std::max)(0, (g_renderer->viewport.height - settings->geometry.height) / 2));
+    // Drawn: two of them, the ones the edited setting is about.
+    if (Edited("CheckWidth")) starts[0].saved = {800, 720}, starts[1].saved = {1280, 720};
+    else if (Edited("MaxWidth") || Edited("MaxHeight")) starts[0].saved = {1920, 1080}, starts[1].saved = {3840, 2160};
+    else starts[0].saved = {800, 600}, starts[1].saved = {1920, 1080};
+    for (Start& start : starts) {
+      int width = start.saved.cx, height = start.saved.cy;
+      (plugin ? plugin : &GameLimit)(&width, &height);
+      start.used = {width, height};
     }
+    startsKnown = true;
+    sizes.Begin(1, 1, 0);  // drawn again by SizesOverlay
+  }
+
+  // One line per saved resolution: its screen, an arrow, and the screen the game starts with, all to the same scale. A
+  // screen the limits changed is coloured.
+  void DrawSizes(int width, int height) {
+    constexpr int kRows = static_cast<int>(std::size(starts)), kPadding = 16, kArrow = 60, kLabel = 24, kLetters = 18;
+    constexpr std::uint32_t kPaper = 0x1D2229, kEdge = 0xDDE3EA, kKept = 0x56616E, kChanged = 0x3F74E0;
+    sizes.Begin(width, height, kPaper);
+    const int cellWidth = (width - 2 * kPadding - kArrow) / 2, rowHeight = (height - 2 * kPadding) / kRows;
+    const int screenHeight = rowHeight - kLabel - 10;
+    double scale = 1.0;
+    for (const Start& start : starts)
+      for (const SIZE& size : {start.saved, start.used})
+        scale = (std::min)({scale, double(cellWidth) / size.cx, double(screenHeight) / size.cy});
+    for (int row = 0; row < kRows; ++row) {
+      const Start& start = starts[row];
+      const bool changed = start.saved.cx != start.used.cx || start.saved.cy != start.used.cy;
+      const int top = kPadding + row * rowHeight;
+      for (int side = 0; side < 2; ++side) {
+        const SIZE& size = side ? start.used : start.saved;
+        const int w = (std::max)(6, static_cast<int>(size.cx * scale)), h = (std::max)(6, static_cast<int>(size.cy * scale));
+        const int middle = kPadding + cellWidth / 2 + side * (cellWidth + kArrow);
+        const int x = middle - w / 2, y = top + screenHeight - h;
+        sizes.Fill(x, y, w, h, kEdge);
+        sizes.Fill(x + 2, y + 2, w - 4, h - 4, side && changed ? kChanged : kKept);
+        char text[32];
+        std::snprintf(text, sizeof(text), "%ld x %ld", size.cx, size.cy);
+        sizes.Text(middle - sizes.TextWidth(kLetters, text) / 2, top + screenHeight + 4, kLetters, kEdge, text);
+      }
+      const int x = kPadding + cellWidth + 12, y = top + screenHeight / 2;
+      sizes.Fill(x, y - 1, kArrow - 28, 3, kEdge);
+      for (int i = 0; i < 8; ++i) sizes.Fill(x + kArrow - 28 + i, y - 7 + i, 1, 15 - 2 * i, kEdge);
+    }
+    sizes.Finish();
   }
 
   // ---- MapDebug, through the actions it offers to tools: a terrain overlay with the model boxes, then the inspector. ----
@@ -454,12 +502,23 @@ bool WindowOverlay(int index, int viewportWidth, int viewportHeight, Overlay* ou
   return true;
 }
 
+bool ShowsSizes(const char* plugin) { return Is(plugin, "MinResolution"); }
+
+bool SizesOverlay(int index, int viewportWidth, int viewportHeight, Overlay* out) {
+  if (index || !startsKnown) return false;
+  const int width = (std::min)(viewportWidth - 32, 760), height = (std::min)(viewportHeight - 32, 460);
+  if (width < 200 || height < 160) return false;
+  if (sizes.Width() != width || sizes.Height() != height) DrawSizes(width, height);
+  sizes.Show((viewportWidth - width) / 2, (viewportHeight - height) / 2, out);
+  return true;
+}
+
 void WindowDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
   static bool done;
   static unsigned previous;
   g_windowMgr.CloseWindow(WID_MINIMAPZOOMWND);
   if (elapsedMs < previous) {  // the scene restarted, maybe with another icon
-    done = false;
+    done = startsKnown = false;
     Release();
     drag.step = -1;
   }

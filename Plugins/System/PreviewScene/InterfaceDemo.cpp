@@ -11,6 +11,7 @@
 
 #include "Client/Application/ApplicationWindow.h"
 #include "Client/Application/ErrorDialog.h"
+#include "Client/Application/Registry.h"
 #include "Client/Input/Mouse.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/GameModeEnums.h"
@@ -115,6 +116,10 @@ namespace {
   char setting[96];
   bool Is(const char* plugin, const char* name) { return std::strcmp(plugin, name) == 0; }
   bool Edited(const char* name) { return Is(setting, name); }
+
+  bool started;
+  unsigned next, talkAt;
+  int step;
 
   int Width() { return g_renderer->viewport.width; }
   int Height() { return g_renderer->viewport.height; }
@@ -679,6 +684,91 @@ namespace {
     else if (std::any_of(std::begin(tabs), std::end(tabs), Edited)) Focus(shop, 250, 130);
     else if (std::any_of(std::begin(searches), std::end(searches), Edited)) Focus(shop, 260, 420);
     else Center(shop);
+  }
+
+  // ---- The tab the game saves for the Cash Shop, in memory: a preview neither shows nor changes the player's. ----
+  bool shopScene;
+  DWORD keptTab;
+  decltype(&::RegCreateKeyExA) originalCreateKey;
+  decltype(&::RegSetValueExA) originalSetValue;
+  decltype(&::RegQueryValueExA) originalQueryValue;
+  constexpr char kKeptTab[] = "NeoCash";
+
+  // Any key that cannot be written: KeepTab counts on it. The game's own may need an administrator.
+  LSTATUS WINAPI OpenShopKey(HKEY root, LPCSTR path, DWORD reserved, LPSTR type, DWORD options, REGSAM access,
+                             LPSECURITY_ATTRIBUTES security, PHKEY result, LPDWORD disposition) {
+    if (shopScene && path && g_subKey && !std::strcmp(path, g_subKey))
+      return RegOpenKeyExA(HKEY_CURRENT_USER, "Software", 0, KEY_QUERY_VALUE, result);
+    return originalCreateKey(root, path, reserved, type, options, access, security, result, disposition);
+  }
+  // CashShop answers the write of a shop that opens itself, before or after this detour in the chain. Only a write that
+  // went on to Windows, and failed there, is a tab to keep.
+  LSTATUS WINAPI KeepTab(HKEY key, LPCSTR name, DWORD reserved, DWORD type, const BYTE* data, DWORD size) {
+    const LSTATUS result = originalSetValue(key, name, reserved, type, data, size);
+    if (!shopScene || result == ERROR_SUCCESS || !name || std::strcmp(name, kKeptTab) || size != sizeof(keptTab)) return result;
+    std::memcpy(&keptTab, data, sizeof(keptTab));
+    return ERROR_SUCCESS;
+  }
+  LSTATUS WINAPI ReadTab(HKEY key, LPCSTR name, LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD size) {
+    if (!shopScene || !name || std::strcmp(name, kKeptTab) || !data || !size || *size < sizeof(keptTab))
+      return originalQueryValue(key, name, reserved, type, data, size);
+    if (type) *type = REG_DWORD;
+    std::memcpy(data, &keptTab, sizeof(keptTab));
+    *size = sizeof(keptTab);
+    return ERROR_SUCCESS;
+  }
+
+  // RememberTab: another tab is chosen, the shop is closed, and opened again. Once the user takes over, a shop he closes
+  // opens again by itself.
+  UICashShopWnd* OpenShop() {
+    auto* shop = static_cast<UICashShopWnd*>(g_windowMgr.EnsureWindow(WID_CASHSHOP_WND));
+    if (!shop) return nullptr;
+    shop->m_cashPoints = 12500;
+    shop->m_secondaryPoints = 780;
+    Center(shop);
+    return shop;
+  }
+  void ReopenShop(unsigned due) {
+    constexpr int kChosen = 3;
+    const auto reopen = [] {
+      if (const auto* shop = OpenShop()) LiveInfo("shop.reopened", shop->m_selectedTab ? "@shop.last" : "@shop.first");
+    };
+    auto* shop = static_cast<UICashShopWnd*>(g_windowMgr.LookupWindow(WID_CASHSHOP_WND));
+    if (UserInControl()) {
+      if (!shop) reopen();
+      next = due + 600;
+      return;
+    }
+    switch (step++ % 4) {
+    case 0:
+      if (step == 1) {
+        for (int tab : {0, kChosen}) {
+          auto& items = g_session.inventoryCategories[tab];
+          items.clear();
+          for (int i = 0; i < 6; ++i) {
+            auto& product = AddItem(items, supplies[tab * 3 + i]);
+            product.price = product.realPrice = 120 + 50 * i;
+            product.quantity = 1;
+          }
+        }
+      }
+      g_windowMgr.CloseWindow(WID_CASHSHOP_WND);
+      keptTab = 0;
+      OpenShop();
+      next = due + 1300;
+      break;
+    case 1:
+      if (shop) shop->SendMsg(shop->m_tabButtons.at(kChosen), UM_COMMAND, ID_RADIOBTN, 0, 0, 0);
+      next = due + 1500;
+      break;
+    case 2:
+      g_windowMgr.CloseWindow(WID_CASHSHOP_WND);
+      next = due + 700;
+      break;
+    default:
+      reopen();
+      next = due + 3500;
+    }
   }
 
   // The CashShop plugin's own controls, by the ids it gives them; absent while their settings are off.
@@ -1382,10 +1472,6 @@ namespace {
     if (!blocked.empty()) LiveInfo("window.numbers", blocked.c_str());
   }
 
-  bool started;
-  unsigned next, talkAt;
-  int step;
-
   void PlayTime(CGameMode* mode) {
     // Replay skips the network branch that normally posts this message. The plugin's packet hook
     // still marks the hour as seen. Only deliver the notice if that hook left it pending.
@@ -1417,6 +1503,7 @@ namespace {
     if (Is(plugin, "CashShop")) {
       if (Edited("MoveIcon") || Edited("IconX") || Edited("IconY")) return {598, 383};
       if (Edited("PreviewInShop") || Edited("PreviewInTrader")) return {400, 256};
+      if (Edited("RememberTab")) return {760, 560};
       return setting[0] ? Area{540, 346} : Area{760, 560};
     }
     if (Is(plugin, "ExpBars")) return {400, 256};
@@ -1449,6 +1536,9 @@ bool InstallInterfaceDemo(const RoHostApi* host) {
          ro::Hook(host, &CView::Smooth, &RaisedView::SmoothRaised, originalSmooth, kOwner) &&
          ro::HookSystem(host, "user32.dll", "MessageBoxA", &KeepMessageBox, originalBox, kOwner) &&
          ro::HookSystem(host, "user32.dll", "MessageBeep", &HearBeep, originalBeep, kOwner) &&
+         ro::HookSystem(host, "advapi32.dll", "RegCreateKeyExA", &OpenShopKey, originalCreateKey, kOwner) &&
+         ro::HookSystem(host, "advapi32.dll", "RegSetValueExA", &KeepTab, originalSetValue, kOwner) &&
+         ro::HookSystem(host, "advapi32.dll", "RegQueryValueExA", &ReadTab, originalQueryValue, kOwner) &&
          ro::HookVirtual<&UIChangeNameWnd::SendMsg>(host, &RenameCheck::SendMsgDetour, originalRename, kOwner) &&
          ro::Hook(host, &UIWindowMgr::TranslateHotkey, &AltGrPreview::Translate, originalTranslate, kOwner) &&
          ro::HookVirtual<&CLoginMode::SendMsg>(host, &LoginCheck::Check, originalLogin, kOwner) &&
@@ -1464,6 +1554,8 @@ FlagService::~FlagService() { g_serviceType = m_service; }
 void StartInterfaceDemo(const char* plugin) {
   if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", setting, sizeof(setting)) >= sizeof(setting)) setting[0] = 0;
   started = false;
+  shopScene = Is(plugin, "CashShop") || Is(plugin, "HideFeatures") || Is(plugin, "CaseInsensitiveSearch");
+  keptTab = 0;
   limitScene = Is(plugin, "InputLimits");
   heldScene = Is(plugin, "ShortcutWindow") && Edited("RepeatHeldKeys");
   next = talkAt = 0;
@@ -1612,6 +1704,8 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
       g_windowMgr.CloseWindow(WID_ITEMSTOREWND);
       Shop(mode, true);
     }
+  } else if (Is(plugin, "CashShop") && Edited("RememberTab")) {
+    ReopenShop(due);
   } else if (Is(plugin, "CashShop")) {
     if (first) {
       Shop(mode, false);

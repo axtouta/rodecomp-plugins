@@ -554,14 +554,15 @@ namespace {
       return 0;
     }
     if (Is(plugin, "StableModelDepth")) {
-      // Beside a joint, where two pieces of the wall overlap in a narrow strip. The flicker of their shared faces needs
-      // a moving view: rocked by ten degrees each way.
+      // On each side of her, a smaller piece of wall shares the front of the large one, and a plaque stands just before
+      // it (scripts/preview_room.py). The shared fronts flicker in a moving view: rocked by ten degrees each way. Too
+      // large a spacing draws the wall over the plaques.
       // The spacing only counts while the models are separated. Repeated: restoring the settings resets it.
       if (Edited("Spacing")) PanelControl(game, "StableModelDepth.dll", "SeparateModels", 1);
       if (preview::UserInControl()) return 100;
       if (!step) Place(game, 24, 25);
       const unsigned phase = step % 40;
-      Frame((350 + (phase < 20 ? phase : 40 - phase)) % 360, 100, 16);
+      Frame((350 + (phase < 20 ? phase : 40 - phase)) % 360, 100, 10, 0.0f, 12.0f);
       return 100;
     }
     if (Is(plugin, "SpriteDepth")) {

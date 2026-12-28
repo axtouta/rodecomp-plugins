@@ -17,4 +17,7 @@ namespace preview {
   bool FramesWindow(const char* plugin);
   // The frame's title bar, sides and bottom (OverlayApi.h).
   bool WindowOverlay(int index, int viewportWidth, int viewportHeight, Overlay* out);
+  // MinResolution: saved resolutions and the ones the game starts at, drawn to scale.
+  bool ShowsSizes(const char* plugin);
+  bool SizesOverlay(int index, int viewportWidth, int viewportHeight, Overlay* out);
 }

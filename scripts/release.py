@@ -63,6 +63,7 @@ Settings menu (gear, top right) > "Go back to the original game". Nothing is del
 Updating
 --------
 Unzip a newer release, start its "RO Plugins.exe", and click "Update available" at the top.
+Plugins that no longer exist are removed; your settings for the others are kept.
 
 Built from rodecomp-plugins {commit} ({date}).
 """

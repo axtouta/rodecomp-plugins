@@ -132,6 +132,8 @@ python scripts/build.py --no-exe --install <client> --exe-name Ragexe.exe --tool
   "With X:".
 - **Semver:** patch for fixes, minor for new settings/API, major for breaking API, removed settings or new required
   dependencies. Bump every plugin you change.
+- **Deleting or renaming a plugin that was in a release:** add its old name to `RETIRED` in
+  `tools/plugin-manager/crates/ro-plugins-core/src/setup.rs`, so updating deletes it from players' games.
 - **Settings are read in `RoPlugin_Init`** (`host->version >= 6`), never per frame from the file.
 
 ## relsig.lock

@@ -10,6 +10,7 @@ mod preview;
 mod media;
 mod model;
 mod search;
+mod smart_effects;
 mod theme;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -2190,10 +2191,9 @@ impl App {
                 let setting = manifest.settings.iter().find(|setting| setting.key == key)?;
                 Some(self.drafts.get(&(name.clone(), setting.key.clone())).unwrap_or_else(|| setting.current()))
             };
-            let shown: Vec<&Setting> = display_order(&manifest.settings).into_iter().filter(|setting| setting.is_shown(value_of)).collect();
-            // One "Reset all" for the whole section, beside the note just above the card; disabled when every shown
-            // setting is at its default (a hidden one is ignored by its plugin), but it resets hidden ones too.
-            let changed = shown.iter().any(|setting| setting.is_changed());
+            let shown: Vec<&Setting> = display_order(&manifest.settings).into_iter().filter(|setting| smart_effects::visible(&name, setting, value_of)).collect();
+            smart_effects::summary(ui, &name, value_of);
+            let changed = smart_effects::can_reset(&name, &manifest.settings, &shown);
             ui.horizontal(|ui| {
                 ui.label(RichText::new(note).size(12.5).color(if running { theme::AMBER } else { theme::MUTED }));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

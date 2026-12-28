@@ -311,7 +311,8 @@ impl Preview {
     /// The values the scene runs with instead of `plugin`'s defaults, until the user edits or changes a setting.
     fn example<'a>(&self, plugin: &'a manifest::Manifest) -> &'a [(String, Value)] {
         let untouched = self.provider.as_deref() == Some(plugin.name.as_str()) && self.focus_setting.is_none()
-            && !self.drafts.keys().any(|(name, _)| *name == plugin.name) && !plugin.settings.iter().any(settings::Setting::is_changed);
+            && !self.drafts.keys().any(|(name, key)| *name == plugin.name && !(name == "SmartEffects" && key == "Section"))
+            && !plugin.settings.iter().any(|s| s.is_changed() && !(plugin.name == "SmartEffects" && s.key == "Section"));
         plugin.previews.iter().find_map(|p| match p { manifest::Preview::Live { example, .. } if untouched => Some(example.as_slice()), _ => None }).unwrap_or_default()
     }
 
@@ -741,6 +742,10 @@ impl Preview {
     pub(super) fn change(&mut self, name: &str, setting: &settings::Setting, value: &Value) {
         let key = setting.key.as_str();
         if self.provider.as_deref() != Some(name) { return; }
+        if name == "SmartEffects" && key == "Section" {
+            self.drafts.insert((name.to_owned(), key.to_owned()), value.clone());
+            return;
+        }
         // The first edit replaces the example values, which the running plugin still has: load it again.
         let example = std::mem::take(&mut self.shows_example);
         self.focus_setting = Some(key.to_owned());
@@ -888,8 +893,12 @@ impl Preview {
                 }
                 self.restart = true;
             }
-            for setting in settings::display_order(&plugin.settings) {
-                if !setting.is_shown(|key| self.drafts.get(&(plugin.name.clone(), key.to_owned())).or_else(|| plugin.setting(key).map(|s| s.current()))) { continue; }
+            let lookup = |key: &str| self.drafts.get(&(plugin.name.clone(), key.to_owned()))
+                .or_else(|| plugin.setting(key).map(|s| s.current()));
+            super::smart_effects::summary(ui, &plugin.name, lookup);
+            let shown: Vec<_> = settings::display_order(&plugin.settings).into_iter()
+                .filter(|s| super::smart_effects::visible(&plugin.name, s, lookup)).collect();
+            for setting in shown {
                 let id = (plugin.name.clone(), setting.key.clone());
                 let mut value = self.drafts.get(&id).unwrap_or_else(|| setting.current()).clone();
                 let previous = value.clone();
@@ -928,6 +937,10 @@ impl Preview {
                     });
                 });
                 if value == previous { continue; }
+                if plugin.name == "SmartEffects" && setting.key == "Section" {
+                    self.drafts.insert(id, value);
+                    continue;
+                }
                 self.focus_setting = Some(setting.key.clone());
                 self.edited = (!matches!(setting.kind, settings::Kind::Bool | settings::Kind::Enum(_))).then(Instant::now);
                 // SAFETY: no arguments.
@@ -1945,6 +1958,21 @@ mod tests {
         }
     }
     use super::*;
+
+    #[test]
+    fn switching_smart_effects_sections_keeps_the_example_running() {
+        let plugin = manifest::Manifest::parse(Path::new("SmartEffects.toml"),
+            include_str!("../../../../../../Plugins/Graphics/SmartEffects/plugin.toml")).unwrap();
+        let mut scene = Preview::scene("SmartEffects", "village", &Default::default()).unwrap();
+        let before = scene.example(&plugin).to_vec();
+        assert!(!before.is_empty());
+        scene.change(&plugin.name, plugin.setting("Section").unwrap(), &Value::Str("Support".into()));
+        assert_eq!(scene.example(&plugin), before);
+        assert!(scene.focus_setting.is_none());
+        assert!(!scene.restart);
+        scene.change(&plugin.name, plugin.setting("BuffsPercent").unwrap(), &Value::Int(50));
+        assert!(scene.example(&plugin).is_empty());
+    }
 
     #[test]
     fn only_abandoned_snapshots_are_reclaimed() {

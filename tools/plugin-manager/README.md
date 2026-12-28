@@ -21,6 +21,12 @@ The program is built to `target/release/ro-plugins.exe`.
 
 The essential plugins (marked with a star) are turned on for you: they let the game connect to a private server.
 
+## SmartEffects controls
+
+With SmartEffects 1.6, choose a section to see its controls. Choose **Custom** to edit player sliders and enable an effect type to adjust its percentage. Hidden sliders keep their values. **Reset all** restores defaults across all sections, including hidden settings.
+
+Expand **Estimated Blessing opacity (ID 42)** for a worked example using your settings. It assumes 30 FPS, 20 players inside the crowd radius and a distance of 15 cells to other characters. It shows opacity after smoothing settles and before additive flash softening. The example uses the settings in the panel, even when the preview scene is demonstrating sample values.
+
 ## Plugin statuses
 
 | Status | Meaning |

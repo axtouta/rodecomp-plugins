@@ -1,11 +1,76 @@
 #pragma once
 #include <initializer_list>
+#include <cstring>
+#include <cstdint>
 #include "Contents/Effects/Core/EffectTypes.h"
 namespace smart {
 struct Settings {
   int self = 100, party = 100, guild = 100, other = 100;
   int forActor(bool mine, bool group, bool clan) const { return mine ? self : group ? party : clan ? guild : other; }
 };
+// Presets replace only the group levels. Custom values stay in the manifest.
+inline Settings preset(const char* name, Settings custom) {
+  if (!name) return custom;
+  if (!std::strcmp(name, "Normal")) return {100, 90, 80, 70};
+  if (!std::strcmp(name, "WoE")) return {100, 65, 40, 15};
+  if (!std::strcmp(name, "MVP")) return {100, 85, 60, 30};
+  if (!std::strcmp(name, "Minimal")) return {100, 30, 20, 10};
+  return custom;
+}
+
+inline int crowdTarget(int players) {
+  return players <= 5 ? 100 : players <= 15 ? 75 : players <= 30 ? 50 : players <= 50 ? 25 : 10;
+}
+
+struct Crowd {
+  std::uint64_t player = 0;
+  unsigned self = 0, lastScan = 0, lastFrame = 0;
+  float value = 100;
+  int target = 100;
+
+  template<class Scan>
+  int update(std::uint64_t identity, unsigned aid, unsigned now, Scan scan) {
+    const unsigned elapsed = now - lastFrame;
+    const bool reset = player != identity || self != aid || elapsed > 2000;
+    if (reset || now - lastScan >= 250) {
+      target = crowdTarget(scan());
+      lastScan = now;
+    }
+    player = identity;
+    self = aid;
+    lastFrame = now;
+    if (reset)
+      value = float(target);
+    else
+      value += (target - value) * (float(elapsed) / (400.f + elapsed));
+    return int(value + 0.5f);
+  }
+};
+
+inline bool groundEffect(int id) {
+  return id == EF_STORMGUST || id == EF_LORD || id == EF_METEORSTORM;
+}
+inline int groundOpacity(int p) { return p < 35 ? 35 : p; }
+
+// A launcher identity belongs to one object lifetime. Collisions evict an
+// entry and leave the old visual unchanged. No pointers survive a cast.
+struct GroundOwners {
+  struct Entry {
+    std::uint64_t launcher, caster;
+    int effect;
+    unsigned aid;
+  };
+  Entry entries[1024]{};
+  void record(std::uint64_t launcher, int effect, unsigned aid, std::uint64_t caster) {
+    if (launcher && aid && caster && groundEffect(effect))
+      entries[launcher % 1024] = {launcher, caster, effect, aid};
+  }
+  Entry find(std::uint64_t launcher, int effect) const {
+    const auto& e = entries[launcher % 1024];
+    return launcher && e.launcher == launcher && e.effect == effect ? e : Entry{};
+  }
+};
+
 inline int limit(int x) { return x < 10 ? 10 : x > 100 ? 100 : x; }
 inline unsigned scale(unsigned color, int percent) {
   unsigned a = color >> 24;

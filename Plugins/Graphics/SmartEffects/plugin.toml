@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.3.0"
+version = "1.4.0"
 unload = "live"
 description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
 
@@ -9,7 +9,21 @@ type = "live"
 scene = "village"
 example = { Self = 100, Party = 25, Guild = 25, Others = 25 }
 
+[settings.Preset]
+type = "enum"
+label = "Player opacity preset"
+description = "Sets opacity for self, party, guild and other players. Custom restores your sliders. Effect types stay as configured."
+default = "Custom"
+values = ["Custom", "Normal", "WoE", "MVP", "Minimal"]
+[settings.Preset.choices]
+Custom = { label = "Custom" }
+Normal = { label = "Normal (100 / 90 / 80 / 70)" }
+WoE = { label = "WoE (100 / 65 / 40 / 15)" }
+MVP = { label = "MVP (100 / 85 / 60 / 30)" }
+Minimal = { label = "Minimal (100 / 30 / 20 / 10)" }
+
 [settings.Self]
+when = { Preset = "Custom" }
 type = "int"
 label = "My character (%)"
 default = 100
@@ -17,6 +31,7 @@ min = 10
 max = 100
 
 [settings.Party]
+when = { Preset = "Custom" }
 type = "int"
 label = "Party members (%)"
 description = "Party takes priority over guild."
@@ -25,6 +40,7 @@ min = 10
 max = 100
 
 [settings.Guild]
+when = { Preset = "Custom" }
 type = "int"
 label = "Guild members (%)"
 description = "Uses the guild roster available to the client."
@@ -33,10 +49,47 @@ min = 10
 max = 100
 
 [settings.Others]
+when = { Preset = "Custom" }
 type = "int"
 label = "Other players (%)"
 default = 100
 min = 10
+max = 100
+
+[settings.KeepEffects]
+type = "list"
+of = "int"
+label = "Always keep at full brightness"
+description = "Add effect IDs to ignore all dimming, including 0%. Examples include 42 for Blessing and 312 for Heal."
+default = []
+
+[settings.CrowdMode]
+type = "bool"
+label = "Crowd mode"
+description = "Gradually dim effects on other players as more visible players gather nearby. Your own effects stay unchanged."
+default = false
+
+[settings.CrowdRadius]
+when = { CrowdMode = true }
+type = "int"
+label = "Crowd radius (cells)"
+default = 15
+min = 1
+max = 30
+
+[settings.DimGround]
+type = "bool"
+label = "Dim ground spell flashes"
+description = "Only glowing layers of verified player casts of Storm Gust, Meteor Storm and Lord of Vermilion. Area indicators stay visible."
+default = false
+
+[settings.GroundPercent]
+when = { DimGround = true }
+type = "int"
+label = "Ground flashes (%)"
+description = "Final opacity stays at or above 35% after all adjustments."
+default = 65
+min = 35
 max = 100
 
 [settings.DimHits]

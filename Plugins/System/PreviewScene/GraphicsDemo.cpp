@@ -765,6 +765,12 @@ namespace {
       Frame(45, 240, 16);
       if (!step) {
         Village(game, 0);
+        if (EditedAny({"CrowdMode", "CrowdRadius"})) {
+          for (int i = 0; i < 13; ++i) {
+            const short x = short(34 + (i % 7) * 2), y = short(36 + (i / 7) * 8);
+            SpawnResident(game, kResidents + 32 + i, {JT_KNIGHT, 5, 0, 0, 1, x, y, x, y});
+          }
+        }
         // The bystander joins the group whose setting is edited. Cleared first: scenes share one process.
         g_session.ClearPartyMembers();
         g_guildInfo.ClearMembers();
@@ -783,6 +789,13 @@ namespace {
           member.accountId = kResidents + 1;
           g_guildInfo.AddMember(member);
         }
+      }
+      if (EditedAny({"DimGround", "GroundPercent"})) {
+        if (auto* wizard = world.GetGameActorByAID(kResidents + 2)) {
+          const int skill[] = {WZ_STORMGUST, 0, 40, 40, 1};
+          wizard->PlayGroundSkillEffect(0, skill, 0, 0);
+        }
+        return 6000;
       }
       if (EditedAny({"DimEquipment", "EquipmentPercent"})) {
         // The village knight has a sword and a nearby target. A miss isolates the slash.

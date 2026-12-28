@@ -9,6 +9,8 @@
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/ModeMgr.h"
 #include "Contents/Actors/Pc.h"
+#include "Contents/Actors/ActorStateFlags.h"
+#include "Contents/Skills/SkillId.h"
 #include "Contents/Sprites/SpriteLayerDrawing.h"
 #include "Contents/Sprites/SpriteLayerOrder.h"
 #include "Contents/Effects/Particles/EZ2STREffect.h"
@@ -34,6 +36,41 @@ smart::Categories categories;
 smart::FrameOpacity cache;
 bool reduceFlash, adaptive, smooth, distanceFade;
 int target, fadeStart;
+bool crowdMode;
+int crowdRadius, crowdPercent, groundPercent;
+smart::Crowd crowd;
+smart::GroundOwners groundOwners;
+std::vector<int> keep;
+
+bool protectedId(int id) {
+  return !keep.empty() && std::binary_search(keep.begin(), keep.end(), id);
+}
+
+int nearbyOpacity(unsigned now) {
+  auto* mode = g_modeMgr.GetGameMode();
+  auto* world = mode ? mode->scene : nullptr;
+  if (!world || !world->player || !world->terrain || world->terrain->cellSize <= 0) {
+    crowd = {};
+    return 100;
+  }
+  return crowd.update(world->player->identity, g_session.m_aid, now, [world] {
+    const auto& from = world->player->placement.position;
+    const float radius = float(world->terrain->cellSize) * crowdRadius;
+    int count = 0;
+    for (auto* actor : world->actors) {
+      if (!actor || actor->render.isCharacter != 1 || !actor->render.accountId ||
+          actor->render.accountId == g_session.m_aid || !actor->render.visible || !actor->render.enabled ||
+          IsHiding(actor->stateFlags) || IsInvisible(actor->stateFlags) || IsCloaking(actor->stateFlags))
+        continue;
+      const auto& to = actor->placement.position;
+      const float dx = from.x - to.x, dz = from.z - to.z;
+      if (dx * dx + dz * dz <= radius * radius && ++count > 50)
+        break;
+    }
+    return count;
+  });
+}
+
 decltype(&CRagEffect::Render) renderEffect;
 decltype(&CEffectPrim::Render) renderPrim;
 decltype(&CHealEffect::Render) renderHeal;
@@ -70,19 +107,72 @@ int percent(const CRenderObject* actor, int type) {
   if (!g_renderer)
     return smart::combine(resolve(aid, opacity), type);
   // Cache only the group and distance result. Each draw still has its own type.
-  const unsigned now = adaptive && smooth && cache.frame != g_renderer->frame ? GetTickCount() : cache.filter.last;
+  const bool first = cache.renderer != g_renderer || cache.frame != g_renderer->frame || cache.self != g_session.m_aid;
+  const unsigned now = first && ((adaptive && smooth) || crowdMode) ? GetTickCount() : cache.filter.last;
+  if (first && crowdMode)
+    crowdPercent = nearbyOpacity(now);
   const int group = cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
                               [] { return static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
-  return smart::combine(group, type);
+  return smart::combine(crowdMode ? smart::combine(group, crowdPercent) : group, type);
 }
 
 int percent(const CRagEffect* fx) {
-  if (!fx || fx->forceRender)
+  if (!fx || fx->forceRender || protectedId(fx->type))
     return 100;
   // SetHatEffect marks its attached RagEffect with 1. Keep all other restrictions intact.
   if (fx->visibilityFlags)
     return fx->visibilityFlags == 1 ? percent(fx->parent, categories.equipment) : 100;
   return percent(fx->parent, smart::intensity(fx->type, categories));
+}
+
+CGameActor* ownerOf(unsigned aid);
+
+// Ordinary ground casts create a temporary launcher with no actor ID. Associate
+// only the matching visual created synchronously inside a player cast.
+struct Cast {
+  int effect;
+  unsigned aid;
+  std::uint64_t caster;
+};
+thread_local Cast currentCast{};
+decltype(&CGameActor::PlayGroundSkillEffect) playGround;
+decltype(&CGameMode::LaunchDummyEffect) launchDummy;
+struct CastHook : CGameActor {
+  void PlayDetour(int sender, const int* skill, int a, int b) {
+    struct Restore {
+      Cast previous;
+      ~Restore() { currentCast = previous; }
+    } restore{currentCast};
+    currentCast = {};
+    if (skill && render.isCharacter == 1 && render.accountId) {
+      int effect = 0;
+      switch (skill[0]) {
+      case WZ_STORMGUST: effect = EF_STORMGUST; break;
+      case WZ_METEOR: effect = EF_METEORSTORM; break;
+      case WZ_VERMILION: effect = EF_LORD; break;
+      }
+      if (effect && !protectedId(effect))
+        currentCast = {effect, render.accountId, identity};
+    }
+    (this->*playGround)(sender, skill, a, b);
+  }
+};
+struct LauncherHook : CGameMode {
+  std::uint64_t LaunchDetour(const vector3d* pos, int id, int life, int value) {
+    const auto launcher = (this->*launchDummy)(pos, id, life, value);
+    if (currentCast.aid && id == currentCast.effect)
+      groundOwners.record(launcher, id, currentCast.aid, currentCast.caster);
+    return launcher;
+  }
+};
+int groundLevel(const CRagEffect& fx) {
+  if (!fx.parent || fx.forceRender || fx.visibilityFlags || protectedId(fx.type))
+    return 100;
+  const auto entry = groundOwners.find(fx.parent->identity, fx.type);
+  if (!entry.aid) return 100;
+  auto* owner = ownerOf(entry.aid);
+  if (!owner || owner->identity != entry.caster) return 100;
+  return smart::groundOpacity(percent(owner, groundPercent));
 }
 
 // GraphicsCore owns RenderAniClip. Change only the active layers for the duration
@@ -97,12 +187,15 @@ struct LayerColors {
   Saved saved[capacity];
   int count = 0;
 
-  void dim(EZeffectTransform& t, int p) {
+  void dim(EZeffectTransform& t, int p, bool ground = false) {
     if (!(t.crA >= 1 && t.crA <= 255))
       return;
     const bool additive = t.srcalpha == 2 && t.destalpha == 2;
     // The scene has no destination alpha, so DESTALPHA (7) adds like ONE.
     const bool alpha = t.srcalpha == 5 && (t.destalpha == 2 || t.destalpha == 6 || t.destalpha == 7);
+    // Ground casts retain their normal layers and all separate area indicators.
+    if (ground && t.destalpha != 2)
+      return;
     if (!additive && !alpha)
       return;
     saved[count++] = {&t, t.crR, t.crG, t.crB, t.crA};
@@ -110,7 +203,7 @@ struct LayerColors {
     float factor = additive ? p / 100.f : 1.f;
     if (alpha)
       t.crA = std::max(1.f, std::floor(t.crA * p / 100.f + 0.5f));
-    if (reduceFlash && t.destalpha != 6)
+    if (!ground && reduceFlash && t.destalpha != 6)
       factor *= 0.75f;
     t.crR *= factor;
     t.crG *= factor;
@@ -130,12 +223,13 @@ struct LayerColors {
 struct EffectHook : CRagEffect {
   void RenderDetour(int arg) {
     LayerColors colors;
-    const int p = percent(this);
+    const bool ground = groundPercent >= 0 && smart::groundEffect(type);
+    const int p = ground ? groundLevel(*this) : percent(this);
     if (!p) return;
     if (p < 100 && resourceData && resourceData->clipCount <= static_cast<int>(std::size(transforms))) {
       for (int i = 1; i < resourceData->clipCount; ++i)
         if (layerDrawn[i])
-          colors.dim(transforms[i], p);
+          colors.dim(transforms[i], p, ground);
     }
     (this->*renderEffect)(arg);
   }
@@ -206,7 +300,7 @@ struct TintHook : CRenderObject {
       const bool blue = r == 5 && g == 5 && b == 255;
       if (owner == static_cast<CRenderObject*>(this) && (red || blue) && !(red && owner->HasId(EF_EARTHSHAKER_BODY))) {
         for (auto* fx : owner->effectList) {
-          if (fx && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
+          if (fx && !protectedId(fx->type) && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
               fx->parent == owner && !fx->forceRender && !fx->visibilityFlags) {
             if (!p) return;
             r = short((r * p + 50) / 100);
@@ -227,6 +321,12 @@ struct BlurHook : CBlurPC {
     // The copy can outlive its owner. Never dereference the saved source pointer.
     auto* owner = ownerOf(render.accountId);
     if (owner && owner == blurSource) {
+      // Copies have no originating effect ID. Preserve the whole trail if
+      // any active source is protected.
+      if ((protectedId(EF_MAKEBLUR) && owner->HasId(EF_MAKEBLUR)) ||
+          (protectedId(EF_BUNSINJYUTSU) && owner->HasId(EF_BUNSINJYUTSU)) ||
+          (protectedId(EF_BUNSINJYUTSU2) && owner->HasId(EF_BUNSINJYUTSU2)))
+        return (this->*renderBlur)(arg);
       const int p = percent(owner, categories.afterimages);
       if (p < 100) {
         for (auto* fx : owner->effectList) {
@@ -270,7 +370,7 @@ decltype(&CEZ2STREffect::Render) renderHat;
 struct HatHook : CEZ2STREffect {
   void RenderDetour() {
     // Other skills can also attach to the head. Require a cosmetic ID as well.
-    if (!forceRender && headAttached && id >= EF_HAT_EFFECT_BASE && actor && particle) {
+    if (!forceRender && !protectedId(id) && headAttached && id >= EF_HAT_EFFECT_BASE && actor && particle) {
       const int p = percent(FindRenderObject(actor), categories.equipment);
       if (!p) return;
       if (p < 100) {
@@ -290,7 +390,7 @@ struct HatHook : CEZ2STREffect {
 struct HealHook : CHealEffect {
   void RenderDetour() {
     const int type = headAttached ? categories.equipment : smart::intensity(id, categories);
-    const int p = forceRender || type < 0 ? 100 : percent(FindRenderObject(actor), type);
+    const int p = forceRender || protectedId(id) || type < 0 ? 100 : percent(FindRenderObject(actor), type);
     if (!p) return;
     if (p >= 100)
       return (this->*renderHeal)();
@@ -303,8 +403,20 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!host || host->version < 6)
     return false;
   cache = {};
+  crowd = {};
+  crowdPercent = 100;
+  groundOwners = {};
+  keep.clear();
+  const int count = host->SettingCount(kName, "KeepEffects");
+  for (int i = 0; i < count; ++i) {
+    const auto id = host->SettingItemInt(kName, "KeepEffects", i);
+    if (id >= 0 && id <= INT_MAX)
+      keep.push_back(static_cast<int>(id));
+  }
+  std::sort(keep.begin(), keep.end());
   auto setting = [&](const char* key) { return smart::limit(static_cast<int>(host->SettingInt(kName, key))); };
   opacity = {setting("Self"), setting("Party"), setting("Guild"), setting("Others")};
+  opacity = smart::preset(host->SettingString(kName, "Preset"), opacity);
   auto enabled = [&](const char* key) { return host->SettingBool(kName, key) != 0; };
   auto amount = [&](const char* toggle, const char* key) {
     return enabled(toggle) ? std::clamp(static_cast<int>(host->SettingInt(kName, key)), 0, 100) : -1;
@@ -321,6 +433,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
       amount("DimAfterimages", "AfterimagesPercent"),
       amount("DimEquipment", "EquipmentPercent"),
   };
+  crowdMode = enabled("CrowdMode");
+  crowdRadius = std::clamp(static_cast<int>(host->SettingInt(kName, "CrowdRadius")), 1, 30);
+  groundPercent = enabled("DimGround") ? std::clamp(static_cast<int>(host->SettingInt(kName, "GroundPercent")), 35, 100) : -1;
   distanceFade = enabled("DistanceFade");
   fadeStart = std::clamp(static_cast<int>(host->SettingInt(kName, "FadeStart")), 1, 30);
   smooth = enabled("SmoothAdaptive");
@@ -328,12 +443,18 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   adaptive = host->SettingBool(kName, "Adaptive");
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
   const bool full = opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100;
-  if (!categories.active(full && !adaptive && !distanceFade)) {
+  const bool unchanged = full && !adaptive && !distanceFade && !crowdMode;
+  const bool groundActive = groundPercent >= 0 && (!unchanged || groundPercent < 100);
+  if (!categories.active(unchanged) && !groundActive) {
     host->Log("%s: no effects to dim, no hooks needed", kName);
     return true;
   }
   host->Log("%s: self %d party %d guild %d others %d adaptive %d target %d soften %d", kName, opacity.self,
             opacity.party, opacity.guild, opacity.other, adaptive, target, reduceFlash);
+  if (groundActive &&
+      (!ro::Hook(host, &CGameActor::PlayGroundSkillEffect, &CastHook::PlayDetour, playGround, kName) ||
+       !ro::Hook(host, &CGameMode::LaunchDummyEffect, &LauncherHook::LaunchDetour, launchDummy, kName)))
+    return false;
   if (categories.tints >= 0 && !ro::Hook(host, &CRenderObject::DrawTintedQuad, &TintHook::DrawTintDetour, drawTint, kName))
     return false;
   if (categories.afterimages >= 0 && !ro::HookVirtual<&CBlurPC::Render>(host, &BlurHook::RenderDetour, renderBlur, kName))

@@ -10,6 +10,36 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 
 The four player sliders range from **10% to 100%**. Each enabled effect type has a second slider from **0% to 100%**. All sliders start at 100%. With the default settings the plugin installs no hooks.
 
+## Presets
+
+**Custom** is the default. Switching presets keeps your custom sliders and applies only the four group levels below. The type sliders, exceptions and automatic adjustments stay as configured.
+
+| Preset | My character | Party | Guild | Others |
+| --- | ---: | ---: | ---: | ---: |
+| Custom | Your slider | Your slider | Your slider | Your slider |
+| Normal | 100% | 90% | 80% | 70% |
+| WoE | 100% | 65% | 40% | 15% |
+| MVP | 100% | 85% | 60% | 30% |
+| Minimal | 100% | 30% | 20% | 10% |
+
+**Always keep at full brightness** accepts numeric effect IDs from the client. Add `42` to preserve Blessing or `312` to preserve Heal, even if a type slider is set to zero. This also bypasses flash softening. Effects with different IDs need separate entries. Weapon sprite layers have no effect ID. When several blur effects share the same trail, protecting any active source preserves the trail. The game still decides which effects are visible.
+
+## Crowd mode
+
+Enable **Crowd mode** to dim other players as the area fills up. The radius defaults to 15 map cells and ranges from 1 to 30. The client counts other visible, enabled player characters, excluding hidden, cloaked and invisible actors. The count updates at most four times a second during continuous play. Opacity moves smoothly toward the new multiplier.
+
+| Nearby players | 0–5 | 6–15 | 16–30 | 31–50 | 51+ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Multiplier | 100% | 75% | 50% | 25% | 10% |
+
+At 20 nearby players, a party setting of 60% becomes 30% before the type slider. Your own character stays at the chosen level. Selecting the crowd setting in the village preview adds extra residents.
+
+## Ground spell flashes
+
+**Dim ground spell flashes** is off by default. It affects additive animation layers of player casts of Storm Gust (89), Lord of Vermilion (90) and Meteor Storm (92). These use the caster’s group and distance. The slider starts at 65% and the final intensity has a 35% floor. Ordinary layers, separate area markers, sounds and camera motion stay unchanged. Flash softening does not apply to these layers.
+
+The plugin matches a regular ground cast to its temporary launcher and checks that the same caster is still present. Unmatched launches, monster casts, alternate reduced-effect paths and casts already in progress when the plugin loads pass through. The village preview uses Storm Gust.
+
 ## Combining settings
 
 - **Unchecked type** leaves that visual unchanged for everyone, even with adaptive opacity or distance fading.
@@ -23,7 +53,7 @@ The four player sliders range from **10% to 100%**. Each enabled effect type has
 | Smooth adaptive opacity | Enabled by default when Adaptive is on. Filters FPS once per rendered frame to soften sudden changes. Turn it off for immediate changes. |
 | Soften additive flashes | Reduces RGB intensity by another 25% on supported glowing animation layers when their final opacity is below 100%. |
 
-Distance and adaptive opacity leave your character alone. The plugin applies adaptive opacity first, distance second and the effect slider last. At 40% for other players and 50% for hits, a distant hit beyond the fade range uses 5% with adaptive opacity off. Dimming alone does not guarantee a higher frame rate.
+Distance and adaptive opacity leave your character alone. The plugin applies adaptive opacity, distance, the crowd multiplier and finally the type slider. At 40% for other players and 50% for hits, a distant hit beyond the fade range uses 5% with adaptive opacity off. Dimming alone does not guarantee a higher frame rate.
 
 ## Effect types
 
@@ -64,4 +94,4 @@ python scripts/build.py --plugin SmartEffects,PreviewScene
 
 Use the matching executable, host and plugins from the same build. PreviewScene is only needed for the manager preview. Do not mix DLLs from different client builds.
 
-To check the result, compare the two Blessing effects in the preview, then check a party member who is also in your guild. To restore normal rendering, reset the player and type sliders to 100% and turn off adaptive opacity and distance fading.
+To check the result, compare the two Blessing effects in the preview, then check a party member who is also in your guild. To restore normal rendering, choose Custom, reset the player and type sliders to 100% and turn off adaptive opacity, distance fading, crowd mode and ground spell dimming.

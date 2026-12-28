@@ -1,12 +1,13 @@
 name = "HealthBars"
 category = "Graphics"
-version = "1.2.2"
+version = "1.2.3"
 unload = "live"
 description = "Resizes the HP/SP bar over your character and the HP bars over normal, mini-boss and boss monsters."
 
 [[preview]]
 type = "live"
 scene = "lab"
+example = { PlayerWidth = 90, PlayerHeight = 13, NormalWidth = 80, NormalHeight = 9, MiniBossWidth = 100, MiniBossHeight = 11, BossWidth = 120, BossHeight = 13 }
 
 [settings.PlayerWidth]
 type = "int"

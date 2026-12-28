@@ -1,3 +1,5 @@
+// Antialiasing, Upscaler: the frame itself, with a detail of it enlarged, as what they change is a pixel wide. A changed
+// setting changes the frame, so a new one is taken once the change has faded in.
 // ScreenshotQuality: the screenshot itself in place of the scene, with a detail of it enlarged.
 // A frame is read back right after it was presented (CMode::TakeScreenshot, hooked: the call where the game takes its
 // own), while the picture is not on it. It goes through ijl15!ijlWrite as RendererCore's WriteJpeg sends it, so the
@@ -19,9 +21,11 @@
 #include "Resource/Bitmap/IJL15Runtime.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
@@ -29,24 +33,30 @@
 namespace preview {
 namespace {
   constexpr const char* kOwner = "PreviewScene";
-  constexpr const char* kPlugin = "ScreenshotQuality";
+  constexpr const char* kScreenshot = "ScreenshotQuality";
+  constexpr const char* kFrames[] = {"Antialiasing", "Upscaler"};
   constexpr int kWriteWholeImageToFile = 8;
-  constexpr int kDetail = 64, kZoom = 4, kBorder = 3;  // game pixels of the enlarged square, their size, its frame
+  constexpr int kBorder = 3;  // the enlarged square's frame
   constexpr ULONGLONG kRestMs = 150;                   // the view stands still
+  constexpr ULONGLONG kFadeMs = 700;                   // a changed setting has its full effect
 
   enum class State { Off, Waiting, Reading, Shown } state;
+  bool screenshot;  // the picture is a JPEG file, not the frame as it is
+  char source[32];  // the plugin it shows
+  float detailSide, detailDown;
+  ULONGLONG changed;  // when a setting changed the frame, 0: it did not
   std::vector<std::uint32_t> frame, picture;
   int width, height, detailX, detailY;
-  char setting[48];  // the plugin's settings the picture was made with
+  char setting[96];  // the plugin's settings the picture was made with
   float view[12];
   ULONGLONG moved;
   unsigned revision;
   void (CMode::*takeScreenshot)();
 
-  // Its saved settings text, which holds the current quality. Empty without the plugin.
+  // The plugin's settings text, which holds the current values. Empty without the plugin.
   void ReadSetting(char (&out)[sizeof(setting)]) {
     using Settings = const char* (*)(bool);
-    const HMODULE module = GetModuleHandleA("ScreenshotQuality.dll");
+    const HMODULE module = GetModuleHandleA(source);
     const auto read = module ? reinterpret_cast<Settings>(GetProcAddress(module, "GameControl_PanelSettingsV1")) : nullptr;
     std::snprintf(out, sizeof(out), "%s", read ? read(false) : "");
   }
@@ -78,6 +88,8 @@ namespace {
   }
 
   void Enlarge() {
+    // Game pixels of the enlarged square, and their size: larger for the smoothing, a pixel wide.
+    const int kDetail = screenshot ? 64 : 40, kZoom = screenshot ? 4 : 7;
     const int size = std::min({kDetail, width / (2 * kZoom), height / (2 * kZoom)});
     const int fromX = std::clamp(detailX - size / 2, 0, width - size), fromY = std::clamp(detailY - size / 2, 0, height - size);
     const int box = size * kZoom + 2 * kBorder, toY = height - box;
@@ -94,6 +106,14 @@ namespace {
   }
 
   bool Develop() {
+    if (!screenshot) {
+      ReadSetting(setting);
+      picture = frame;
+      for (auto& pixel : picture) pixel |= 0xFF000000u;
+      Enlarge();
+      ++revision;
+      return true;
+    }
     char folder[MAX_PATH];
     const DWORD length = GetEnvironmentVariableA("RO_PREVIEW_STATE", folder, sizeof(folder));
     if (!length || length >= sizeof(folder)) return false;
@@ -147,11 +167,18 @@ namespace {
   };
 }
 
-bool ShowsPicture(const char* plugin) { return std::strcmp(plugin, kPlugin) == 0; }
+bool ShowsPicture(const char* plugin) {
+  screenshot = std::strcmp(plugin, kScreenshot) == 0;
+  std::snprintf(source, sizeof(source), "%s", plugin);
+  return screenshot || std::any_of(std::begin(kFrames), std::end(kFrames), [plugin](const char* name) { return !std::strcmp(plugin, name); });
+}
 
 void StartScreenshotDemo() { state = State::Off; }
 
-void TakePicture() {
+void TakePicture(float side, float down) {
+  detailSide = side;
+  detailDown = down;
+  changed = 0;
   // On the next frame, also when the scene starts over: both clients of a comparison photograph the same moment.
   state = State::Waiting;
   moved = 0;
@@ -162,7 +189,9 @@ bool PictureOverlay(int index, int viewportWidth, int viewportHeight, Overlay* o
   if (index || state == State::Off || state == State::Reading || !game || !game->camera || !game->scene || !game->scene->player) return false;
   const float* now = game->camera->frame.view.values;
   static_assert(sizeof(view) <= sizeof(game->camera->frame.view.values));
-  if (std::memcmp(view, now, sizeof(view)) || width != viewportWidth || height != viewportHeight) {
+  // The camera eases into its place for seconds by amounts nobody sees.
+  const bool still = std::equal(std::begin(view), std::end(view), now, [](float a, float b) { return std::fabs(a - b) < 0.02f; });
+  if (!still || width != viewportWidth || height != viewportHeight) {
     std::memcpy(view, now, sizeof(view));
     width = viewportWidth;
     height = viewportHeight;
@@ -171,9 +200,14 @@ bool PictureOverlay(int index, int viewportWidth, int viewportHeight, Overlay* o
   }
   if (state == State::Waiting) {
     if (GetTickCount64() - moved < kRestMs) return false;
-    const auto& body = game->scene->player->render;
-    detailX = body.screenX;
-    detailY = body.screenY - static_cast<int>(g_renderer->viewport.uiScaleY * 50);
+    if (detailSide == 0.0f && detailDown == 0.0f) {
+      const auto& body = game->scene->player->render;
+      detailX = body.screenX;
+      detailY = body.screenY - static_cast<int>(g_renderer->viewport.uiScaleY * 50);
+    } else {
+      detailX = width / 2 + static_cast<int>(height * detailSide);
+      detailY = static_cast<int>(height * detailDown);
+    }
     // The renderer keeps a copy of a frame only when asked before it is presented.
     using Request = bool (*)();
     const HMODULE core = GetModuleHandleA("RendererCore.dll");
@@ -183,7 +217,18 @@ bool PictureOverlay(int index, int viewportWidth, int viewportHeight, Overlay* o
   }
   char current[sizeof(setting)];
   ReadSetting(current);
-  if (std::strcmp(current, setting) && !Develop()) return false;
+  if (std::strcmp(current, setting)) {
+    if (!screenshot) {
+      std::memcpy(setting, current, sizeof(setting));
+      changed = GetTickCount64();
+    } else if (!Develop()) {
+      return false;
+    }
+  }
+  if (changed && GetTickCount64() - changed >= kFadeMs) {
+    TakePicture(detailSide, detailDown);
+    return false;
+  }
   *out = {0, 0, width, height, picture.data(), width, revision};
   return true;
 }

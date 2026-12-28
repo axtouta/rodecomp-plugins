@@ -701,7 +701,6 @@ namespace {
       // The list opens by itself, once per start of the game: any jump to another screen would pass it by.
       if (Edited("ServerListFirst")) return {};
       if (g_packetScene) return Of(kLoginPacket, 7000);
-      if (Edited("QuitPrompt")) return Of(kLoginForm, 0);
       return Edited("LoginCancelButton") ? Of(kCancelButton, 6500) : Of(kCancel, 5000);
     }
     if (Is(plugin, "LoginFlow")) {
@@ -727,8 +726,6 @@ namespace {
     else if (Is(plugin, "LoginFlow") && (!g_setting[0] || Edited("OpeningToServiceSelect"))) LiveInfo("hint.mouse.opening", "");
     else if (Is(plugin, "LoginScreen") && Edited("DirectRegister")) LiveInfo("hint.mouse.signup", "");
     else if (Is(plugin, "LoginScreen") && Edited("ReplayButton")) LiveInfo("hint.mouse.replay", "");
-    // The question belongs to login state 2, which this version leaves for the login window before drawing a frame.
-    else if (Is(plugin, "ClientInfo") && Edited("QuitPrompt")) LiveInfo("quit.prompt", "@quit.never");
     else if ((Is(plugin, "LoginScreen") && !Edited("DisconnectToLogin")) || (Is(plugin, "ClientInfo") && !g_packetScene)) LiveInfo("hint.mouse.cancel", "");
   }
 

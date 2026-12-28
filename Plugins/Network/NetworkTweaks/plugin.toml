@@ -1,6 +1,6 @@
 name = "NetworkTweaks"
 category = "Network"
-version = "2.2.0"
+version = "2.2.1"
 unload = "live"
 description = "Connection tweaks: TCP_NODELAY on the game socket, proxy mode that keeps the login server address, sending the client's real MD5 hash at login, and packet ID encryption keys."
 libs = ["ws2_32.lib"]
@@ -9,7 +9,7 @@ libs = ["ws2_32.lib"]
 type = "runtime"
 
 [dependencies]
-ClientInfo = "^1.1.0"
+ClientInfo = "^2.0.0"
 
 [settings.NoNagle]
 type = "bool"

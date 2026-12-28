@@ -10,7 +10,9 @@ MoveIcon positions the shop button with IconX and IconY. Negative coordinates co
 
 ## Tabs
 
-Enable ManageTabs and list 1–10 distinct IDs in TabOrder. The first opens by default. The native order is 0–7 followed by 9. Use `[6, 0]` to show only Consumables and New, in that order.
+The shop reopens on the last tab you used; turn off RememberTab to always open the first one.
+
+Enable ManageTabs and list 1–10 distinct IDs in TabOrder. The first opens when there is no last tab or it is hidden. The native order is 0–7 followed by 9. Use `[6, 0]` to show only Consumables and New, in that order.
 
 | ID | Tab | ID | Tab |
 |---|---|---|---|

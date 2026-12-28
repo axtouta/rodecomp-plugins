@@ -1212,6 +1212,8 @@ CashShop.PreviewInTrader.label=Preview layout for the trader shop list
 CashShop.PreviewInTrader.description=Reads the cash-point trader item list (ZC_PC_CASH_POINT_ITEMLIST) as 0x19-byte records with sprite and equip location, for the equipment preview, instead of the game's 0x0D-byte records. The server must send that layout; a mismatch garbles the list.
 CashShop.BuyLimit.label=Most of one item per purchase
 CashShop.BuyLimit.description=The largest quantity of one item the cash shop cart accepts; the game allows 100.
+CashShop.RememberTab.label=Reopen the last tab
+CashShop.RememberTab.description=The Cash Shop opens on the tab you last used. The game saves it but always opens the first tab. On by default.
 CashShop.ManageTabs.label=Choose visible tabs and their order
 CashShop.TabOrder.label=Tab IDs from left to right
 CashShop.TabOrder.description=Use each ID once. The game shows 0–7 and 9. ID 8 is reserved for promotions and 9 for account limits.
@@ -1425,6 +1427,29 @@ InputLimits.GuildNameSpaces.label=Allow spaces in guild names
 InputLimits.GuildNameSpaces.description=Creating a guild accepts a name containing spaces.
 InputLimits.NonAsciiNames.label=Allow non-ASCII names
 InputLimits.NonAsciiNames.description=On langtype 1 (America), character names, chat room and shop titles may contain bytes 0x80 and up (e.g. Korean or accented letters) instead of being refused.
+
+# InterfaceFixes
+InterfaceFixes.description=Fixes small bugs in the game's own windows: hotkeys, guild, quests, chat rooms, NPC dialogs, item merging, equipment viewing and grade enchanting. Every fix is on by default except closing the hotkey window on Cancel.
+InterfaceFixes.HotkeyData.label=Fix hotkey loading and saving
+InterfaceFixes.HotkeyData.description=Hotkeys without a description no longer crash the game, and damaged entries in the hotkeys saved on your account are skipped instead of being applied. On by default.
+InterfaceFixes.CloseHotkeysOnCancel.label=Cancel closes the hotkey window
+InterfaceFixes.CloseHotkeysOnCancel.description=The Cancel button of the hotkey window discards your changes and closes the window. The game discards them and leaves the window open.
+InterfaceFixes.RememberGuildWindow.label=Remember the guild window
+InterfaceFixes.RememberGuildWindow.description=The guild window's position and last tab are kept after you close the game. The game forgets them. On by default.
+InterfaceFixes.RestoreQuestWindow.label=Reopen the quest window after a map change
+InterfaceFixes.RestoreQuestWindow.description=The quest window opens again after a loading screen if it was open before, like the inventory or skill windows. On by default.
+InterfaceFixes.OpenUntitledChatRooms.label=Always open the chat room you join
+InterfaceFixes.OpenUntitledChatRooms.description=The chat room window opens even when the sign above its owner has not loaded. Its title is then empty and it is shown as public with a limit of 20. The game opens nothing. On by default.
+InterfaceFixes.ShowChatRoomLimit.label=Show the chat room's real limit
+InterfaceFixes.ShowChatRoomLimit.description=The chat room settings show the room's current member limit. The game always shows 20. On by default.
+InterfaceFixes.ReplaceNpcButtons.label=Never stack NPC dialog buttons
+InterfaceFixes.ReplaceNpcButtons.description=A new Next or Close button in an NPC dialog replaces the previous one instead of being added beside it. On by default.
+InterfaceFixes.KeepMergeOpen.label=Keep the item merge window open after a refusal
+InterfaceFixes.KeepMergeOpen.description=When the server refuses to merge the chosen items, the window stays open so you can choose again. The game closes it. On by default.
+InterfaceFixes.RefreshViewedEquipment.label=Update the viewed equipment window
+InterfaceFixes.RefreshViewedEquipment.description=Viewing another player's equipment while that window is already open shows the new player. The game closes the window instead, and can keep the previous player's outfit. On by default.
+InterfaceFixes.KeepEnchantInfo.label=Keep grade enchant materials after a result
+InterfaceFixes.KeepEnchantInfo.description=Materials the server sends while the grade enchant result is still shown appear once it ends, so you can enchant again without placing the item back. The game ignores them. On by default.
 
 # InventoryWindow
 InventoryWindow.description=Raises the inventory window's resize limit and the accepted inventory expansion.
@@ -1652,8 +1677,6 @@ ClientInfo.ServerListFirst.label=Server list before login
 ClientInfo.ServerListFirst.description=With two or more <connection> entries, the list of servers opens before the ID/password window the first time it would appear, and logging in uses the address and port of the server you picked. Skipped when clientinfo.xml has <hideaccountlist> or the launcher passed the login on the command line.
 ClientInfo.LoginCancelButton.label=Cancel button in the login window
 ClientInfo.LoginCancelButton.description=With two or more <connection> entries, the login window gets a Cancel button next to "Make account" that goes back to the list of servers. It reuses the look of the "Make account" button.
-ClientInfo.QuitPrompt.label=Ask before quitting on Cancel
-ClientInfo.QuitPrompt.description=In login state 2 a Cancel button asks "Do you really want to quit?" and quits on Yes instead of passing Cancel to its window.
 ClientInfo.LoginVersionFlag.label=Login version flag 0x80000000
 ClientInfo.LoginVersionFlag.description=The login packets carry version 0x80000000 instead of the langtype, the value rAthena expects from patched clients.
 ClientInfo.AlwaysSendLogin.label=Always send the login packet

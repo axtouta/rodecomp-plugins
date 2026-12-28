@@ -1,0 +1,68 @@
+name = "InterfaceFixes"
+category = "Interface"
+version = "1.0.0"
+unload = "restart"
+description = "Fixes small bugs in the game's own windows: hotkeys, guild, quests, chat rooms, NPC dialogs, item merging, equipment viewing and grade enchanting. Every fix is on by default except closing the hotkey window on Cancel."
+
+[[preview]]
+type = "runtime"
+
+[settings.HotkeyData]
+type = "bool"
+label = "Fix hotkey loading and saving"
+description = "Hotkeys without a description no longer crash the game, and damaged entries in the hotkeys saved on your account are skipped instead of being applied. On by default."
+default = true
+
+[settings.CloseHotkeysOnCancel]
+type = "bool"
+label = "Cancel closes the hotkey window"
+description = "The Cancel button of the hotkey window discards your changes and closes the window. The game discards them and leaves the window open."
+default = false
+
+[settings.RememberGuildWindow]
+type = "bool"
+label = "Remember the guild window"
+description = "The guild window's position and last tab are kept after you close the game. The game forgets them. On by default."
+default = true
+
+[settings.RestoreQuestWindow]
+type = "bool"
+label = "Reopen the quest window after a map change"
+description = "The quest window opens again after a loading screen if it was open before, like the inventory or skill windows. On by default."
+default = true
+
+[settings.OpenUntitledChatRooms]
+type = "bool"
+label = "Always open the chat room you join"
+description = "The chat room window opens even when the sign above its owner has not loaded. Its title is then empty and it is shown as public with a limit of 20. The game opens nothing. On by default."
+default = true
+
+[settings.ShowChatRoomLimit]
+type = "bool"
+label = "Show the chat room's real limit"
+description = "The chat room settings show the room's current member limit. The game always shows 20. On by default."
+default = true
+
+[settings.ReplaceNpcButtons]
+type = "bool"
+label = "Never stack NPC dialog buttons"
+description = "A new Next or Close button in an NPC dialog replaces the previous one instead of being added beside it. On by default."
+default = true
+
+[settings.KeepMergeOpen]
+type = "bool"
+label = "Keep the item merge window open after a refusal"
+description = "When the server refuses to merge the chosen items, the window stays open so you can choose again. The game closes it. On by default."
+default = true
+
+[settings.RefreshViewedEquipment]
+type = "bool"
+label = "Update the viewed equipment window"
+description = "Viewing another player's equipment while that window is already open shows the new player. The game closes the window instead, and can keep the previous player's outfit. On by default."
+default = true
+
+[settings.KeepEnchantInfo]
+type = "bool"
+label = "Keep grade enchant materials after a result"
+description = "Materials the server sends while the grade enchant result is still shown appear once it ends, so you can enchant again without placing the item back. The game ignores them. On by default."
+default = true

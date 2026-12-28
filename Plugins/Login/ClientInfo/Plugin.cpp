@@ -1,5 +1,5 @@
 // clientinfo.xml support for Gravity's unpatched client, rebuilt from the third-party "clientinfo" kit that used to be
-// patched into the exe (unpatch REPORT patches A, C, T, U) plus the login packet tweaks that went with it (0007, Y).
+// patched into the exe (unpatch REPORT patches A, C, U) plus the login packet tweaks that went with it (0007, Y).
 // Gravity's WinMain calls InitializeServiceStrings, whose case 0/1 runs InitializeServiceConfiguration (hard-coded
 // kRO addresses and GM lists); no clientinfo.xml reader is ever called. All state lives in this plugin.
 // - A: the InitializeServiceStrings detour opens clientinfo.xml through CFile::Open (so CustomPaths' ClientInfo
@@ -55,8 +55,6 @@
 //   g_session.m_loginErrorText, which OnChangeState(LOGIN_STATE_CONNECT_ACCOUNT_SERVER) then broadcasts as the SSO
 //   token. We hook both handlers and overwrite g_session.m_loginErrorText with CLoginMode::m_password (the plaintext
 //   password typed in the login window) so the SSO login authenticates with the real password.
-// - T (QuitPrompt): UIButton/UIStylingShopButton::OnLBtnUp: a Cancel button in mode state 2 asks
-//   MSI_DO_YOU_REALLY_WANT_TO_QUIT and sends MM_QUIT on Yes instead of passing Cancel to its window.
 // - API (ClientInfoApi.h): ClientInfo_LoginServer returns the login server address and port applied above, for
 //   NetworkTweaks' Proxy mode.
 // Restart-only: clientinfo.xml is applied in InitializeServiceStrings, which runs once at startup.
@@ -66,7 +64,6 @@
 #include "Client/Mode/CLoginMode.h"
 #include "Client/Mode/CMode.h"
 #include "Client/Mode/ModeMessage.h"
-#include "Client/Mode/ModeMgr.h"
 #include "Client/Session/Session.h"
 #include "Contents/Configuration/ServiceConfiguration.h"
 #include "Contents/Configuration/ServiceEnums.h"
@@ -78,11 +75,9 @@
 #include "Resource/MSGSTRINGID.h"
 #include "Resource/Xml/XmlNode.h"
 #include "UI/Buttons/UIBmpTextButton.h"
-#include "UI/Buttons/UIButton.h"
 #include "UI/Login/UILoginWnd.h"
 #include "UI/Lists/UIListBox.h"
 #include "UI/Login/UISelectServerWnd.h"
-#include "UI/StylingShop/UIStylingShopWnd.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/Window/WindowId.h"
@@ -122,7 +117,6 @@ namespace {
   constexpr int kSelectServerState = 6;
   constexpr int kAccountLoginState = 4;
   constexpr int kLoginWindowState = 3;
-  constexpr int kQuitPromptState = 2;
   constexpr int kNoServiceType = -1;
   constexpr std::uint32_t kVersionFlag = 0x80000000u;
   std::uint32_t g_versionBits;
@@ -162,8 +156,6 @@ namespace {
   void (CLoginMode::*g_sendExecutableDigest)();
   void (CLoginMode::*g_receiveLoginError)(const struct LoginErrorPacket*);
   void (CLoginMode::*g_receiveLoginErrorDetail)(const struct LoginErrorDetailPacket*);
-  void (UIButton::*g_buttonUp)(int, int);
-  void (UIStylingShopButton::*g_stylingButtonUp)(int, int);
 
   const std::string* ChildText(XmlNode* node, const char* name) {
     XmlNode* child = node->FindChild(name);
@@ -602,41 +594,6 @@ namespace {
       this->AddChild(button);
     }
   };
-
-  // The kit's quit prompt; true when it handled the click (the caller then skips the original).
-  bool QuitPrompt(UIWindow* button, int x, int y) {
-    if (g_windowMgr.Capture() != button || x < 0 || x >= button->geometry.width || y < 0 || y >= button->geometry.height ||
-        button->parent == nullptr || button->geometry.id != ID_CANCEL || g_modeMgr.currentMode == nullptr ||
-        g_modeMgr.currentMode->cursorType != kQuitPromptState || g_windowMgr.WindowPolicy(3, button->parent->geometry.id) == 0) {
-      return false;
-    }
-    if (g_windowMgr.Confirm(LookupMessage(MSI_DO_YOU_REALLY_WANT_TO_QUIT), 2, true, false, 0, "Message", 280, 120, 0) == ID_YES) {
-      g_modeMgr.currentMode->SendMsg(MM_QUIT, 0, 0, 0, 0);
-    }
-    button->Invalidate();
-    g_windowMgr.ReleaseCapture();
-    return true;
-  }
-
-  struct ButtonHook : UIButton {
-    void OnLBtnUpDetour(int x, int y) {
-      if (this->m_disabled == 0 && QuitPrompt(this, x, y)) {
-        this->geometry.state = 1;
-        return;
-      }
-      (this->*g_buttonUp)(x, y);
-    }
-  };
-
-  struct StylingButtonHook : UIStylingShopButton {
-    void OnLBtnUpDetour(int x, int y) {
-      if (this->m_disabled == 0 && QuitPrompt(this, x, y)) {
-        this->geometry.state = 2;
-        return;
-      }
-      (this->*g_stylingButtonUp)(x, y);
-    }
-  };
 }
 
 CLIENTINFO_API bool ClientInfo_LoginServer(char* address, int size, int* port) {
@@ -677,7 +634,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   // SsoLogin is the reverse of AlwaysSendLogin and wins when both are on.
   const bool alwaysSendLogin = host->SettingBool(kName, "AlwaysSendLogin") && !g_ssoLogin;
   g_ssoTokenPassword = host->SettingBool(kName, "SsoTokenPassword");
-  const bool quitPrompt = host->SettingBool(kName, "QuitPrompt");
 
   if (!ro::Hook(host, &InitializeServiceStrings, &InitializeServiceStringsDetour, g_initializeServiceStrings, kName) ||
       !ro::HookVirtual<&CLoginMode::SendMsg>(host, &LoginModeHook::SendMsgDetour, g_loginSendMsg, kName) ||
@@ -698,12 +654,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (g_cancelButton &&
       !ro::HookVirtual<&UILoginWnd::OnCreate>(host, &LoginWndHook::OnCreateDetour, g_loginWndOnCreate, kName)) {
     return false;
-  }
-  if (quitPrompt) {
-    if (!ro::HookVirtual<&UIButton::OnLBtnUp>(host, &ButtonHook::OnLBtnUpDetour, g_buttonUp, kName) ||
-        !ro::HookVirtual<&UIStylingShopButton::OnLBtnUp>(host, &StylingButtonHook::OnLBtnUpDetour, g_stylingButtonUp, kName)) {
-      return false;
-    }
   }
   return true;
 }

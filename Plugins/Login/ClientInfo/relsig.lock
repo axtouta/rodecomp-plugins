@@ -5,9 +5,7 @@
 ??1XmlNode@@QAE@XZ 99a3a0c6f18a0d39
 ?AddChild@UIWindow@@QAEXPAV1@@Z 2911dab4c7887028
 ?AddTextStyle@UIBmpTextButton@@QAEXHHIEEHH@Z 282a08756101b2a3
-?Capture@UIWindowMgr@@QBEPAVUIWindow@@XZ 8513b38e52a4f749
 ?Close@CFile@@QAEXXZ 51c6e2c447ed1c9b
-?Confirm@UIWindowMgr@@QAEHPBDHHHH0HHE@Z 82fc66e4ac47ab0c
 ?Connect@CConnection@@UAE_NABUConnectionEndpoint@@@Z 33a7677e8159144b
 ?FindChild@XmlNode@@QAEPAU1@PBD@Z 32dc233ab21e6ec0
 ?FindSibling@XmlNode@@QAEPAU1@PBD@Z 0c55d5e671a72972
@@ -17,21 +15,17 @@
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
 ?OnChangeState@CLoginMode@@UAEXH@Z d1b74cfeca5e66f0
 ?OnCreate@UILoginWnd@@UAEXHH@Z e2176930bad43c3f
-?OnLBtnUp@UIButton@@UAEXHH@Z cd169dc5b21875a9
-?OnLBtnUp@UIStylingShopButton@@UAEXHH@Z ebdf47a836880935
 ?Open@CFile@@QAE_NPBDH_N1@Z c39a67280f6965d7
 ?Parse@XmlDocument@@QAE_NPBD0@Z 460724de074e759d
 ?ReceiveLoginError@CLoginMode@@QAEXPBULoginErrorPacket@@@Z 7efe0e49c4a45b95
 ?ReceiveLoginErrorDetail@CLoginMode@@QAEXPBULoginErrorDetailPacket@@@Z a0419c0cded5a6d8
-?ReleaseCapture@UIWindowMgr@@QAEXXZ 11119f4382a31da1
 ?Send@CConnection@@QAE_NHPBX@Z 56fc1ea0d0e5dff4
 ?SendExecutableDigest@CLoginMode@@QAEXXZ 4746ec7f147f0548
 ?SendMsg@CLoginMode@@UAEHHHHHH@Z 22376bebd5cc7c09
 ?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
 ?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?Text@XmlNode@@QAEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 20e1fe3ba60f9096
-?WindowPolicy@UIWindowMgr@@QBEHHH@Z 6afe42e9458bbd1b
-# source e78da74e3aa853be
+# source 1bce40c3aaea7004
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0AAV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@AAV?$allocator@D@1@@Z 489ac091883789ae
 @ ??$?0ABV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@ABV?$allocator@D@1@@Z 489ac091883789ae
@@ -50,9 +44,7 @@
 @ ??$Address@P8CLoginMode@@AEXPBULoginErrorDetailPacket@@@Z@ro@@YAPAXP8CLoginMode@@AEXPBULoginErrorDetailPacket@@@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CLoginMode@@AEXPBULoginErrorPacket@@@Z@ro@@YAPAXP8CLoginMode@@AEXPBULoginErrorPacket@@@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CLoginMode@@AEXXZ@ro@@YAPAXP8CLoginMode@@AEXXZ@Z 93e56a5b52f24625
-@ ??$Address@P8UIButton@@AEXHH@Z@ro@@YAPAXP8UIButton@@AEXHH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8UILoginWnd@@AEXHH@Z@ro@@YAPAXP8UILoginWnd@@AEXHH@Z@Z 93e56a5b52f24625
-@ ??$Address@P8UIStylingShopButton@@AEXHH@Z@ro@@YAPAXP8UIStylingShopButton@@AEXHH@Z@Z 93e56a5b52f24625
 @ ??$Hook@P6AXPAD@ZP6AX0@Z@ro@@YA_NPBURoHostApi@@P6AXPAD@Z2AAP6AX1@ZPBD@Z 3b9af102a5b8e0b1
 @ ??$_Adl_verify_range@PADPAD@std@@YAXABQAD0@Z a1e928dac7d269cb
 @ ??$_Adl_verify_range@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@H@std@@@std@@@std@@V12@@std@@YAXABV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@H@std@@@std@@@0@0@Z a1e928dac7d269cb
@@ -362,7 +354,7 @@
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _ClientInfo_LoginServer cc75f61537aa1492
-@ _RoPlugin_Init 998841bcac2f18fc
+@ _RoPlugin_Init c9ab63ad7d3d2695
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vsprintf_s_l 862b47106529c4bd
 @ _sprintf_s d0ed2abd08f7642b
@@ -374,9 +366,7 @@
 @ static:??$HookVirtual@$MP8CConnection@@AE_NABUConnectionEndpoint@@@Z1??_91@$B3AEP8ConnectionHook@?A@@AE_N0@Z@ro@@YA_NPBURoHostApi@@P8ConnectionHook@?A@@AE_NABUConnectionEndpoint@@@ZAAP8CConnection@@AE_N1@ZPBD@Z fee880f578e00bae
 @ static:??$HookVirtual@$MP8CLoginMode@@AEHHHHHH@Z1??_91@$BBI@AEP8LoginModeHook@?A@@AEHHHHHH@Z@ro@@YA_NPBURoHostApi@@P8LoginModeHook@?A@@AEHHHHHH@ZAAP8CLoginMode@@AEHHHHHH@ZPBD@Z 9cf31643d7e24d49
 @ static:??$HookVirtual@$MP8CLoginMode@@AEXH@Z1??_91@$BBM@AEP8LoginModeHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8LoginModeHook@?A@@AEXH@ZAAP8CLoginMode@@AEXH@ZPBD@Z a7d2c10b0aee7c03
-@ static:??$HookVirtual@$MP8UIButton@@AEXHH@Z1??_91@$BHM@AEP8ButtonHook@?A@@AEXHH@Z@ro@@YA_NPBURoHostApi@@P8ButtonHook@?A@@AEXHH@ZAAP8UIButton@@AEXHH@ZPBD@Z ced71e96d0368e28
 @ static:??$HookVirtual@$MP8UILoginWnd@@AEXHH@Z1??_91@$BDM@AEP8LoginWndHook@?A@@AEXHH@Z@ro@@YA_NPBURoHostApi@@P8LoginWndHook@?A@@AEXHH@ZAAP8UILoginWnd@@AEXHH@ZPBD@Z f22e1287aed6afb7
-@ static:??$HookVirtual@$MP8UIStylingShopButton@@AEXHH@Z1??_91@$BHM@AEP8StylingButtonHook@?A@@AEXHH@Z@ro@@YA_NPBURoHostApi@@P8StylingButtonHook@?A@@AEXHH@ZAAP8UIStylingShopButton@@AEXHH@ZPBD@Z d2100f06b9159948
 @ static:??__Eg_address@?A@@YAXXZ 86dff6108c88c04f
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:??__Eg_domain@?A@@YAXXZ 86dff6108c88c04f
@@ -401,11 +391,8 @@
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnChangeStateDetour@LoginModeHook@?A@@QAEXH@Z e25a250786466d33
 @ static:?OnCreateDetour@LoginWndHook@?A@@QAEXHH@Z 08a32dc9398d4a0f
-@ static:?OnLBtnUpDetour@ButtonHook@?A@@QAEXHH@Z 2e658b35014526e3
-@ static:?OnLBtnUpDetour@StylingButtonHook@?A@@QAEXHH@Z af9ee4c15f475532
 @ static:?ParseAddress@?A@@YAIABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z db42944cc49282bd
 @ static:?PreviewServerList@?A@@YA_NXZ 62a7a4bff6afd735
-@ static:?QuitPrompt@?A@@YA_NPAVUIWindow@@HH@Z 77e4ebcd139e1c88
 @ static:?ReadClientInfoTags@?A@@YAXPAUXmlNode@@@Z 47cf1ed67423f3d1
 @ static:?ReadIds@?A@@YAXPAUXmlNode@@AAV?$vector@HV?$allocator@H@std@@@std@@@Z 28699a07b75266c3
 @ static:?ReadText@?A@@YA_NPAUXmlNode@@PBDAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 0ab0fe7a9a667794

@@ -1,6 +1,6 @@
 name = "ClientInfo"
 category = "Login"
-version = "1.5.8"
+version = "2.0.0"
 unload = "restart"
 description = "Connects the game to your server instead of the official Korean one, with its address, language, GM names and loading screens. It can also offer a list of up to 8 servers, and has settings for the login screen."
 # Technical: Reads clientinfo.xml at start-up instead of Gravity's built-in kRO configuration: server address and
@@ -31,12 +31,6 @@ type = "bool"
 label = "Cancel button in the login window"
 description = "With two or more <connection> entries, the login window gets a Cancel button next to \"Make account\" that goes back to the list of servers. It reuses the look of the \"Make account\" button."
 default = false
-
-[settings.QuitPrompt]
-type = "bool"
-label = "Ask before quitting on Cancel"
-description = "In login state 2 a Cancel button asks \"Do you really want to quit?\" and quits on Yes instead of passing Cancel to its window."
-default = true
 
 [settings.LoginVersionFlag]
 type = "bool"

@@ -1212,6 +1212,8 @@ CashShop.PreviewInTrader.label=Formato com pré-visualização na lista do comer
 CashShop.PreviewInTrader.description=Lê a lista de itens do comerciante de pontos cash (ZC_PC_CASH_POINT_ITEMLIST) como registos de 0x19 bytes com sprite e local de equipamento, para a pré-visualização de equipamento, em vez dos registos de 0x0D bytes do jogo. O servidor tem de enviar esse formato; se não corresponder, a lista fica baralhada.
 CashShop.BuyLimit.label=Máximo de um item por compra
 CashShop.BuyLimit.description=A maior quantidade de um mesmo item que o carrinho da loja de cash aceita; o jogo permite 100.
+CashShop.RememberTab.label=Reabrir o último separador
+CashShop.RememberTab.description=A Cash Shop abre no último separador que usaste. O jogo guarda-o, mas abre sempre o primeiro. Ativado por predefinição.
 CashShop.ManageTabs.label=Escolher os separadores visíveis e a sua ordem
 CashShop.TabOrder.label=IDs dos separadores da esquerda para a direita
 CashShop.TabOrder.description=Use cada ID uma vez. O jogo mostra 0–7 e 9. O 8 está reservado para promoções e o 9 para limites por conta.
@@ -1425,6 +1427,29 @@ InputLimits.GuildNameSpaces.label=Permitir espaços nos nomes de clã
 InputLimits.GuildNameSpaces.description=Criar um clã aceita um nome com espaços.
 InputLimits.NonAsciiNames.label=Permitir nomes não ASCII
 InputLimits.NonAsciiNames.description=No langtype 1 (América), os nomes de personagem e os títulos de salas de chat e de lojas podem conter bytes 0x80 e acima (p. ex. letras coreanas ou acentuadas) em vez de serem recusados.
+
+# InterfaceFixes
+InterfaceFixes.description=Corrige pequenos erros das janelas do jogo: atalhos, clã, missões, salas de chat, diálogos de NPC, junção de itens, ver equipamento e encantamento de grau. Todas as correções vêm ativadas, exceto fechar a janela de atalhos ao cancelar.
+InterfaceFixes.HotkeyData.label=Corrigir o carregamento e a gravação de atalhos
+InterfaceFixes.HotkeyData.description=Os atalhos sem descrição já não bloqueiam o jogo, e as entradas danificadas dos atalhos guardados na tua conta são ignoradas em vez de aplicadas. Ativado por predefinição.
+InterfaceFixes.CloseHotkeysOnCancel.label=Cancelar fecha a janela de atalhos
+InterfaceFixes.CloseHotkeysOnCancel.description=O botão Cancelar da janela de atalhos descarta as alterações e fecha a janela. O jogo descarta-as e deixa a janela aberta.
+InterfaceFixes.RememberGuildWindow.label=Lembrar a janela do clã
+InterfaceFixes.RememberGuildWindow.description=A posição e o último separador da janela do clã mantêm-se depois de fechares o jogo. O jogo esquece-os. Ativado por predefinição.
+InterfaceFixes.RestoreQuestWindow.label=Reabrir a janela de missões ao mudar de mapa
+InterfaceFixes.RestoreQuestWindow.description=A janela de missões volta a abrir após um ecrã de carregamento se estava aberta antes, como as de inventário ou habilidades. Ativado por predefinição.
+InterfaceFixes.OpenUntitledChatRooms.label=Abrir sempre a sala de chat em que entras
+InterfaceFixes.OpenUntitledChatRooms.description=A janela da sala de chat abre mesmo que o letreiro por cima do dono não tenha carregado. Nesse caso o título fica vazio e aparece como pública com limite de 20. O jogo não abre nada. Ativado por predefinição.
+InterfaceFixes.ShowChatRoomLimit.label=Mostrar o limite real da sala de chat
+InterfaceFixes.ShowChatRoomLimit.description=As definições da sala de chat mostram o limite atual de membros. O jogo mostra sempre 20. Ativado por predefinição.
+InterfaceFixes.ReplaceNpcButtons.label=Nunca acumular botões nos diálogos de NPC
+InterfaceFixes.ReplaceNpcButtons.description=Um novo botão Seguinte ou Fechar num diálogo de NPC substitui o anterior em vez de aparecer ao lado dele. Ativado por predefinição.
+InterfaceFixes.KeepMergeOpen.label=Manter a junção de itens aberta após uma recusa
+InterfaceFixes.KeepMergeOpen.description=Quando o servidor recusa juntar os itens escolhidos, a janela continua aberta para escolheres de novo. O jogo fecha-a. Ativado por predefinição.
+InterfaceFixes.RefreshViewedEquipment.label=Atualizar a janela de equipamento de outro jogador
+InterfaceFixes.RefreshViewedEquipment.description=Ver o equipamento de outro jogador com essa janela já aberta mostra o novo jogador. O jogo fecha a janela e pode manter o traje do jogador anterior. Ativado por predefinição.
+InterfaceFixes.KeepEnchantInfo.label=Manter os materiais do encantamento de grau após um resultado
+InterfaceFixes.KeepEnchantInfo.description=Os materiais que o servidor envia enquanto o resultado ainda é mostrado aparecem quando este termina, para encantares de novo sem voltar a colocar o item. O jogo ignora-os. Ativado por predefinição.
 
 # InventoryWindow
 InventoryWindow.description=Aumenta o limite de redimensionamento da janela do inventário e a expansão de inventário aceite.
@@ -1652,8 +1677,6 @@ ClientInfo.ServerListFirst.label=Lista de servidores antes do início de sessão
 ClientInfo.ServerListFirst.description=Com duas ou mais entradas <connection>, a lista de servidores abre antes da janela de ID/palavra-passe na primeira vez que esta apareceria, e o início de sessão usa o endereço e a porta do servidor escolhido. É ignorada quando o clientinfo.xml tem <hideaccountlist> ou o launcher passou o início de sessão na linha de comandos.
 ClientInfo.LoginCancelButton.label=Botão Cancelar na janela de início de sessão
 ClientInfo.LoginCancelButton.description=Com duas ou mais entradas <connection>, a janela de início de sessão ganha um botão Cancelar ao lado de "Make account" que volta à lista de servidores. Usa o mesmo aspeto do botão "Make account".
-ClientInfo.QuitPrompt.label=Perguntar antes de sair em Cancelar
-ClientInfo.QuitPrompt.description=No estado de início de sessão 2, um botão Cancelar pergunta "Do you really want to quit?" e sai em Sim, em vez de passar o Cancelar à sua janela.
 ClientInfo.LoginVersionFlag.label=Indicador de versão de início de sessão 0x80000000
 ClientInfo.LoginVersionFlag.description=Os pacotes de início de sessão levam a versão 0x80000000 em vez do langtype, o valor que o rAthena espera dos clientes modificados.
 ClientInfo.AlwaysSendLogin.label=Enviar sempre o pacote de início de sessão

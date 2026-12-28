@@ -296,7 +296,7 @@ _lua_settop f4f4fbae9484195a
 _lua_tolstring f73b14ff9a8775aa
 _lua_tonumber 7e29dc9defc247d5
 _lua_type b3019664bd51d904
-# source afd2e44fe3cbeb48
+# source 08e07f675e6c2ea8
 @ ??$?0$$QAH$$Z$$V@?$pair@$$CBHUSubChatWndInfo@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAH@1@V?$tuple@$$V@1@@Z 9b80a98707e04c5b
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_Vector_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -1605,7 +1605,7 @@ _lua_type b3019664bd51d904
 @ ?LeaveOverlays@preview@@YAXXZ 32cd9e7bd9ea5c3a
 @ ?LiveInfo@preview@@YAXPBD0@Z ada12f5efbd04544
 @ ?LiveInfo@preview@@YAXPBDH@Z afdac9b68b464f63
-@ ?LoginDemo@preview@@YAXPAVCLoginMode@@PBDI@Z b8e6d72b55a1e0a3
+@ ?LoginDemo@preview@@YAXPAVCLoginMode@@PBDI@Z ef937af568a3e2b8
 @ ?LookalikeWhisper@preview@@YAX_N@Z ed9b9bf2ab4cc76f
 @ ?MeasureString@Graphics@Gdiplus@@QBE?AW4Status@2@PB_WHPBVFont@2@ABVPointF@2@PAVRectF@2@@Z 66bc90c358a2c5ae
 @ ?MountRoom@preview@@YA_NPBURoHostApi@@PBD@Z 7f257766f0e1a15a
@@ -2687,7 +2687,7 @@ _lua_type b3019664bd51d904
 @ static:?Character@?A@preview@@YAXAAUCharacterInfo@@IHFPBDF@Z 1302f5fe0903ff8d
 @ static:?Chat@?A@@YAXAAVCGameMode@@GPBDI@Z 280a9a7322422cbf
 @ static:?Check@LoginCheck@?A@preview@@QAEHHHHHH@Z 1fe4b03b6228be46
-@ static:?Choose@?A@preview@@YA?AUScenario@12@PBD@Z 1bd7d7d31c50b54e
+@ static:?Choose@?A@preview@@YA?AUScenario@12@PBD@Z 351265dc1be0c2fd
 @ static:?ChooseService@?A@preview@@YAXPBD@Z 7b928b3dc1d47ed8
 @ static:?ClearChat@?A@@YAXXZ 26916d3fc81e65f5
 @ static:?ClearDetour@CacheHook@?A@preview@@QAEXXZ 6233d7d01267a5ac
@@ -2788,7 +2788,7 @@ _lua_type b3019664bd51d904
 @ static:?Height@?A@preview@@YAHXZ d1d87fef604193b4
 @ static:?HideDefaultWindows@?A@@YAXXZ 8894f7253f255b7f
 @ static:?HideLogin@?A@preview@@YAXPAVCLoginMode@@@Z c065370a993f75c6
-@ static:?Hint@?A@preview@@YAXPBD@Z 82c134374cc8522b
+@ static:?Hint@?A@preview@@YAXPBD@Z e2d6da931a177124
 @ static:?Hit@?A@@YAXAAVCGameMode@@IIHFE@Z 5acd96ca2b79d673
 @ static:?Hit@?A@@YAXAAVCGameMode@@IIHH@Z bc267508e24b1f1c
 @ static:?HoldKey@?A@@YAIXZ b34fcf3524d48af0

@@ -8,6 +8,9 @@
 // OnBeginEdit clears the shop prompt before native selection. OnProcess keeps
 // the stock shop from putting it back while the player edits an empty query.
 // Neither search modifies the item identity, cart, sale parameters or packets.
+// RememberTab: the game saves the tab as "NeoCash" but reads "CASH_CATEGORY", and its OnCreate selects tab 0, which
+// overwrites the saved one. While OnCreate runs, RegSetValueExA answers that write by reading the saved tab instead,
+// through the game's own key handle (SystemTweaks' HKLMtoHKCU only redirects keys the exe opens). It is then selected.
 // Loaded into a running game, it applies to the shop and icon windows created from then on.
 #include "RoPlugin.h"
 #include "ShopServices.h"
@@ -33,7 +36,9 @@ bool zeroSecondaryPoints, customize;
 const RoHostApi* api;
 Tab tabs[10];
 std::vector<long long> order;
-bool manage, images, tabSearch;
+bool manage, images, tabSearch, searches;
+bool rememberTab, opening;
+int savedTab;
 std::unordered_map<unsigned, int> minimums;
 
 // Looked up for each search: CaseInsensitiveSearch is not a dependency, so it can be unloaded or loaded meanwhile.
@@ -68,6 +73,7 @@ decltype(&UIBmpRadioBtn::Paint) paintRadio;
 decltype(&UIEditCtrl::Synchronize) syncEdit;
 decltype(&UIEditCtrl::OnBeginEdit) beginEdit;
 decltype(&UICashShopWnd::OnProcess) processShop;
+decltype(&::RegSetValueExA) setValue;
 
 UIWindow* child(UIWindow& window, int id) {
   for (auto* control : window.m_children)
@@ -77,6 +83,21 @@ UIWindow* child(UIWindow& window, int id) {
 
 bool visible(int id) {
   return std::find(order.begin(), order.end(), id) != order.end();
+}
+
+// A tab the shop has a button for.
+bool selectable(int id) {
+  return manage ? visible(id) : id >= 0 && id <= CASHSHOP_TAB_ACCOUNT_LIMITED && id != CASHSHOP_TAB_BARGAIN;
+}
+
+LSTATUS WINAPI SetValueDetour(HKEY key, LPCSTR name, DWORD reserved, DWORD type, const BYTE* data, DWORD size) {
+  if (!opening || !name || std::strcmp(name, "NeoCash") != 0) return setValue(key, name, reserved, type, data, size);
+  DWORD stored = 0, storedType = 0, storedSize = sizeof(stored);
+  if (RegQueryValueExA(key, name, nullptr, &storedType, reinterpret_cast<BYTE*>(&stored), &storedSize) == ERROR_SUCCESS &&
+      storedType == REG_DWORD) {
+    savedTab = static_cast<int>(stored);
+  }
+  return ERROR_SUCCESS;
 }
 
 struct RadioHook : UIBmpRadioBtn {
@@ -292,7 +313,14 @@ struct ShopHook : UICashShopWnd {
   void CreateDetour(int width, int height) {
     applied.reset();
     scope = selectedJob = dropdown = 0;
+    savedTab = -1;
+    opening = rememberTab;
     (this->*createShop)(width, height);
+    opening = false;
+    if (!customize) {
+      if (selectable(savedTab) && savedTab != m_selectedTab) selectTab(savedTab);
+      return;
+    }
     // Native Paint draws the translated caption at x=550 in 12px regular text.
     // Keep the amount aligned with the currency suffix and leave room for editing.
     if (!g_session.m_launchPassCommandLine) {
@@ -305,7 +333,8 @@ struct ShopHook : UICashShopWnd {
       }
     }
     configureTabs(*this);
-    if (manage) selectTab(static_cast<int>(order.front()));
+    if (selectable(savedTab)) selectTab(savedTab);
+    else if (manage) selectTab(static_cast<int>(order.front()));
     if (options[0].byClass || options[1].byClass) {
       initializeJobs(api, kName);
       if (jobNames.empty()) options[0].byClass = options[1].byClass = false;
@@ -468,6 +497,15 @@ struct ShopHook : UICashShopWnd {
 
   int MessageDetour(UIWindow* sender, int message, std::intptr_t a, std::intptr_t b,
                     std::intptr_t c, std::intptr_t d) {
+    if (opening) return (this->*sendShop)(sender, message, a, b, c, d);
+    const bool balance = message == UM_SET_CASHSHOP_BALANCE || message == UM_UPDATE_CASHSHOP_BALANCE;
+    if (!manage && !searches) {
+      // Only RememberTab: a balance update must not change the tab either (see below).
+      const int displayed = m_selectedTab;
+      const int result = (this->*sendShop)(sender, message, a, b, c, d);
+      if (balance) m_selectedTab = displayed;
+      return result;
+    }
     if (message == UM_COMBOBOX_SELECTED && dropdown) {
       const int control = dropdown;
       toggle(0);
@@ -539,8 +577,7 @@ struct ShopHook : UICashShopWnd {
     }
     const int before = m_selectedTab;
     int result = (this->*sendShop)(sender, message, a, b, c, d);
-    if ((manage || applied) &&
-        (message == UM_SET_CASHSHOP_BALANCE || message == UM_UPDATE_CASHSHOP_BALANCE)) {
+    if ((manage || applied || rememberTab) && balance) {
       // The stock balance handler reads a registry ID without changing the displayed list.
       // Keep the displayed tab so account-limited drag checks retain their context.
       m_selectedTab = before;
@@ -648,14 +685,16 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   tabSearch = host->SettingBool(kName, "TabSearch");
   options[0] = {host->SettingBool(kName, "GlobalClass"), host->SettingBool(kName, "GlobalLevel")};
   options[1] = {tabSearch && host->SettingBool(kName, "TabClass"), tabSearch && host->SettingBool(kName, "TabLevel")};
-  bool searches = tabSearch || options[0].enabled();
+  searches = tabSearch || options[0].enabled();
   customize = manage || names || tips || images || searches;
+  rememberTab = host->SettingBool(kName, "RememberTab");
   host->Log("%s: tab order %d, names %d, tips %d, images %d, global class/minimum %d/%d, tab search %d class/minimum %d/%d",
             kName, manage, names, tips, images, options[0].byClass, options[0].byLevel, tabSearch,
             options[1].byClass, options[1].byLevel);
   return ro::Hook(host, &UIWindow::DrawWrappedFormattedText, &PageLabel::draw, drawWrapped, kName) &&
-         (!customize || ro::HookVirtual<&UICashShopWnd::OnCreate>(host, &ShopHook::CreateDetour, createShop, kName)) &&
-         (!(manage || searches) || ro::HookVirtual<&UICashShopWnd::SendMsg>(host, &ShopHook::MessageDetour, sendShop, kName)) &&
+         (!(customize || rememberTab) || ro::HookVirtual<&UICashShopWnd::OnCreate>(host, &ShopHook::CreateDetour, createShop, kName)) &&
+         (!(manage || searches || rememberTab) || ro::HookVirtual<&UICashShopWnd::SendMsg>(host, &ShopHook::MessageDetour, sendShop, kName)) &&
+         (!rememberTab || ro::HookSystem(host, "advapi32.dll", "RegSetValueExA", &SetValueDetour, setValue, kName)) &&
          ro::HookVirtual<&UICashShopWnd::Paint>(host, &ShopHook::PaintDetour, paintShop, kName) &&
          (!searches || ro::HookVirtual<&UIEditCtrl::OnBeginEdit>(host, &EditHook::BeginEditDetour, beginEdit, kName)) &&
          (!searches || ro::HookVirtual<&UICashShopWnd::OnProcess>(host, &ShopHook::ProcessDetour, processShop, kName)) &&

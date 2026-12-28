@@ -66,10 +66,17 @@ pub(super) fn summary<'a>(ui: &mut Ui, name: &str, get: impl Fn(&str) -> Option<
     ui.push_id("blessing_estimate", |ui| {
         ui.collapsing(t!("smart.blessing"), |ui| {
             ui.label(eframe::egui::RichText::new(t!("smart.scenario")).small().color(theme::SOFT));
-            for (key, p) in ["Self", "Party", "Guild", "Others"].into_iter().zip(levels) {
-                let label = setting_text(name, key, "label", key);
-                ui.add(eframe::egui::ProgressBar::new(p as f32 / 100.0)
-                    .fill(theme::ACCENT_FILL).text(format!("{}  {p}%", label.trim_end_matches(" (%)"))));
+            let groups = ["Self", "Party", "Guild", "Others"];
+            let count = if ui.available_width() >= 680.0 { 4 } else if ui.available_width() >= 330.0 { 2 } else { 1 };
+            for (keys, values) in groups.chunks(count).zip(levels.chunks(count)) {
+                ui.columns(count, |columns| {
+                    for ((key, p), col) in keys.iter().zip(values).zip(columns) {
+                        let label = setting_text(name, key, "label", key).trim_end_matches(" (%)");
+                        col.label(eframe::egui::RichText::new(format!("{label}  {p}%")).color(theme::TEXT));
+                        col.add(eframe::egui::ProgressBar::new(*p as f32 / 100.0)
+                            .desired_height(6.0).fill(theme::ACCENT_FILL));
+                    }
+                });
             }
         });
     });
@@ -111,6 +118,40 @@ mod tests {
                 if k == "Section" { Some(&automatic) } else { plugin.setting(k).map(Setting::current) }
             }), "{key}");
         }
+    }
+
+    #[test]
+    fn opacity_slider_drafts_while_dragging_and_commits_on_release() {
+        use super::super::{Edit, egui, setting_field};
+        use egui::{Event, Modifiers, PointerButton, RawInput, pos2};
+        let plugin = fixture();
+        let setting = plugin.setting("GroundPercent").unwrap();
+        let ctx = egui::Context::default();
+        let mut value = setting.default.clone();
+        let mut frame = |events| {
+            let mut edit = Edit::None;
+            let input = RawInput {
+                screen_rect: Some(egui::Rect::from_min_max(pos2(0., 0.), pos2(720., 140.))),
+                events, ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| {
+                edit = setting_field(ui, &plugin.name, setting, &mut value, true, None);
+            });
+            output.textures_delta.clear();
+            (edit, value.clone())
+        };
+        let button = |x, pressed| Event::PointerButton {
+            pos: pos2(x, 30.), button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE,
+        };
+        frame(vec![]);
+        frame(vec![Event::PointerMoved(pos2(622., 30.)), button(622., true)]);
+        let (edit, low) = frame(vec![Event::PointerMoved(pos2(500., 30.))]);
+        assert!(matches!(edit, Edit::Draft));
+        assert_eq!(low, Value::Int(35));
+        let (edit, high) = frame(vec![Event::PointerMoved(pos2(716., 30.))]);
+        assert!(matches!(edit, Edit::Draft));
+        assert_eq!(high, Value::Int(100));
+        assert!(matches!(frame(vec![button(716., false)]).0, Edit::Commit));
     }
 
     #[test]

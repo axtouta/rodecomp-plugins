@@ -1411,7 +1411,6 @@ fn selected_manifests(found: &manifest::Manifests, dir: &Path, preview: &Preview
         let disabled = manifest::read_disabled(&plugins);
         let backend = preview.backend();
         let companions: &[&str] = match requested.as_str() {
-            "MinResolution" => &["LiveResolution"],
             // The game's own frame has no system menu, so Windows draws no title bar icon without WindowFrame.
             "WindowIcon" => &["WindowFrame"],
             // A page for the control panel to show.

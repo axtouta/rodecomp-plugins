@@ -23,7 +23,8 @@ TOP = -250  # Spatial tree ceiling: tall props must stay inside every node's bou
 # Native models from data.grf, placed in front of the spawn. Each entry: model, animation, speed, position, rotation,
 # scale. Positions are world units from the room centre; up is negative Y.
 # houses: Prontera houses on a paved square, whose painted panes LitWindows lights (prt_h_01/prt_h_02 and the inn's prt_h_22).
-# wall: Prontera's clock-tower wall box (30 units) every 28.3 units, so neighbours share coplanar faces.
+# wall: Prontera's clock-tower wall box (30 units) every 28.3 units, so neighbours share coplanar faces. On each side of
+# the player's place, a half-size piece in the same front plane, and above it a plaque 0.6 units before the wall.
 # torch: standing torches of Prontera, lit by the map effect EF_TORCH as the game's own maps light theirs.
 # town: a square of Prontera houses, trees and stalls. park: the same square with a pond, among more houses and trees.
 # bay: a beach after Jawaii (its sand, palms, parasols and corals), with a boat afloat, its keel three units under the
@@ -36,6 +37,7 @@ def still(model, x, z, turn=0, size=1, y=0):
     return model, 0, 1, (x, y, z), (0, turn, 0), (size, size, size)
 
 
+CLOCK_WALL = '\ud504\ub860\ud14c\ub77c\\\uc2dc\uacc4\ud0d1\ubcbd.rsm'
 TORCHES = [(18, -12), (-12, 18), (38, 38)]
 TORCH_TOP = -18.7
 PROPS = {
@@ -46,7 +48,9 @@ PROPS = {
                still('prontera_re\\trees_02.rsm', -48, 84, 60, 0.9),
                still('prontera_re\\trees_04.rsm', 120, 40, 0, 1),
                still('prontera_re\\trees_01.rsm', 40, 120, 0, 1)],
-    'wall': [still('\ud504\ub860\ud14c\ub77c\\\uc2dc\uacc4\ud0d1\ubcbd.rsm', x, 40) for x in (-28.3, 0, 28.3, 56.6)],
+    'wall': [(CLOCK_WALL, 0, 1, (x, -17, 40), (0, 0, 0), (0.4, 0.25, 1.163)) for x in (10, 35)] +
+            [(CLOCK_WALL, 0, 1, (x, 0, 40), (0, 0, 0), (1, 1, 1)) for x in (-28.3, 0, 28.3, 56.6)] +
+            [(CLOCK_WALL, 0, 1, (x, -2, 40), (0, 0, 0), (0.5, 0.5, 1)) for x in (10, 35)],
     'torch': [still('prontera_re\\torch_01.rsm', x, z) for x, z in TORCHES],
     'town': [still('prontera_re\\house_02.rsm', 62, -22),
                 still('prontera_re\\house_01.rsm', -22, 62, 90),

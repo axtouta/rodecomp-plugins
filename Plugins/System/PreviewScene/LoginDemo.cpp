@@ -13,7 +13,9 @@
 // - the player's settings: the save functions, and the registry values the exe writes itself (chosen server and slot).
 #include "LoginDemo.h"
 #include "CameraDemo.h"
+#include "Card.h"
 #include "LiveInfo.h"
+#include "OverlayApi.h"
 #include "RoPlugin.h"
 
 #include "Client/Application/ErrorDialog.h"
@@ -50,6 +52,7 @@
 #include <ctime>
 #include <intrin.h>
 #include <string>
+#include <vector>
 #include <windows.h>
 
 namespace preview {
@@ -123,6 +126,42 @@ namespace {
   // ClientInfo's settings about the login packet: the game builds it as for a server, and it is read instead of sent.
   bool g_packetScene;    // the scene of one of those settings
   bool g_readingPacket;  // the game is building it
+  bool g_accepted;       // by a server of the kind the setting is for
+  std::string g_connectHost;  // where the game would have connected
+  int g_connectPort;
+
+  // The request, drawn over the login screen: the names are the protocol's. The part the setting decides is coloured.
+  struct Field {
+    const char* name;
+    std::string value;
+    bool edited;
+  };
+  Card g_request;
+  bool g_requestShown;
+  void DrawRequest(const std::vector<Field>& fields) {
+    constexpr int kPadding = 14, kLine = 34, kLetters = 20, kNames = 110;
+    constexpr std::uint32_t kPaper = 0x1D2229, kText = 0xDDE3EA, kName = 0x97A3B0, kChanged = 0x3F74E0;
+    const int width = 440, height = 2 * kPadding + kLine * static_cast<int>(fields.size());
+    g_request.Begin(width, height, kPaper);
+    int y = kPadding;
+    for (const Field& field : fields) {
+      if (field.edited) g_request.Fill(kPadding - 6, y, width - 2 * kPadding + 12, kLine - 2, kChanged);
+      g_request.Text(kPadding, y + 5, kLetters, field.edited ? 0xFFFFFF : kName, field.name);
+      g_request.Text(kPadding + kNames, y + 5, kLetters, field.edited ? 0xFFFFFF : kText, field.value.c_str());
+      y += kLine;
+    }
+    g_request.Finish();
+    g_requestShown = true;
+  }
+
+  // The address the game asked Windows for, if it is the one the setting names. Any other is the player's server's: it
+  // stays off the screen.
+  std::string Destination() {
+    const char* fixed = g_host->PluginVersion("ClientInfo") ? g_host->SettingString("ClientInfo", "FixedServer") : "";
+    const std::string target = g_connectHost + ":" + std::to_string(g_connectPort);
+    return fixed && target == fixed ? target : "clientinfo.xml";
+  }
+
   void ReadLoginPacket(int bytes, const void* data) {
     constexpr int kToken = 0x5C;  // SsoLoginPacket::token
     std::int16_t id;
@@ -133,12 +172,25 @@ namespace {
     std::memcpy(&version, static_cast<const char*>(data) + (sso ? 4 : 2), sizeof(version));
     char text[16];
     std::snprintf(text, sizeof(text), "0x%08X", static_cast<unsigned>(version));
+    if (Edited("SsoTokenPassword")) {
+      // The other settings may choose the normal request, which has no token: what a single sign-on one would carry.
+      g_accepted = g_host->PluginVersion("ClientInfo") && g_host->SettingBool("ClientInfo", "SsoTokenPassword");
+      DrawRequest({{"id", "preview", false}, {"token", g_accepted ? "preview1" : "token", true}});
+    } else {
+      const bool kind = Edited("AlwaysSendLogin") || Edited("SsoLogin");
+      g_accepted = !kind || sso == Edited("SsoLogin");
+      std::vector<Field> fields{{"packet", sso ? "0x0825  CA_SSO_LOGIN_REQ" : "0x0064  CA_LOGIN", kind},
+                                {"version", text, Edited("LoginVersionFlag") || Edited("VersionCashShopBits")},
+                                {"id", "preview", false}};
+      if (!sso) fields.push_back({"password", "preview1", false});
+      else fields.push_back({"token", bytes > kToken ? "preview1" : "-", false});
+      if (Edited("FixedServer")) fields.insert(fields.begin(), {"server", Destination(), true});
+      DrawRequest(fields);
+    }
     LiveInfo("login.packet", sso ? "@login.sso" : "@login.account");
     LiveInfo("login.version", text);
     if (!sso && Edited("SsoTokenPassword")) {
-      // The other settings choose the normal request, which has no token: what a single sign-on one would carry.
-      const bool password = g_host->PluginVersion("ClientInfo") && g_host->SettingBool("ClientInfo", "SsoTokenPassword");
-      LiveInfo("login.ssotoken", password ? "@login.typed" : "@login.given");
+      LiveInfo("login.ssotoken", g_accepted ? "@login.typed" : "@login.given");
       return;
     }
     LiveInfo("login.token", !sso ? "@login.unused" : bytes > kToken ? "@login.typed" : "@login.blank");
@@ -193,7 +245,12 @@ namespace {
     return g_setValue(key, name, reserved, type, data, size);
   }
 
-  int WSAAPI RefuseConnect(SOCKET, const sockaddr*, int) {
+  int WSAAPI RefuseConnect(SOCKET, const sockaddr* address, int) {
+    if (g_readingPacket) {
+      const auto& target = *reinterpret_cast<const sockaddr_in*>(address);
+      if (g_connectHost.empty()) g_connectHost = inet_ntoa(target.sin_addr);
+      g_connectPort = ntohs(target.sin_port);
+    }
     SetLastError(WSAENETUNREACH);  // what WSAGetLastError reads
     return SOCKET_ERROR;
   }
@@ -201,7 +258,9 @@ namespace {
     SetLastError(WSAENETUNREACH);
     return SOCKET_ERROR;
   }
-  hostent* WSAAPI RefuseLookup(const char*) {
+  hostent* WSAAPI RefuseLookup(const char* name) {
+    // The single sign-on request looks up this computer's own name too, after the connection.
+    if (g_readingPacket && !g_connectPort) g_connectHost = name;
     SetLastError(WSAHOST_NOT_FOUND);
     return nullptr;
   }
@@ -222,8 +281,15 @@ namespace {
     void SaveDetour() {}
   };
   struct Offline : CConnection {
-    bool ConnectDetour(const ConnectionEndpoint&) {
-      if (g_readingPacket) return true;  // nothing is opened, and SendDetour keeps what the game sends
+    bool ConnectDetour(const ConnectionEndpoint& endpoint) {
+      if (g_readingPacket) {
+        // Nothing is opened (RefuseConnect), and SendDetour keeps what the game sends. Through the plugin, which may be
+        // behind this detour: it chooses the address.
+        g_connectHost.clear();
+        g_connectPort = 0;
+        if (Edited("FixedServer")) (this->*g_connect)(endpoint);
+        return true;
+      }
       g_host->Log("%s: login preview refused a connection", kOwner);
       return false;
     }
@@ -429,7 +495,10 @@ namespace {
   UIWindow* Modal() { return g_windowMgr.modalWindows.empty() ? nullptr : g_windowMgr.modalWindows.back(); }
 
   // The screens a scenario opens with.
-  void ToLogin(CLoginMode* mode) { mode->pendingCursorType = LOGIN_STATE_LOGIN; }
+  void ToLogin(CLoginMode* mode) {
+    g_requestShown = false;
+    mode->pendingCursorType = LOGIN_STATE_LOGIN;
+  }
   void ToServers(CLoginMode* mode) { Server(*mode); }
   void ToSelection(CLoginMode* mode) {
     Roster(*mode);
@@ -459,6 +528,15 @@ namespace {
   template <int Button>
   void Login(CLoginMode*) {
     if (auto* w = LoginWindow()) w->SendMsg(nullptr, UM_COMMAND, Button, 0, 0, 0);
+  }
+  // The account server's answer to the login request: its list of servers, or a refusal.
+  void Answer(CLoginMode* mode) {
+    LiveInfo("login.answer", g_accepted ? "@login.accepted" : "@login.refused");
+    if (g_accepted) Server(*mode);
+    else mode->pendingCursorType = LOGIN_STATE_LOGIN;
+  }
+  void Refusal(CLoginMode*) {
+    if (!g_accepted) g_windowMgr.AddMessageBox(LookupMessage(MSI_INCORRECT_LOGIN_PASSWORD), 0, true, 0, 0, "Message", 280, 120, nullptr, false);
   }
   // ClientInfo's button, which the game's own window does not have.
   void PressCancel(CLoginMode*) {
@@ -584,7 +662,7 @@ namespace {
   constexpr Step kLauncher[] = {{0, ToLogin}, {150, HideLogin}, {200, MissingLauncher}};
   constexpr Step kDisconnect[] = {{0, ToLogin}, {150, HideLogin}, {200, Disconnect}, {1800, Reply<ID_OK>}};
   constexpr Step kLoggingIn[] = {{0, ToLogin}, {150, Credentials}, {700, Login<ID_LOGIN>}};
-  constexpr Step kLoginPacket[] = {{0, ToLogin}, {150, Credentials}, {900, Login<ID_LOGIN>}};
+  constexpr Step kLoginPacket[] = {{0, ToLogin}, {150, Credentials}, {900, Login<ID_LOGIN>}, {2600, Answer}, {2900, Refusal}};
   constexpr Step kCancel[] = {{0, ToLogin}, {150, Credentials}, {700, Login<ID_CANCEL>}};
   constexpr Step kCancelButton[] = {{0, ToLogin}, {150, Credentials}, {3500, PressCancel}};
   constexpr Step kOpening[] = {{0, ToLogin}, {150, Credentials}, {700, Login<kOpeningButton>}};
@@ -622,7 +700,7 @@ namespace {
     if (Is(plugin, "ClientInfo")) {
       // The list opens by itself, once per start of the game: any jump to another screen would pass it by.
       if (Edited("ServerListFirst")) return {};
-      if (g_packetScene) return Of(kLoginPacket, 6000);
+      if (g_packetScene) return Of(kLoginPacket, 7000);
       if (Edited("QuitPrompt")) return Of(kLoginForm, 0);
       return Edited("LoginCancelButton") ? Of(kCancelButton, 6500) : Of(kCancel, 5000);
     }
@@ -709,15 +787,24 @@ bool InstallLoginDemo(const RoHostApi* host) {
 
 void StartLoginDemo() {
   PutBack();
-  g_chosen = g_missingColour = g_webPage = g_packetScene = false;
+  g_chosen = g_missingColour = g_webPage = g_packetScene = g_requestShown = false;
   g_next = g_previous = g_begin = g_ran = 0;
+}
+
+bool ShowsRequest(const char* plugin) { return Is(plugin, "ClientInfo"); }
+
+bool RequestOverlay(int index, int viewportWidth, int viewportHeight, Overlay* out) {
+  if (index || !g_requestShown) return false;
+  // Above the login window, the list of servers and the refusal.
+  g_request.Show((viewportWidth - g_request.Width()) / 2, viewportHeight / 40, out);
+  return true;
 }
 
 void LoginDemo(CLoginMode* mode, const char* plugin, unsigned elapsedMs) {
   if (!g_chosen) {
     if (GetEnvironmentVariableA("RO_PREVIEW_SETTING", g_setting, sizeof(g_setting)) - 1 >= sizeof(g_setting) - 1) g_setting[0] = '\0';
     g_packetScene = Is(plugin, "ClientInfo") && (Edited("LoginVersionFlag") || Edited("AlwaysSendLogin") || Edited("SsoLogin") ||
-                                                Edited("SsoTokenPassword") || Edited("VersionCashShopBits"));
+                                                Edited("SsoTokenPassword") || Edited("VersionCashShopBits") || Edited("FixedServer"));
     ChooseService(plugin);
     g_missingColour = Is(plugin, "CharCreation") && Edited("HairColourGuard");
     g_scenario = Choose(plugin);

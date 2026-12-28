@@ -3,4 +3,4 @@ category = "System"
 version = "0.25.0"
 unload = "restart"
 description = "Shows live offline scenes inside the plugin manager. Inactive during normal play."
-libs = ["user32.lib", "gdi32.lib", "winmm.lib", "dwmapi.lib", "gdiplus.lib"]
+libs = ["user32.lib", "gdi32.lib", "winmm.lib", "dwmapi.lib", "gdiplus.lib", "advapi32.lib", "ws2_32.lib"]

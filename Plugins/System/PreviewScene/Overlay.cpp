@@ -1,6 +1,7 @@
 // CMode::DrawCursor is the last thing both modes draw over the interface: the previewed plugin's own windows
 // (OverlayApi.h) and the photographed window frame (WindowDemo) are drawn just before it.
 #include "Overlay.h"
+#include "LoginDemo.h"
 #include "OverlayApi.h"
 #include "RoPlugin.h"
 #include "ScreenshotDemo.h"
@@ -90,6 +91,8 @@ namespace {
         const HMODULE module = GetModuleHandleA(provider);
         auto get = module ? reinterpret_cast<GetOverlay>(GetProcAddress(module, kOverlayExport)) : nullptr;
         if (!get && FramesWindow(provider)) get = &WindowOverlay;
+        if (ShowsSizes(provider)) get = &SizesOverlay;
+        if (ShowsRequest(provider)) get = &RequestOverlay;
         if (ShowsPicture(provider)) get = &PictureOverlay;
         Overlay overlay{};
         g_shown = 0;

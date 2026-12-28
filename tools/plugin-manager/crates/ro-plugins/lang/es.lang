@@ -205,7 +205,6 @@ watch.cannot=no se puede vigilar {path}: {error}
 watch.unavailable=la vigilancia de archivos no está disponible: {error}
 
 # Categorías de plugins (la `category` de plugin.toml); una desconocida se muestra tal cual.
-category.audio=Audio
 category.camera=Cámara
 category.character=Personaje
 category.chat=Chat
@@ -489,16 +488,6 @@ live.screenshot.quality=Calidad de este JPEG
 live.screenshot.size=Tamaño del archivo
 live.daytime=Hora del día
 live.daytime.map=La luz propia del mapa
-live.sound.output=Sonido
-live.sound.none=Sin dispositivo de sonido
-live.sound.window=Ventana del juego
-live.sound.front=En primer plano
-live.sound.background=En segundo plano
-live.sound.rate=Calidad del sonido
-live.sound.effects=Volumen de los efectos
-live.sound.positional=Volumen de los sonidos a tu alrededor
-live.sound.music=Música
-live.sound.off=Desactivada
 live.hint.keys.prefix=Haz clic en el chat y escribe una línea que empiece por uno de estos símbolos
 live.hint.keys.boxes=Haz clic en un cuadro de texto y escribe para ver cuánto cabe
 live.hint.keys.word=Haz clic en el chat y envía una línea con esta palabra

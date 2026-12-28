@@ -3319,7 +3319,6 @@ fn setting_text<'a>(plugin: &str, key: &str, field: &str, english: &'a str) -> &
 fn category_title(title: &str) -> &str {
     match title {
         search::UNACCEPTED => t!("category.unaccepted"),
-        "Audio" => t!("category.audio"),
         "Camera" => t!("category.camera"),
         "Character" => t!("category.character"),
         "Chat" => t!("category.chat"),

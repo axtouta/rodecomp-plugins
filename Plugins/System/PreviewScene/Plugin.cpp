@@ -224,30 +224,6 @@ namespace {
     g_soundMgr->SetTargetVolume(next.music);
     g_soundMgr->SetVolume(next.music);
   }
-  void MixerDemo(CGameMode* game, const char*, unsigned elapsed) {
-    static int previous = -1;
-    const int phase = static_cast<int>(elapsed / 3500);
-    if (elapsed < 500) previous = -1;  // the scene has just opened
-    if (previous == phase || elapsed < 500) return;
-    previous = phase;
-    using Focus = void (*)(bool);
-    const HMODULE sound = GetModuleHandleW(L"SoundSettings.dll");
-    const auto focus = sound ? reinterpret_cast<Focus>(GetProcAddress(sound, "PreviewAudioFocusV1")) : nullptr;
-    const bool active = phase % 2 == 0;
-    if (focus) focus(active);
-    if (!g_soundMgr || !g_soundMgr->driver) {
-      preview::LiveInfo("sound.output", "@sound.none");
-      return;
-    }
-    const char* bgm = g_session.GetBgmFileName(game->mapName);
-    char rate[24];
-    std::snprintf(rate, sizeof(rate), "%d Hz", g_soundMgr->rate);
-    preview::LiveInfo("sound.window", active ? "@sound.front" : "@sound.background");
-    preview::LiveInfo("sound.rate", rate);
-    preview::LiveInfo("sound.effects", g_muted ? g_volumes.effects : g_soundMgr->sampleVolume);
-    preview::LiveInfo("sound.positional", g_muted ? g_volumes.positional : g_soundMgr->volume3D);
-    preview::LiveInfo("sound.music", bgm && *bgm ? bgm : "@sound.off");
-  }
   decltype(&PumpApplicationMessages) g_pump;
   bool g_sceneReady;
   // Pumps since the scene became ready, up to 2: then a whole frame of it was drawn between two of them. The manager
@@ -635,7 +611,7 @@ namespace {
       g_leads = !g_without;
       std::fill(std::begin(g_sentView), std::end(g_sentView), NAN);
       if (g_peer && g_leads) PostMessageA(g_peer, kMirrorControl, preview::UserInControl(), preview::UserHasView());
-      const bool restarts = InCategory("Graphics") || InCategory("Performance") || InCategory("Character") || InCategory("Audio");
+      const bool restarts = InCategory("Graphics") || InCategory("Performance") || InCategory("Character");
       // The other scenes show windows, which starting over would open twice: both go on from the earlier start instead,
       // and the later one catches up.
       if (g_peer && !restarts) PostMessageA(g_peer, kMirrorStart, 0, static_cast<LPARAM>(static_cast<DWORD>(g_demoStart)));
@@ -1088,7 +1064,6 @@ namespace {
     if (InCategory("Interface")) return preview::InterfaceDemo;
     if (InCategory("Graphics")) return preview::GraphicsDemo;
     if (InCategory("Chat")) return preview::ChatDemo;
-    if (IsDemo("SoundSettings")) return MixerDemo;
     return nullptr;
   }
 

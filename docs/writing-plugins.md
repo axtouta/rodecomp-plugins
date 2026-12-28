@@ -38,7 +38,7 @@ version = "1.0.0"
 description = "Lets you chat on every channel while Berserk is active; only the client-side block is removed, the server may still drop the message."
 ```
 
-Rules: `name` is the folder's name, `category` is the parent folder's name. Categories are Audio, Camera, Character,
+Rules: `name` is the folder's name, `category` is the parent folder's name. Categories are Camera, Character,
 Chat, Data, Graphics, Interface, Login, Network, System and Window.
 
 ---

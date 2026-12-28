@@ -3,19 +3,6 @@
 # One `key=value` line per text; `\n` is a line break. A text missing here shows in English.
 
 
-# SoundSettings
-SoundSettings.description=Ajustes de audio: sin música de fondo en mapas ni en el inicio de sesión, salida a 44.1 kHz, jugar sin dispositivo de audio, silenciar con la ventana inactiva y sonidos del primer fotograma de las animaciones.
-SoundSettings.NoBgm.label=Desactivar la BGM de mapas e inicio de sesión
-SoundSettings.NoBgm.description=La BGM de los mapas y el bgm\\01.mp3 de la pantalla de inicio de sesión no suenan; la BGM que envía el servidor sigue sonando.
-SoundSettings.Force44kHz.label=Forzar audio a 44.1 kHz
-SoundSettings.Force44kHz.description=La frecuencia de muestreo del audio digital es 44.1 kHz, sea cual sea la elegida en las opciones de sonido.
-SoundSettings.ContinueWithoutAudio.label=Jugar sin dispositivo de audio
-SoundSettings.ContinueWithoutAudio.description=Si no se puede abrir ninguna salida de audio (p. ej. los altavoces de un monitor en reposo), el juego sigue en silencio en lugar de mostrar "Audio System Init Failed" y cerrarse.
-SoundSettings.AutoMute.label=Silenciar con la ventana inactiva
-SoundSettings.AutoMute.description=La música se pausa y los efectos de sonido se silencian mientras la ventana está inactiva; ambos vuelven cuando se activa de nuevo.
-SoundSettings.FirstFrameSounds.label=Reproducir sonidos del primer fotograma
-SoundSettings.FirstFrameSounds.description=Un sonido en el fotograma 0 de una animación que acaba de reemplazar a otra (p. ej. muchos sonidos de muerte de monstruos) se reproduce en lugar de omitirse.
-
 # CamAngle
 CamAngle.description=Empieza cada mapa sin parámetros de vista con el ángulo de cámara elegido y define cuánto puede inclinar la cámara Shift+arrastrar con el botón derecho.
 CamAngle.Pitch.label=Ángulo inicial de la cámara

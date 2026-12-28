@@ -205,7 +205,6 @@ watch.cannot=não foi possível monitorar {path}: {error}
 watch.unavailable=monitoramento de arquivos indisponível: {error}
 
 # Categorias de plugins (a `category` do plugin.toml); uma desconhecida aparece como está escrita.
-category.audio=Áudio
 category.camera=Câmera
 category.character=Personagem
 category.chat=Chat
@@ -489,16 +488,6 @@ live.screenshot.quality=Qualidade deste JPEG
 live.screenshot.size=Tamanho do arquivo
 live.daytime=Hora do dia
 live.daytime.map=A luz do próprio mapa
-live.sound.output=Som
-live.sound.none=Nenhum dispositivo de som
-live.sound.window=Janela do jogo
-live.sound.front=Em primeiro plano
-live.sound.background=Em segundo plano
-live.sound.rate=Qualidade do som
-live.sound.effects=Volume dos efeitos
-live.sound.positional=Volume dos sons ao seu redor
-live.sound.music=Música
-live.sound.off=Desligada
 live.hint.keys.prefix=Clique no chat e escreva uma linha que comece com um destes símbolos
 live.hint.keys.boxes=Clique em uma caixa de texto e digite para ver quanto cabe
 live.hint.keys.word=Clique no chat e envie uma linha com esta palavra

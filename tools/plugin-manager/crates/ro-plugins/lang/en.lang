@@ -205,7 +205,6 @@ watch.cannot=cannot watch {path}: {error}
 watch.unavailable=file watching unavailable: {error}
 
 # Plugin categories (the `category` of plugin.toml); an unknown one shows as written.
-category.audio=Audio
 category.camera=Camera
 category.character=Character
 category.chat=Chat
@@ -489,16 +488,6 @@ live.screenshot.quality=Quality of this JPEG
 live.screenshot.size=File size
 live.daytime=Time of day
 live.daytime.map=The map's own light
-live.sound.output=Sound
-live.sound.none=No sound device
-live.sound.window=Game window
-live.sound.front=In front
-live.sound.background=In the background
-live.sound.rate=Sound quality
-live.sound.effects=Effects volume
-live.sound.positional=Volume of sounds around you
-live.sound.music=Music
-live.sound.off=Off
 live.hint.keys.prefix=Click the chat and write a line that starts with one of these symbols
 live.hint.keys.boxes=Click a text box and type to see how much fits
 live.hint.keys.word=Click the chat and send a line with this word

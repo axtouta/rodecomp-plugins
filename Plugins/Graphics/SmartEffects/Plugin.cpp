@@ -39,6 +39,7 @@ constexpr char kName[] = "SmartEffects";
 smart::Settings opacity;
 smart::Categories categories;
 smart::FrameOpacity cache;
+smart::PreviewRate previewRate;
 bool reduceFlash, adaptive, smooth, distanceFade;
 int target, fadeStart;
 bool crowdMode;
@@ -122,7 +123,7 @@ int percent(const CRenderObject* actor, int type) {
   if (first && crowdMode)
     crowdPercent = nearbyOpacity(now);
   const int group = cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
-                              [] { return static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
+                              [] { return previewRate.fps ? previewRate.fps : static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
   return smart::combine(crowdMode ? smart::combine(group, crowdPercent) : group, type);
 }
 
@@ -466,10 +467,18 @@ struct HealHook : CHealEffect {
   }
 };
 } // namespace
+RO_PLUGIN_EXPORT bool PreviewSettingV1(CGameMode* game, const char* key, int value, bool reset) {
+  if ((!game && !reset) || !previewRate.apply(key, value, reset)) return false;
+  // Do not blend a synthetic sample into the next real one, or vice versa.
+  cache = {};
+  return true;
+}
+
 RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!host || host->version < 6)
     return false;
   cache = {};
+  previewRate = {};
   crowd = {};
   crowdPercent = 100;
   groundOwners = {};

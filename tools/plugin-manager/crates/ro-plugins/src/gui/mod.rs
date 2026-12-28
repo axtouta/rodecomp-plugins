@@ -2193,11 +2193,19 @@ impl App {
                 Some(self.drafts.get(&(name.clone(), setting.key.clone())).unwrap_or_else(|| setting.current()))
             };
             let shown: Vec<&Setting> = display_order(&manifest.settings).into_iter().filter(|setting| smart_effects::visible(&name, setting, value_of)).collect();
-            smart_effects::summary(ui, &name, value_of);
             #[cfg(windows)]
             let can_preview = !self.static_tab && self.live.as_ref().is_some_and(preview::Preview::ready);
             #[cfg(not(windows))]
             let can_preview = false;
+            #[cfg(windows)]
+            let live_rate = can_preview && self.live.as_ref().is_some_and(preview::Preview::applies_settings);
+            #[cfg(not(windows))]
+            let live_rate = false;
+            let _fps = smart_effects::summary(ui, &name, value_of, live_rate);
+            #[cfg(windows)]
+            if name == "SmartEffects" && live_rate && let Some(live) = &mut self.live {
+                live.simulate_fps(_fps);
+            }
             let mut catalog = catalog::Catalog::new(&name, value_of, can_preview);
             let changed = smart_effects::can_reset(&name, &manifest.settings, &shown);
             ui.horizontal(|ui| {

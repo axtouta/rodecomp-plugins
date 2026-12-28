@@ -37,6 +37,12 @@ Disabled types ignore their overrides. Ground flashes retain a 35% minimum. If m
 
 Older managers can edit the `EffectOpacity` string list directly, for example `value = ["42=75", "312=80", "75=20"]`. Use decimal IDs and whole percentages from 0 to 100. Invalid entries are ignored and the last valid value for an ID wins. Existing `KeepEffects` IDs are preserved and remain editable under **Edit IDs manually**.
 
+## Preview Adaptive at different frame rates
+
+In **Automatic**, enable **Adaptive opacity** and select **Simulated FPS**. Drag the slider from 1 to 240 FPS or pick 15, 30, 45, 60 or 120. With a target of 60 FPS, samples of 30, 45 and 60 FPS scale other players’ group opacity to 50%, 75% and 100% respectively, subject to the 10% group minimum. Your own character is unaffected by Adaptive.
+
+Only the preview's Adaptive input changes. The simulator does not throttle rendering or save a game setting. Select **Real FPS** to use measured FPS again. Live simulation requires SmartEffects 1.8 and PreviewScene 0.26 or later. Without a live scene, expand **Estimated Blessing opacity (ID 42)** to compare the calculated values.
+
 ## Presets
 
 **Custom** is the default. Switching presets keeps your custom sliders and applies only the four group levels below. The type sliders, exceptions and automatic adjustments stay as configured.

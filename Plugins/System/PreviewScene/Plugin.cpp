@@ -626,7 +626,9 @@ namespace {
         bool applied = g_setting && g_setting(game, key, value, reset);
         if (g_graphicsSetting && (reset || !applied)) applied = g_graphicsSetting(g_provider, key, value, reset) || applied;
         if (!applied) error = 1;
-        else if (!reset) FocusSetting(key, request[4]);
+        // Sampling FPS must not restart the effect or change the selected catalog example.
+        else if (!reset && !(IsDemo("SmartEffects") && !std::strcmp(key, "SimulatedFPS")))
+          FocusSetting(key, request[4]);
       }
     } else if (command == Pair) {
       // request[5]: this is the client without the plugin. The other one gives it the view it has now.

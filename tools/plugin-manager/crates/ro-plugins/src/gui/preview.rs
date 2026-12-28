@@ -142,6 +142,8 @@ fn colour_wire(text: &str) -> i32 {
 
 /// The (key, value) Setting messages that apply `value` live, or None when the provider needs a restart.
 fn setting_wire(name: &str, setting: &settings::Setting, value: &Value) -> Option<Vec<(String, i32)>> {
+    // SmartEffects only accepts the transient FPS override through its export.
+    if name == "SmartEffects" { return None; }
     // The renderers read theirs once, when the game starts.
     if name.starts_with("Renderer") { return None; }
     let key = setting.key.as_str();
@@ -289,6 +291,13 @@ impl Preview {
     pub(super) fn unstarted(&self) -> bool { self.session.is_none() && self.failure.is_none() }
 
     /// Whether the plugin takes edits in the running game (its PreviewSettingV1).
+    pub(super) fn simulate_fps(&mut self, fps: i32) {
+        if self.provider.as_deref() == Some("SmartEffects") && !self.without
+            && let Some(session) = &mut self.session {
+            session.control.simulate_fps(fps);
+        }
+    }
+
     pub(super) fn applies_settings(&self) -> bool { self.session.as_ref().is_some_and(|s| s.control.flags & 64 != 0) }
 
     /// Whether it plays without the plugin itself, so that there is nothing to compare it with.
@@ -903,7 +912,9 @@ impl Preview {
             }
             let lookup = |key: &str| self.drafts.get(&(plugin.name.clone(), key.to_owned()))
                 .or_else(|| plugin.setting(key).map(|s| s.current()));
-            super::smart_effects::summary(ui, &plugin.name, lookup);
+            let live_rate = session.embedded && !self.without && controls.supports_rate();
+            let fps = super::smart_effects::summary(ui, &plugin.name, lookup, live_rate);
+            if plugin.name == "SmartEffects" && live_rate { controls.simulate_fps(fps); }
             let mut catalog = super::catalog::Catalog::new(&plugin.name, lookup, session.embedded);
             let shown: Vec<_> = settings::display_order(&plugin.settings).into_iter()
                 .filter(|s| super::smart_effects::visible(&plugin.name, s, lookup)).collect();
@@ -1591,6 +1602,7 @@ struct Control {
     /// Reset view: the camera applies even where it equals the last one sent, since the user can have dragged it.
     reset_view: bool,
     changes: BTreeMap<String, i32>,
+    simulated_fps: i32,
     requires_restart: bool,
     /// The worker rejected a Switch: the caller replaces it with a new worker.
     switch_failed: bool,
@@ -1599,6 +1611,17 @@ struct Control {
 }
 
 impl Control {
+    fn supports_rate(&self) -> bool {
+        const REQUIRED: u32 = 1 | 16 | 64;
+        !self.requires_restart && self.flags & REQUIRED == REQUIRED
+    }
+
+    fn simulate_fps(&mut self, fps: i32) {
+        if !self.supports_rate() || !(0..=240).contains(&fps) || fps == self.simulated_fps { return; }
+        self.simulated_fps = fps;
+        self.changes.insert("SimulatedFPS".into(), fps);
+    }
+
     const VERSION: u32 = 0x52500003;
     const REPLY: usize = 512;
 
@@ -1820,6 +1843,7 @@ impl Session {
         self.control.sent_camera = None;
         self.control.reset_view = false;
         self.control.changes.clear();
+        self.control.simulated_fps = 0;
         (self.control.pair, self.control.focus) = (None, None);
         self.control.requires_restart = false;
         self.control.send(&mut self.child, 10)?;
@@ -1971,6 +1995,23 @@ mod tests {
         }
     }
     use super::*;
+
+    #[test]
+    fn simulated_fps_is_transient_coalesced_and_never_queued_for_an_old_worker() {
+        let mut c = Control::default();
+        c.simulate_fps(45);
+        assert!(c.changes.is_empty());
+        c.flags = 1 | 16 | 64;
+        c.simulate_fps(30);
+        c.simulate_fps(45);
+        assert_eq!(c.changes.len(), 1);
+        assert_eq!(c.changes.remove("SimulatedFPS"), Some(45));
+        c.simulate_fps(45);
+        assert!(c.changes.is_empty());
+        c.simulate_fps(0);
+        assert_eq!(c.changes.remove("SimulatedFPS"), Some(0));
+        assert!(!c.requires_restart);
+    }
 
     #[test]
     fn switching_smart_effects_sections_keeps_the_example_running() {

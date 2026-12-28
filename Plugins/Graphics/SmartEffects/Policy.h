@@ -77,6 +77,17 @@ inline unsigned scale(unsigned color, int percent) {
   unsigned next = (a * percent + 50) / 100;
   return (color & 0xffffffu) | ((a && !next ? 1u : next) << 24);
 }
+// PreviewScene sends this key on the game thread. Zero restores renderer sampling.
+struct PreviewRate {
+  int fps = 0;
+  bool apply(const char* key, int value, bool reset) {
+    if (!reset && (!key || std::strcmp(key, "SimulatedFPS") || value < 0 || value > 240))
+      return false;
+    fps = reset ? 0 : value;
+    return true;
+  }
+};
+
 inline int adapt(int base, int fps, int target) {
   if (fps <= 0 || fps >= target || target <= 0)
     return base;

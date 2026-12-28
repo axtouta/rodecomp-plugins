@@ -107,6 +107,8 @@ Each switch controls which effects use the four player sliders and adaptive opac
 | Equipment | Weapon effect layer and supported headgear animations | Off | Knight swinging a sword |
 | Decorative footprints | Static and animated costume trails | Off | Requires a footprint costume |
 
+Hits use the opacity of the player they appear on, not the attacker's. Hits on monsters stay at full brightness, whoever attacks.
+
 Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types and ground flashes off, the plugin installs no hooks.
 
 ## Coverage

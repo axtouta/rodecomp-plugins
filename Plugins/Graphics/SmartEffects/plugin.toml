@@ -92,7 +92,7 @@ default = []
 when = { Section = "Combat" }
 type = "bool"
 label = "Dim hits and attacks"
-description = "Holy Cross, Bash, elemental hits."
+description = "Holy Cross, Bash, elemental hits. Uses the opacity of the player the effect appears on. Hits on monsters stay at full brightness."
 default = true
 
 [settings.HitsPercent]
@@ -295,7 +295,7 @@ max = 100
 when = { Section = "Automatic" }
 type = "bool"
 label = "Adaptive opacity"
-description = "Dim other players further when measured FPS falls below the target. Does not skip rendering."
+description = "Dims effects on other players further, by up to half, while your FPS is below the target. Your own effects stay unchanged. This reduces clutter but does not raise FPS."
 default = false
 
 [settings.TargetFPS]

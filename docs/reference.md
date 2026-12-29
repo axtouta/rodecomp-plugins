@@ -590,3 +590,7 @@ parameter can return one detailed record for `game_get`. Avoid blocking calls, e
      load: such a plugin gets a fresh client instead;
    - never cache another plugin's export (`static auto f = GetProcAddress(...)`) unless that plugin is a declared
      dependency, which the host keeps loaded while you are.
+
+## Manager sections
+
+Add `section = "Combat"` to any setting declaration to show it on a named tab. Tabs follow first appearance. Settings without a section stay visible on every tab. The selected tab is temporary UI state. It has no effect on values, profiles or the plugin. Use `when` separately for settings that depend on another value.

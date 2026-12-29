@@ -18,6 +18,7 @@ namespace preview {
   inline constexpr char kSettingExport[] = "PreviewSettingV1";
 
   // V1 carries only integers (including booleans 0/1). Inclusive ranges, in panel units:
+  // SmartEffects: SimulatedFPS 1..240, or 0 to use the renderer. Preview only.
   // Grass: Grass, Flowers, Thin (bool); GrassAmount 0..100; Distance 16..96.
   // EnhancedWater: Foam, Ripples, Refraction, Reflections, Caustics, Glints, Wakes, Floating,
   //                SeaPlants 0..200.

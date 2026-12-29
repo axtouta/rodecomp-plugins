@@ -10,6 +10,12 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 
 The four player sliders range from **10% to 100%**. Type sliders range from **0% to 100%**. With the default settings the plugin installs no hooks.
 
+## Manager controls
+
+Use the section tabs to navigate without changing any saved setting. **Catalog** searches 98 entries by name or ID. Select a percentage or **Use type** to clear an override. **Preview** is available for ten mapped examples in the live scene.
+
+In **Automatic**, enable **Adaptive opacity** and choose **Simulated FPS**. This changes only the preview sample (1–240 FPS). **Real FPS** restores renderer sampling. The Blessing estimate uses a fixed 30 FPS example in real mode.
+
 ## Individual effects
 
 Use the normal list editor for **Per-effect opacity**. Add one entry per effect, for example `42=50` for Blessing. The percentage replaces the type percentage, then combines with player opacity. Remove an entry to inherit the type percentage. A disabled type stays unchanged. **Always keep at full brightness** takes numeric IDs and takes priority over all dimming.

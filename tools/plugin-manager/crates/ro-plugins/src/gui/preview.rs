@@ -147,6 +147,8 @@ fn colour_wire(text: &str) -> i32 {
 
 /// The (key, value) Setting messages that apply `value` live, or None when the provider needs a restart.
 fn setting_wire(name: &str, setting: &settings::Setting, value: &Value) -> Option<Vec<(String, i32)>> {
+    // SmartEffects only accepts the transient FPS override through its export.
+    if name == "SmartEffects" { return None; }
     // The renderers read theirs once, when the game starts.
     if name.starts_with("Renderer") { return None; }
     let key = setting.key.as_str();
@@ -373,6 +375,13 @@ impl Preview {
     pub(super) fn unstarted(&self) -> bool { self.session.is_none() && self.launch.is_none() && self.failure.is_none() }
 
     /// Whether the plugin takes edits in the running game (its PreviewSettingV1).
+    pub(super) fn simulate_fps(&mut self, fps: i32) {
+        if self.provider.as_deref() == Some("SmartEffects") && !self.without
+            && let Some(session) = &mut self.session {
+            session.control.simulate_fps(fps);
+        }
+    }
+
     pub(super) fn applies_settings(&self) -> bool { self.session.as_ref().is_some_and(|s| s.control.flags & 64 != 0) }
 
     /// Whether it plays without the plugin itself, so that there is nothing to compare it with.
@@ -395,7 +404,8 @@ impl Preview {
     /// The values the scene runs with instead of `plugin`'s defaults, until the user edits or changes a setting.
     fn example<'a>(&self, plugin: &'a manifest::Manifest) -> &'a [(String, Value)] {
         let untouched = self.provider.as_deref() == Some(plugin.name.as_str()) && self.focus_setting.is_none()
-            && !self.drafts.keys().any(|(name, _)| *name == plugin.name) && !plugin.settings.iter().any(settings::Setting::is_changed);
+            && !self.drafts.keys().any(|(name, _)| *name == plugin.name)
+            && !plugin.settings.iter().any(|s| s.is_changed());
         plugin.previews.iter().find_map(|p| match p { manifest::Preview::Live { example, .. } if untouched => Some(example.as_slice()), _ => None }).unwrap_or_default()
     }
 
@@ -833,12 +843,20 @@ impl Preview {
         Some(next)
     }
 
+    pub(super) fn catalog_effect(&mut self, key: &'static str) {
+        if self.provider.as_deref() != Some("SmartEffects") { return; }
+        self.focus_setting = Some(key.into());
+        self.show_without = false;
+        self.edited = None;
+        self.restart = true;
+    }
+
     pub(super) fn change(&mut self, name: &str, setting: &settings::Setting, value: &Value) {
         let key = setting.key.as_str();
         if self.provider.as_deref() != Some(name) { return; }
         // The first edit replaces the example values, which the running plugin still has: load it again.
         let example = std::mem::take(&mut self.shows_example);
-        self.focus_setting = Some(key.to_owned());
+        self.focus_setting = Some(super::catalog::focus(name, key, value).to_owned());
         // An edit shows only with the plugin.
         self.show_without = false;
         // SAFETY: no arguments.
@@ -985,8 +1003,16 @@ impl Preview {
                 }
                 self.restart = true;
             }
-            for setting in settings::display_order(&plugin.settings) {
-                if !setting.is_shown(|key| self.drafts.get(&(plugin.name.clone(), key.to_owned())).or_else(|| plugin.setting(key).map(|s| s.current()))) { continue; }
+            let lookup = |key: &str| self.drafts.get(&(plugin.name.clone(), key.to_owned()))
+                .or_else(|| plugin.setting(key).map(|s| s.current()));
+            let live_rate = session.embedded && !self.without && controls.supports_rate();
+            let section = super::sections::select(ui, &plugin.name, &plugin.settings);
+            let fps = super::smart_effects::summary(ui, &plugin.name, &section, lookup, live_rate);
+            if plugin.name == "SmartEffects" && live_rate { controls.simulate_fps(fps); }
+            let mut catalog = super::catalog::Catalog::new(&plugin.name, &section, lookup, session.embedded);
+            let shown: Vec<_> = settings::display_order(&plugin.settings).into_iter()
+                .filter(|s| super::sections::includes(&section, s) && s.is_shown(lookup)).collect();
+            for setting in shown {
                 let id = (plugin.name.clone(), setting.key.clone());
                 let mut value = self.drafts.get(&id).unwrap_or_else(|| setting.current()).clone();
                 let previous = value.clone();
@@ -1020,12 +1046,17 @@ impl Preview {
                                     for choice in choices { ui.selectable_value(v, choice.value.clone(), caption(choice)); }
                                 });
                             }
-                            _ => { super::setting_field(ui, &plugin.name, setting, &mut value, true, None); }
+                            _ => { super::setting_field(ui, &plugin.name, setting, &mut value, true, None, catalog.as_mut()); }
                         }
                     });
                 });
+                if let Some(key) = catalog.as_mut().and_then(|c| c.preview.take()) {
+                    self.focus_setting = Some(key.into());
+                    self.show_without = false;
+                    self.restart = true;
+                }
                 if value == previous { continue; }
-                self.focus_setting = Some(setting.key.clone());
+                self.focus_setting = Some(super::catalog::focus(&plugin.name, &setting.key, &value).to_owned());
                 self.edited = (!matches!(setting.kind, settings::Kind::Bool | settings::Kind::Enum(_))).then(Instant::now);
                 // SAFETY: no arguments.
                 controls.tick = unsafe { GetTickCount() };
@@ -1667,6 +1698,7 @@ struct Control {
     /// Reset view: the camera applies even where it equals the last one sent, since the user can have dragged it.
     reset_view: bool,
     changes: BTreeMap<String, i32>,
+    simulated_fps: i32,
     requires_restart: bool,
     /// The worker rejected a Switch: the caller replaces it with a new worker.
     switch_failed: bool,
@@ -1675,6 +1707,17 @@ struct Control {
 }
 
 impl Control {
+    fn supports_rate(&self) -> bool {
+        const REQUIRED: u32 = 1 | 16 | 64;
+        !self.requires_restart && self.flags & REQUIRED == REQUIRED
+    }
+
+    fn simulate_fps(&mut self, fps: i32) {
+        if !self.supports_rate() || !(0..=240).contains(&fps) || fps == self.simulated_fps { return; }
+        self.simulated_fps = fps;
+        self.changes.insert("SimulatedFPS".into(), fps);
+    }
+
     const VERSION: u32 = 0x52500003;
     const REPLY: usize = 512;
 
@@ -1915,6 +1958,7 @@ impl Session {
         self.control.sent_camera = None;
         self.control.reset_view = false;
         self.control.changes.clear();
+        self.control.simulated_fps = 0;
         (self.control.pair, self.control.focus) = (None, None);
         self.control.requires_restart = false;
         self.control.send(&mut self.child, 10)?;
@@ -2066,6 +2110,39 @@ mod tests {
         }
     }
     use super::*;
+
+    #[test]
+    fn simulated_fps_is_transient_coalesced_and_never_queued_for_an_old_worker() {
+        let mut c = Control::default();
+        c.simulate_fps(45);
+        assert!(c.changes.is_empty());
+        c.flags = 1 | 16 | 64;
+        c.simulate_fps(30);
+        c.simulate_fps(45);
+        assert_eq!(c.changes.len(), 1);
+        assert_eq!(c.changes.remove("SimulatedFPS"), Some(45));
+        c.simulate_fps(45);
+        assert!(c.changes.is_empty());
+        c.simulate_fps(0);
+        assert_eq!(c.changes.remove("SimulatedFPS"), Some(0));
+        assert!(!c.requires_restart);
+    }
+
+    #[test]
+    fn switching_smart_effects_sections_keeps_the_example_running() {
+        let plugin = manifest::Manifest::parse(Path::new("SmartEffects.toml"),
+            include_str!("../../../../../../Plugins/Graphics/SmartEffects/plugin.toml")).unwrap();
+        let mut scene = Preview::scene("SmartEffects", "village", &Default::default()).unwrap();
+        let before = scene.example(&plugin).to_vec();
+        assert!(!before.is_empty());
+        assert!(plugin.setting("Section").is_none());
+        assert_eq!(plugin.setting("BuffsPercent").unwrap().section, "Support");
+        assert_eq!(scene.example(&plugin), before);
+        assert!(scene.focus_setting.is_none());
+        assert!(!scene.restart);
+        scene.change(&plugin.name, plugin.setting("BuffsPercent").unwrap(), &Value::Int(50));
+        assert!(scene.example(&plugin).is_empty());
+    }
 
     #[test]
     fn only_abandoned_snapshots_are_reclaimed() {

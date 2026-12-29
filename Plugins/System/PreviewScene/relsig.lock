@@ -297,7 +297,7 @@ _lua_settop f4f4fbae9484195a
 _lua_tolstring f73b14ff9a8775aa
 _lua_tonumber 7e29dc9defc247d5
 _lua_type b3019664bd51d904
-# source d660a9b80c98c39f
+# source a8df82f68ab080a8
 @ ??$?0$$QAH$$Z$$V@?$pair@$$CBHUSubChatWndInfo@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAH@1@V?$tuple@$$V@1@@Z 9b80a98707e04c5b
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_Vector_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -2329,7 +2329,7 @@ _lua_type b3019664bd51d904
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ ?zero@?$duration@_JU?$ratio@$00$0JIJGIA@@std@@@chrono@std@@SA?AV123@XZ 6c4820731ffa6b07
 @ ?zero@?$duration_values@_J@chrono@std@@SA_JXZ 66196a8de8776433
-@ _RoPlugin_Init b1af65773ed39246
+@ _RoPlugin_Init 7fecdd7a7f07009b
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vswprintf_s_l 97d6eecb9302d0fb
 @ _cosf fcb7210a3d4b70a2
@@ -2864,7 +2864,7 @@ _lua_type b3019664bd51d904
 @ static:?ProcessDetour@FixedEffect@?A@@QAE_NXZ 88aa5c49a0266b99
 @ static:?Prompt@?A@preview@@YAPAVUIEmailAddressWnd@@XZ f8dd160934b61ca3
 @ static:?Publish@?A@preview@@YAXAAVCLoginMode@@@Z 95154f0ee8e59793
-@ static:?PumpPreview@?A@@YAXXZ 773dff0a7092e999
+@ static:?PumpPreview@?A@@YAXXZ 0421b5352be0a51d
 @ static:?PutBack@?A@preview@@YAXXZ 86b138d2d9ef130e
 @ static:?QuickSwitch@?A@@YAIAAVCGameMode@@@Z 50319cca0e38fe85
 @ static:?QuitDetour@Manager@?A@preview@@QAEXXZ 4c33446ad9dc436f

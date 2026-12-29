@@ -9,8 +9,6 @@
 ?IsHiding@@YA_NI@Z 154a54a6a6aab816
 ?IsInvisible@@YA_NI@Z 8d84483f5e8e4e54
 ?IsPartyMember@CSession@@QAEHI_N@Z c04a32bbe1cc3936
-?LaunchDummyEffect@CGameMode@@QAE_KPBUvector3d@@HHH@Z 7e1bc141756ddfa5
-?PlayGroundSkillEffect@CGameActor@@QAEXHPBHHH@Z 26cd24c628184cc7
 ?QueueQuad@SpriteLayerRenderer@@QAEXHPBUSpriteQuad@@PBIH@Z ffa3c7a1f3030368
 ?Render@CBlurPC@@UAEXH@Z 102240eebcb571fc
 ?Render@CEZ2STREffect@@UAEXXZ 3eb225fae833869a
@@ -24,7 +22,7 @@
 ?Render@CLevel99Orb1Effect@@UAEXXZ 614a245ea051effe
 ?Render@CLevel99Orb2Effect@@UAEXXZ 614a245ea051effe
 ?Render@CRagEffect@@UAEXH@Z 1b088bcea35a7539
-# source f4e966ae41bd033e
+# source 46332382ea7e166b
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@USaved@ParticleColors@smart@@@std@@V?$_Vector_val@U?$_Simple_types@USaved@ParticleColors@smart@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0AAPAHAAPAH$0A@@?$pair@PAHPAH@std@@QAE@AAPAH0@Z be5f43db2daf3062
@@ -42,8 +40,6 @@
 @ ??$Address@P8CEffectPrim@@AEXH@Z@ro@@YAPAXP8CEffectPrim@@AEXH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CFootprintEffect@@AEXXZ@ro@@YAPAXP8CFootprintEffect@@AEXXZ@Z 93e56a5b52f24625
 @ ??$Address@P8CFootprintStrEffect@@AEXXZ@ro@@YAPAXP8CFootprintStrEffect@@AEXXZ@Z 93e56a5b52f24625
-@ ??$Address@P8CGameActor@@AEXHPBHHH@Z@ro@@YAPAXP8CGameActor@@AEXHPBHHH@Z@Z 93e56a5b52f24625
-@ ??$Address@P8CGameMode@@AE_KPBUvector3d@@HHH@Z@ro@@YAPAXP8CGameMode@@AE_KPBUvector3d@@HHH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CHealEffect@@AEXXZ@ro@@YAPAXP8CHealEffect@@AEXXZ@Z 93e56a5b52f24625
 @ ??$Address@P8CLevel150Effect@@AEXXZ@ro@@YAPAXP8CLevel150Effect@@AEXXZ@Z 93e56a5b52f24625
 @ ??$Address@P8CLevel150SubEffect@@AEXXZ@ro@@YAPAXP8CLevel150SubEffect@@AEXXZ@Z 93e56a5b52f24625
@@ -314,12 +310,11 @@
 @ ?__empty_global_delete@@YAXPAXIW4align_val_t@std@@@Z a1e928dac7d269cb
 @ ?__empty_global_delete@@YAXPAXW4align_val_t@std@@@Z a1e928dac7d269cb
 @ ?active@Categories@smart@@QBE_N_N@Z 66d9b2071c790ff5
-@ ?active@Overrides@smart@@QBE_NABUCategories@2@H_N@Z 545c7a45b972f554
+@ ?active@Overrides@smart@@QBE_NABUCategories@2@@Z 90c2e0107588714f
 @ ?adapt@smart@@YAHHHH@Z f3ccebfc6f7cf6c0
 @ ?allocate@?$allocator@D@std@@QAEPADI@Z c6c70ab601946679
 @ ?allocate@?$allocator@H@std@@QAEPAHI@Z 14d2a3ffc2a3206b
 @ ?allocate@?$allocator@USaved@ParticleColors@smart@@@std@@QAEPAUSaved@ParticleColors@smart@@I@Z a4a49007f3b11a1c
-@ ?apply@PreviewRate@smart@@QAE_NPBDH_N@Z 320dafe799660c64
 @ ?assign@?$_Char_traits@DH@std@@SAPADQADID@Z 14b43a81757f21ae
 @ ?assign@?$_Narrow_char_traits@DH@std@@SAPADQADID@Z c815801afa8e6ea5
 @ ?assign@?$_Narrow_char_traits@DH@std@@SAXAADABD@Z 43497c97a4a07aa1
@@ -351,13 +346,10 @@
 @ ?equivalent@error_category@std@@UBE_NABVerror_code@2@H@Z 05cad28c7b0594e0
 @ ?equivalent@error_category@std@@UBE_NHABVerror_condition@2@@Z e1928fc54a02df56
 @ ?fade@smart@@YAHHMHH@Z 9a4a6d71842e0b0e
-@ ?find@GroundOwners@smart@@QBE?AUEntry@12@_KH@Z c7e767c960187cd2
 @ ?floor@@YAMM@Z caa8fe644dad354e
 @ ?forActor@Settings@smart@@QBEH_N00@Z 55084e802244ecd7
 @ ?get@Overrides@smart@@QBEHHH@Z df18667f77a6ec1e
-@ ?groundEffect@smart@@YA_NH@Z b1a8d9743d2451c5
-@ ?groundOpacity@smart@@YAHH@Z fbb712e7b14ab2bc
-@ ?intensity@smart@@YAHHABUCategories@1@@Z 6d492df51c207f78
+@ ?intensity@smart@@YAHHABUCategories@1@@Z 2feb793e790f4969
 @ ?is_constant_evaluated@std@@YA_NXZ bbc58e31feeae2a8
 @ ?length@?$_Narrow_char_traits@DH@std@@SAIQBD@Z 472fd83cba9106dc
 @ ?limit@smart@@YAHH@Z 418860f281a5fd7a
@@ -374,26 +366,22 @@
 @ ?number@Overrides@smart@@SA_NAAPBDHAAH@Z e47fa099723775c5
 @ ?preset@smart@@YA?AUSettings@1@PBDU21@@Z 4677a154efc6765f
 @ ?push_back@?$vector@HV?$allocator@H@std@@@std@@QAEX$$QAH@Z 8a83e5f1cbedd66c
-@ ?record@GroundOwners@smart@@QAEX_KHI0@Z b1129cf2aaac1bc8
 @ ?resize@?$vector@USaved@ParticleColors@smart@@V?$allocator@USaved@ParticleColors@smart@@@std@@@std@@QAEXI@Z 354b6c3628ef3f13
 @ ?sample@SmoothRate@smart@@QAEHHI_N@Z 588e5ce842b5c482
 @ ?scale@smart@@YAIIH@Z 6ceac3ac47941914
-@ ?set@Overrides@smart@@QAE_NPBD@Z 137cc102690ff1fe
+@ ?set@Overrides@smart@@QAE_NPBD@Z 352a76b7395ba7c0
 @ ?size@?$list@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@QBEIXZ 78e4fbf1d9d96d3d
 @ ?size@?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@QBEIXZ 1703624a7b190f16
 @ ?sqrt@@YAMM@Z dd880696cdb4c048
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _PreviewSettingV1 b59643aaacfe72d5
-@ _RoPlugin_Init a5e077796dd7383f
+@ _RoPlugin_Init 68357a72d4ebaa43
 @ _RoPlugin_Shutdown a1e928dac7d269cb
 @ _sqrtf dd880696cdb4c048
 @ _wmemcpy 5bcc5c06d718b520
 @ static:??$?0$$V@?$_Compressed_pair@V?$allocator@USaved@LayerColors@?A@@@std@@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ static:??$?9V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@V01@@std@@YA_NABV?$reverse_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@@0@0@Z bfb3d0d951504db8
-@ static:??$Hook@P8CGameActor@@AEXHPBHHH@ZP8CastHook@?A@@AEXH0HH@Z@ro@@YA_NPBURoHostApi@@P8CGameActor@@AEXHPBHHH@ZP8CastHook@?A@@AEXH1HH@ZAAP82@AEXH1HH@ZPBD@Z 3b9af102a5b8e0b1
-@ static:??$Hook@P8CGameMode@@AE_KPBUvector3d@@HHH@ZP8LauncherHook@?A@@AE_K0HHH@Z@ro@@YA_NPBURoHostApi@@P8CGameMode@@AE_KPBUvector3d@@HHH@ZP8LauncherHook@?A@@AE_K1HHH@ZAAP82@AE_K1HHH@ZPBD@Z 3b9af102a5b8e0b1
 @ static:??$Hook@P8CRenderObject@@AEXAAUSpriteQuad@@FFFPBI@ZP8TintHook@?A@@AEX0FFF1@Z@ro@@YA_NPBURoHostApi@@P8CRenderObject@@AEXAAUSpriteQuad@@FFFPBI@ZP8TintHook@?A@@AEX1FFF2@ZAAP82@AEX1FFF2@ZPBD@Z 3b9af102a5b8e0b1
 @ static:??$Hook@P8SpriteLayerRenderer@@AEXHPBUSpriteQuad@@PBIH@ZP8WeaponHook@?A@@AEXH01H@Z@ro@@YA_NPBURoHostApi@@P8SpriteLayerRenderer@@AEXHPBUSpriteQuad@@PBIH@ZP8WeaponHook@?A@@AEXH12H@ZAAP82@AEXH12H@ZPBD@Z 3b9af102a5b8e0b1
 @ static:??$HookVirtual@$MP8CBlurPC@@AEXH@Z1??_91@$BM@AEP8BlurHook@?A@@AEXH@Z@ro@@YA_NPBURoHostApi@@P8BlurHook@?A@@AEXH@ZAAP8CBlurPC@@AEXH@ZPBD@Z 91a96320f891f100
@@ -426,7 +414,7 @@
 @ static:??$emplace_back@ABUSaved@LayerColors@?A@@@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAE?A_TABUSaved@LayerColors@?A@@@Z ffd1b34f4c4333b6
 @ static:??$forward@ABUSaved@LayerColors@?A@@@std@@YAABUSaved@LayerColors@?A@@ABU123@@Z 93e56a5b52f24625
 @ static:??$forward@USaved@LayerColors@?A@@@std@@YA$$QAUSaved@LayerColors@?A@@AAU123@@Z 93e56a5b52f24625
-@ static:??$get@V<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@V<lambda_1>@?1??23@YAH0H@Z@@FrameOpacity@smart@@QAEHPBXIIIABUSettings@1@_NHV<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@V<lambda_1>@?1??45@YAH3H@Z@22I@Z 672fcea2068600b7
+@ static:??$get@V<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@V<lambda_1>@?1??23@YAH0H@Z@@FrameOpacity@smart@@QAEHPBXIIIABUSettings@1@_NHV<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@V<lambda_1>@?1??45@YAH3H@Z@22I@Z 245df2c0165f1ac7
 @ static:??$move@AAUSaved@LayerColors@?A@@@std@@YA$$QAUSaved@LayerColors@?A@@AAU123@@Z 93e56a5b52f24625
 @ static:??$move@AAV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@@std@@YA$$QAV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@0@AAV10@@Z 93e56a5b52f24625
 @ static:??$to_address@USaved@LayerColors@?A@@@std@@YAPAUSaved@LayerColors@?A@@QAU123@@Z 93e56a5b52f24625
@@ -449,7 +437,6 @@
 @ static:??1?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAE@XZ 8b49a8b77c75697f
 @ static:??1LayerColors@?A@@QAE@XZ f4ec5c53582490ac
 @ static:??1PrimColors@?A@@QAE@XZ 9ff1ee4bfc92e918
-@ static:??1Restore@?1??PlayDetour@CastHook@?A@@QAEXHPBHHH@Z@QAE@XZ 01e88cdbc68a3009
 @ static:??1Restore@?BC@??RenderDetour@BlurHook@?A@@QAEXH@Z@QAE@XZ 073267bc70e746db
 @ static:??8?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@QBE_NABV01@@Z 0a7cdf859787700b
 @ static:??D?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@QBEABUSaved@LayerColors@?A@@XZ afd9af5832996bc9
@@ -462,27 +449,25 @@
 @ static:??R<lambda_1>@?1??nearbyOpacity@?A@@YAHI@Z@QBE@XZ 70f1dd595f363151
 @ static:??R<lambda_1>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@QBE@IABUSettings@smart@@@Z 440afe06935e4898
 @ static:??R<lambda_2>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QBE@PBD@Z ef64d7f7e9b8fc1a
-@ static:??R<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@QBE@XZ e570047fca3dfa26
+@ static:??R<lambda_2>@?1??percent@?A@@YAHPBVCRenderObject@@H@Z@QBE@XZ 8a7912b279fe0566
 @ static:??R<lambda_3>@?1??RoPlugin_Init@@YA_NPBURoHostApi@@@Z@QBE@PBD1@Z 66fd1384fcd666be
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:??__Fkeep@?A@@YAXXZ 85058457d97ebf5f
-@ static:?DrawDetour@?$ParticleHook@VCFootprintEffect@@$MPQ1@V?$list@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0MM@@?A@@QAEXXZ 7dc92604bc30b8c2
-@ static:?DrawDetour@?$ParticleHook@VCLevel150Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0OE@$MPQ1@V23@0PA@@?A@@QAEXXZ a1dd175f1cf22399
-@ static:?DrawDetour@?$ParticleHook@VCLevel150SubEffect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0MM@@?A@@QAEXXZ ed8e28eaa62bf8ef
-@ static:?DrawDetour@?$ParticleHook@VCLevel99Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0OE@$MPQ1@V23@0PA@@?A@@QAEXXZ 6863d63aa8c3ce1c
-@ static:?DrawDetour@?$ParticleHook@VCLevel99Orb1Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ dabc7acd9aa87b19
-@ static:?DrawDetour@?$ParticleHook@VCLevel99Orb2Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ c84806c7d678756c
-@ static:?DrawDetour@FootprintStrHook@?A@@QAEXXZ 12bcc4cfa1ac1c6c
-@ static:?DrawTintDetour@TintHook@?A@@QAEXAAUSpriteQuad@@FFFPBI@Z d63e5e25e601e6dc
-@ static:?LaunchDetour@LauncherHook@?A@@QAE_KPBUvector3d@@HHH@Z 18718b167a6c5aa1
+@ static:?DrawDetour@?$ParticleHook@VCFootprintEffect@@$MPQ1@V?$list@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0MM@@?A@@QAEXXZ de4567470e1e1244
+@ static:?DrawDetour@?$ParticleHook@VCLevel150Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0OE@$MPQ1@V23@0PA@@?A@@QAEXXZ 1507ab1c276040b8
+@ static:?DrawDetour@?$ParticleHook@VCLevel150SubEffect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0MM@@?A@@QAEXXZ 61770ec3d28c04a0
+@ static:?DrawDetour@?$ParticleHook@VCLevel99Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0OE@$MPQ1@V23@0PA@@?A@@QAEXXZ dac954b3377febaa
+@ static:?DrawDetour@?$ParticleHook@VCLevel99Orb1Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ 15585de53109b523
+@ static:?DrawDetour@?$ParticleHook@VCLevel99Orb2Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ c2d1d58996c8d34c
+@ static:?DrawDetour@FootprintStrHook@?A@@QAEXXZ 7b0006badc6dd905
+@ static:?DrawTintDetour@TintHook@?A@@QAEXAAUSpriteQuad@@FFFPBI@Z bfefc2a8c4843ad7
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?PlayDetour@CastHook@?A@@QAEXHPBHHH@Z 8c5857e85397c5db
-@ static:?QueueDetour@WeaponHook@?A@@QAEXHPBUSpriteQuad@@PBIH@Z 91e77d619b9ba25f
-@ static:?RenderDetour@BlurHook@?A@@QAEXH@Z c3a8665742781b0d
-@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 22c14719f8ce7e5a
-@ static:?RenderDetour@HatHook@?A@@QAEXXZ dd33ece596a33b4a
-@ static:?RenderDetour@HealHook@?A@@QAEXXZ 1d1ff8f6c3bfc752
-@ static:?RenderDetour@PrimHook@?A@@QAEXH@Z 9f57c34e92f7bde1
+@ static:?QueueDetour@WeaponHook@?A@@QAEXHPBUSpriteQuad@@PBIH@Z c63f5f151f72b982
+@ static:?RenderDetour@BlurHook@?A@@QAEXH@Z cd8302173386f0ca
+@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 4c9eb3d5abeae2c8
+@ static:?RenderDetour@HatHook@?A@@QAEXXZ a8e1c6dacc88059d
+@ static:?RenderDetour@HealHook@?A@@QAEXXZ cfb824d4d8b35383
+@ static:?RenderDetour@PrimHook@?A@@QAEXH@Z bd2d5021b375f303
 @ static:?_Calculate_growth@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@ABEII@Z 9d8f51be388081b5
 @ static:?_Change_array@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@AAEXQAUSaved@LayerColors@?A@@II@Z 5fcd88e8f328024a
 @ static:?_Compat@?$_Vector_const_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@QBEXABV12@@Z 6d2a7422bc832ab4
@@ -500,15 +485,14 @@
 @ static:?_Umove_if_noexcept@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@AAEXPAUSaved@LayerColors@?A@@00@Z 0e771c73e018a15d
 @ static:?_Xlength@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@CAXXZ c78d1c8577f87c55
 @ static:?allocate@?$allocator@USaved@LayerColors@?A@@@std@@QAEPAUSaved@LayerColors@?A@@I@Z 7bd2325f6ade696f
-@ static:?animation@LayerColors@?A@@QAEXPAVCEZ2STRParticle@@H@Z e6f103e5a75d411f
+@ static:?animation@LayerColors@?A@@QAEXPAVCEZ2STRParticle@@H@Z c45ac7ecf84b3b8a
 @ static:?begin@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@2@XZ 787c5b0f5a5f8401
 @ static:?capacity@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QBEIXZ 04c465c852a6c155
-@ static:?cosmeticPercent@?A@@YAHABVCEffect@@@Z f479dad88cb79b8c
+@ static:?cosmeticPercent@?A@@YAHABVCEffect@@@Z b25b98cf90616a7b
 @ static:?deallocate@?$allocator@USaved@LayerColors@?A@@@std@@QAEXQAUSaved@LayerColors@?A@@I@Z de8a734673c0fbef
-@ static:?dim@LayerColors@?A@@QAEXAAUEZeffectTransform@@H_N@Z b361803a772b89f8
+@ static:?dim@LayerColors@?A@@QAEXAAUEZeffectTransform@@H@Z 70fd32dfc9eb89a8
 @ static:?effectAmount@?A@@YAHH@Z 2e09f640b1dcc00c
 @ static:?end@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAE?AV?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@2@XZ 06a1f5823d73868f
-@ static:?groundLevel@?A@@YAHABUCRagEffect@@@Z a6ef49e54a0db6e1
 @ static:?inGuild@?A@@YA_NI@Z 2d65a0a54213455d
 @ static:?install@?$ParticleHook@VCFootprintEffect@@$MPQ1@V?$list@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0MM@@?A@@SA_NPBURoHostApi@@@Z a08d119cb58dbf05
 @ static:?install@?$ParticleHook@VCLevel150Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0OE@$MPQ1@V23@0PA@@?A@@SA_NPBURoHostApi@@@Z 5e7c5295480ee0e8
@@ -520,8 +504,8 @@
 @ static:?max_size@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QBEIXZ 738398b8acd92ffb
 @ static:?nearbyOpacity@?A@@YAHI@Z f8b8512ad0dcb443
 @ static:?ownerOf@?A@@YAPAVCGameActor@@I@Z 83387417b6be539d
-@ static:?percent@?A@@YAHPBUCRagEffect@@@Z 80c1f6e059a0210f
-@ static:?percent@?A@@YAHPBVCRenderObject@@H@Z d07103596b6be7a2
+@ static:?percent@?A@@YAHPBUCRagEffect@@@Z bcd4390f5b49a88e
+@ static:?percent@?A@@YAHPBVCRenderObject@@H@Z d636ac65087de8a8
 @ static:?protectedId@?A@@YA_NH@Z 5f55e7fa3583881a
 @ static:?push_back@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAEXABUSaved@LayerColors@?A@@@Z c284cd9bbf2ed7ad
 @ static:?rbegin@?$vector@USaved@LayerColors@?A@@V?$allocator@USaved@LayerColors@?A@@@std@@@std@@QAE?AV?$reverse_iterator@V?$_Vector_iterator@V?$_Vector_val@U?$_Simple_types@USaved@LayerColors@?A@@@std@@@std@@@std@@@2@XZ 06a1f5823d73868f
@@ -562,9 +546,8 @@
 @ static:__ehhandler$?DrawDetour@?$ParticleHook@VCLevel99Orb1Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ c39012568f5b8132
 @ static:__ehhandler$?DrawDetour@?$ParticleHook@VCLevel99Orb2Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ c39012568f5b8132
 @ static:__ehhandler$?DrawDetour@FootprintStrHook@?A@@QAEXXZ 2c58764f571e9844
-@ static:__ehhandler$?PlayDetour@CastHook@?A@@QAEXHPBHHH@Z 102aa16ea1c99329
 @ static:__ehhandler$?RenderDetour@BlurHook@?A@@QAEXH@Z d7cfb21a732cc93f
-@ static:__ehhandler$?RenderDetour@EffectHook@?A@@QAEXH@Z f6fd2157f9c89f4d
+@ static:__ehhandler$?RenderDetour@EffectHook@?A@@QAEXH@Z ff7f915625144481
 @ static:__ehhandler$?RenderDetour@HatHook@?A@@QAEXXZ 91f1dd8aa0010010
 @ static:__ehhandler$?RenderDetour@HealHook@?A@@QAEXXZ 72cabc8fb2b2ff2d
 @ static:__ehhandler$?RenderDetour@PrimHook@?A@@QAEXH@Z ccf97c899d5af5ae
@@ -603,10 +586,9 @@
 @ static:__unwindfunclet$?DrawDetour@?$ParticleHook@VCLevel99Orb2Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ$0 c39012568f5b8132
 @ static:__unwindfunclet$?DrawDetour@FootprintStrHook@?A@@QAEXXZ$0 2c58764f571e9844
 @ static:__unwindfunclet$?DrawDetour@FootprintStrHook@?A@@QAEXXZ$1 2c58764f571e9844
-@ static:__unwindfunclet$?PlayDetour@CastHook@?A@@QAEXHPBHHH@Z$0 102aa16ea1c99329
 @ static:__unwindfunclet$?RenderDetour@BlurHook@?A@@QAEXH@Z$0 d7cfb21a732cc93f
-@ static:__unwindfunclet$?RenderDetour@EffectHook@?A@@QAEXH@Z$0 f6fd2157f9c89f4d
-@ static:__unwindfunclet$?RenderDetour@EffectHook@?A@@QAEXH@Z$1 f6fd2157f9c89f4d
+@ static:__unwindfunclet$?RenderDetour@EffectHook@?A@@QAEXH@Z$0 ff7f915625144481
+@ static:__unwindfunclet$?RenderDetour@EffectHook@?A@@QAEXH@Z$1 ff7f915625144481
 @ static:__unwindfunclet$?RenderDetour@HatHook@?A@@QAEXXZ$0 91f1dd8aa0010010
 @ static:__unwindfunclet$?RenderDetour@HealHook@?A@@QAEXXZ$0 72cabc8fb2b2ff2d
 @ static:__unwindfunclet$?RenderDetour@HealHook@?A@@QAEXXZ$1 72cabc8fb2b2ff2d

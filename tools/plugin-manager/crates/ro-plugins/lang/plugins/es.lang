@@ -885,15 +885,6 @@ SkillAttackAnimation.ArrowVulcan.description=Restaura la animación del atacante
 
 # SmartEffects
 SmartEffects.description=El porcentaje de cada tipo multiplica la opacidad del jugador. Usa 0 % para ocultar los efectos compatibles o desmarca el tipo para dejarlos sin cambios.
-SmartEffects.Section.label=Sección de ajustes
-SmartEffects.Section.description=Cambiar de sección solo cambia los ajustes que ves aquí. Los ajustes de todas las secciones siguen activos.
-SmartEffects.Section.Players.label=Jugadores
-SmartEffects.Section.Combat.label=Combate
-SmartEffects.Section.Support.label=Apoyo
-SmartEffects.Section.Progression.label=Progresión
-SmartEffects.Section.Appearance.label=Apariencia
-SmartEffects.Section.Automatic.label=Automático
-SmartEffects.Section.Catalog.label=Catálogo
 SmartEffects.Preset.label=Perfil de opacidad de jugadores
 SmartEffects.Preset.description=Ajusta la opacidad de tu personaje, el grupo, el gremio y los demás jugadores. Personalizado recupera tus ajustes. Los tipos de efectos no cambian.
 SmartEffects.Preset.Custom.label=Personalizado
@@ -907,17 +898,13 @@ SmartEffects.Party.description=El grupo tiene prioridad sobre el gremio.
 SmartEffects.Guild.label=Miembros del gremio (%)
 SmartEffects.Guild.description=Usa la lista del gremio disponible en el cliente.
 SmartEffects.Others.label=Otros jugadores (%)
-SmartEffects.EffectOpacity.label=Catálogo de efectos
-SmartEffects.EffectOpacity.description=Elige un efecto para cambiar el porcentaje de su tipo. Activa primero el tipo. Se sigue aplicando la opacidad del jugador. Los destellos del suelo tienen un mínimo del 35%.
+SmartEffects.EffectOpacity.label=Opacidad por efecto
+SmartEffects.EffectOpacity.description=Añade ID=porcentaje, por ejemplo 42=50 para Blessing. Activa primero el tipo de efecto. Se aplica la opacidad del jugador.
 SmartEffects.KeepEffects.label=Mantener siempre el brillo máximo
 SmartEffects.KeepEffects.description=Añade los ID de los efectos que no quieras atenuar, incluso al 0 %. Por ejemplo, 42 para Blessing y 312 para Heal.
 SmartEffects.DimHits.label=Atenuar golpes y ataques
 SmartEffects.DimHits.description=Holy Cross, Bash y golpes elementales. Usa la opacidad del jugador sobre el que aparece el efecto. Los golpes a monstruos mantienen el brillo máximo.
 SmartEffects.HitsPercent.label=Golpes (%)
-SmartEffects.DimGround.label=Atenuar destellos de hechizos de área
-SmartEffects.DimGround.description=Solo afecta a las capas luminosas de Storm Gust, Meteor Storm y Lord of Vermilion cuando se identifica al jugador que los lanza. Los indicadores de área siguen visibles.
-SmartEffects.GroundPercent.label=Destellos de área (%)
-SmartEffects.GroundPercent.description=La opacidad final se mantiene en un mínimo del 35 % tras todos los ajustes.
 SmartEffects.DimDebuffs.label=Atenuar efectos negativos
 SmartEffects.DimDebuffs.description=Lex Divina, Dark Crow y Chill.
 SmartEffects.DebuffsPercent.label=Efectos negativos (%)

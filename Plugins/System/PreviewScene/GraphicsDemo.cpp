@@ -812,13 +812,6 @@ namespace {
         if (step) Village(game, step);
         return 2600;
       }
-      if (EditedAny({"DimGround", "GroundPercent"})) {
-        if (auto* wizard = world.GetGameActorByAID(kResidents + 2)) {
-          const int skill[] = {WZ_STORMGUST, 0, 40, 40, 1};
-          wizard->PlayGroundSkillEffect(0, skill, 0, 0);
-        }
-        return 6000;
-      }
       if (EditedAny({"DimEquipment", "EquipmentPercent"})) {
         // The village knight has a sword and a nearby target. A miss isolates the slash.
         game.ReceiveActorAction(kResidents, kResidents + 4, g_session.GetServerTime(), 950, 288, 0, 1, DMG_NORMAL, 0, 0);

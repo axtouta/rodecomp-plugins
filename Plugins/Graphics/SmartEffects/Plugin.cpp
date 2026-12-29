@@ -39,13 +39,11 @@ constexpr char kName[] = "SmartEffects";
 smart::Settings opacity;
 smart::Categories categories;
 smart::FrameOpacity cache;
-smart::PreviewRate previewRate;
 bool reduceFlash, adaptive, smooth, distanceFade;
 int target, fadeStart;
 bool crowdMode;
-int crowdRadius, crowdPercent, groundPercent;
+int crowdRadius, crowdPercent;
 smart::Crowd crowd;
-smart::GroundOwners groundOwners;
 std::vector<int> keep;
 smart::Overrides overrides;
 
@@ -123,7 +121,7 @@ int percent(const CRenderObject* actor, int type) {
   if (first && crowdMode)
     crowdPercent = nearbyOpacity(now);
   const int group = cache.get(g_renderer, g_renderer->frame, g_session.m_aid, aid, opacity, adaptive, target,
-                              [] { return previewRate.fps ? previewRate.fps : static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
+                              [] { return static_cast<int>(g_renderer->FPS()); }, resolve, distanceFade, smooth, now);
   return smart::combine(crowdMode ? smart::combine(group, crowdPercent) : group, type);
 }
 
@@ -137,54 +135,6 @@ int percent(const CRagEffect* fx) {
 }
 
 CGameActor* ownerOf(unsigned aid);
-
-// Ordinary ground casts create a temporary launcher with no actor ID. Associate
-// only the matching visual created synchronously inside a player cast.
-struct Cast {
-  int effect;
-  unsigned aid;
-  std::uint64_t caster;
-};
-thread_local Cast currentCast{};
-decltype(&CGameActor::PlayGroundSkillEffect) playGround;
-decltype(&CGameMode::LaunchDummyEffect) launchDummy;
-struct CastHook : CGameActor {
-  void PlayDetour(int sender, const int* skill, int a, int b) {
-    struct Restore {
-      Cast previous;
-      ~Restore() { currentCast = previous; }
-    } restore{currentCast};
-    currentCast = {};
-    if (skill && render.isCharacter == 1 && render.accountId) {
-      int effect = 0;
-      switch (skill[0]) {
-      case WZ_STORMGUST: effect = EF_STORMGUST; break;
-      case WZ_METEOR: effect = EF_METEORSTORM; break;
-      case WZ_VERMILION: effect = EF_LORD; break;
-      }
-      if (effect && !protectedId(effect))
-        currentCast = {effect, render.accountId, identity};
-    }
-    (this->*playGround)(sender, skill, a, b);
-  }
-};
-struct LauncherHook : CGameMode {
-  std::uint64_t LaunchDetour(const vector3d* pos, int id, int life, int value) {
-    const auto launcher = (this->*launchDummy)(pos, id, life, value);
-    if (currentCast.aid && id == currentCast.effect)
-      groundOwners.record(launcher, id, currentCast.aid, currentCast.caster);
-    return launcher;
-  }
-};
-int groundLevel(const CRagEffect& fx) {
-  if (!fx.parent || fx.forceRender || fx.visibilityFlags || protectedId(fx.type))
-    return 100;
-  const auto entry = groundOwners.find(fx.parent->identity, fx.type);
-  if (!entry.aid) return 100;
-  auto* owner = ownerOf(entry.aid);
-  if (!owner || owner->identity != entry.caster) return 100;
-  return smart::groundOpacity(percent(owner, overrides.get(fx.type, groundPercent)));
-}
 
 // GraphicsCore owns RenderAniClip. Change only the active layers for the duration
 // of the enclosing Render call, preserving the original visibility checks.
@@ -200,15 +150,12 @@ struct LayerColors {
   std::vector<Saved> extra;
   int count = 0;
 
-  void dim(EZeffectTransform& t, int p, bool ground = false) {
+  void dim(EZeffectTransform& t, int p) {
     if (!(t.crA >= 1 && t.crA <= 255))
       return;
     const bool additive = t.srcalpha == 2 && t.destalpha == 2;
     // The scene has no destination alpha, so DESTALPHA (7) adds like ONE.
     const bool alpha = t.srcalpha == 5 && (t.destalpha == 2 || t.destalpha == 6 || t.destalpha == 7);
-    // Ground casts retain their normal layers and all separate area indicators.
-    if (ground && t.destalpha != 2)
-      return;
     if (!additive && !alpha)
       return;
     const Saved original{&t, t.crR, t.crG, t.crB, t.crA};
@@ -220,7 +167,7 @@ struct LayerColors {
     float factor = additive ? p / 100.f : 1.f;
     if (alpha)
       t.crA = std::max(1.f, std::floor(t.crA * p / 100.f + 0.5f));
-    if (!ground && reduceFlash && t.destalpha != 6)
+    if (reduceFlash && t.destalpha != 6)
       factor *= 0.75f;
     t.crR *= factor;
     t.crG *= factor;
@@ -250,13 +197,12 @@ struct LayerColors {
 struct EffectHook : CRagEffect {
   void RenderDetour(int arg) {
     LayerColors colors;
-    const bool ground = groundPercent >= 0 && smart::groundEffect(type);
-    const int p = ground ? groundLevel(*this) : percent(this);
+    const int p = percent(this);
     if (!p) return;
     if (p < 100 && resourceData && resourceData->clipCount <= static_cast<int>(std::size(transforms))) {
       for (int i = 1; i < resourceData->clipCount; ++i)
         if (layerDrawn[i])
-          colors.dim(transforms[i], p, ground);
+          colors.dim(transforms[i], p);
     }
     (this->*renderEffect)(arg);
   }
@@ -467,21 +413,12 @@ struct HealHook : CHealEffect {
   }
 };
 } // namespace
-RO_PLUGIN_EXPORT bool PreviewSettingV1(CGameMode* game, const char* key, int value, bool reset) {
-  if ((!game && !reset) || !previewRate.apply(key, value, reset)) return false;
-  // Do not blend a synthetic sample into the next real one, or vice versa.
-  cache = {};
-  return true;
-}
-
 RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!host || host->version < 6)
     return false;
   cache = {};
-  previewRate = {};
   crowd = {};
   crowdPercent = 100;
-  groundOwners = {};
   overrides = {};
   const int entries = host->SettingCount(kName, "EffectOpacity");
   for (int i = 0; i < entries; ++i)
@@ -518,7 +455,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   };
   crowdMode = enabled("CrowdMode");
   crowdRadius = std::clamp(static_cast<int>(host->SettingInt(kName, "CrowdRadius")), 1, 30);
-  groundPercent = enabled("DimGround") ? std::clamp(static_cast<int>(host->SettingInt(kName, "GroundPercent")), 35, 100) : -1;
   distanceFade = enabled("DistanceFade");
   fadeStart = std::clamp(static_cast<int>(host->SettingInt(kName, "FadeStart")), 1, 30);
   smooth = enabled("SmoothAdaptive");
@@ -527,9 +463,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   target = static_cast<int>(host->SettingInt(kName, "TargetFPS"));
   const bool full = opacity.self == 100 && opacity.party == 100 && opacity.guild == 100 && opacity.other == 100;
   const bool unchanged = full && !adaptive && !distanceFade && !crowdMode;
-  const bool groundActive = groundPercent >= 0 && (!unchanged || groundPercent < 100 ||
-      overrides.active(categories, groundPercent, true));
-  if (!categories.active(unchanged) && !groundActive && !overrides.active(categories, groundPercent, false)) {
+  if (!categories.active(unchanged) && !overrides.active(categories)) {
     host->Log("%s: no effects to dim, no hooks needed", kName);
     return true;
   }
@@ -542,10 +476,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (categories.footprints >= 0 &&
       (!Footprints::install(host) ||
        !ro::HookVirtual<&CFootprintStrEffect::Render>(host, &FootprintStrHook::DrawDetour, renderFootprints, kName)))
-    return false;
-  if (groundActive &&
-      (!ro::Hook(host, &CGameActor::PlayGroundSkillEffect, &CastHook::PlayDetour, playGround, kName) ||
-       !ro::Hook(host, &CGameMode::LaunchDummyEffect, &LauncherHook::LaunchDetour, launchDummy, kName)))
     return false;
   if (categories.tints >= 0 && !ro::Hook(host, &CRenderObject::DrawTintedQuad, &TintHook::DrawTintDetour, drawTint, kName))
     return false;

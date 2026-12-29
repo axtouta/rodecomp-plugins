@@ -5,43 +5,16 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 ## Try it
 
 1. Open **Graphics > SmartEffects** in the plugin manager and enable the plugin.
-2. In **Players**, choose **Custom**. Lower **Other players** to **25%** and keep **My character** at **100%**. The village preview repeats Blessing on your character and a bystander.
+2. Choose **Custom** under **Player opacity preset**. Lower **Other players** to **25%** and keep **My character** at **100%**. The village preview repeats Blessing on your character and a bystander.
 3. For a crowded party, try **Party members** at **70%** and **Guild members** at **50%**. Party membership takes priority over guild membership. Guild detection uses the roster available to the client.
 
-The four player sliders range from **10% to 100%**. Type sliders range from **0% to 100%**, except ground flashes, which have a **35%** minimum. Ground flashes start at 65% with dimming off. Other opacity sliders start at 100%. With the default settings the plugin installs no hooks.
+The four player sliders range from **10% to 100%**. Type sliders range from **0% to 100%**. With the default settings the plugin installs no hooks.
 
-## Settings sections
+## Individual effects
 
-Choose a section at the top of SmartEffects. Switching sections leaves your other settings active. You can set a slider in advance. It takes effect when you enable the corresponding option. Player sliders apply only to **Custom**.
+Use the normal list editor for **Per-effect opacity**. Add one entry per effect, for example `42=50` for Blessing. The percentage replaces the type percentage, then combines with player opacity. Remove an entry to inherit the type percentage. A disabled type stays unchanged. **Always keep at full brightness** takes numeric IDs and takes priority over all dimming.
 
-| Section | Controls |
-| --- | --- |
-| Players | Preset and custom opacity by player group |
-| Combat | Hits, ground flashes, debuffs and additive flash softening |
-| Support | Healing, SP recovery, buffs, shields and skill auras |
-| Progression | Level-up effects, persistent level auras, crafting and refining |
-| Appearance | Body glows, afterimages, equipment effects and footprints |
-| Automatic | Adaptive opacity, distance fading and crowd mode |
-| Catalog | Search, per-effect percentages and full-brightness exceptions |
-
-## Effect catalog
-
-Open **Catalog** and search by name, client symbol or exact ID. Select a type to narrow the 104 entries, or use **Only changed** for overrides and exceptions. The catalog includes 101 character effects and three ground spell flashes. Weapon layers without an ID still use the equipment setting.
-
-1. Enable the corresponding type, such as **Dim buffs and shields** in **Support**.
-2. Select **Blessing** (42) and move the slider to 75%. This replaces the buff percentage for Blessing alone. At 40% player opacity the result is 30% before other adjustments.
-3. Choose **Use type** to inherit the category again. **Keep at 100%** overrides both percentages. Unchecking it restores the saved rule.
-4. In a running village preview, use **Preview** for supported examples. The manager maps 11 IDs to existing scene actions. Other entries have no dedicated preview.
-
-Disabled types ignore their overrides. Ground flashes retain a 35% minimum. If multiple effects share an afterimage, the brightest eligible source wins. An active protected source keeps the entire trail at full brightness.
-
-Older managers can edit the `EffectOpacity` string list directly, for example `value = ["42=75", "312=80", "75=20"]`. Use decimal IDs and whole percentages from 0 to 100. Invalid entries are ignored and the last valid value for an ID wins. Existing `KeepEffects` IDs are preserved and remain editable under **Edit IDs manually**.
-
-## Preview Adaptive at different frame rates
-
-In **Automatic**, enable **Adaptive opacity** and select **Simulated FPS**. Drag the slider from 1 to 240 FPS or pick 15, 30, 45, 60 or 120. With a target of 60 FPS, samples of 30, 45 and 60 FPS scale other players’ group opacity to 50%, 75% and 100% respectively, subject to the 10% group minimum. Your own character is unaffected by Adaptive.
-
-Only the preview's Adaptive input changes. The simulator does not throttle rendering or save a game setting. Select **Real FPS** to use measured FPS again. Live simulation requires SmartEffects 1.8 and PreviewScene 0.26 or later. Without a live scene, expand **Estimated Blessing opacity (ID 42)** to compare the calculated values.
+See [Catalog.inc](Catalog.inc) for the 98 supported IDs. Forced Angel visuals and ground spells are excluded. Equipment layers without IDs use the equipment setting.
 
 ## Presets
 
@@ -66,12 +39,6 @@ Enable **Crowd mode** to dim other players as the area fills up. The radius defa
 | Multiplier | 100% | 75% | 50% | 25% | 10% |
 
 At 20 nearby players, a party setting of 60% becomes 30% before the type slider. Your own character stays at the chosen level. Selecting the crowd setting in the village preview adds extra residents.
-
-## Ground spell flashes
-
-**Dim ground spell flashes** is off by default. It affects additive animation layers of player casts of Storm Gust (89), Lord of Vermilion (90) and Meteor Storm (92). These use the caster’s group and distance. The slider starts at 65% and the final intensity has a 35% floor. Ordinary layers, separate area markers, sounds and camera motion stay unchanged. Flash softening does not apply to these layers.
-
-The plugin matches a regular ground cast to its temporary launcher and checks that the same caster is still present. Unmatched launches, monster casts, alternate reduced-effect paths and casts already in progress when the plugin loads pass through. The village preview uses Storm Gust.
 
 ## Combining settings
 
@@ -109,11 +76,11 @@ Each switch controls which effects use the four player sliders and adaptive opac
 
 Hits use the opacity of the player they appear on, not the attacker's. Hits on monsters stay at full brightness, whoever attacks.
 
-Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types and ground flashes off, the plugin installs no hooks.
+Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types off, the plugin installs no hooks.
 
 ## Coverage
 
-[Policy.h](Policy.h) lists the regular effect IDs. [Plugin.cpp](Plugin.cpp) handles body glows, afterimages and equipment. Monster effects, forced effects and effects without an identifiable player pass through. Unknown IDs pass through unless the client explicitly marks them as supported equipment visuals. The plugin respects the client's visibility checks. It cannot bring back effects hidden by the game or another plugin.
+[Catalog.inc](Catalog.inc) lists the regular effect IDs. [Plugin.cpp](Plugin.cpp) handles body glows, afterimages and equipment. Monster effects, forced effects and effects without an identifiable player pass through. Unknown IDs pass through unless the client explicitly marks them as supported equipment visuals. The plugin respects the client's visibility checks. It cannot bring back effects hidden by the game or another plugin.
 
 Animation layers with a supported blend mode, the primitives launched by a listed effect and the heals the client creates through its separate effect manager are adjusted. The plugin restores colors after each draw.
 

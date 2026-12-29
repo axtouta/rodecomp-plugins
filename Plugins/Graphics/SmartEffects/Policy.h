@@ -47,47 +47,12 @@ struct Crowd {
   }
 };
 
-inline bool groundEffect(int id) {
-  return id == EF_STORMGUST || id == EF_LORD || id == EF_METEORSTORM;
-}
-inline int groundOpacity(int p) { return p < 35 ? 35 : p; }
-
-// A launcher identity belongs to one object lifetime. Collisions evict an
-// entry and leave the old visual unchanged. No pointers survive a cast.
-struct GroundOwners {
-  struct Entry {
-    std::uint64_t launcher, caster;
-    int effect;
-    unsigned aid;
-  };
-  Entry entries[1024]{};
-  void record(std::uint64_t launcher, int effect, unsigned aid, std::uint64_t caster) {
-    if (launcher && aid && caster && groundEffect(effect))
-      entries[launcher % 1024] = {launcher, caster, effect, aid};
-  }
-  Entry find(std::uint64_t launcher, int effect) const {
-    const auto& e = entries[launcher % 1024];
-    return launcher && e.launcher == launcher && e.effect == effect ? e : Entry{};
-  }
-};
-
 inline int limit(int x) { return x < 10 ? 10 : x > 100 ? 100 : x; }
 inline unsigned scale(unsigned color, int percent) {
   unsigned a = color >> 24;
   unsigned next = (a * percent + 50) / 100;
   return (color & 0xffffffu) | ((a && !next ? 1u : next) << 24);
 }
-// PreviewScene sends this key on the game thread. Zero restores renderer sampling.
-struct PreviewRate {
-  int fps = 0;
-  bool apply(const char* key, int value, bool reset) {
-    if (!reset && (!key || std::strcmp(key, "SimulatedFPS") || value < 0 || value > 240))
-      return false;
-    fps = reset ? 0 : value;
-    return true;
-  }
-};
-
 inline int adapt(int base, int fps, int target) {
   if (fps <= 0 || fps >= target || target <= 0)
     return base;
@@ -155,7 +120,7 @@ struct Overrides {
 #include "Catalog.inc"
 #undef SPECIAL
 #undef EFFECT
-      values[id] = static_cast<unsigned char>((groundEffect(id) ? groundOpacity(p) : p) + 1);
+      values[id] = static_cast<unsigned char>(p + 1);
       return true;
     default: return false;
     }
@@ -163,10 +128,9 @@ struct Overrides {
   int get(int id, int fallback) const {
     return fallback >= 0 && unsigned(id) < sizeof(values) && values[id] ? values[id] - 1 : fallback;
   }
-  bool active(const Categories& types, int ground, bool groundOnly) const {
+  bool active(const Categories& types) const {
     for (int id = 0; id <= EF_FOOTPRINT_STR; ++id) {
-      if (!values[id] || values[id] == 101 || groundOnly != groundEffect(id)) continue;
-      if (groundOnly) return ground >= 0;
+      if (!values[id] || values[id] == 101) continue;
       if (id == EF_BLUELIGHTBODY || id == EF_REDLIGHTBODY) {
         if (types.tints >= 0) return true;
       } else if (id == EF_MAKEBLUR || id == EF_BUNSINJYUTSU || id == EF_BUNSINJYUTSU2) {

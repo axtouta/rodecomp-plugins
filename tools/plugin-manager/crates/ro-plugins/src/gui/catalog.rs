@@ -40,9 +40,10 @@ fn effects() -> &'static [Effect] {
 // Only route effects that GraphicsDemo.cpp can actually reproduce on this scene.
 fn preview_key(id: i64) -> Option<&'static str> {
     Some(match id {
-        42 => "DimBuffs", 245 => "DimHits", 312 => "DimHealing", 157 => "DimLevelUp",
-        369 => "DimAuras", 154 => "DimCrafting", 87 => "DimDebuffs", 1003 => "DimTints",
+        42 => "DimBuffs", 245 => "DimHits", 312 => "DimHealing", 158 => "DimLevelUp",
+        369 => "DimAuras", 305 => "DimCrafting", 87 => "DimDebuffs", 1003 => "DimTints",
         752 => "DimAfterimages", 200 => "DimLevelAuras",
+        2411 => "FootprintsPercent", 2412 => "DimFootprints",
         _ => return None,
     })
 }
@@ -223,7 +224,14 @@ mod tests {
         assert!(all.iter().any(|e| e.id == 245 && e.matches("ef_holycross")));
         assert_eq!(all.iter().filter(|e| e.matches("0")).count(), 1);
         assert_eq!(preview_key(312), Some("DimHealing"));
-        assert_eq!(preview_key(2412), None);
+        assert_eq!(preview_key(2412), Some("DimFootprints"));
+        assert_eq!(preview_key(2411), Some("FootprintsPercent"));
+        let png = Value::List(vec![Value::Str("2411=25".into())]);
+        assert_eq!(focus("SmartEffects", "EffectOpacity", &png), "FootprintsPercent");
+        assert_eq!(preview_key(158), Some("DimLevelUp"));
+        assert_eq!(preview_key(305), Some("DimCrafting"));
+        assert_eq!(preview_key(157), None);
+        assert_eq!(preview_key(154), None);
         let value = Value::List(vec![Value::Str("42=100".into()), Value::Str("312=50".into())]);
         assert_eq!(focus("SmartEffects", "EffectOpacity", &value), "DimHealing");
         assert_eq!(focus("Other", "EffectOpacity", &value), "EffectOpacity");

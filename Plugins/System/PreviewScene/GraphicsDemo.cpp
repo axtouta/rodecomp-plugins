@@ -10,6 +10,7 @@
 #include "RoPlugin.h"
 #include "ScreenshotDemo.h"
 
+#include "Script/LuaScript.h"
 #include "Client/Input/Mouse.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/GameModeEnums.h"
@@ -806,11 +807,25 @@ namespace {
           priest->SendMsg(nullptr, AM_MAKE_LEVEL99_EFFECT, 0, 0, 0, 0, 0, 0);
         return 0;
       }
-      if (EditedAny({"DimFootprints", "FootprintsPercent"})) {
-        // Footprint resources are selected by the equipped costume in the client.
-        // Do not substitute an unrelated spell or guess a server-specific item ID.
-        if (step) Village(game, step);
-        return 2600;
+      const bool footprints = EditedAny({"DimFootprints", "FootprintsPercent"});
+      if (footprints || EditedAny({"DimAfterimages", "AfterimagesPercent"})) {
+        // The priest starts at (36, 43). Moving separates the copies from the source sprite.
+        if (CGameActor* priest = world.GetGameActorByAID(kResidents + 1)) {
+          if (!step && footprints) {
+            // kRO FOOTPRINT_EF_BASE and FOOTPRINT_EF_purplestar. Ignore unrelated IDs in custom data.
+            const bool png = Edited("FootprintsPercent");
+            const int instance = png ? 226 : 228;
+            const int expected = png ? HAT_EFFECT_TYPE_FOOTPRINT_PNG : HAT_EFFECT_TYPE_FOOTPRINT_STR;
+            int type = -1;
+            if (g_session.m_hotkeyScript && g_session.m_hotkeyScript->Call("GetEffectType", "d>d", instance, &type) &&
+                type == expected)
+              priest->ApplyEffectState(EF_HAT_EFFECT_BASE + instance, true);
+          } else if (!footprints && !priest->HasId(EF_BUNSINJYUTSU2)) {
+            priest->LaunchEffect(EF_BUNSINJYUTSU2, vector3d{}, 0.0f);
+          }
+          Walk(game, *priest, step % 2 ? 36 : 43, 43);
+        }
+        return 2300;
       }
       if (EditedAny({"DimEquipment", "EquipmentPercent"})) {
         // The village knight has a sword and a nearby target. A miss isolates the slash.
@@ -818,18 +833,18 @@ namespace {
         return 1250;
       }
       // Compare the same effect on both actors, including when its category is disabled.
+      // kRO lacks LevelUP.str and forces Refine Success to stay visible. Use job level and pharmacy instead.
       int effect = EF_BLESSING;
       if (EditedAny({"DimHits", "HitsPercent"})) effect = EF_HOLYCROSS;
       else if (EditedAny({"DimHealing", "HealingPercent"})) effect = EF_HEAL;
-      else if (EditedAny({"DimLevelUp", "LevelUpPercent"})) effect = EF_LVUP;
+      else if (EditedAny({"DimLevelUp", "LevelUpPercent"})) effect = EF_JOBLVUP;
       else if (EditedAny({"DimAuras", "AurasPercent"})) effect = EF_LKCONCENTRATION;
-      else if (EditedAny({"DimCrafting", "CraftingPercent"})) effect = EF_REFINEOK;
+      else if (EditedAny({"DimCrafting", "CraftingPercent"})) effect = EF_PHARMACY_OK;
       else if (EditedAny({"DimDebuffs", "DebuffsPercent"})) effect = EF_LEXDIVINA;
       else if (EditedAny({"DimTints", "TintsPercent"})) effect = EF_BLUELIGHTBODY;
-      else if (EditedAny({"DimAfterimages", "AfterimagesPercent"})) effect = EF_BUNSINJYUTSU2;
       auto show = [effect](CGameActor& subject) {
-        // These status effects normally last until the server removes them.
-        if (effect == EF_BLUELIGHTBODY || effect == EF_BUNSINJYUTSU2) {
+        // The tint normally lasts until the server removes it.
+        if (effect == EF_BLUELIGHTBODY) {
           if (!subject.HasId(effect))
             subject.LaunchEffect(effect, 55);
         } else {

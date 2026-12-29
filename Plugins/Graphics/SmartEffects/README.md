@@ -12,7 +12,7 @@ The four player sliders range from **10% to 100%**. Type sliders range from **0%
 
 ## Manager controls
 
-Use the section tabs to navigate without changing any saved setting. **Catalog** searches 98 entries by name or ID. Select a percentage or **Use type** to clear an override. **Preview** is available for ten mapped examples in the live scene.
+Use the section tabs to navigate without changing any saved setting. **Catalog** searches 98 entries by name or ID. Select a percentage or **Use type** to clear an override. **Preview** is available for twelve mapped examples in the live scene.
 
 In **Automatic**, enable **Adaptive opacity** and choose **Simulated FPS**. This changes only the preview sample (1–240 FPS). **Real FPS** restores renderer sampling. The Blessing estimate uses a fixed 30 FPS example in real mode.
 
@@ -70,23 +70,23 @@ Each switch controls which effects use the four player sliders and adaptive opac
 | Hits and attacks | Bash, cold and other elemental hits | On | Holy Cross |
 | Healing and SP recovery | Colored heals, HP and SP recovery orbs | On | Heal |
 | Buffs and shields | Kyrie, Gloria, Endure | On | Blessing |
-| Level-up effects | Base and job levels | On | Base level up |
+| Level-up effects | Supported level celebrations | On | Job level up |
 | Persistent level auras | Rings, sparkles and orbs | Off | Level 99 aura |
 | Skill auras | Steel Body, Moon rings, Soul Light, Telekinesis Intense, Offertorium ring | Off | Lord Knight Concentration |
-| Crafting and refining | Potions, runes, mixtures, success and failure animations | Off | Successful refinement |
+| Crafting and refining | Potions, runes, mixtures, success and failure animations | Off | Pharmacy success |
 | Debuffs | Dark Crow, Chill, Oratio, Venom Impress, Frost Misty | Off | Lex Divina |
 | Red and blue body glows | Red and blue light overlays | Off | Blue glow |
 | Afterimages | Blur trails and ninja afterimages | Off | Ninja afterimages |
 | Equipment | Weapon effect layer and supported headgear animations | Off | Knight swinging a sword |
-| Decorative footprints | Static and animated costume trails | Off | Requires a footprint costume |
+| Decorative footprints | Static and animated costume trails | Off | PNG tracks and Purple Star on the walking priest |
 
 Hits use the opacity of the player they appear on, not the attacker's. Hits on monsters stay at full brightness, whoever attacks.
 
-Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. Lower **Other players** first so that toggling the type has a visible effect. With all types off, the plugin installs no hooks.
+Select a type in the village preview to compare its example on both characters. Equipment uses the village knight. For afterimages and decorative footprints, follow the walking priest. Lower **Other players** first so that toggling the type has a visible effect. With all types off, the plugin installs no hooks.
 
 ## Coverage
 
-[Catalog.inc](Catalog.inc) lists the regular effect IDs. [Plugin.cpp](Plugin.cpp) handles body glows, afterimages and equipment. Monster effects, forced effects and effects without an identifiable player pass through. Unknown IDs pass through unless the client explicitly marks them as supported equipment visuals. The plugin respects the client's visibility checks. It cannot bring back effects hidden by the game or another plugin.
+[Catalog.inc](Catalog.inc) lists the regular effect IDs. [Plugin.cpp](Plugin.cpp) handles body glows, afterimages and equipment. Monster effects, forced effects and effects without an identifiable player pass through. Unknown IDs pass through unless the client explicitly marks them as supported equipment visuals. The plugin respects the client's visibility checks. In the tested kRO data, Refine Success (154) and the base-level angel (371) are forced to stay visible. The preview uses Pharmacy Success (305) and Job Level Up (158) to demonstrate these categories. It cannot bring back effects hidden by the game or another plugin.
 
 Animation layers with a supported blend mode, the primitives launched by a listed effect and the heals the client creates through its separate effect manager are adjusted. The plugin restores colors after each draw.
 
@@ -94,7 +94,7 @@ Animation layers with a supported blend mode, the primitives launched by a liste
 
 **Equipment** adjusts the separate weapon effect layer and headgear animations identified by the client. The weapon, shield, hat sprites and ordinary skill effects keep their own rendering. Head attachment alone does not identify a cosmetic STR particle, so the particle must also carry a hat effect ID. Some cosmetic effects share skill IDs or use other renderers and remain unchanged.
 
-**Persistent level auras** controls the native ring, sparkle and orb effects for levels 99, 150, 160, 185 and fourth jobs. The regular level-up animation still uses **Dim level-up effects**. To keep a whole aura at full brightness, add all its IDs to the exception list.
+**Persistent level auras** controls the native ring, sparkle and orb effects for levels 99, 150, 160, 185 and fourth jobs. Job level animations use **Dim level-up effects**. To keep a whole aura at full brightness, add all its IDs to the exception list.
 
 | Aura | Effect IDs |
 | --- | --- |
@@ -106,7 +106,7 @@ Animation layers with a supported blend mode, the primitives launched by a liste
 
 Custom costume auras rendered by the separate Auras plugin (1325–1346) are outside this setting.
 
-**Decorative footprints** affects PNG tracks (2411) and both the ground and upper layers of supported STR tracks (2412). The game selects these assets from the equipped costume. The preview does not equip a costume. Test with a character wearing a footprint item, walk several cells and compare 100%, 25% and 0%. The in-game option to hide other players’ footprints still takes precedence.
+**Decorative footprints** affects PNG tracks (2411) and both the ground and upper layers of supported STR tracks (2412). The game selects these assets from the equipped costume. Enable decorative footprints to see Purple Star (228). Adjust the percentage to see PNG tracks (226). In the catalog, select 2411 for PNG or 2412 for STR. The preview checks the type in the loaded client data before applying either effect to the walking priest. The in-game option to hide other players’ footprints still takes precedence.
 
 ## Build and verify
 

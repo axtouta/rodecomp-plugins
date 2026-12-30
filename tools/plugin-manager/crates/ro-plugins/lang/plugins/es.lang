@@ -884,7 +884,7 @@ SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Restaura la animación del atacante de Arrow Vulcan.
 
 # SmartEffects
-SmartEffects.description=El porcentaje de cada tipo multiplica la opacidad del jugador. Usa 0 % para ocultar los efectos compatibles o desmarca el tipo para dejarlos sin cambios.
+SmartEffects.description=Atenúa los efectos de habilidades en tu personaje, tu grupo, tu gremio y los demás jugadores, cada uno con su propia opacidad.
 SmartEffects.Preset.label=Perfil de opacidad de jugadores
 SmartEffects.Preset.description=Ajusta la opacidad de tu personaje, el grupo, el gremio y los demás jugadores. Personalizado recupera tus ajustes. Los tipos de efectos no cambian.
 SmartEffects.Preset.Custom.label=Personalizado

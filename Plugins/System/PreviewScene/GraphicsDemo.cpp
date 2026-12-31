@@ -10,6 +10,7 @@
 #include "RoPlugin.h"
 #include "ScreenshotDemo.h"
 
+#include "Script/LuaScript.h"
 #include "Client/Input/Mouse.h"
 #include "Client/Mode/CGameMode.h"
 #include "Client/Mode/GameModeEnums.h"
@@ -27,6 +28,7 @@
 #include "Contents/Effects/Core/EffectTypes.h"
 #include "Contents/Effects/Core/MsgEffect.h"
 #include "Contents/Effects/Core/RagEffect.h"
+#include "Contents/Guild/GuildInfo.h"
 #include "Contents/Jobs/JobId.h"
 #include "Contents/Jobs/JobInheritance.h"
 #include "Contents/Items/ItemDescription.h"
@@ -768,6 +770,94 @@ namespace {
       }
       Village(game, step);
       return 2600;
+    }
+    if (Is(plugin, "SmartEffects")) {
+      Frame(45, 240, 16);
+      if (!step) {
+        Village(game, 0);
+        if (EditedAny({"CrowdMode", "CrowdRadius"})) {
+          for (int i = 0; i < 13; ++i) {
+            const short x = short(34 + (i % 7) * 2), y = short(36 + (i / 7) * 8);
+            SpawnResident(game, kResidents + 32 + i, {JT_KNIGHT, 5, 0, 0, 1, x, y, x, y});
+          }
+        }
+        // The bystander joins the group whose setting is edited. Cleared first: scenes share one process.
+        g_session.ClearPartyMembers();
+        g_guildInfo.ClearMembers();
+        if (Edited("Party")) {
+          MessengerMember member;
+          member.accountId = kResidents + 1;
+          member.characterId = 0;
+          member.name = "Priest";
+          member.map = "prontera.gat";
+          member.leader = member.offline = 0;
+          member.job = JT_PRIEST;
+          member.level = 99;
+          g_session.AddPartyMember(member);
+        } else if (Edited("Guild")) {
+          GuildInfo::Member member{};
+          member.accountId = kResidents + 1;
+          g_guildInfo.AddMember(member);
+        }
+      }
+      if (EditedAny({"DimLevelAuras", "LevelAurasPercent"})) {
+        player.SendMsg(nullptr, AM_MAKE_LEVEL99_EFFECT, 0, 0, 0, 0, 0, 0);
+        if (auto* priest = world.GetGameActorByAID(kResidents + 1))
+          priest->SendMsg(nullptr, AM_MAKE_LEVEL99_EFFECT, 0, 0, 0, 0, 0, 0);
+        return 0;
+      }
+      const bool footprints = EditedAny({"DimFootprints", "FootprintsPercent"});
+      if (footprints || EditedAny({"DimAfterimages", "AfterimagesPercent"})) {
+        // The priest starts at (36, 43). Moving separates the copies from the source sprite.
+        if (CGameActor* priest = world.GetGameActorByAID(kResidents + 1)) {
+          if (!step && footprints) {
+            // kRO FOOTPRINT_EF_BASE and FOOTPRINT_EF_purplestar. Ignore unrelated IDs in custom data.
+            const bool png = Edited("FootprintsPercent");
+            const int instance = png ? 226 : 228;
+            const int expected = png ? HAT_EFFECT_TYPE_FOOTPRINT_PNG : HAT_EFFECT_TYPE_FOOTPRINT_STR;
+            int type = -1;
+            if (g_session.m_hotkeyScript && g_session.m_hotkeyScript->Call("GetEffectType", "d>d", instance, &type) &&
+                type == expected)
+              priest->ApplyEffectState(EF_HAT_EFFECT_BASE + instance, true);
+          } else if (!footprints && !priest->HasEffect(EF_BUNSINJYUTSU2)) {
+            priest->LaunchEffect(EF_BUNSINJYUTSU2, vector3d{}, 0.0f);
+          }
+          Walk(game, *priest, step % 2 ? 36 : 43, 43);
+        }
+        return 2300;
+      }
+      if (EditedAny({"DimEquipment", "EquipmentPercent"})) {
+        // The village knight has a sword and a nearby target. A miss isolates the slash.
+        game.ReceiveActorAction(kResidents, kResidents + 4, g_session.GetServerTime(), 950, 288, 0, 1, DMG_NORMAL, 0, 0);
+        return 1250;
+      }
+      // Compare the same effect on both actors, including when its category is disabled.
+      // kRO lacks LevelUP.str and forces Refine Success to stay visible. Use job level and pharmacy instead.
+      int effect = EF_BLESSING;
+      if (EditedAny({"DimHits", "HitsPercent"})) effect = EF_HOLYCROSS;
+      else if (EditedAny({"DimHealing", "HealingPercent"})) effect = EF_HEAL;
+      else if (EditedAny({"DimLevelUp", "LevelUpPercent"})) effect = EF_JOBLVUP;
+      else if (EditedAny({"DimAuras", "AurasPercent"})) effect = EF_LKCONCENTRATION;
+      else if (EditedAny({"DimCrafting", "CraftingPercent"})) effect = EF_PHARMACY_OK;
+      else if (EditedAny({"DimDebuffs", "DebuffsPercent"})) effect = EF_LEXDIVINA;
+      else if (EditedAny({"DimTints", "TintsPercent"})) effect = EF_BLUELIGHTBODY;
+      auto show = [effect](CGameActor& subject) {
+        // The tint normally lasts until the server removes it.
+        if (effect == EF_BLUELIGHTBODY) {
+          if (!subject.HasEffect(effect))
+            subject.LaunchEffect(effect, 55);
+        } else {
+          subject.LaunchEffect(effect, vector3d{0.0f, 0.0f, 0.0f}, 0.0f);
+        }
+      };
+      show(player);
+      if (CGameActor* actor = world.GetGameActorByAID(kResidents + 1))
+        show(*actor);
+      if (EditedAny({"DistanceFade", "FadeStart"})) {
+        if (CGameActor* farActor = world.GetGameActorByAID(kResidents + 2))
+          show(*farActor);
+      }
+      return 2200;
     }
     if (Is(plugin, "PostProcessing")) {
       if (Edited("Sharpen")) Frame(45, 100, 30);  // the joints of the paving

@@ -6,7 +6,7 @@
 //
 // Everything else these windows show already invalidates them when it changes: their own handlers (mouse, wheel,
 // drag and drop, SendMsg: tabs, scrolling, resize, level-ups, UM_REFRESH), CSession::NotifySkillWindows
-// (UM_REFRESHITEM on skill and skill-point packets) and UIWindowMgr::InvalidateFrames, which equip/unequip and status
+// (UM_REFRESHITEM on skill and skill-point packets) and UIWindowMgr::InvalidateStatusWindows, which equip/unequip and status
 // packets call and which repaints every window whose NeedsFrameRefresh is true (UIEquipWnd's is) through
 // InvalidateChildren. So, for each of the two windows:
 // - an Invalidate made by ProcessMouse itself (not from inside one of the window's own handlers) is dropped unless
@@ -152,7 +152,7 @@ namespace {
   void (UIEquipWnd::*g_equipOnCreate)(int, int);
 
   CBitmapRes* LoadBitmap(const char* name) {
-    return static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name)));
+    return static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(name)));
   }
 
   UIWindow* SkillWindow() {
@@ -200,8 +200,8 @@ namespace {
     };
     UINewChatWnd* chat = g_windowMgr.chatWnd;
     add(timeGetTime() / 500);
-    add(reinterpret_cast<std::uintptr_t>(g_windowMgr.GetHoverWindow()));
-    add(IsInputSuggestionAllowed());
+    add(reinterpret_cast<std::uintptr_t>(g_windowMgr.GetFocusWindow()));
+    add(ShouldDrawCaret());
     for (UIEditCtrl* edit : {static_cast<UIEditCtrl*>(chat->m_chatEdit), static_cast<UIEditCtrl*>(chat->m_whisperEdit)}) {
       if (!edit) continue;
       addText(edit->text);
@@ -533,7 +533,7 @@ namespace {
       if (this->m_page == EQUIPMENT_PAGE_TITLE) {
         this->FillRegion(1, this->m_contentTop + 15, this->geometry.width - 2, 131, 0xFFFFFF);
         this->DrawRectOutline(2, this->m_contentTop + 38, this->geometry.width - 4, 107, 0x646464);
-        const std::string jobTitle = g_session.GetJobTitleString(g_session.jobTitle);
+        const std::string jobTitle = g_session.GetTitleString(g_session.jobTitle);
         this->DrawCenteredText(1, this->m_contentTop + 20, jobTitle.c_str(), this->geometry.width - 2, 0, 13, 0, 1);
       }
       if (this->m_page == EQUIPMENT_PAGE_DAMAGE_SKIN) {

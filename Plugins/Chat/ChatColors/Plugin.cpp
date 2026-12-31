@@ -5,7 +5,7 @@
 //   0xFFFF (yellow), 0xFFFF00 (Thai) and 0x1D8DFF (Germany) -> GM.
 // - CGameMode::ReceivePartyChat: 0xC8FF (yourself) -> PartySelf, 0xC8C8FF (others) -> Party.
 // - CGameMode::ReceiveGuildChat: 0xB4FFB4 -> Guild.
-// - CGameMode::ReceiveBroadcast (ZC_NOTIFY_PLAYERCHAT, your own line): 0xFF00 -> PublicSelf.
+// - CGameMode::ReceivePlayerChat (ZC_NOTIFY_PLAYERCHAT, your own line): 0xFF00 -> PublicSelf.
 // A handler is hooked only when one of its colours differs from the game's.
 #include "RoPlugin.h"
 
@@ -111,7 +111,7 @@ namespace {
       Scope scope(g_guildChat);
       (this->*g_receiveGuildChat)(data);
     }
-    void ReceiveBroadcast(const unsigned char* data) {
+    void ReceivePlayerChat(const unsigned char* data) {
       Scope scope(g_broadcast);
       (this->*g_receiveBroadcast)(data);
     }
@@ -195,6 +195,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          (!party || ro::Hook(host, &CGameMode::ReceivePartyChat, &GameModeHook::ReceivePartyChat, g_receivePartyChat, kName)) &&
          (!guild || ro::Hook(host, &CGameMode::ReceiveGuildChat, &GameModeHook::ReceiveGuildChat, g_receiveGuildChat, kName)) &&
          (!broadcast ||
-          ro::Hook(host, &CGameMode::ReceiveBroadcast, &GameModeHook::ReceiveBroadcast, g_receiveBroadcast, kName));
+          ro::Hook(host, &CGameMode::ReceivePlayerChat, &GameModeHook::ReceivePlayerChat, g_receiveBroadcast, kName));
   return g_hooked;
 }

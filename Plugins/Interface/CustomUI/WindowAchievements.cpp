@@ -65,7 +65,7 @@ namespace {
                     static_cast<int>(g_session.achievementLevel), g_session.achievementCompleted, g_session.achievementTotal})
         h.Add(static_cast<std::uint64_t>(v));
       if (ach.list) for (int id : ach.list->ids) {
-        const SessionRecord6144 r = g_session.FindAchievementRecord(id);
+        const AchievementRecord r = g_session.FindAchievementRecord(id);
         h.Add(static_cast<std::uint64_t>(id));
         h.Add(r.completed + 2u * r.rewarded + 4u * g_session.HasTrackedAchievement(id));
         for (auto o : r.objectives) h.Add(o);
@@ -160,7 +160,7 @@ namespace {
         const auto found = ach.achievements.find(id);
         if (found == ach.achievements.end()) continue;
         const AchievementInfo& info = found->second;
-        const SessionRecord6144 record = g_session.FindAchievementRecord(id);
+        const AchievementRecord record = g_session.FindAchievementRecord(id);
         const bool done = record.completed != 0;
         std::string cls = "ach-card";
         if (done) cls += " done";
@@ -203,7 +203,7 @@ namespace {
     }
 
     // UIAchViewWnd::UpdateInfo: description, objectives with progress, rewards, the reward button, pinning.
-    static void Detail(Controls& c, int id, const AchievementInfo& info, const SessionRecord6144& record) {
+    static void Detail(Controls& c, int id, const AchievementInfo& info, const AchievementRecord& record) {
       c.Raw("<div class='ach-detail'>");
       if (!info.summaryText.empty()) c.Raw("<div class='ach-desc'>" + RichText(info.description.c_str()) + "</div>");
       for (unsigned index = 0; index < info.rewards.size() && index < 10; ++index) {
@@ -228,7 +228,7 @@ namespace {
           c.Raw("<span class='ach-objective-text'>" + EncodeRml(ToUtf8(item.DisplayName(0).c_str())) + "</span>");
         }
         if (info.reward.titleId > 0)
-          c.Raw("<span class='ach-tag gold'>" + EncodeRml("Title: " + ToUtf8(g_session.GetJobTitleString(info.reward.titleId).c_str())) + "</span>");
+          c.Raw("<span class='ach-tag gold'>" + EncodeRml("Title: " + ToUtf8(g_session.GetTitleString(info.reward.titleId).c_str())) + "</span>");
         if (info.reward.buffId > 0) c.Raw("<span class='ach-tag gold'>Buff</span>");
         c.Raw("</div>");
       }

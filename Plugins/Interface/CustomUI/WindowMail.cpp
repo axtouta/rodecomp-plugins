@@ -33,7 +33,7 @@ namespace {
   }
 
   long long Postage(long long amount) {
-    return g_session.CountSelectionItems() * 2500LL + amount * 2 / 100;
+    return g_session.CountMailAttachments() * 2500LL + amount * 2 / 100;
   }
 
   const std::vector<RodexMailEntry>& Rows(const UIRodexInboxWnd& w) {

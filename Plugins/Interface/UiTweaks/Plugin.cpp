@@ -6,7 +6,7 @@
 //   that edit (UM_COMMAND, ID_PAYRATE_EDIT) with the setting as limit, then runs the original's common tail. OnCreate
 //   makes the fields two digits long; a limit of 100 needs three.
 // - AgencyLevelRange: the adventurer agency windows fill their level boxes with level-5..level+5. UIRegisterPartyWnd
-//   (OnCreate, NormalizeLevels) and UIAdvenPartyBoardWnd (OnCreate, then reset and search in SendMsg; ResetSearch and
+//   (OnCreate, FillInvalidLevels) and UIAdvenPartyBoardWnd (OnCreate, then reset and search in SendMsg; ResetSearch and
 //   Search are inlined) get the setting's offsets instead.
 // - EnglishArrows: UIHotkeyGuideWnd::OnCreate labels the arrow and menu keys with Korean double-byte symbols; the detour
 //   relabels them "<", "^", ">", "v" and "=" as WARP does.
@@ -19,7 +19,7 @@
 //   the detour makes the LookupMessage detour return "" for MSI_TIME_TYPE4 (an empty date, as WARP writes) and sets
 //   lastOfflineTime to one day while the original runs, so _localtime32 never gets a time before 1970 in a timezone
 //   west of UTC (it would return null).
-// - CloseCutinOnEsc: UIWindowMgr::ProcessHotkeyAction's Esc branch first handles the chat suggestions, a hovered
+// - CloseCutinOnEsc: UIWindowMgr::ProcessFixedKey's Esc branch first handles the chat suggestions, a hovered
 //   chat-tab or retained child, a modal window and replay; then WARP closes the NPC cutin (WID_ILLUSTWND) and clears
 //   the shown image (MM_SHOW_IMAGE "", -1, 1) instead of closing the top window. The detour runs those same checks
 //   and, when none applies and the cutin was open, does that and returns; otherwise the original runs.
@@ -118,12 +118,12 @@ namespace {
       }
       char inputBuf[260] = {};
       strcpy_s(inputBuf, sizeof(inputBuf), this->m_zeny->Text());
-      g_session.IsNumberWithCommas(inputBuf);
+      g_session.RemoveNumberCommas(inputBuf);
       const std::int64_t inputZeny = _atoi64(inputBuf);
-      const std::int64_t tax = static_cast<std::int64_t>(g_session.CountSelectionItems()) * g_rodexTax + (inputZeny * 2) / 100;
+      const std::int64_t tax = static_cast<std::int64_t>(g_session.CountMailAttachments()) * g_rodexTax + (inputZeny * 2) / 100;
       this->m_tax = tax;
 
-      this->DrawBitmap(9, 377, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("유저인터페이스\\basic_interface\\rodexsystem\\renewal\\bg_tax.bmp"))), true);
+      this->DrawBitmap(9, 377, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName("유저인터페이스\\basic_interface\\rodexsystem\\renewal\\bg_tax.bmp"))), true);
       char taxBuf[260] = {};
       FormatGroupedInteger(tax, taxBuf, sizeof(taxBuf));
       const std::uint32_t taxColor = (inputZeny + tax > g_session.m_zeny) ? 0x4E71CF : 0;
@@ -331,12 +331,12 @@ namespace {
     // The Esc branch's checks that come before the point where WARP closes the cutin; true when one of them handles Esc.
     bool EscHandledEarlier() {
       const bool historyChat = this->windowHistory.begin() != this->windowHistory.end() && *this->windowHistory.begin() == 1;
-      if ((this->IsHoverOnWindow01C8Button() || historyChat) && this->inputSuggestionsEnabled != 0 && this->chatModeChanged != 0) {
+      if ((this->IsFocusOnChatEdit() || historyChat) && this->inputSuggestionsEnabled != 0 && this->chatModeChanged != 0) {
         return true;
       }
-      if (this->chatWnd && this->hoverWindow) {
-        UIWindow* parent = this->hoverWindow->parent;
-        if (parent && this->hoverWindow->geometry.x != -100) {
+      if (this->chatWnd && this->focusWindow) {
+        UIWindow* parent = this->focusWindow->parent;
+        if (parent && this->focusWindow->geometry.x != -100) {
           if (parent == reinterpret_cast<UIWindow*>(this->chatWnd->m_tabControl)) {
             return true;
           }
@@ -371,7 +371,7 @@ namespace {
     }
 
     bool ProcessShortcutKeyDetour(int action) {
-      if (g_inKeyDown && AltGrDown() && dynamic_cast<UIEditCtrl*>(this->hoverWindow) != nullptr) {
+      if (g_inKeyDown && AltGrDown() && dynamic_cast<UIEditCtrl*>(this->focusWindow) != nullptr) {
         g_altGrShortcut = true;
         return false;
       }
@@ -408,7 +408,7 @@ namespace {
   struct ShopHook : UIMerchantShopMakeWnd {
     // The focused edit reads its text back from the input buffer, which only SetText changes.
     static void SetPrice(UIEditCtrl* edit, const char* text) {
-      if (g_windowMgr.GetHoverWindow() != edit) {
+      if (g_windowMgr.GetFocusWindow() != edit) {
         edit->text = text;
         return;
       }
@@ -420,7 +420,7 @@ namespace {
     bool PriceChanged() {
       int focused = -1;
       for (int index = 0; index < this->slotCount && index < 13; ++index) {
-        if (this->priceEdits[index] == g_windowMgr.GetHoverWindow()) {
+        if (this->priceEdits[index] == g_windowMgr.GetFocusWindow()) {
           focused = index;
           break;
         }
@@ -439,7 +439,7 @@ namespace {
         }
         char text[24] = {};
         std::strncpy(text, edit->Text(), sizeof(text) - 1);
-        if (!g_session.IsNumberWithCommas(text)) {
+        if (!g_session.RemoveNumberCommas(text)) {
           continue;
         }
         const std::int64_t price = _atoi64(text);
@@ -461,7 +461,7 @@ namespace {
         }
         char text[24] = {};
         std::strncpy(text, swapped.texts[i].c_str(), sizeof(text) - 1);
-        g_session.IsNumberWithCommas(text);
+        g_session.RemoveNumberCommas(text);
         const std::int64_t price = _atoi64(text);
         const PriceColors colors = this->PriceColor(price);
         edit->TextColor(GetRValue(colors.primary), GetGValue(colors.primary), GetBValue(colors.primary), colors.secondary);
@@ -608,7 +608,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
           ro::HookVirtual<&UIGuildPositionManageWnd::OnCreate>(host, &GuildPositionHook::OnCreateDetour, g_guildOnCreate, kName)) &&
          (!agency ||
           (ro::HookVirtual<&UIRegisterPartyWnd::OnCreate>(host, &RegisterPartyHook::OnCreateDetour, g_registerOnCreate, kName) &&
-           ro::Hook(host, &UIRegisterPartyWnd::NormalizeLevels, &RegisterPartyHook::NormalizeLevelsDetour, g_normalizeLevels, kName) &&
+           ro::Hook(host, &UIRegisterPartyWnd::FillInvalidLevels, &RegisterPartyHook::NormalizeLevelsDetour, g_normalizeLevels, kName) &&
            ro::HookVirtual<&UIAdvenPartyBoardWnd::OnCreate>(host, &PartyBoardHook::OnCreateDetour, g_boardOnCreate, kName) &&
            ro::HookVirtual<&UIAdvenPartyBoardWnd::SendMsg>(host, &PartyBoardHook::SendMsgDetour, g_boardSendMsg, kName))) &&
          (!arrows ||
@@ -616,7 +616,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ((!g_mvp && !zeroDate) || ro::Hook(host, &LookupMessage, &LookupMessageDetour, g_lookupMessage, kName)) &&
          (!g_mvp || ro::Hook(host, &ITEM_INFO::DisplayName, &ItemInfoHook::DisplayNameDetour, g_displayName, kName)) &&
          (!zeroDate || ro::Hook(host, GuildMemberHook::Target(), &GuildMemberHook::DrawMemberDetour, g_drawMember, kName)) &&
-         (!cutin || ro::Hook(host, &UIWindowMgr::ProcessHotkeyAction, &WindowMgrHook::ProcessHotkeyActionDetour, g_processHotkeyAction, kName)) &&
+         (!cutin || ro::Hook(host, &UIWindowMgr::ProcessFixedKey, &WindowMgrHook::ProcessHotkeyActionDetour, g_processHotkeyAction, kName)) &&
          (!altGr ||
           (ro::Hook(host, &UIWindowMgr::ProcessKeyDown, &WindowMgrHook::ProcessKeyDownDetour, g_processKeyDown, kName) &&
            ro::Hook(host, &UIWindowMgr::ProcessShortcutKey, &WindowMgrHook::ProcessShortcutKeyDetour, g_processShortcutKey, kName))) &&

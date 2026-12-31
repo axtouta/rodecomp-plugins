@@ -34,7 +34,7 @@ namespace {
     fn(game.postOpaqueQueue, q.postOpaque);
     fn(game.secondaryOpaqueQueue, q.secondaryOpaque);
     fn(game.customBlendQueue, q.customBlend);
-    fn(game.topmostCustomBlendQueue, q.topmostCustomBlend);
+    fn(game.floorCustomBlendQueue, q.topmostCustomBlend);
     fn(game.depthSortedAlphaQueue, q.depthSortedAlpha);
     fn(game.alphaTestedQueue, q.alphaTested);
     fn(game.noDepthAlphaQueue, q.noDepthAlpha);
@@ -43,7 +43,7 @@ namespace {
     fn(game.depthSortedAdditiveQueue, q.depthSortedAdditive);
     fn(game.additiveQueue, q.additive);
     fn(game.noDepthAdditiveQueue, q.noDepthAdditive);
-    fn(game.topmostAlphaQueue, q.topmostAlpha);
+    fn(game.floorAlphaQueue, q.topmostAlpha);
     fn(game.highAlphaRefQueue, q.highAlphaRef);
     fn(game.noDepthCustomBlendQueue, q.noDepthCustomBlend);
   }
@@ -58,7 +58,7 @@ namespace {
         if (r->device->extensions->HasDrawCallbacks() && !participant.capture) return false;
       } else if (!drawSafe || !drawSafe(participant.capture != nullptr)) return false;
     }
-    bool empty = r->lightmappedFirst.empty() && r->lightmappedSecond.empty() && r->auxiliaryQueue.empty();
+    bool empty = r->lightmappedFirst.empty() && r->lightmappedSecond.empty() && r->multiTextureQueue.empty();
     VisitQueues(*r, [&](auto& input, auto&) { empty = empty && input.empty(); });
     return empty;
   }
@@ -149,7 +149,7 @@ void RendererCore_EndWorldCapture() {
   saved.capturing = false;
   struct Finish { ~Finish() { if (participant.finish) participant.finish(); } } finish;
   auto& r = *g_worldRenderer;
-  if (saved.generation != resources.load(std::memory_order_acquire) || !r.auxiliaryQueue.empty() || !r.lightmappedSecond.empty()) return;
+  if (saved.generation != resources.load(std::memory_order_acquire) || !r.multiTextureQueue.empty() || !r.lightmappedSecond.empty()) return;
   for (const auto* p : r.lightmappedFirst) if (!p || p->indices || p->vertexCount != 4 || p->vertices != p->quad) return;
   auto& q = **saved.current;
   q.retainedLight.resize(r.lightmappedFirst.size());

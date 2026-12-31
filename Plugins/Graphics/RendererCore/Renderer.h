@@ -130,21 +130,21 @@ public:
   void SetLighting(const float* direction, const float* diffuse, const float* ambient) override;
   void SetClearColor(unsigned color) override;
   void SetFog(int enabled) override;
-  void ClearDepth(int clearColor) override;
+  void Clear(int clearColor) override;
   void ClearWorld() override;
   bool Draw() override;
   void Present(bool option) override;
   float FPS() const override;
   void CaptureBackBuffer() override;
   void RestoreBackBuffer() override;
-  void DrawAuxiliaryPrimitive(LightmappedCommand* primitive) override;
+  void DrawMultiTexturePrimitive(LightmappedCommand* primitive) override;
   void DrawLightmappedPrimitive(LightmappedPrimitive* primitive) override;
   void DrawPrimitive(RenderCommand* primitive) override;
   bool RenderToTexture(int width, int height, const std::list<RenderCommand*>& primitives, CTexture*& texture) override;
   int SaveBitmap(const char* filename, CBitmapRes* overlay) override;
   int SaveJpeg(const char* filename, CBitmapRes* overlay) override;
-  void CleanupTextures() override;
-  bool SaveLogo(std::string filename) override;
+  void DrawFPS() override;
+  bool SaveScreenshotWithLogo(std::string filename) override;
   int LockBackBuffer() override;
   void UnlockBackBuffer() override;
 
@@ -159,8 +159,8 @@ public:
   void DrawOpaqueQueues();
   void DrawGroundQueues();
   void DrawAlphaQueues();
-  void DrawAuxiliaryQueue();
-  void DrawBaseQueue();
+  void DrawMultiTextureQueue();
+  void DrawGroundBaseQueue();
   // The frame `queues` (m_queues while it draws), as CRendererDX9::DrawQueues.
   void DrawQueues(PluginFrameQueues& queues);
   void ApplyFog();

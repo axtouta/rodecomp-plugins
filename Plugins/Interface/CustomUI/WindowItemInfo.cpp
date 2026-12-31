@@ -6,7 +6,7 @@
 // - the collection picture (m_bitmapName), the full item name, the grade frame, the description through
 //   cui::ItemDescription (links through the engine's richLink binding), the expiry line;
 // - random options (m_cardTexts) in boxes, as Paint draws them;
-// - the four card slots (Paint, m_compare && !HasSpecialCard): icon, tooltip with the card's name and description,
+// - the four card slots (Paint, m_compare && !HasCreatorName): icon, tooltip with the card's name and description,
 //   right click = UIItemCollectionWnd::OnRBtnDown (card description window + comparison card);
 // - buttons, each sent as UM_COMMAND with the id of the game's own button (UIItemCollectionWnd::SendMsg):
 //   View (ID_CARDITEM, card illustration), Read / Auto read (ID_BOOKITEM, ID_AUTOBOOKITEM), Preview (ID_PREVIEW,
@@ -226,7 +226,7 @@ namespace {
         }
       }
       m_cards.clear();
-      if (window.m_compare && !item.HasSpecialCard()) {
+      if (window.m_compare && !item.HasCreatorName()) {
         for (int slot = 0; slot < 4; ++slot) {
           Card card;
           card.slot = slot;

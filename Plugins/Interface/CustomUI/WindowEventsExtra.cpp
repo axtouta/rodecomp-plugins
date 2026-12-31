@@ -43,7 +43,7 @@ namespace {
   public:
     Roulette() : ControlsWindow(WID_ROULLETTEWND, "roulette", "Roulette", 520, Command(ID_CLOSE)) {}
 
-    // The column under the highlight quad (CRoulletteMgr::SetQuad: x = (stage + column) * 36 + 173 + window origin).
+    // The column under the highlight quad (CRoulletteMgr::PlaceHighlight: x = (stage + column) * 36 + 173 + window origin).
     static int HighlightColumn() {
       const CRoulletteMgr& r = *g_rouletteMgr;
       const float originX = static_cast<float>(static_cast<int>(g_renderer->viewport.width * 0.5 - 320.0));

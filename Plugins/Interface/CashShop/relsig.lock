@@ -11,9 +11,10 @@
 ?AddShopItem@CSession@@QAEXABURawItemBasic@@H@Z 79ee05945f2e814a
 ?Background@UIEditCtrl@@QAEXHHH@Z 6e2e92c317ada9eb
 ?Call@LuaScript@@QAA_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ b40230800cb69eb7
+?ClearNpcShopLists@CSession@@QAEXXZ 8c5e65100d80c389
 ?ClearSurface@UIWindow@@QAEXI@Z 90851ea2c2b0ebb6
-?ClearTradeItems@CSession@@QAEXXZ 8c5e65100d80c389
-?Confirm@UIWindowMgr@@QAEHPBDHHHH0HHE@Z 82fc66e4ac47ab0c
+?Confirm@UIWindowMgr@@QAEHPBDHHHH0HHE@Z b308d71fc5ae4ea9
+?CreateWithSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?DecodeBitmap@CBitmapRes@@QAE_NPBXH_N@Z 74f3615764b0332c
 ?Description@ITEM_INFO@@QBEABV?$vector@PBDV?$allocator@PBD@std@@@std@@XZ e84ab6e398d9ff0c
 ?DrawBitmapRegion@UIWindow@@QAEXHHPAVCBitmapRes@@_N1HHHH@Z 86c1bc87f6ce8d4f
@@ -24,42 +25,41 @@
 ?DrawRightAlignedText@UIWindow@@QAEXHHPBDHHHIE@Z bd752c929e1a2c2a
 ?DrawTextAt@UIWindow@@QAEXHHPBDHHHIEE@Z 7bcefe6d1782c54d
 ?DrawWrappedFormattedText@UIWindow@@QAEHHHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHHIE@Z 04533f5d59f013c5
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?FillRegion@UIWindow@@QAEXHHHHI@Z d7070a7539613005
 ?FitTextToWidth@UIWindow@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV23@H@Z eeab7e7d664ef026
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?FormattedTextWidth@UIWindow@@QAEHV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHE@Z 20467e4ccfb97adb
-?GetHoverWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
+?GetFocusWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
 ?GetIdDisplayName@ITEM_INFO@@QBEHPADAAHE@Z 9ffc27aac3c0f516
 ?GetInstance@?$Singleton@VCJobCodeForItem@@@@SAPAVCJobCodeForItem@@XZ d105008feac1e130
 ?GetItemId@ITEM_INFO@@QBEHXZ 3a2f65f198c3008b
-?GetJobName@CSession@@QAEPBDIH@Z 410010dcb34d5bac
+?GetJobName@CSession@@QAEPBDIH@Z f636738fbf49fa12
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?IsJobAllowed@CJobCodeForItem@@QAE_NW4JobId@@K@Z 4f934716d1e98d44
 ?LayoutPage@UICashShopWnd@@QAEXXZ 0fc031f45d07e0ba
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
 ?OnBeginEdit@UIEditCtrl@@UAEXXZ d695268f92cce9aa
-?OnCreate@UICashShopWnd@@UAEXHH@Z 1e12209f700c1cea
+?OnCreate@UICashShopWnd@@UAEXHH@Z 12e4a6a66ca7da7b
 ?OnProcess@UICashShopWnd@@UAEXXZ 5f7832c20228a282
-?Paint@UIBmpRadioBtn@@UAEXXZ 3cee04feaae435b5
-?Paint@UICashShopWnd@@UAEXXZ 51d959e34b5ce816
-?ReceivePendingItem1718List@CGameMode@@QAEXPBE@Z 3a899f8d604b1d71
-?ReceiveTypedItemList@CGameMode@@QAEXPBE@Z e8f7b54f090627d6
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
-?SendMsg@UICashShopWnd@@UAEHPAVUIWindow@@HHHHH@Z 7ce3767f985ae2b5
+?Paint@UIBmpRadioBtn@@UAEXXZ 81b28827c2b83cc1
+?Paint@UICashShopWnd@@UAEXXZ 5688be5da1caf777
+?ReceiveCashPointItemList@CGameMode@@QAEXPBE@Z e42db8e698c68be9
+?ReceiveSchedulerCashItemList@CGameMode@@QAEXPBE@Z e8f7b54f090627d6
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
+?SendMsg@UICashShopWnd@@UAEHPAVUIWindow@@HHHHH@Z 4bc06d6086b16e45
 ?SendMsg@UICashShopWnd_Cart@@UAEHPAVUIWindow@@HHHHH@Z 57c3d4ad0972a182
-?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
-?SetBitmap@UIBmpRadioBtn@@QAE_NPBDH@Z d222bd08c3890be7
+?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 18738dcbf35cf1b5
+?SetBitmap@UIBmpRadioBtn@@QAE_NPBDH@Z 760af4812510488b
 ?SetItemId@ITEM_INFO@@QAEXH@Z a7cb6a6ce4a94cba
 ?SetName@ITEM_INFO@@QAE_NPBD@Z 465044fa5d443411
-?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?Synchronize@UIEditCtrl@@UAEXXZ 7ef335b52975273a
-?Text@UIEditCtrl@@QAEPBDXZ 732e8d2572078e9d
+?Text@UIEditCtrl@@QAEPBDXZ 85a1f4ba755492ed
 ?TextColor@UIEditCtrl@@QAEXHHHI@Z 57eb64d8a1d14ecb
 ?TextWidth@UIWindow@@QAEHPBDIHHEE@Z ae0fcdd4ba883a60
-# source 4b84d4036bf45e5e
+# source 21017c6f1aee6a7b
 @ ??$<move>@AAU?$pair@V?$_List_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBIH@std@@@std@@@std@@@std@@_N@std@@@@YA$$QAU?$pair@V?$_List_iterator@V?$_List_val@U?$_List_simple_types@U?$pair@$$CBIH@std@@@std@@@std@@@std@@_N@std@@AAU01@@Z 93e56a5b52f24625
 @ ??$?0$$V@?$_Compressed_pair@U?$default_delete@VCBitmapRes@@@std@@PAVCBitmapRes@@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 6c36e2d8d3aa11d5
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
@@ -1185,7 +1185,7 @@
 @ ?find_first_not_of@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIQBDI@Z 353dd08e21e84eb5
 @ ?front@?$vector@_JV?$allocator@_J@std@@@std@@QAEAA_JXZ afd9af5832996bc9
 @ ?get@?$unique_ptr@VCBitmapRes@@U?$default_delete@VCBitmapRes@@@std@@@std@@QBEPAVCBitmapRes@@XZ afd9af5832996bc9
-@ ?image@Tab@shop@@QAEPAVCBitmapRes@@AAVUIBmpRadioBtn@@_N@Z ce22c132b8be8ffb
+@ ?image@Tab@shop@@QAEPAVCBitmapRes@@AAVUIBmpRadioBtn@@_N@Z f5793e25d7c999db
 @ ?initializeJobs@shop@@YAXPBURoHostApi@@PBD@Z 19aa868311476366
 @ ?insert@?$_Hash@V?$_Uset_traits@IV?$_Uhash_compare@IU?$hash@I@std@@U?$equal_to@I@2@@std@@V?$allocator@I@2@$0A@@std@@@std@@QAE?AU?$pair@V?$_List_const_iterator@V?$_List_val@U?$_List_simple_types@I@std@@@std@@@std@@_N@2@ABI@Z 32a6b4a42c5045c9
 @ ?insert@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@IQBD@Z 8dc41ff9efedff0e
@@ -1303,19 +1303,19 @@
 @ static:??__Fresults@?A@@YAXXZ d3d998bfc8691410
 @ static:??__Ftabs@?A@@YAXXZ b556599c4c42d0bf
 @ static:?BeginEditDetour@EditHook@?A@@QAEXXZ 4e7fe8b8d8ea13e9
-@ static:?CreateDetour@ShopHook@?A@@QAEXHH@Z 25d5036f3c800445
+@ static:?CreateDetour@ShopHook@?A@@QAEXHH@Z 04de6ef12528bbc6
 @ static:?EnsureWindowDetour@WindowMgrHook@?A@@QAEPAVUIWindow@@H@Z 0b502b9dde2afae3
 @ static:?MessageDetour@ShopHook@?A@@QAEHPAVUIWindow@@HHHHH@Z 850987fdc4e8b3a8
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?PaintDetour@RadioHook@?A@@QAEXXZ 7400693c6e70c12e
-@ static:?PaintDetour@ShopHook@?A@@QAEXXZ 354644cffb7c5b04
-@ static:?ProcessDetour@ShopHook@?A@@QAEXXZ c5fcda82889486b7
-@ static:?ReceivePendingItem1718ListDetour@GameModeHook@?A@@QAEXPBE@Z 8abe36f176d80de4
+@ static:?PaintDetour@RadioHook@?A@@QAEXXZ 846eaf6aa39364eb
+@ static:?PaintDetour@ShopHook@?A@@QAEXXZ 8b1b7b4f660c04c7
+@ static:?ProcessDetour@ShopHook@?A@@QAEXXZ 874c747d0ad8664a
+@ static:?ReceivePendingItem1718ListDetour@GameModeHook@?A@@QAEXPBE@Z 5e7180850200efcd
 @ static:?ReceiveTypedItemListDetour@GameModeHook@?A@@QAEXPBE@Z 030fa1cbd6221c76
 @ static:?SendMsgDetour@CartHook@?A@@QAEHPAVUIWindow@@HHHHH@Z 4afdfd7ac6bf8f21
 @ static:?SetValueDetour@?A@@YGJPAUHKEY__@@PBDKKPBEK@Z 82413b9d4ba67e57
 @ static:?SyncDetour@EditHook@?A@@QAEXXZ d1b66ae9c93cf0da
-@ static:?attach@ShopHook@?A@@QAEXPAVUIWindow@@HHHHH@Z 879d7741d7179f54
+@ static:?attach@ShopHook@?A@@QAEXPAVUIWindow@@HHHHH@Z 2df0e7184388d6a4
 @ static:?child@?A@@YAPAVUIWindow@@AAV2@H@Z d521c4cf8a3701fc
 @ static:?configureTabs@?A@@YAXAAVUICashShopWnd@@@Z 102cc04273c0a841
 @ static:?count@?A@@YAHPBD@Z 6d291ced0b6f501b
@@ -1323,12 +1323,12 @@
 @ static:?drawSelector@ShopHook@?A@@QAEXHPBD@Z 985b79ebb08d9e04
 @ static:?enabled@Options@?A@@QBE_NXZ 81a9dd2b061c1eca
 @ static:?ignoreCase@?A@@YA_NXZ f315fe83c5392cd1
-@ static:?installShopServices@?A@@YA_NPBURoHostApi@@_N@Z 63442713b9001473
+@ static:?installShopServices@?A@@YA_NPBURoHostApi@@_N@Z 704fb1197ba1d82e
 @ static:?layout@ShopHook@?A@@QAEXXZ eb0f337550b19209
 @ static:?layoutSearch@ShopHook@?A@@QAEXXZ 0c955b5cd426938a
 @ static:?notify@?A@@YAXPBD@Z c2427788abaa7bc2
 @ static:?paintPointsRow@ShopHook@?A@@QAEXABUBitmapImage@@@Z 2751eb2db9ea9029
-@ static:?prepareSearchButton@ShopHook@?A@@QAEXAAVUIBitmapButton@@@Z 658b52cfb6367345
+@ static:?prepareSearchButton@ShopHook@?A@@QAEXAAVUIBitmapButton@@@Z 85f5c35e62396c9b
 @ static:?refreshSearch@ShopHook@?A@@QAEXH@Z b465836d19baa642
 @ static:?sampleImage@?A@@YAXAAUTabImage@shop@@H@Z 6e187b9f1c944987
 @ static:?sampling@?A@@YA_NPBD@Z bf3abe0448f984ad

@@ -21,18 +21,6 @@ The program is built to `target/release/ro-plugins.exe`.
 
 The essential plugins (marked with a star) are turned on for you: they let the game connect to a private server.
 
-## SmartEffects controls
-
-With SmartEffects 1.9, choose a section to see its controls. Choose **Custom** to edit player sliders and enable an effect type to adjust its percentage. Hidden sliders keep their values. **Reset all** restores defaults across all sections, including hidden settings.
-
-With SmartEffects 1.9, open **Catalog** to find an effect by name or ID, adjust its percentage or keep it at full brightness. The editor saves individual rules in `EffectOpacity`. **Use type** removes just the selected rule. The preview button appears only for mapped examples with an active scene.
-
-In **Automatic**, enable **Adaptive opacity** and select **Simulated FPS**. Drag the slider from 1 to 240 FPS or pick 15, 30, 45, 60 or 120. With a target of 60 FPS, samples of 30, 45 and 60 FPS scale other players’ group opacity to 50%, 75% and 100% respectively, subject to the 10% group minimum. Your own character is unaffected by Adaptive.
-
-Only the preview's Adaptive input changes. The simulator does not throttle rendering or save a game setting. Select **Real FPS** to use measured FPS again. Live simulation requires SmartEffects 1.9 and PreviewScene 0.27 or later. Without a live scene, expand **Estimated Blessing opacity (ID 42)** to compare the calculated values.
-
-The Blessing example uses the simulated rate or a fixed 30 FPS in **Real FPS** mode. It assumes 20 players inside the crowd radius and a distance of 15 cells to other characters. It shows opacity after smoothing settles and before additive flash softening. The example uses the settings in the panel, even when the preview scene is demonstrating sample values.
-
 ## Plugin statuses
 
 | Status | Meaning |

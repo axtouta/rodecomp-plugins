@@ -6,7 +6,7 @@
 // CGameMode::Initialize is timed as a map load, and the time around it is not counted as a frame.
 //
 // Parts of a frame. Each is an exe function the Update calls, hooked to time every call (Recorder.h, kZones):
-//   PumpApplicationMessages, CGameMode::ProcessIncomingPackets, CLoginMode::PollNetworkStatus,
+//   PumpApplicationMessages, CGameMode::ProcessIncomingPackets, CLoginMode::ProcessIncomingPackets,
 //   CTimeScheduler::Process, CGameMode::ProcessInput, CSoundMgr::Update, CEffectMgr::Update, CWorld::OnProcess,
 //   CView::Update, CView::Render, CGameMode::DrawMiniMap, UIWindowMgr::DrawWindows, ResourceMgr::Load (both).
 // Inside them, the functions a crowd of actors and effects multiplies, so a frame that grows with the scene says why:
@@ -273,8 +273,8 @@ namespace {
     return static_cast<std::uint32_t>(
       r->opaqueQueue.size() + r->preOpaqueQueue.size() + r->postOpaqueQueue.size() + r->depthSortedAlphaQueue.size() + r->alphaTestedQueue.size() + r->noDepthAlphaQueue.size() +
       r->alphaQueue.size() + r->secondaryOpaqueQueue.size() + r->secondaryAlphaQueue.size() + r->depthSortedAdditiveQueue.size() + r->additiveQueue.size() + r->noDepthAdditiveQueue.size() +
-      r->customBlendQueue.size() + r->lightmappedFirst.size() + r->lightmappedSecond.size() + r->topmostCustomBlendQueue.size() + r->topmostAlphaQueue.size() +
-      r->highAlphaRefQueue.size() + r->noDepthCustomBlendQueue.size() + r->auxiliaryQueue.size());
+      r->customBlendQueue.size() + r->lightmappedFirst.size() + r->lightmappedSecond.size() + r->floorCustomBlendQueue.size() + r->floorAlphaQueue.size() +
+      r->highAlphaRefQueue.size() + r->noDepthCustomBlendQueue.size() + r->multiTextureQueue.size());
   }
 
   struct ModeHook : CMode {
@@ -510,7 +510,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     ro::HookVirtual<&CLoginMode::OnUpdateEx>(host, &LoginModeHook::OnUpdateExDetour, g_loginUpdateEx, kName) &&
     ro::Hook(host, &PumpApplicationMessages, &PumpApplicationMessagesDetour, g_pumpMessages, kName) &&
     ro::Hook(host, &CGameMode::ProcessIncomingPackets, &GameModeHook::ProcessIncomingPacketsDetour, g_processIncomingPackets, kName) &&
-    ro::Hook(host, &CLoginMode::PollNetworkStatus, &LoginModeHook::PollNetworkStatusDetour, g_pollNetworkStatus, kName) &&
+    ro::Hook(host, &CLoginMode::ProcessIncomingPackets, &LoginModeHook::PollNetworkStatusDetour, g_pollNetworkStatus, kName) &&
     HookZone<&CTimeScheduler::Process, ZoneScheduler>(host) &&
     HookZone<&CGameMode::ProcessInput, ZoneInput>(host) &&
     HookZone<&CSoundMgr::Update, ZoneSound>(host) &&

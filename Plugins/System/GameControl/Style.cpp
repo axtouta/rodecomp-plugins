@@ -23,7 +23,7 @@ namespace {
   }
 
   void RequireNoDialog() {
-    if (g_windowMgr.Top()) throw runtime_error("Answer the current dialog with game_dialog_answer first.");
+    if (g_windowMgr.TopModalWindow()) throw runtime_error("Answer the current dialog with game_dialog_answer first.");
   }
 
   bool Left(const Json& args) {
@@ -51,7 +51,7 @@ namespace {
 
   bool CostumeAvailable() {
     const int job = g_session.GetDisplayJob();
-    return g_session.IsTreeGroupThree(job) || g_session.IsTreeGroupTwo(job);
+    return g_session.IsFourthJob(job) || g_session.IsThirdJob(job);
   }
 
   UIStylingshopTabParentWnd& Tab(UIStylingShopWnd& shop, int id) {
@@ -446,7 +446,7 @@ Json DressRoomRotate(CGameMode&, const Json& args) {
 }
 Json DressRoomReset(CGameMode&, const Json&) {
   auto& room = DressRoom();
-  room.SelectSavedEntries();
+  room.SelectCurrentLook();
   room.RefreshList(room.m_tab);
   return Ok();
 }

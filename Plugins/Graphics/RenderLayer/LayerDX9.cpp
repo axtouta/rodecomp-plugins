@@ -7,12 +7,12 @@
 //   callback runs with the game's state. The device is put back to what the game's state cache (DeviceStateDX9) says,
 //   plus the render target, depth buffer and viewport read before the first callback draw, only once the game draws
 //   something itself (Flush): DrawPrimitive for a command no callback drew, DrawLightmappedPrimitive,
-//   DrawAuxiliaryPrimitive, DrawDepthQueue, the end of DrawAlphaQueues (other plugins draw right after it), a world
+//   DrawMultiTexturePrimitive, DrawDepthQueue, the end of DrawAlphaQueues (other plugins draw right after it), a world
 //   callback or the device's close. The game sets its states through that cache, which keeps what it wants: restoring
 //   from it then is exact. A run of callback draws (the quads of a stretch of water) pays for one restore instead of
 //   one per quad, and a callback finds its pass still bound (`bound`) when the cache shows the game changed nothing in
 //   between: the game only reaches the device through the cache, which calls the device only for a changed value.
-// - Stage callbacks: CRendererDX9::DrawAuxiliaryQueue (hooked; DrawQueues calls it once the opaque models and the ground
+// - Stage callbacks: CRendererDX9::DrawMultiTextureQueue (hooked; DrawQueues calls it once the opaque models and the ground
 //   are drawn, before anything translucent) runs the opaque stage after it; DrawAlphaQueues (hooked) the alpha stage.
 //   Both between a state_block capture and apply, as the world callbacks.
 // - Readable depth: CRendererDX9::DrawQueues (hooked), on a frame some plugin asked for it (RenderLayer_RequestDepth),
@@ -420,10 +420,10 @@ namespace renderlayer {
     return ro::Hook(host, &CRendererDX9::DrawDepthQueue, &RendererHook::DrawDepthQueueDetour, g_drawDepthQueue, kName) &&
            ro::HookVirtual<&CRendererDX9::DrawPrimitive>(host, &RendererHook::DrawPrimitiveDetour, g_drawPrimitive, kName) &&
            ro::HookVirtual<&CRendererDX9::DrawLightmappedPrimitive>(host, &RendererHook::DrawLightmappedDetour, g_drawLightmapped, kName) &&
-           ro::HookVirtual<&CRendererDX9::DrawAuxiliaryPrimitive>(host, &RendererHook::DrawAuxiliaryDetour, g_drawAuxiliary, kName) &&
+           ro::HookVirtual<&CRendererDX9::DrawMultiTexturePrimitive>(host, &RendererHook::DrawAuxiliaryDetour, g_drawAuxiliary, kName) &&
            ro::Hook(host, &CRendererDX9::DrawAlphaQueues, &RendererHook::DrawAlphaQueuesDetour, g_drawAlphaQueues, kName) &&
            ro::Hook(host, &CRendererDX9::DrawQueues, &RendererHook::DrawQueuesDetour, g_drawQueues, kName) &&
-           ro::Hook(host, &CRendererDX9::DrawAuxiliaryQueue, &RendererHook::DrawAuxiliaryQueueDetour, g_drawAuxiliaryQueue, kName) &&
+           ro::Hook(host, &CRendererDX9::DrawMultiTextureQueue, &RendererHook::DrawAuxiliaryQueueDetour, g_drawAuxiliaryQueue, kName) &&
            ro::Hook(host, &DeviceOwnerDX9::Close, &DeviceOwnerHook::CloseDetour, g_close, kName);
   }
 

@@ -6,38 +6,38 @@
 ??AValue@Json@@QAEAAV01@PBD@Z 4d4a6425b2f805a4
 ?Capture@CUserHotkeyMgr@@QAEXXZ ee8c62d9b7313786
 ?ChangeUserHotkey@CUserHotkeyMgr@@QAEXHHHHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 02c48c13ae30a94f
-?CloseWindow@UIWindowMgr@@QAE_NH@Z 7763b4328645a858
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?CloseWindow@UIWindowMgr@@QAE_NH@Z 2391e149bf8eecb1
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?ExportUserHotkey@CAccountLinkedUserDataMgr@@QAEXAAVValue@Json@@@Z c2c2101140fabc90
 ?GetGameActorByAID@CWorld@@QBEPAVCGameActor@@I@Z 96b462e41fed65c6
 ?HasUserAssignments@CUserHotkeyMgr@@QBE_NXZ 1f113f720be336f4
 ?LoadUIRectInfo@UIWindowMgr@@QAEXXZ 26fe5c91ce0535e4
 ?LoadUserHotkeyTab@CAccountLinkedUserDataMgr@@IAEXAAVValue@Json@@H@Z adf4f97132c5a885
 ?LookupClientItemByIdentity@CSession@@QBE?AUITEM_INFO@@I@Z 8c1fbcce4419027e
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
 ?OnProcess@UIGradeEnchantWnd@@UAEXXZ 935e33968427bfa0
 ?ReceiveChatRoomMemberList@CGameMode@@QAEXPBE@Z ed8bc6d7da3bbd2a
-?ReceiveEquipWindowMicroscope2@CGameMode@@QAEXPBE@Z 49b1fcfb4f281761
-?ReceiveEquipWindowMicroscope3@CGameMode@@QAEXPBE@Z e555c91e53d4eed1
-?ReceiveEquipWindowMicroscope4@CGameMode@@QAEXPBE@Z 1050b64842f6e441
-?ReceiveEquipWindowMicroscope5@CGameMode@@QAEXPBE@Z fa3bed3d813272ce
-?ReceiveEquipWindowMicroscope6@CGameMode@@QAEXPBE@Z 1431ca22e7970f37
-?ReceiveEquipWindowMicroscope@CGameMode@@QAEXPBE@Z 9d88d5b663f13e2a
-?ReceiveWindow227Result@CGameMode@@QAEXPBE@Z eaf7cad6d8fbee9d
-?ReloadHotkeys@UIHotKeyWnd@@QAEXXZ 1f611d7f73fbff07
+?ReceiveEquipWindowMicroscope2@CGameMode@@QAEXPBE@Z 457077e5abba37e0
+?ReceiveEquipWindowMicroscope@CGameMode@@QAEXPBE@Z be515d1248307330
+?ReceiveEquipWindowMicroscopeV5@CGameMode@@QAEXPBE@Z 37ad377ad472bc7f
+?ReceiveEquipWindowMicroscopeV6@CGameMode@@QAEXPBE@Z 9b4bc2f2f0a8c682
+?ReceiveEquipWindowMicroscopeV7@CGameMode@@QAEXPBE@Z 62ee345117ab4fa4
+?ReceiveEquipWindowMicroscopeV8@CGameMode@@QAEXPBE@Z 2b624789abd4db22
+?ReceiveMergeItemResult@CGameMode@@QAEXPBE@Z eaf7cad6d8fbee9d
+?ResetHotkeys@UIHotKeyWnd@@QAEXXZ 1f611d7f73fbff07
 ?SaveUIRectInfo@UIWindowMgr@@QAEXXZ c5c2ff7a006ea111
 ?SaveVisibleWindowIds@UIWindowMgr@@QAEXXZ 4777e49714dae3c6
-?SendMsg@CMergeItemWnd@@UAEHPAVUIWindow@@HHHHH@Z 96aa37123daab37d
-?SendMsg@UIChatRoomChangeWnd@@UAEHPAVUIWindow@@HHHHH@Z a7f07ff400b8c21a
-?SendMsg@UIHotKeyWnd@@UAEHPAVUIWindow@@HHHHH@Z 91bc4d632668a65d
-?SendMsg@UISayDialogWnd@@UAEHPAVUIWindow@@HHHHH@Z 4c15e2c74db46ff8
-?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z e0165756668dddd6
+?SendMsg@CMergeItemWnd@@UAEHPAVUIWindow@@HHHHH@Z 93a9a610538995be
+?SendMsg@UIChatRoomChangeWnd@@UAEHPAVUIWindow@@HHHHH@Z 30f1bbfbef3cda4a
+?SendMsg@UIHotKeyWnd@@UAEHPAVUIWindow@@HHHHH@Z fca846c120b32209
+?SendMsg@UISayDialogWnd@@UAEHPAVUIWindow@@HHHHH@Z de1d0651e3edf20f
+?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z 9960217d52950cd5
 ?SetEnchantInfo@UIGradeEnchantWnd@@QAEXFHHUGradeEnchantInfo@@HHPBUGradeEnchantMaterial@@@Z be4741b60f2d9fa6
 ?SetText@UIStaticText@@QAEXPBDH@Z c35d3c9c2e450b62
 ?isNull@Value@Json@@QBE_NXZ 4e9c5e4ec17eae03
 _lua_tolstring f73b14ff9a8775aa
-# source 22d294e8001b4812
+# source 6ca0ca86e4460827
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0ABV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@ABV?$allocator@D@1@@Z 489ac091883789ae
 @ ??$?0ABV?$allocator@UGradeEnchantMaterial@@@std@@$$V@?$_Compressed_pair@V?$allocator@UGradeEnchantMaterial@@@std@@V?$_Vector_val@U?$_Simple_types@UGradeEnchantMaterial@@@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@ABV?$allocator@UGradeEnchantMaterial@@@1@@Z 93f3c2df5a0458eb
@@ -327,7 +327,7 @@ _lua_tolstring f73b14ff9a8775aa
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init 5143137ca377f2d5
+@ _RoPlugin_Init 39f05eced17a59b6
 @ _wmemcpy 5bcc5c06d718b520
 @ static:??$?4UPendingEnchant@?A@@$0A@@?$optional@UPendingEnchant@?A@@@std@@QAEAAV01@$$QAUPendingEnchant@?A@@@Z 508b61f5abf99570
 @ static:??$ForEachGuildValue@V<lambda_1>@?4??QueryValueDetour@?A@@YGJPAUHKEY__@@PBDPAK2PAE2@Z@@?A@@YAXV<lambda_1>@?4??QueryValueDetour@0@YGJPAUHKEY__@@PBDPAK2PAE2@Z@@Z de5627230ff47de0

@@ -84,7 +84,7 @@ namespace {
       this->ClearSurface(kMagentaKey);
       this->DrawFilledRoundedOutline(0, 0, width, height, Gdi(c.panel));
       this->DrawRoundedOutline(0, 0, width, height, Gdi(c.border));
-      if (auto* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(this->iconPath.c_str())))) {
+      if (auto* icon = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(this->iconPath.c_str())))) {
         this->DrawBitmap(5, 5, icon, true);
       }
       // The text is a child window painted on its own: recolour it once, which repaints it.

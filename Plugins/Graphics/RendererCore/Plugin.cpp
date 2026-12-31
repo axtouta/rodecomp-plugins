@@ -193,7 +193,7 @@ namespace {
       }
 
       const bool visible = this->m_tab->current && this->m_tab->current->geometry.id == 3 &&
-                           (page->IsModified() || page->m_spriteDetailLevel->m_slider->position != g_effectDetailLevel ||
+                           (page->NeedsRestart() || page->m_spriteDetailLevel->m_slider->position != g_effectDetailLevel ||
                             page->m_textureDetailLevel->m_slider->position != g_textureDetailLevel ||
                             page->m_trilinear->m_onButton->checked != static_cast<bool>(g_textureFiltering));
       this->m_applyButton->Show(visible);

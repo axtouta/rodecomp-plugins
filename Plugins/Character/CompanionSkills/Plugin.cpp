@@ -1,7 +1,7 @@
 // SkillType and SkillType_F (Lua Files\SkillInfoz) are loaded with LuaFiles after SkillInfo_F into
 // g_session.m_hotkeyScript, the state WARP loads them into. Then, per setting, the client's fixed id check asks Lua:
 // - HomunSkills: CSession::IsHomunculusSkill (8000..8060) returns IsHomunSkill(id);
-// - MercenarySkills: CSession::IsMercenarySkill (8200..8241, 8400..8457) returns IsMercenarySkill(id);
+// - MercenarySkills: CSession::IsMercenaryOrElementalSkill (8200..8241, 8400..8457) returns IsMercenarySkill(id);
 // - PlayerSkills: IsSupportSkill (the switch WARP's CustomPlayerSkills replaces) returns IsPlayerSkill(id) ~= 0.
 // CSession::LookupSkill and SkillLevel (the shortcut bar, dragging a skill) hold inlined copies of the first two checks:
 // with either setting they are reimplemented on the hooked functions.
@@ -51,7 +51,7 @@ namespace {
       return result < 0 ? (this->*g_isHomunculusSkill)(id) : result != 0;
     }
 
-    int IsMercenarySkill(unsigned id) const {
+    int IsMercenaryOrElementalSkill(unsigned id) const {
       const int result = Ask("IsMercenarySkill", id);
       return result < 0 ? (this->*g_isMercenarySkill)(id) : result != 0;
     }
@@ -60,11 +60,11 @@ namespace {
       if (g_session.IsHomunculusSkill(id)) {
         return g_session.LookupHomunSkill(id);
       }
-      if (g_session.IsMercenarySkill(id)) {
+      if (g_session.IsMercenaryOrElementalSkill(id)) {
         return g_session.LookupMercSkill(id);
       }
       if (id >= GD_APPROVAL && id < GD_LAST) {
-        return g_session.LookupAdditionalSkill(id);
+        return g_session.LookupGuildSkill(id);
       }
       return g_session.m_skillBundle.Lookup(id);
     }
@@ -73,7 +73,7 @@ namespace {
       if (g_session.IsHomunculusSkill(id)) {
         return g_session.HomunSkillLevel(id);
       }
-      if (g_session.IsMercenarySkill(id)) {
+      if (g_session.IsMercenaryOrElementalSkill(id)) {
         return g_session.MercSkillLevel(id);
       }
       return g_session.UseLevel(id);
@@ -109,7 +109,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     ok = ok && ro::Hook(host, &CSession::IsHomunculusSkill, &SessionHook::IsHomunculusSkill, g_isHomunculusSkill, kName);
   }
   if (mercenary) {
-    ok = ok && ro::Hook(host, &CSession::IsMercenarySkill, &SessionHook::IsMercenarySkill, g_isMercenarySkill, kName);
+    ok = ok && ro::Hook(host, &CSession::IsMercenaryOrElementalSkill, &SessionHook::IsMercenaryOrElementalSkill, g_isMercenarySkill, kName);
   }
   if (homun || mercenary) {
     ok = ok && ro::Hook(host, &CSession::LookupSkill, &SessionHook::LookupSkill, g_lookupSkill, kName) &&

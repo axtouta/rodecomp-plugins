@@ -884,9 +884,9 @@ SkillAttackAnimation.ArrowVulcan.label=Arrow Vulcan
 SkillAttackAnimation.ArrowVulcan.description=Restore Arrow Vulcan's attacker animation.
 
 # SmartEffects
-SmartEffects.description=Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged.
+SmartEffects.description=Dims skill effects on your character, party, guild and other players, each with its own opacity.
 SmartEffects.section.Players=Players
-SmartEffects.section.Catalog=Catalog
+SmartEffects.section.Lists=Lists
 SmartEffects.section.Combat=Combat
 SmartEffects.section.Support=Support
 SmartEffects.section.Progression=Progression

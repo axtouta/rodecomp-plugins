@@ -121,7 +121,7 @@ namespace enhanced {
           pixels[y * w + x] = Premultiplied(a);
         }
       }
-      return g_texMgr.Upload(w, h, pixels, A8R8G8B8, 0, true, false, false);
+      return g_texMgr.CreateFromPixels(w, h, pixels, A8R8G8B8, 0, true, false, false);
     }
 
     CTexture* MakeDisc(bool ring) {
@@ -135,7 +135,7 @@ namespace enhanced {
           pixels[y * n + x] = Premultiplied(std::min(a, 1.0f));
         }
       }
-      return g_texMgr.Upload(n, n, pixels, A8R8G8B8, 0, true, false, false);
+      return g_texMgr.CreateFromPixels(n, n, pixels, A8R8G8B8, 0, true, false, false);
     }
 
     bool Project(const float* view, float x, float y, float z, RenderVertex& out) {

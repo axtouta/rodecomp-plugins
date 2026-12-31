@@ -71,7 +71,7 @@ struct RendererDX12Draw {
 using RendererDX12WorldCallback = void (*)(const RendererDX12WorldContext& context, void* user);
 // Where stage callbacks run in CRendererDX12::DrawQueues.
 enum RendererDX12Stage : unsigned {
-  RendererDX12Stage_Opaque = 0,  // after DrawAuxiliaryQueue: the opaque models and the ground, nothing translucent yet
+  RendererDX12Stage_Opaque = 0,  // after DrawMultiTextureQueue: the opaque models and the ground, nothing translucent yet
   RendererDX12Stage_Alpha = 1,   // after DrawAlphaQueues: the sprites and water too
 };
 using RendererDX12StageCallback = void (*)(const RendererDX12WorldContext& context, unsigned stage, void* user);

@@ -184,7 +184,7 @@ float PluginRenderer::FPS() const {
   return this->fps;
 }
 
-void PluginRenderer::ClearDepth(int clearColor) {
+void PluginRenderer::Clear(int clearColor) {
   this->device->Clear(clearColor != 0, true, 0xFF000000u);
 }
 
@@ -242,7 +242,7 @@ void PluginRenderer::DrawLightmappedPrimitive(LightmappedPrimitive* primitive) {
   this->DrawLightmapped(primitive);
 }
 
-void PluginRenderer::DrawAuxiliaryPrimitive(LightmappedCommand* primitive) {
+void PluginRenderer::DrawMultiTexturePrimitive(LightmappedCommand* primitive) {
   this->DrawLightmapped(primitive);
 }
 
@@ -293,7 +293,7 @@ void PluginRenderer::CaptureState(PluginFrameQueues& q) {
   bool replay = false;
   const auto revision = RendererCore_WorldRevision(&replay);
   const auto* world = replay ? q.retainedWorld.get() : CapturedWorld(revision);
-  q.opaqueRevision = world && auxiliaryQueue.empty() && lightmappedFirst.size() == world->lightmapped.size() &&
+  q.opaqueRevision = world && multiTextureQueue.empty() && lightmappedFirst.size() == world->lightmapped.size() &&
                      opaqueQueue.size() == world->opaque.size() && secondaryOpaqueQueue.size() == world->secondaryOpaque.size() &&
                      preOpaqueQueue.size() == world->preOpaque.size() && postOpaqueQueue.size() == world->postOpaque.size()
                          ? revision : 0;
@@ -307,7 +307,7 @@ namespace {
     game.postOpaqueQueue.swap(q.postOpaque);
     game.secondaryOpaqueQueue.swap(q.secondaryOpaque);
     game.customBlendQueue.swap(q.customBlend);
-    game.topmostCustomBlendQueue.swap(q.topmostCustomBlend);
+    game.floorCustomBlendQueue.swap(q.topmostCustomBlend);
     game.depthSortedAlphaQueue.swap(q.depthSortedAlpha);
     game.alphaTestedQueue.swap(q.alphaTested);
     game.noDepthAlphaQueue.swap(q.noDepthAlpha);
@@ -316,10 +316,10 @@ namespace {
     game.depthSortedAdditiveQueue.swap(q.depthSortedAdditive);
     game.additiveQueue.swap(q.additive);
     game.noDepthAdditiveQueue.swap(q.noDepthAdditive);
-    game.topmostAlphaQueue.swap(q.topmostAlpha);
+    game.floorAlphaQueue.swap(q.topmostAlpha);
     game.highAlphaRefQueue.swap(q.highAlphaRef);
     game.noDepthCustomBlendQueue.swap(q.noDepthCustomBlend);
-    game.auxiliaryQueue.swap(q.auxiliary);
+    game.multiTextureQueue.swap(q.auxiliary);
   }
 }
 
@@ -834,7 +834,7 @@ bool PluginRenderer::SaveBitmapResource(const char* filename, int format, CBitma
 
   if (bitmap) {
     const auto& image = bitmap->image;
-    overlay = g_texMgr.Upload(image.width, image.height, image.pixels, image.alpha != 0, 0, false, false, false);
+    overlay = g_texMgr.CreateFromPixels(image.width, image.height, image.pixels, image.alpha != 0, 0, false, false, false);
   }
 
   const bool saved = this->SaveScreenshot(filename, format, overlay, nullptr);
@@ -850,11 +850,11 @@ int PluginRenderer::SaveJpeg(const char* filename, CBitmapRes* overlay) {
   return this->SaveBitmapResource(filename, 1, overlay);
 }
 
-void PluginRenderer::CleanupTextures() {
+void PluginRenderer::DrawFPS() {
 }
 
-bool PluginRenderer::SaveLogo(std::string filename) {
-  CTexture* overlay = g_texMgr.Load(Resolve("scr_logo.bmp"), 0, false, true, false);
+bool PluginRenderer::SaveScreenshotWithLogo(std::string filename) {
+  CTexture* overlay = g_texMgr.Load(ResolveUiFileName("scr_logo.bmp"), 0, false, true, false);
 
   return this->SaveScreenshot(filename.c_str(), 1, overlay, nullptr);
 }

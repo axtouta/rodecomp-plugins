@@ -164,7 +164,7 @@ RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {
     g_windowMgr.npcTextEditDialogWnd->edit->maximum = kGameBox;
   }
   if (g_whisperBox != kGameBox) {
-    for (const auto& named : g_windowMgr.namedWindows) {  // only whisper windows are registered by name
+    for (const auto& named : g_windowMgr.whisperWindows) {  // only whisper windows are registered by name
       UIWhisperWnd* whisper = static_cast<UIWhisperWnd*>(named.second);
       if (whisper->m_edit) {
         whisper->m_edit->maximum = kGameBox;

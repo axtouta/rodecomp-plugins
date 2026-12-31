@@ -611,9 +611,7 @@ namespace {
         bool applied = g_setting && g_setting(game, key, value, reset);
         if (g_graphicsSetting && (reset || !applied)) applied = g_graphicsSetting(g_provider, key, value, reset) || applied;
         if (!applied) error = 1;
-        // Sampling FPS must not restart the effect or change the selected catalog example.
-        else if (!reset && !(IsDemo("SmartEffects") && !std::strcmp(key, "SimulatedFPS")))
-          FocusSetting(key, request[4]);
+        else if (!reset) FocusSetting(key, request[4]);
       }
     } else if (command == Pair) {
       // request[5]: this is the client without the plugin. The other one gives it the view it has now.
@@ -1008,7 +1006,7 @@ namespace {
     std::memcpy(stem, g_recording, length - 4);
     stem[length - 4] = 0;
     list.rejectExistingName = true;
-    if (!list.SetPath(stem)) return false;
+    if (!list.SetRecordName(stem)) return false;
     replay.ResetFile();
     char character[64] = "Preview";
     SYSTEMTIME time;
@@ -1033,7 +1031,7 @@ namespace {
     replay.header.duration = g_stepCount && !g_repeatSteps ? static_cast<int>(g_steps[g_stepCount - 1].at + 1600) : 3600000;
     const bool saved = replay.WriteSection(3, g_session.BuildCharacterReplayRecords(), 14) &&
                        replay.WriteSection(4, g_session.BuildStatsReplayRecords(), 14) &&
-                       replay.WriteHeader(11) && replay.WriteFinalSection();
+                       replay.WriteHeader(11) && replay.BeginRecordSection();
     replay.CloseFile();
     if (saved) g_host->Log("%s: recorded neutral scene %s at %u,%u", kName, map, x, y);
     return saved;

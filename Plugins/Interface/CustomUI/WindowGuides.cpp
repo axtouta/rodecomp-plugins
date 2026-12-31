@@ -189,7 +189,7 @@ namespace {
       AdventureGuide::CUIQuest* page = g.quest;
       if (!page || !page->questList || page->questList->data.empty()) return Empty(c);
       for (const AdventureGuide::CQuestInfo& data : page->questList->data) {
-        const bool fresh = data.type == ADVENTURE_GUIDE_EPISODE && g_renewQuestMgr->IsNewQuest(data.contents.questId);
+        const bool fresh = data.type == ADVENTURE_GUIDE_EPISODE && g_renewQuestMgr->IsQuestCompleted(data.contents.questId);
         c.Raw("<div class='ag-row'><div class='ag-row-main'><span class='ag-row-title'>" + EncodeRml(ToUtf8(QuestTitle(data.id).c_str())) +
               (fresh ? "<span class='ag-new'>NEW</span>" : "") + "</span><span class='ag-row-lines'>" + Lines(data.contents.values) + "</span>");
         if (!data.contents.second.empty()) c.Raw("<span class='ag-row-status'>" + RichText(data.contents.second.c_str()) + "</span>");

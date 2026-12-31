@@ -43,7 +43,7 @@ struct Tab {
     if (!scaled) return nullptr;
     auto& original = index == 2 ? button.m_disabledName : index == 1 ? button.m_pressedName :
                      button.m_hovered ? button.m_hoverName : button.m_normalName;
-    return static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(original.c_str())));
+    return static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(original.c_str())));
   }
 };
 } // namespace shop

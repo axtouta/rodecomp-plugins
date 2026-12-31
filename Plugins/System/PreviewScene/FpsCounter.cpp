@@ -1,6 +1,6 @@
 // Frames per second in an upper corner of the renderer and performance previews. It is drawn here, not in a renderer,
 // because this is the one plugin loaded with every backend (DirectX 9 included), so the number and its look are the same
-// for all of them: the game's text into a game bitmap, submitted with the interface after CGameMode::DrawMiniMapNumber,
+// for all of them: the game's text into a game bitmap, submitted with the interface after CGameMode::DrawAimedSkillLevel,
 // which runs on every drawn frame whether the HUD is hidden or not. Frames are counted here too: CRendererDX7 never
 // updates its rate.
 #include "FpsCounter.h"
@@ -95,7 +95,7 @@ namespace preview {
   bool InstallFpsCounter(const RoHostApi* host, const char* provider, const char* category) {
     g_provider = provider;
     g_category = category;
-    return ro::Hook(host, &CGameMode::DrawMiniMapNumber, &ModeHook::DrawMiniMapNumberDetour, g_drawMiniMapNumber, kName) &&
+    return ro::Hook(host, &CGameMode::DrawAimedSkillLevel, &ModeHook::DrawMiniMapNumberDetour, g_drawMiniMapNumber, kName) &&
            ro::Hook(host, &TextureCache::Clear, &CacheHook::ClearDetour, g_clear, kName);
   }
 }

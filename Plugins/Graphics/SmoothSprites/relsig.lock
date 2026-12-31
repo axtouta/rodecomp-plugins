@@ -2,16 +2,16 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ?Animation@CActRes@@QBEABUActionAnimation@@I@Z 950a26845a508811
 ?Clear@SpriteAtlas@@QAEXXZ 2023a5d2775a1988
-?DrawLayer@SpriteLayerRenderer@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z 3c4619f7be1346d3
-?DrawSprite@CRenderObject@@QAEXH_NM@Z cec6edd469040d91
+?DrawLayer@SpriteLayerRenderer@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z 79ea290840c54383
+?DrawSprite@CRenderObject@@QAEXH_NM@Z 1a32b5cf3464d7d3
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a
 ?FrameCount@CActRes@@QBEHI@Z 60971df1290e320b
 ?GetEquipAction@CPc@@QBEPAVCRes@@I@Z e44a77c7e9b2f0d5
-?IsSpecialMonsterJob@CSession@@QBE_NH@Z a64898d543ebdffe
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
+?IsHeadReplacingHeadgear@CSession@@QBE_NH@Z a64898d543ebdffe
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 3d5a2b6cd900fa99
 ?Unload@CActRes@@UAEXXZ 02e715662ef2923d
 ?Unload@CSprRes@@UAEXXZ 31b26f792073871c
-# source 0c2152db065289c6
+# source 11042783a9dd60de
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@E@std@@V?$_Vector_val@U?$_Simple_types@E@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@M@std@@V?$_Vector_val@U?$_Simple_types@M@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -856,7 +856,7 @@
 @ static:?Build@?A@enhanced@@YA?AV?$unique_ptr@UPair@?A@enhanced@@U?$default_delete@UPair@?A@enhanced@@@std@@@std@@ABVCSprRes@@ABUSpriteFrameCell@@1@Z a8a7f76d3c375671
 @ static:?Colours@?A@enhanced@@YAXPBIPAI@Z 7cbd09c7f4b6f6ed
 @ static:?Difference@?A@enhanced@@YAMABV?$vector@EV?$allocator@E@std@@@std@@0PBI@Z 99197a0fff001475
-@ static:?DrawLayerDetour@LayerHook@?A@enhanced@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z c3e0915a5e008bd9
+@ static:?DrawLayerDetour@LayerHook@?A@enhanced@@QAEXHHPBUActionFrame@@USpriteLayerResources@@HH_N@Z a4ca62acd907ff63
 @ static:?DrawSpriteDetour@RenderObjectHook@?A@enhanced@@QAEXH_NM@Z b264ec917583336f
 @ static:?FindPair@?A@enhanced@@YAPBUPair@12@AAVCSprRes@@ABVCActRes@@IIHI_N@Z f1e72f572e007b99
 @ static:?FreeRetired@?A@enhanced@@YAXXZ 1b5c717b1a0886b4

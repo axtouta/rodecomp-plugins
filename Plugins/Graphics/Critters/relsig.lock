@@ -4,8 +4,8 @@
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z 0f63af569aaf3198
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
-# source 3f157139c0327b57
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
+# source db78bd838594da43
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@E@std@@V?$_Vector_val@U?$_Simple_types@E@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$pair@PBVCTexture@@H@std@@@std@@V?$_Vector_val@U?$_Simple_types@U?$pair@PBVCTexture@@H@std@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -1370,7 +1370,7 @@
 @ static:?DistXz@?A@critters@@YAMABUPoint@2@0@Z d4c0d25218a9a7f0
 @ static:?FindSky@?A@critters@@YAXXZ 280235c84ab08907
 @ static:?Invert@?A@critters@@YA_NPBMPAM@Z 84d61357adbe51ec
-@ static:?LookOf@?A@critters@@YAABUTextureLook@12@PBVCTexture@@@Z ecc4bd357ad0d6dd
+@ static:?LookOf@?A@critters@@YAABUTextureLook@12@PBVCTexture@@@Z f729b19c53097580
 @ static:?Make@?A@critters@@YA?AUSprite@2@W4Kind@2@ABUPoint@2@MM@Z fd374257d7207992
 @ static:?MonthNow@?A@critters@@YAHXZ 263eea7a9dcb805d
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7

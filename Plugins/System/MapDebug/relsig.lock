@@ -3,7 +3,7 @@
 ??0RenderCommand@@QAE@XZ 2a96596905097a57
 ?CellCenter@CGameMode@@QBEXHHAAM0@Z 8c27109cb2f72f70
 ?Compose@matrix@@QAEXABU1@0@Z 5003b75a0b5489a3
-?Default@TextureCache@@QAEPAVCTexture@@XZ 23c7f1475838b893
+?Default@TextureCache@@QAEPAVCTexture@@XZ f87c14eeeb8aac82
 ?DrawFadeIn@CMode@@QAEXXZ b60b31ed429ff643
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
@@ -12,11 +12,11 @@
 ?PlayerCell@CGameMode@@QBEXPAH0@Z 9b25ad6c6769f017
 ?Project@CRenderer@@QBEXPBM0AAURenderVertex@@@Z d4853143c47bbeb5
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z 0f63af569aaf3198
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
 ?ToUtf8@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV12@I@Z f0cb01824269946d
 ?Walkable@C3dAttr@@QBE_NHH@Z d16710db700308f2
 ?WaterLevel@C3dGround15@@QBEMHH@Z 857ad9398501a031
-# source 187ccc4135850cac
+# source e91b07b0982e916f
 @ ??$<move>@ABU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBVCTexture@@H@std@@@std@@@std@@@std@@_N@std@@@@YA$$QBU?$pair@V?$_Tree_iterator@V?$_Tree_val@U?$_Tree_simple_types@U?$pair@QBVCTexture@@H@std@@@std@@@std@@@std@@_N@std@@ABU01@@Z 93e56a5b52f24625
 @ ??$?0$$TH$0A@@?$pair@PAIH@std@@QAE@$$QA$$T$$QAH@Z be5f43db2daf3062
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
@@ -2231,7 +2231,7 @@
 @ ?Install@modeldebug@@YA_NPBURoHostApi@@@Z 7af813ed79c12661
 @ ?Interactive@preview@@YA_NXZ 4d0dceb8e6df1abe
 @ ?Labels@modeldebug@@YA_NXZ 8969fd575771d745
-@ ?LoadTexturePreview@modeldebug@@YA_NABVCTexture@@AAUTexturePreview@1@@Z c84fc76b92b90dd8
+@ ?LoadTexturePreview@modeldebug@@YA_NABVCTexture@@AAUTexturePreview@1@@Z 0e5bf301e20b9f1f
 @ ?MapName@CGameMode@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ b73fc9b943fdf174
 @ ?Query@modeldebug@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@V?$basic_string_view@DU?$char_traits@D@std@@@std@@ABV23@@Z a50725581c2f77f9
 @ ?SetBoxes@modeldebug@@YAXH@Z f6d817c1e066a60d
@@ -3595,7 +3595,7 @@
 @ static:?Project@?A@modeldebug@@YA_NAAVCGameMode@@PBMAAM2@Z 4fcfd6e9ca0a69bb
 @ static:?Px@?A@modeldebug@@YAHH@Z 06a84e1f40be5f9e
 @ static:?Quad@?A@modeldebug@@YAXMMMMMMMMI@Z a0a36ace4e3f772b
-@ static:?Query@?A@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@V?$basic_string_view@DU?$char_traits@D@std@@@std@@ABV23@@Z 47b5da5ae04948da
+@ static:?Query@?A@@YA?AV?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAVCGameMode@@V?$basic_string_view@DU?$char_traits@D@std@@@std@@ABV23@@Z 29ceb4a0775963ce
 @ static:?Rebuild@?A@modeldebug@@YAXAAVCGameMode@@@Z 193b663ee9efb192
 @ static:?Record@?A@modeldebug@@YAPBUWorldModelRecord@@ABVC3dActor@@@Z c7a11e2c6cd3701e
 @ static:?Rect@?A@modeldebug@@YAXMMMMI@Z fde52bee81fd9d82

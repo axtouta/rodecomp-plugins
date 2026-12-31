@@ -65,7 +65,7 @@ namespace {
       cui::Set(model, "mode", m_mode, g_windowMgr.escOptionWnd->m_mode);
       if (m_gid != g_session.m_gid) {
         m_gid = g_session.m_gid;
-        m_account = g_session.ShortcutFilename(m_gid);
+        m_account = g_session.GetCharacterCode(m_gid);
         model.DirtyVariable("account");
       }
     }

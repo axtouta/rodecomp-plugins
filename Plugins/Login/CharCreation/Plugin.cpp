@@ -431,7 +431,7 @@ namespace {
 
         const ActionFrame* actionFrame = &act->Frame(action, frame);
         const std::uint32_t* palette = sprite->palette;
-        POINT point = imf->GetLongPoint(layer, action, frame);
+        POINT point = imf->LayerOffset(layer, action, frame);
         if (layer == 1) {
           const ActionFrame* body = &static_cast<CActRes*>(
               ResourceMgr::Instance().Load(g_session.GetBodyActionResourceName(job, g_session.m_sex, job, 0)))->Frame(action, frame);

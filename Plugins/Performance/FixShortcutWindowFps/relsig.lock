@@ -8,13 +8,13 @@
 ?FlushPrimitives@UIWindow@@QAEXXZ 24761903f22b5cd9
 ?Instance@Replay@@SAAAV1@XZ 41f8c514f1d1ef08
 ?IsHomunculusSkill@CSession@@QBEHI@Z 0a2aa75737a06efb
-?IsMercenarySkill@CSession@@QBEHI@Z 0b0bf526900369b0
-?LookupSkill@CSession@@QAE?AVCSkillInfo@@I@Z 239905774ffb0a38
+?IsMercenaryOrElementalSkill@CSession@@QBEHI@Z 0b0bf526900369b0
+?LookupSkill@CSession@@QAE?AVCSkillInfo@@I@Z ac253762b5888de6
 ?OnProcess@UIQuickSlotWnd@@UAEXXZ 8bf2d1d81386de17
 ?OnProcess@UIShortCutWnd@@UAEXXZ 690ca896cf1eb3f6
-?Paint@UIQuickSlotWnd@@UAEXXZ 53465ded05c391c0
-?Paint@UIShortCutWnd@@UAEXXZ 66806bd5f320cbd5
-# source ffc3e6dd7058b9bc
+?Paint@UIQuickSlotWnd@@UAEXXZ 410c1ae75a2f4c50
+?Paint@UIShortCutWnd@@UAEXXZ 024e2f42b4a47cfe
+# source ed2099c4d9c8cb86
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0UCooldownState@@@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@UCooldownState@@PAX@std@@@std@@@std@@QAE@AAV?$allocator@U?$_List_node@UCooldownState@@PAX@std@@@1@$$QAUCooldownState@@@Z aff11bee41ad05ac
 @ ??$Address@P8UIQuickSlotWnd@@AEXXZ@ro@@YAPAXP8UIQuickSlotWnd@@AEXXZ@Z 93e56a5b52f24625
@@ -258,7 +258,7 @@
 @ static:?Add@Hash@?A@@QAEXI@Z 5eced29e4b6758e0
 @ static:?AddInventory@Hash@?A@@QAEXXZ eddf4997305a3345
 @ static:?AddSkill@Hash@?A@@QAEXI@Z 51d4701f6bc2f7b1
-@ static:?DrawCooldowns@?A@@YAXABV?$list@UShortcutCooldownIcon@@V?$allocator@UShortcutCooldownIcon@@@std@@@std@@PQShortcutCooldownRecord@@V?$list@UCooldownState@@V?$allocator@UCooldownState@@@std@@@3@HHH@Z 291cbf1fd79bcd3b
+@ static:?DrawCooldowns@?A@@YAXABV?$list@UShortcutCooldownIcon@@V?$allocator@UShortcutCooldownIcon@@@std@@@std@@PQShortcutCooldownRecord@@V?$list@UCooldownState@@V?$allocator@UCooldownState@@@std@@@3@HHH@Z d5cd3d24f3c7b9e2
 @ static:?FlushPrimitivesDetour@WindowHook@?A@@QAEXXZ 42f61d899799e3ce
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnProcessDetour@QuickSlotHook@?A@@QAEXXZ b0abf5ba1ae493f6

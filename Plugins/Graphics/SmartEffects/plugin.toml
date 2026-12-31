@@ -1,8 +1,8 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.9.0"
+version = "1.8.4"
 unload = "live"
-description = "Type percentages multiply player opacity. Set a type to 0% to hide supported visuals, or uncheck it to leave it unchanged."
+description = "Dims skill effects on your character, party, guild and other players, each with its own opacity."
 
 [[preview]]
 type = "live"
@@ -62,7 +62,7 @@ min = 10
 max = 100
 
 [settings.EffectOpacity]
-section = "Catalog"
+section = "Lists"
 type = "list"
 of = "string"
 label = "Per-effect opacity"
@@ -70,7 +70,7 @@ description = "Add ID=percent, for example 42=50 for Blessing. Enable the effect
 default = []
 
 [settings.KeepEffects]
-section = "Catalog"
+section = "Lists"
 type = "list"
 of = "int"
 label = "Always keep at full brightness"

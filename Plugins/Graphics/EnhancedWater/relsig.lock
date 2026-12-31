@@ -5,7 +5,7 @@
 ?Draw@C3dActorV2@@UAEXPBM_N@Z b120529f5f55f031
 ?DrawWaterCell@C3dGround15@@QAEXHHAAUGroundCell@@PBM1@Z 010a55b69e44ce67
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
-?InitializeSpatial@CWorld@@QAEXXZ 61470d9b9afccfe5
+?InitializeSpatial@CWorld@@QAEXXZ a314e232eb26f594
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?UpdateWater@C3dGround15@@UAEXXZ 622407639190e64c
@@ -765,7 +765,7 @@
 @ static:??0?$vector@U?$pair@PBXUCorners@?A@enhanced@@@std@@V?$allocator@U?$pair@PBXUCorners@?A@enhanced@@@std@@@2@@std@@QAE@XZ 2c343f054639496b
 @ static:??0BuildingFrame@?A@enhanced@@QAE@XZ 000c0b843dd159ad
 @ static:??0Grid@?A@enhanced@@QAE@XZ aad6daad34a40b8f
-@ static:??0Kernel@?A@enhanced@@QAE@XZ 36c64e058fc99cbe
+@ static:??0Kernel@?A@enhanced@@QAE@XZ d2b2f2140109755a
 @ static:??0_Clear_guard@?$_Hash@V?$_Umap_traits@PBVCGameActor@@UTracked@?A@enhanced@@V?$_Uhash_compare@PBVCGameActor@@U?$hash@PBVCGameActor@@@std@@U?$equal_to@PBVCGameActor@@@3@@std@@V?$allocator@U?$pair@QBVCGameActor@@UTracked@?A@enhanced@@@std@@@6@$0A@@std@@@std@@QAE@QAV12@@Z e8f6a3b3591e8dbb
 @ static:??0_Range_eraser@?$_Hash@V?$_Umap_traits@PBVCGameActor@@UTracked@?A@enhanced@@V?$_Uhash_compare@PBVCGameActor@@U?$hash@PBVCGameActor@@@std@@U?$equal_to@PBVCGameActor@@@3@@std@@V?$allocator@U?$pair@QBVCGameActor@@UTracked@?A@enhanced@@@std@@@6@$0A@@std@@@std@@QAE@AAV?$list@U?$pair@QBVCGameActor@@UTracked@?A@enhanced@@@std@@V?$allocator@U?$pair@QBVCGameActor@@UTracked@?A@enhanced@@@std@@@2@@2@QAU?$_List_node@U?$pair@QBVCGameActor@@UTracked@?A@enhanced@@@std@@PAX@2@@Z 6398ddf9072a1b0d
 @ static:??1?$PointerTable@UCorners@?A@enhanced@@@enhanced@@QAE@XZ 7324a549c60698e0
@@ -856,7 +856,7 @@
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:??__Eg_building@?A@enhanced@@YAXXZ 2f86165b5c644107
 @ static:??__Eg_grid@?A@enhanced@@YAXXZ 960a02c1e0b412f2
-@ static:??__EkKernel@?A@enhanced@@YAXXZ 7c77d1c5d0c0981c
+@ static:??__EkKernel@?A@enhanced@@YAXXZ 03ebe244b4f09d3e
 @ static:??__Fg_actors@?A@enhanced@@YAXXZ 42c72d895963ee04
 @ static:??__Fg_bobs@?A@enhanced@@YAXXZ 72381948417450d7
 @ static:??__Fg_building@?A@enhanced@@YAXXZ eb6238d1318770f1

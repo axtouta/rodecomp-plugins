@@ -1,5 +1,5 @@
 // WARP Character group ported as hooks. Per setting:
-// - NoGMSprite: CPc::LoadEquipAction / LoadEquipSprite run with render.accountId = 0, so IsMonsterJob (the <yellow>
+// - NoGMSprite: CPc::LoadEquipAction / LoadEquipSprite run with render.accountId = 0, so IsYellowNameAccount (the <yellow>
 //   list) does not pick the GM body / sword; the yellow name (CGameMode::ActorNameColor) is untouched.
 // - RestoreGMWeaponTrail: the same two for the other layers (weapon, weapon trail, shield); without it only the body.
 // - ShowGvGDamage: CGameActor::SendMsg(AM_MAKE_NUMBER) runs with the scene's siege / battleground flags cleared.
@@ -15,13 +15,13 @@
 //   prints "invalid command"). CSession::GetTalkType gets the typed line (the chat windows don't copy an unknown
 //   command into chatInputText), so its detour keeps that line and the ExecuteTalkType detour handles it instead. The
 //   walk hooks are then installed whatever WalkDelay is.
-// - NoAutoFollow / AutoFollowDelay / AutoFollowStopDelay: CGameMode::ProcessActorPick keeps g_hoverActorGid;
+// - NoAutoFollow / AutoFollowDelay / AutoFollowStopDelay: CGameMode::ProcessHoveredPlayer keeps g_hoverActorGid;
 //   CGameMode::Update sees g_followUpdateTick / g_followLostTick shifted against its 1000 / 10000 ms tests.
 // - AllowPartyLeaderLeave: CGameMode::SendMsg(MM_REQ_LEAVE_GROUP) handles "members online, none on this map" with the
 //   game's own disband prompt and leave request instead of the refusal.
 // - AllowGuildInClan: MM_REQ_MAKE_GUILD / MM_REQ_JOIN_GUILD run with the clan flag (isClanMember) of the actor cleared.
-// - SkipFriendCheck / SkipGuildCheck: CSession::IsFriendNameDifferent / IsGuildMemberNameDifferent return 0.
-// - ModelCulling: C3dActor::MarkOccluded enables occlusion on the model first, so Draw fades it.
+// - SkipFriendCheck / SkipGuildCheck: CSession::HasSimilarFriendName / HasSimilarGuildMemberName return 0.
+// - ModelCulling: C3dActor::MarkIfOccluding enables occlusion on the model first, so Draw fades it.
 //   CGameMode::MarkWorldOcclusion aims its ray one pixel beside the player: for a ray along an axis (the default camera,
 //   the player in the middle of the screen), WorldRayQuery only accepts the middle 70% of each tree node.
 // - OfficialPal: CSession::InitResourceNameTables runs as Korea, whose only service test there picks the palette names.
@@ -30,7 +30,7 @@
 //   CGameMode::SetClairvoyance, ZC_SET_CLAIRVOYANCE's handler (cleared after unless the server had set it), so hidden /
 //   cloaked actors are drawn as dark silhouettes.
 // - ShowBGEmblem: CSession::GetSiegeMode also answers battleground maps while one of the emblem callers runs: the actor
-//   entry handlers that call CGameMode::ShowGuildEmblem, CGameActor::RefreshGuildEmblemWindow / ClearSiegeNameWindow /
+//   entry handlers that call CGameMode::ShowGuildEmblem, CGameActor::RefreshGuildEmblemWindow / CloseGuildEmblemWindow /
 //   ReleaseAttachments (creation and removal of the emblem window), and UIEmblemWnd::Paint, where GetBattleFieldMode
 //   also answers 0 so the emblem is drawn.
 // - NpcSitDead: a character-look NPC (CCharacterNpc) enters through CGameActor::SendMsg(AM_INITSTANDENTRY /
@@ -303,16 +303,16 @@ namespace {
 
   bool HookEmblemCallers(const RoHostApi* host) {
     return HookEmblemCaller<&CGameMode::ReceiveActorStandEntry>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStandEntryFont>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorTypedEntry>(host) && HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryLegacy>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld0>(host) && HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryLegacy>(host) &&
            HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryOld>(host) && HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryOld2>(host) &&
            HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryNamed>(host) && HookEmblemCaller<&CGameMode::ReceiveActorMoveEntryOld0>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryLegacy>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStandEntryNamedOld>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld2>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld3>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld0>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorStateEntryNamedOld>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStateEntryOld>(host) &&
-           HookEmblemCaller<&CGameMode::ReceiveActorStateEntryLegacy>(host) && HookEmblemCaller<&CGameMode::SpawnMovingActor>(host) &&
-           HookEmblemCaller<&CGameMode::SpawnStandingActor>(host) && HookEmblemCaller<&CGameMode::SpawnStateActor>(host) &&
-           HookEmblemCaller<&CGameActor::RefreshGuildEmblemWindow>(host) && HookEmblemCaller<&CGameActor::ClearSiegeNameWindow>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorNewEntryLegacy>(host) && HookEmblemCaller<&CGameMode::ReceiveActorNewEntryNamedOld>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorNewEntryOld>(host) && HookEmblemCaller<&CGameMode::ReceiveActorNewEntryOld2>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorNewEntryOld3>(host) && HookEmblemCaller<&CGameMode::ReceiveActorNewEntryOld0>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryNamedOld>(host) && HookEmblemCaller<&CGameMode::ReceiveActorStandEntryOld>(host) &&
+           HookEmblemCaller<&CGameMode::ReceiveActorStandEntryLegacy>(host) && HookEmblemCaller<&CGameMode::SpawnMovingActor>(host) &&
+           HookEmblemCaller<&CGameMode::SpawnNewActor>(host) && HookEmblemCaller<&CGameMode::SpawnStandingActor>(host) &&
+           HookEmblemCaller<&CGameActor::RefreshGuildEmblemWindow>(host) && HookEmblemCaller<&CGameActor::CloseGuildEmblemWindow>(host) &&
            HookEmblemCaller<&CGameActor::ReleaseAttachments>(host) &&
            ro::HookVirtual<&UIEmblemWnd::Paint>(host, &EmblemWndHook::PaintDetour, g_emblemPaint, kName) &&
            ro::Hook(host, &CSession::GetSiegeMode, &EmblemSessionHook::GetSiegeMode, g_getSiegeMode, kName) &&
@@ -434,7 +434,7 @@ namespace {
       return Shifted(this->leftBtnClickTick, g_walkShift, [&] { return (this->*g_processGroundClick)(result); });
     }
 
-    void ProcessActorPick(int& handled, ActorPickInfo* pick, CGameActor* actor) {
+    void ProcessHoveredPlayer(int& handled, ActorPickInfo* pick, CGameActor* actor) {
       if (!g_noAutoFollow) {
         (this->*g_processActorPick)(handled, pick, actor);
         return;
@@ -671,13 +671,13 @@ RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {
       model->alpha = found->second.alpha;
     }
   }
-  // ClearSiegeNameWindow is still hooked, so it also answers for battlegrounds.
+  // CloseGuildEmblemWindow is still hooked, so it also answers for battlegrounds.
   if (g_getSiegeMode != nullptr && !(g_session.*g_getSiegeMode)()) {
     for (CGameActor* actor : mode->scene->actors) {
-      actor->ClearSiegeNameWindow();
+      actor->CloseGuildEmblemWindow();
     }
     if (mode->scene->player != nullptr) {
-      mode->scene->player->ClearSiegeNameWindow();
+      mode->scene->player->CloseGuildEmblemWindow();
     }
   }
 }
@@ -721,9 +721,9 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
        ro::HookVirtual<&UISwapBitmapButton::Paint>(host, &SwapButtonHook::PaintDetour, g_swapPaint, kName) &&
        ro::Hook(host, &CGameMode::ProcessGroundClick, &ModeHook::ProcessGroundClick, g_processGroundClick, kName) &&
        ro::HookVirtual<&CPlayer::SendMsg>(host, &PlayerMoveHook::SendMsgDetour, g_playerSendMsg, kName) &&
-       ro::Hook(host, &CGameMode::ProcessActorPick, &ModeHook::ProcessActorPick, g_processActorPick, kName) &&
+       ro::Hook(host, &CGameMode::ProcessHoveredPlayer, &ModeHook::ProcessHoveredPlayer, g_processActorPick, kName) &&
        ro::HookVirtual<&CGameMode::Update>(host, &ModeHook::UpdateDetour, g_update, kName) &&
-       ro::HookVirtual<&C3dActor::MarkOccluded>(host, &ModelHook::MarkOccludedDetour, g_markOccluded, kName) &&
+       ro::HookVirtual<&C3dActor::MarkIfOccluding>(host, &ModelHook::MarkOccludedDetour, g_markOccluded, kName) &&
        ro::Hook(host, &CGameMode::MarkWorldOcclusion, &ModeHook::MarkWorldOcclusionDetour, g_markWorldOcclusion, kName) &&
        ro::HookVirtual<&CPc::Render>(host, &IntravisionPcHook::RenderDetour, g_pcRender, kName) &&
        ro::HookVirtual<&CNpc::Render>(host, &IntravisionNpcHook::RenderDetour, g_npcRender, kName) &&
@@ -734,10 +734,10 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CGameMode::ExecuteTalkType, &WalkCommandHook::ExecuteTalkTypeDetour, g_executeTalkType, kName);
   }
   if (skipFriend) {
-    ok = ok && ro::Hook(host, &CSession::IsFriendNameDifferent, &SessionHook::FriendDifferent, g_friendDifferent, kName);
+    ok = ok && ro::Hook(host, &CSession::HasSimilarFriendName, &SessionHook::FriendDifferent, g_friendDifferent, kName);
   }
   if (skipGuild) {
-    ok = ok && ro::Hook(host, &CSession::IsGuildMemberNameDifferent, &SessionHook::GuildDifferent, g_guildDifferent, kName);
+    ok = ok && ro::Hook(host, &CSession::HasSimilarGuildMemberName, &SessionHook::GuildDifferent, g_guildDifferent, kName);
   }
   if (g_officialPal) {
     ok = ok && ro::Hook(host, &CSession::InitResourceNameTables, &SessionHook::InitResourceNameTables, g_initResourceNameTables, kName);

@@ -1,6 +1,6 @@
 // The game's web services and its browser (NEMO RemoveHardcodedHttpIP, ChangeMerchantStoreUrl, EnableRagHTTPEmblem,
 // UseDefaultBrowser).
-// - ServiceUrl: CSession::ResolveAccountServiceBase gives the base URL of the HTTP service every web feature uses
+// - ServiceUrl: CSession::GetWebServiceUrl gives the base URL of the HTTP service every web feature uses
 //   (emblem upload/download, merchant store save/load, user data, adventurer agency): the Lua global AssistAddr, else
 //   AssistAddrTbl[<server ip>:<port>], else "" (the features stay off). With the setting it returns the setting. This
 //   client has no hardcoded service address (NEMO's patches remove one older clients had); a server that does not run
@@ -40,7 +40,7 @@ namespace {
   };
 
   std::string StoreUrl(const std::string& path) {
-    const std::string base = g_session.ResolveAccountServiceBase();
+    const std::string base = g_session.GetWebServiceUrl();
     return base.empty() ? std::string() : base + path;
   }
 
@@ -86,7 +86,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!g_serviceUrl.empty()) {
     host->Log("%s: web services at %s", kName, g_serviceUrl.c_str());
   }
-  return (g_serviceUrl.empty() || ro::Hook(host, &CSession::ResolveAccountServiceBase, &SessionHook::ResolveDetour, g_resolveBase, kName)) &&
+  return (g_serviceUrl.empty() || ro::Hook(host, &CSession::GetWebServiceUrl, &SessionHook::ResolveDetour, g_resolveBase, kName)) &&
          (!paths || (ro::Hook(host, &CMCStoreInfoBackup::SaveUrl, &StoreHook::SaveUrlDetour, g_saveUrl, kName) &&
                      ro::Hook(host, &CMCStoreInfoBackup::LoadUrl, &StoreHook::LoadUrlDetour, g_loadUrl, kName))) &&
          (!browser || ro::Hook(host, &CWebBrowser::Navigate, &BrowserHook::NavigateDetour, g_navigate, kName));

@@ -46,7 +46,7 @@ namespace {
 
   void Resize(UIWindow* gauge, int width, int height) {
     if (gauge->geometry.width != width || gauge->geometry.height != height) {
-      gauge->SetSize(width, height);
+      gauge->CreateWithSize(width, height);
     }
   }
 
@@ -61,7 +61,7 @@ namespace {
       if ((event == MM_TOGGLE_PLAYERGAGE || event == MM_REFRESH_PLAYERGAGE) && this->playerGaugeWindow) {
         UIPlayerGage* gauge = this->playerGaugeWindow;
         // The game's height is 9, or 13 with the trait bar (same test as the game's cases).
-        const int extra = g_session.IsTreeGroupThree(g_session.GetDisplayJob()) ? 4 : 0;
+        const int extra = g_session.IsFourthJob(g_session.GetDisplayJob()) ? 4 : 0;
         Resize(gauge, g_player.width, g_player.height + extra);
         CentrePlayerGauge(gauge);
       }
@@ -99,7 +99,7 @@ namespace {
 
   void ResizePlayer(CGameMode& game) {
     if (game.playerGaugeWindow) {
-      const int extra = g_session.IsTreeGroupThree(g_session.GetDisplayJob()) ? 4 : 0;
+      const int extra = g_session.IsFourthJob(g_session.GetDisplayJob()) ? 4 : 0;
       Resize(game.playerGaugeWindow, g_player.width, g_player.height + extra);
     }
   }

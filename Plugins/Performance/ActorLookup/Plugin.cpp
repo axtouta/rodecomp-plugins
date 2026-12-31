@@ -1,6 +1,6 @@
 // Hooks CWorld::GetGameActorByAID, the game's lookup of an actor by account id. The original walks CWorld::actors,
-// a linked list, from the front: called for every actor each frame (CNpc::UpdateMinimapMarker through
-// CSession::IsAllyActor, name balloons, health bars and some 260 other callers), it makes the frame quadratic in the
+// a linked list, from the front: called for every actor each frame (CNpc::UpdateQuestMarker through
+// CSession::IsNpcActor, name balloons, health bars and some 260 other callers), it makes the frame quadratic in the
 // number of actors around the player. The detour answers from a hash index of the same list.
 //
 // The index is only trusted while the list is unchanged: the game adds and removes actors through std::list
@@ -31,7 +31,7 @@
 // CWorld::GetItemByAID is called for every new drop and by each drop effect checking its lifetime. Index large
 // piles once, then follow packet appends. CWorld::RemoveGroundItem unlinks both list nodes, and Clear forgets them.
 //
-// Also hooks CWorld::RemoveItem (vanish packets), which walks the list reading every actor's id to find the one to
+// Also hooks CWorld::RemoveGameActorByAID (vanish packets), which walks the list reading every actor's id to find the one to
 // erase: the index answers which actor, and the index and members drop it in place.
 //
 // Also hooks CEffectMgr::Update and CView::Render, which ask FindRenderObject for every effect's actor each frame:
@@ -767,7 +767,7 @@ namespace {
       return Lookup(*this, aid);
     }
 
-    // CWorld::RemoveItem (vanish packets: ZC_NOTIFY_VANISH and others) finds the first actor with the id by walking
+    // CWorld::RemoveGameActorByAID (vanish packets: ZC_NOTIFY_VANISH and others) finds the first actor with the id by walking
     // the list and reading each actor's id, then erases it. The index gives that actor; the list is then searched for
     // its pointer only (no actor is read), and the index and members are updated in place instead of rebuilt.
     bool RemoveItemDetour(std::uint32_t aid) {
@@ -809,7 +809,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CWorld::GetItemByAID, &WorldHook::GetItemByAIDDetour, g_getDrop, kName) &&
          ro::Hook(host, &CWorld::RemoveGroundItem, &WorldHook::RemoveGroundItemDetour, g_removeDrop, kName) &&
          ro::Hook(host, &CWorld::Clear, &WorldHook::ClearDetour, g_clear, kName) &&
-         ro::Hook(host, &CWorld::RemoveItem, &WorldHook::RemoveItemDetour, g_removeItem, kName) &&
+         ro::Hook(host, &CWorld::RemoveGameActorByAID, &WorldHook::RemoveItemDetour, g_removeItem, kName) &&
          ro::Hook(host, &CWorld::OnProcess, &WorldProcessHook::OnProcessDetour, g_onProcess, kName) &&
          ro::Hook(host, &CGameActor::GetEffectiveJob, &ActorHook::GetEffectiveJobDetour, g_effectiveJob, kName) &&
          ro::Hook(host, &CEffectMgr::Update, &EffectListsHook::UpdateDetour, g_effectListsUpdate, kName) &&

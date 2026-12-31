@@ -23,7 +23,7 @@ struct AuraColors {
       last = 13;
       step = 4;
       break;
-    case PP_RISING_FAN:
+    case PP_HALO_LAYERS:
       first = 1;
       last = 10;
       break;

@@ -489,7 +489,7 @@ namespace {
         auto* emblem = static_cast<CEmblemRes*>(ResourceMgr::Instance().Load(name));
         if (emblem) bitmap = &emblem->gif;
       } else {
-        bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(name.c_str())));
+        bitmap = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(name.c_str())));
       }
       if (!bitmap || !bitmap->image.pixels || bitmap->image.width <= 0 || bitmap->image.height <= 0) {
         return false;

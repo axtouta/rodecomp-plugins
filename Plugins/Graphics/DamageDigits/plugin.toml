@@ -1,6 +1,6 @@
 name = "DamageDigits"
 category = "Graphics"
-version = "1.6.0"
+version = "1.6.1"
 unload = "live"
 libs = ["winmm.lib"]
 description = "New digits for damage (K and M too), healing and SP recovery. Healing stays green and SP blue."

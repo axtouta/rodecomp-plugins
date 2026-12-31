@@ -40,7 +40,7 @@ namespace gamecontrol {
 namespace {
   void LiveAction() {
     auto& connection = GetRagConnection();
-    if (connection.m_replayMode || connection.NativeSocket() == INVALID_SOCKET || g_windowMgr.Top()) {
+    if (connection.m_replayMode || connection.NativeSocket() == INVALID_SOCKET || g_windowMgr.TopModalWindow()) {
       throw runtime_error("Enter a live world and dismiss modal dialogs first.");
     }
   }
@@ -487,7 +487,7 @@ Json MergeItems(CGameMode&, const Json& args) {
 Json MergeCancel(CGameMode&, const Json&) { return Command(Require(Find<CMergeItemWnd>(WID_MERGEITEMWND)), ID_CANCEL); }
 
 namespace {
-  // ReceiveTradeItemFilter builds a dedicated pair of windows. Their backing lists are shared with other NPC
+  // ReceiveItemListWindowOpen builds a dedicated pair of windows. Their backing lists are shared with other NPC
   // dialogs; never operate on those lists outside this specific pair.
   UIItemSellWnd2& MixWindow(CGameMode& game) {
     LiveAction();
@@ -504,7 +504,7 @@ namespace {
     const auto it = std::find_if(source.begin(), source.end(), [&](const auto& entry) { return entry.itemIndex == index; });
     if (it == source.end() || it->quantity <= 0) throw invalid_argument("Ingredient not in the source list.");
     const int amount = Has(args, "amount") ? Int(args, "amount", 1, it->quantity) : add ? 1 : it->quantity;
-    const int before = g_session.GetStorageItemNum(index);
+    const int before = g_session.GetItemToSellNum(index);
     if (add) {
       const auto& item = Owned(index);
       if (item.itemId != it->itemId || item.quantity - before < amount) throw runtime_error("Ingredient changed.");
@@ -512,7 +512,7 @@ namespace {
     game.BeginDragItem(add ? DRAG_ITEM_NPC_SHOP : DRAG_ITEM_SELL, *it, amount, -1);
     if (add) basket.SendMsg(nullptr, UM_DROP, 0, 0, 0, 0);
     else choices.SendMsg(nullptr, UM_DROP, 1, 0, 0, 0);
-    if (g_session.GetStorageItemNum(index) != before + (add ? amount : -amount)) throw runtime_error("Ingredient transfer rejected.");
+    if (g_session.GetItemToSellNum(index) != before + (add ? amount : -amount)) throw runtime_error("Ingredient transfer rejected.");
     return Ok();
   }
 }
@@ -523,8 +523,8 @@ Json MixCancel(CGameMode& game, const Json&) { return Command(MixWindow(game), I
 
 Json MixSubmit(CGameMode& game, const Json&) {
   auto& w = MixWindow(game);
-  if (g_session.m_storageItems.empty() || g_session.m_storageItems.size() > (0x800 - 12) / 4) throw runtime_error("Empty or oversized ingredient list.");
-  for (const auto& item : g_session.m_storageItems) {
+  if (g_session.m_itemsToSell.empty() || g_session.m_itemsToSell.size() > (0x800 - 12) / 4) throw runtime_error("Empty or oversized ingredient list.");
+  for (const auto& item : g_session.m_itemsToSell) {
     const auto& owned = Owned(item.itemIndex);
     if (owned.itemId != item.itemId || item.quantity <= 0 || item.quantity > SHRT_MAX || owned.quantity < item.quantity) throw runtime_error("Staged ingredient changed.");
   }
@@ -823,7 +823,7 @@ Json PackageClose(CGameMode&, const Json&) {
 namespace {
   void CheckSwap(CGameMode& game) {
     LiveAction();
-    if (game.isPlayerDead || game.IsMenuWindowOpen() || g_windowMgr.LookupWindow(WID_EXCHANGEUI) || g_windowMgr.merchantItemMyShopWnd ||
+    if (game.isPlayerDead || game.IsItemWorkWindowOpen() || g_windowMgr.LookupWindow(WID_EXCHANGEUI) || g_windowMgr.merchantItemMyShopWnd ||
         g_windowMgr.merchantItemPurchaseWnd || g_windowMgr.merchantShopMakeWnd || game.scene->player->actorWindows[3] ||
         g_windowMgr.sayDialogWnd || g_windowMgr.choose3Wnd) throw runtime_error("Cannot change alternate equipment right now.");
   }
@@ -835,13 +835,13 @@ namespace {
 
   template<class Callback> bool Alternate(Callback visit) {
     for (int slot = 0; slot < 10; ++slot) {
-      const auto& a = g_session.swapCostumeItems[slot];
-      const auto& b = g_session.swapEquippedItems[slot];
+      const auto& a = g_session.swapEquippedItems[slot];
+      const auto& b = g_session.swapCostumeItems[slot];
       if (a.itemIndex && a.quantity > 0 && visit(a, slot, 0)) return true;
       if (b.itemIndex && b.quantity > 0 && visit(b, slot, 1)) return true;
     }
     if (g_session.swapArrowIndex) {
-      const auto ammo = g_session.GetSwapCostumeItem(15);
+      const auto ammo = g_session.GetSwapEquippedItem(15);
       if (ammo.itemIndex && ammo.quantity > 0) return visit(ammo, 15, 0);
     }
     return false;
@@ -924,7 +924,7 @@ namespace {
   UIRuneSystemWnd& Runes(bool throttle = false) {
     auto& w = Require(Find<UIRuneSystemWnd>(WID_RUNESYSTEMWND));
     if (g_runeSystemMgr->m_requestPending) throw runtime_error("Rune request pending.");
-    if (throttle && w.m_nextTick >= timeGetTime()) throw runtime_error("Rune System cooldown active.");
+    if (throttle && w.m_requestCooldownEnd >= timeGetTime()) throw runtime_error("Rune System cooldown active.");
     return w;
   }
 
@@ -946,7 +946,7 @@ namespace {
       entry.insert_or_assign("runes", std::move(slots));
       entry.insert_or_assign("grade", set.m_grade);
       entry.insert_or_assign("reward_step", set.m_rewardStep);
-      if (set.m_active && set.m_grade < 15) entry.insert_or_assign("upgrade", RuneCost(set.GetGradeValue()));
+      if (set.m_active && set.m_grade < 15) entry.insert_or_assign("upgrade", RuneCost(set.GetGradeItemListId()));
     }
     return entry;
   }
@@ -977,7 +977,7 @@ namespace {
     // UIRuneSetReWard::OnLBtnUp accepts only state 2 (claimable). Read the client controls rather than
     // indexing the packed reward record: the client displays seven buttons in addition to its header field.
     const auto* reward = info.m_rewards[step];
-    return reward->geometry.visible && reward->m_state == 2 && info.m_runeSet->IsRewardStep(step);
+    return reward->geometry.visible && reward->m_state == 2 && info.m_runeSet->IsNextRewardStep(step);
   }
 
   Json SpendRuneItems(UIWindow& panel, UIBitmapButton& button, int id) {
@@ -1007,7 +1007,7 @@ Json RuneState(CGameMode&, const Json&) {
       if (!results) continue;
       Json products(jsoncons::json_array_arg);
       for (const auto& p : *results) products.push_back(Json(jsoncons::json_object_arg, {{"id", p.m_itemId}, {"min", p.m_minCount}, {"max", p.m_maxCount}, {"rate", p.m_percent}}));
-      modes.push_back(Json(jsoncons::json_object_arg, {{"mode", type + 1}, {"amount", mgr.GetDecomItem(type)}, {"products", std::move(products)}}));
+      modes.push_back(Json(jsoncons::json_object_arg, {{"mode", type + 1}, {"amount", mgr.GetDecomCount(type)}, {"products", std::move(products)}}));
     }
     decom.push_back(Json(jsoncons::json_object_arg, {{"id", id}, {"amount", item.quantity}, {"modes", std::move(modes)}}));
   }
@@ -1102,7 +1102,7 @@ Json RuneDecompose(CGameMode&, const Json& args) {
   const int item = Int(args, "item", 1);
   const int type = Int(args, "mode", 1, 2) - 1;
   auto& mgr = *g_runeSystemMgr;
-  const int amount = mgr.GetDecomItem(type);
+  const int amount = mgr.GetDecomCount(type);
   if (!mgr.GetDecomList(item, type) || amount <= 0 || g_session.LookupClientItem(item, 0).quantity < amount) throw runtime_error("Missing decomposition recipe or items.");
   if (g_session.m_weight > g_session.m_maxWeight * 0.7f || g_session.GetNumInventoryItems() + g_session.CountDistinctEquippedItems() +
       g_session.CountDistinctCostumeItems() + 8 >= g_session.extraInventorySlots + 100) throw runtime_error("Reduce weight or free inventory slots first.");

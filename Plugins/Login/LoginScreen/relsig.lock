@@ -2,17 +2,17 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ??0UIBitmapButton@@QAE@XZ 8a79ebc9410f8ae7
 ?AddChild@UIWindow@@QAEXPAV1@@Z 2911dab4c7887028
+?CreateWithSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?GetLoginMode@CModeMgr@@QAEPAVCLoginMode@@XZ a581166cf16634a4
-?OnCreate@UISelectServerWnd@@UAEXHH@Z 0af9f39bc9ffa276
+?OnCreate@UISelectServerWnd@@UAEXHH@Z 92ff0c2975d84781
 ?OpenWebPage@UILoginWnd@@QAEXXZ 7aff8f9222c2405e
 ?Quit@CModeMgr@@QAEXXZ d2094e44d210f2d3
 ?ReceiveNotifyBan@CGameMode@@QAEXPBE@Z 631e20615cabadf7
-?SendMsg@CGameMode@@UAEHHHHHH@Z e2b7da6ff54da792
-?SendMsg@UILoginWnd@@UAEHPAVUIWindow@@HHHHH@Z dad54ad459063b72
-?SendMsg@UINewSelectCharWnd@@UAEHPAVUIWindow@@HHHHH@Z a566029129c69f9d
-?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
-?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
-# source 82c67ffe66e5bede
+?SendMsg@CGameMode@@UAEHHHHHH@Z cd60dfc134c36a5a
+?SendMsg@UILoginWnd@@UAEHPAVUIWindow@@HHHHH@Z 465779f88f8d21f9
+?SendMsg@UINewSelectCharWnd@@UAEHPAVUIWindow@@HHHHH@Z 126a23804126289c
+?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 18738dcbf35cf1b5
+# source 8795205e0273949f
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0V?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@$$QAV?$allocator@D@1@@Z 489ac091883789ae
 @ ??$?HDU?$char_traits@D@std@@V?$allocator@D@1@@std@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@QBD@Z 888c97e0f953df7b
@@ -150,7 +150,7 @@
 @ static:??$HookVirtual@$MP8UISelectServerWnd@@AEXHH@Z1??_91@$BDM@AEP8SelectServerHook@?A@@AEXHH@Z@ro@@YA_NPBURoHostApi@@P8SelectServerHook@?A@@AEXHH@ZAAP8UISelectServerWnd@@AEXHH@ZPBD@Z 832337aeb9a66ea8
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?OnCreateDetour@SelectServerHook@?A@@QAEXHH@Z 27ca3ad9b6e80ab4
+@ static:?OnCreateDetour@SelectServerHook@?A@@QAEXHH@Z 7ac7be394e344746
 @ static:?ReceiveNotifyBanDetour@GameModeHook@?A@@QAEXPBE@Z 4970ca6ea557b9be
 @ static:?SendMsgDetour@GameModeHook@?A@@QAEHHHHHH@Z a4f47a5bcae105bd
 @ static:?SendMsgDetour@LoginHook@?A@@QAEHPAVUIWindow@@HHHHH@Z 04ebdf178c0df5be

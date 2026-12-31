@@ -2,14 +2,14 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ?Clear@CActorPickNode@@QAEXXZ dcbf4ab318f09e0b
 ?ClearExpired@SpriteAtlas@@QAEXXZ 9c10aacb8823b835
-?End@CGameMode@@UAEXXZ 5cecbfda16748990
+?End@CGameMode@@UAEXXZ 8284152c1dd67997
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?GetSkipFrameCount@@YAHXZ e6433b34cb645bf5
-?Initialize@CGameMode@@UAEXPBD@Z 907157b632df1bc6
-?OnExitFrame@CWorld@@QAEXXZ 10eae8278f58dce4
+?Initialize@CGameMode@@UAEXPBD@Z 36e625a90794bb09
+?OnExitFrame@CWorld@@QAEXXZ 2b3b0d7f8051152b
 ?OnProcess@CWorld@@QAEXXZ 75e10170e49322d9
 ?Render@CView@@UAEXXZ 37903a80aaf08814
-?Update@CGameMode@@UAEXXZ 1ba0e459bfb6e914
+?Update@CGameMode@@UAEXXZ 1e257ebaa2fb3e7e
 # source 304affac1f87ddf3
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$Address@P6AHXZ@ro@@YAPAXP6AHXZ@Z 93e56a5b52f24625

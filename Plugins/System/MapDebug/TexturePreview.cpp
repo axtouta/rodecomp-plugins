@@ -19,7 +19,7 @@ bool LoadTexturePreview(const CTexture& texture, TexturePreview& preview) {
   auto& mgr = ResourceMgr::Instance();
   auto release = [&mgr](CBitmapRes* bitmap) { mgr.Remove(bitmap); };
   std::unique_ptr<CBitmapRes, decltype(release)> bitmap(
-      static_cast<CBitmapRes*>(mgr.Load(::Resolve(texture.m_name))), release);
+      static_cast<CBitmapRes*>(mgr.Load(::ResolveUiFileName(texture.m_name))), release);
   if (!bitmap) return false;
   const auto& image = bitmap->image;
   if (!image.pixels || image.width <= 0 || image.height <= 0) return false;

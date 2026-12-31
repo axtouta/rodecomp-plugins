@@ -134,7 +134,7 @@ namespace {
     OtherEquipment() : ControlsWindow(WID_EQUIPWND_VIEWOTHER_1, "otherequipment", "Equipment", 380, Close(WID_EQUIPWND_VIEWOTHER_1)) {}
 
     static ITEM_INFO Slot(const UIEquipWnd& w, int slot) {
-      return w.m_page == EQUIPMENT_PAGE_COSTUME ? g_session.GetAlternateCostumeItemAt(slot) : g_session.GetAlternateEquippedItemAt(slot);
+      return w.m_page == EQUIPMENT_PAGE_COSTUME ? g_session.GetOtherPlayerCostumeItemAt(slot) : g_session.GetOtherPlayerEquippedItemAt(slot);
     }
 
     std::uint64_t Stamp(UIWindow& w) const override {

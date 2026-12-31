@@ -440,7 +440,7 @@ namespace {
         for (const auto& [index, button] : w.townButtons) buttonPin(button, kTown + index);
       }
       if (m_quests) {
-        // ReceiveMinimapMarker appends a fresh set of buttons for every packet. Only the last set represents the
+        // ReceiveQuestNotifyEffect appends a fresh set of buttons for every packet. Only the last set represents the
         // current markers. Keep its actual command IDs so SendMsg resolves the corresponding navigation targets.
         auto button = w.questButtons.rbegin();
         for (auto it = game.minimapMarkers.rbegin(); it != game.minimapMarkers.rend() && button != w.questButtons.rend(); ++it) {

@@ -195,13 +195,13 @@ namespace {
 
     std::uint64_t Stamp(UIWindow&) const override {
       Hash h;
-      if (g_serverLanguage && g_serverLanguage->DisplayText()) h.Add(std::string(g_serverLanguage->DisplayText(), 8));
+      if (g_serverLanguage && g_serverLanguage->KeyStrokeText()) h.Add(std::string(g_serverLanguage->KeyStrokeText(), 8));
       return h.value;
     }
 
     void Build(Controls& c, UIWindow&) override {
-      if (g_language != LANGUAGE_TAIWANESE || !g_serverLanguage || !g_serverLanguage->DisplayText()) return;
-      c.Label(ToUtf8(std::string(g_serverLanguage->DisplayText(), 8).c_str()));
+      if (g_language != LANGUAGE_TAIWANESE || !g_serverLanguage || !g_serverLanguage->KeyStrokeText()) return;
+      c.Label(ToUtf8(std::string(g_serverLanguage->KeyStrokeText(), 8).c_str()));
     }
   };
 

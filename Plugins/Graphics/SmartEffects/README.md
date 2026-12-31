@@ -10,12 +10,6 @@ Keep your own effects bright while toning down selected hits, buffs and level-up
 
 The four player sliders range from **10% to 100%**. Type sliders range from **0% to 100%**. With the default settings the plugin installs no hooks.
 
-## Manager controls
-
-Use the section tabs to navigate without changing any saved setting. **Catalog** searches 98 entries by name or ID. Select a percentage or **Use type** to clear an override. **Preview** is available for twelve mapped examples in the live scene.
-
-In **Automatic**, enable **Adaptive opacity** and choose **Simulated FPS**. This changes only the preview sample (1–240 FPS). **Real FPS** restores renderer sampling. The Blessing estimate uses a fixed 30 FPS example in real mode.
-
 ## Individual effects
 
 Use the normal list editor for **Per-effect opacity**. Add one entry per effect, for example `42=50` for Blessing. The percentage replaces the type percentage, then combines with player opacity. Remove an entry to inherit the type percentage. A disabled type stays unchanged. **Always keep at full brightness** takes numeric IDs and takes priority over all dimming.
@@ -106,7 +100,7 @@ Animation layers with a supported blend mode, the primitives launched by a liste
 
 Custom costume auras rendered by the separate Auras plugin (1325–1346) are outside this setting.
 
-**Decorative footprints** affects PNG tracks (2411) and both the ground and upper layers of supported STR tracks (2412). The game selects these assets from the equipped costume. Enable decorative footprints to see Purple Star (228). Adjust the percentage to see PNG tracks (226). In the catalog, select 2411 for PNG or 2412 for STR. The preview checks the type in the loaded client data before applying either effect to the walking priest. The in-game option to hide other players’ footprints still takes precedence.
+**Decorative footprints** affects PNG tracks (2411) and both the ground and upper layers of supported STR tracks (2412). The game selects these assets from the equipped costume. Enable decorative footprints to see Purple Star (228). Adjust the percentage to see PNG tracks (226). The preview checks the type in the loaded client data before applying either effect to the walking priest. The in-game option to hide other players’ footprints still takes precedence.
 
 ## Build and verify
 

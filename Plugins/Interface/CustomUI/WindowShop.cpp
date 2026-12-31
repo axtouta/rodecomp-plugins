@@ -55,13 +55,13 @@ namespace {
   bool Points() { return g_windowMgr.itemPurchaseWnd && g_windowMgr.itemPurchaseWnd->cashShopMode; }
   const std::list<ITEM_INFO>& Items(UIWindow& w, int id) {
     if (Setup(id)) return static_cast<UIMerchantShopMakeWnd&>(w).items;
-    if (id == WID_MERCHANTITEMPURCHASEMSGWND) return g_session.m_merchantHopeToSellItems;
+    if (id == WID_MERCHANTITEMPURCHASEMSGWND) return g_session.m_shopPurchaseItems;
     return static_cast<UIItemBaseWnd&>(w).items;
   }
   bool Eligible(const ITEM_INFO& item) {
     const auto owned = g_session.LookupClientItemByIdentity(item.itemIndex);
     return owned.itemIndex && owned.itemId == item.itemId && owned.quantity >= item.quantity &&
-      !g_session.IsSlotItemIdentity(item.itemIndex) && !(owned.placeEtcTab && g_session.hotkeyAndSortOptions[10]);
+      !g_session.IsEquippedItemIndex(item.itemIndex) && !(owned.placeEtcTab && g_session.hotkeyAndSortOptions[10]);
   }
   // Use the target's DragAndDrop even for the Add/Remove buttons. It owns the stack prompt,
   // including the distinct market, buying store, vending and whole-stack sale paths.
@@ -207,7 +207,7 @@ namespace {
           total += static_cast<long long>(item.realPrice) * item.quantity;
         }
         if (Id() == WID_PARAITEMPURCHASEWND) weight += static_cast<long long>(item.quantity) *
-          (item.uniqueItem ? g_session.GetShopItemPriceFactor(item) : g_session.GetShopItemPriceFactorByItemId(item));
+          (item.uniqueItem ? g_session.GetShopItemWeight(item) : g_session.GetShopItemWeightByItemId(item));
         c.Label(name);
         if (move) c.Button(route.remove ? "Remove" : "Add", move, Id() != WID_PARAITEMSHOPWND || item.quantity != 0);
         c.EndRow();

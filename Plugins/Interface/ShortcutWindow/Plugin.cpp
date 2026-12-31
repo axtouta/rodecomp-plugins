@@ -19,7 +19,7 @@
 //   cell (2, 2) (CSkinMgr::PaletteColor; 0xB4FFB4 in the default skin). While either Paint runs, the PaletteColor
 //   detour answers that cell with the setting (NEMO HighlightSkillSlotColor, whose fixed colour this client no longer has).
 // - RepeatHeldKeys: WndProc passes ProcessKeyDown pressed = !(lParam bit 30), so a held key's auto-repeat skips
-//   ProcessShortcutKey and only reaches ProcessHotkeyAction. For a repeat (pressed 0) that ProcessShortcutKey takes, the
+//   ProcessShortcutKey and only reaches ProcessFixedKey. For a repeat (pressed 0) that ProcessShortcutKey takes, the
 //   detour runs it too (NEMO AllowRepeateKeys); a key that is not a shortcut goes on to the original unchanged. Every
 //   hotkey ProcessShortcutKey handles repeats, window toggles (Alt+E...) included, as with NEMO's patch.
 // Loaded into a running game, HideItemBar hides an open bar's buttons at once. Unloading shows the one the game would:

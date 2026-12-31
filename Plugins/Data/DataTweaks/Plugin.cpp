@@ -11,9 +11,9 @@
 // - StateIconsFromLub: CSession::GetEFSTImgFileName returns only what stateiconimginfo's GetEFSTImgFileName gives, never
 //   its built-in icons (nullptr when the Lua function returns nothing).
 // - ItemInfoPerServer: CItemInfoMgr::Load does nothing at launch. When a character server is chosen
-//   (CCheckAttendanceMgr::LoadLocal, called right after g_session.m_serverName is set) the item info file is run and
+//   (CCheckAttendanceMgr::LoadForServer, called right after g_session.m_serverName is set) the item info file is run and
 //   its main is called with the server name, then the items are copied into g_itemDescriptions, which plugins cannot
-//   link: CItemInfoMgr::SetItemInfo, called at launch by LoadItemNameTables, records its address. Choosing a server
+//   link: CItemInfoMgr::SetItemInfo, called at launch by LoadItemTables, records its address. Choosing a server
 //   again reloads: the Lua description lines of the reloaded items replace the previous ones.
 // - CaptchaBufferSize: the two AddImageData functions are reimplemented with the decompression buffer size as setting.
 // - HomunAiSkills: the AI's SkillGround / SkillObject accept every skill, not only homunculus and mercenary skills.
@@ -163,7 +163,7 @@ namespace {
         return;
       }
       int version = 0;
-      const std::string versionKey = EmitterKey(name, "effect_version");
+      const std::string versionKey = EffectScriptKey(name, "effect_version");
       g_session.m_hotkeyScript->Call("GetValue", "s>d", versionKey.c_str(), &version);
       switch (version) {
       case 0:
@@ -227,7 +227,7 @@ namespace {
       return true;
     }
 
-    // LoadItemNameTables calls it at launch with g_itemDescriptions, a global plugins cannot link.
+    // LoadItemTables calls it at launch with g_itemDescriptions, a global plugins cannot link.
     void SetItemInfoDetour(std::map<int, ITEM_DESC>& descriptions) const {
       g_descriptions = &descriptions;
       (this->*g_setItemInfo)(descriptions);
@@ -407,7 +407,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          (!itemInfoPerServer ||
           (ro::Hook(host, &CItemInfoMgr::Load, &ItemInfoHook::LoadDetour, g_itemInfoLoad, kName) &&
            ro::Hook(host, &CItemInfoMgr::SetItemInfo, &ItemInfoHook::SetItemInfoDetour, g_setItemInfo, kName) &&
-           ro::Hook(host, &CCheckAttendanceMgr::LoadLocal, &CheckAttendanceHook::LoadLocalDetour, g_loadLocal, kName))) &&
+           ro::Hook(host, &CCheckAttendanceMgr::LoadForServer, &CheckAttendanceHook::LoadLocalDetour, g_loadLocal, kName))) &&
          (g_captchaSize == 0x9AB0 ||
           (ro::Hook(host, previewAddImageData, &CaptchaPreviewHook::AddImageDataDetour, g_previewAddImageData, kName) &&
            ro::Hook(host, detectorAddImageData, &MacroDetectorHook::AddImageDataDetour, g_detectorAddImageData, kName))) &&

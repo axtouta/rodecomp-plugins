@@ -3,7 +3,7 @@
 // Keep the game's caps at startup defaults until the player moves the GameControl slider.
 // CGameMode::InitializeCamera: after the original, an outdoor map without view parameters re-clamps
 // g_outdoorCameraDistance to [minimum, Distance] (only distance fields are written).
-// CGameMode::ProcessMouseWheel / ProcessRightButtonDrag (wheel and Ctrl+right-drag zoom): the cap is set to Distance
+// CGameMode::ProcessMouseWheel / ProcessRightButton (wheel and Ctrl+right-drag zoom): the cap is set to Distance
 // around the original and restored after, so the Shift+Ctrl pitch-limit check in both also uses it. A Distance below
 // the game's minimum (230, WARP ZoomIn25Percent's 128) lowers g_cameraMinDistance the same way.
 #include "RoPlugin.h"
@@ -22,7 +22,7 @@
 
 namespace {
   constexpr const char* kName = "Zoom";
-  constexpr float kGameMaxDistance = 480.0f;  // the exe's option-on cap (ApplyServiceOptionJitterScale, LoadOptionInfo)
+  constexpr float kGameMaxDistance = 480.0f;  // the exe's option-on cap (ApplyServiceOptionExpandSight, LoadOptionInfo)
 
   float g_maxDistance;
   float initialDistance;
@@ -164,7 +164,7 @@ namespace {
       (this->*g_originalProcessMouseWheel)(requireControl);
     }
 
-    void ProcessRightButtonDrag() {
+    void ProcessRightButton() {
       if (!overrideDistance) return (this->*g_originalProcessRightButtonDrag)();
       ScopedCaps caps;
       (this->*g_originalProcessRightButtonDrag)();
@@ -208,5 +208,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   return ro::HookVirtual<&CView::Update>(host, &ViewHook::UpdateDetour, originalUpdate, kName) &&
          ro::Hook(host, &CGameMode::InitializeCamera, &GameModeHook::InitializeCamera, g_originalInitializeCamera, kName) &&
          ro::Hook(host, &CGameMode::ProcessMouseWheel, &GameModeHook::ProcessMouseWheel, g_originalProcessMouseWheel, kName) &&
-         ro::Hook(host, &CGameMode::ProcessRightButtonDrag, &GameModeHook::ProcessRightButtonDrag, g_originalProcessRightButtonDrag, kName);
+         ro::Hook(host, &CGameMode::ProcessRightButton, &GameModeHook::ProcessRightButton, g_originalProcessRightButtonDrag, kName);
 }

@@ -71,7 +71,7 @@ namespace {
     std::string html;
     std::uint64_t last = 0;
     void Update(Rml::DataModelHandle h, const char* key, UIEditCtrl& edit, const char* hint, bool enabled) {
-      const bool focused = enabled && g_windowMgr.hoverWindow == &edit;
+      const bool focused = enabled && g_windowMgr.focusWindow == &edit;
       if (focused) edit.Text();
       cui::Hash hash;
       hash.Add(edit.text);
@@ -110,7 +110,7 @@ namespace {
       result += cui::RichText(text.substr(pos, begin - pos).c_str());
       const auto encoded = text.substr(begin + 7, end - begin - 7);
       std::string name;
-      if (box.Name(encoded, name)) {
+      if (box.LinkDisplayName(encoded, name)) {
         if (encoded.compare(0, 6, "00000T") == 0) result += Escape(name);
         else result += "<span class='cui-link' data-event-click='equipment' code=\"" + Escape(encoded) + "\">[" + Escape(name) + "]</span>";
       } else result += cui::RichText(text.substr(begin, end + 8 - begin).c_str());

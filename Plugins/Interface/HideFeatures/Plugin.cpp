@@ -10,7 +10,7 @@
 // - GravityImages (rodecomp patch 0009): TextureCache::Load (hooked only for GravityImages) loads "유저인터페이스\" in
 //   place of the login overlay's Gravity logo, age-rating and ad textures (T_GameGrade.tga, T_R<n>.tga, T_중력성인.tga,
 //   T_테입<n>.tga), the path the patch leaves by zeroing their `T`. No such file exists, so Load caches a 1x1
-//   transparent texture under that name. Returning null instead would crash: DrawLoginOverlay passes Load's result
+//   transparent texture under that name. Returning null instead would crash: DrawLoginBackground passes Load's result
 //   straight to CMode::DrawTexture, which dereferences it. With the patch applied the paths never match.
 #include "RoPlugin.h"
 

@@ -68,8 +68,8 @@ namespace {
     throw runtime_error("No item at that index in the source container. Refresh its item list.");
   }
 
-  // UIItemStoreWnd refreshes from GetCartItemInfoBySequence; UIMerchantItemWnd uses
-  // GetMerchantShopItemInfoBySequence. The session's names do not match the visible containers.
+  // UIItemStoreWnd refreshes from GetStorageItemInfoBySequence; UIMerchantItemWnd uses
+  // GetCartItemInfoBySequence. The session's names do not match the visible containers.
   enum class Bag { Inventory, Storage, Cart, Personal };
 
   Json Transfer(CGameMode& game, const Json& arguments, Bag from, Bag to, int message) {
@@ -79,13 +79,13 @@ namespace {
     }
     if (from == Bag::Cart || to == Bag::Cart) {
       RequireCart();
-      if (game.IsMenuWindowOpen() || g_windowMgr.merchantShopMakeWnd || g_windowMgr.merchantItemMyShopWnd)
+      if (game.IsItemWorkWindowOpen() || g_windowMgr.merchantShopMakeWnd || g_windowMgr.merchantItemMyShopWnd)
         throw runtime_error("Close the item menu or vending shop before moving cart items.");
     }
     if (g_windowMgr.LookupWindow(WID_EXCHANGEUI) || g_windowMgr.sayDialogWnd || g_windowMgr.choose3Wnd)
       throw runtime_error("Finish the trade or NPC dialog before moving items.");
     const auto& item = SourceItem(from == Bag::Inventory ? g_session.m_inventoryItems :
-                                  from == Bag::Storage ? g_session.m_cartItems : g_session.m_merchantShopItems, arguments);
+                                  from == Bag::Storage ? g_session.m_storageItems : g_session.m_cartItems, arguments);
     if (from == Bag::Inventory) {
       if (item.itemIndex == g_session.equippedArrowIndex) throw runtime_error("Unequip the ammunition first.");
       if (item.placeEtcTab && g_session.m_blockPrivateTab) throw runtime_error("The personal tab is locked for transfers.");
@@ -114,7 +114,7 @@ Json StorageState(CGameMode& game, const Json&) {
   const auto& store = Store();
   return Json(jsoncons::json_object_arg, {{"open", true}, {"guild", g_session.m_guildStorageOpen != 0},
     {"writable", Writable()}, {"transfer_ready", game.inventoryChanged != 0}, {"count", store.m_itemCount},
-    {"capacity", store.m_capacity}, {"items", Contents(g_session.m_cartItems)}});
+    {"capacity", store.m_capacity}, {"items", Contents(g_session.m_storageItems)}});
 }
 
 Json CartState(CGameMode& game, const Json&) {
@@ -127,7 +127,7 @@ Json CartState(CGameMode& game, const Json&) {
     result.insert_or_assign("weight", g_session.cartWeight);
     result.insert_or_assign("max_weight", g_session.cartMaxWeight);
     result.insert_or_assign("transfer_ready", game.inventoryChanged != 0);
-    result.insert_or_assign("items", Contents(g_session.m_merchantShopItems));
+    result.insert_or_assign("items", Contents(g_session.m_cartItems));
   }
   return result;
 }
@@ -229,7 +229,7 @@ Json CartClose(CGameMode&, const Json&) {
 Json CartRemove(CGameMode& game, const Json&) {
   RequireCart();
   if (g_windowMgr.merchantShopMakeWnd || g_windowMgr.merchantItemMyShopWnd) throw runtime_error("Close vending first.");
-  constexpr int uninstallCart = 6; // UIEquipWnd::UpdateCharacterView, UNINSTALLATION_CART
+  constexpr int uninstallCart = 6; // UIEquipWnd::RequestOptionOff, UNINSTALLATION_CART
   game.SendMsg(MM_REQ_CARTOFF, uninstallCart, 0, 0, 0);
   return Json(jsoncons::json_object_arg, {{"requested", true}});
 }

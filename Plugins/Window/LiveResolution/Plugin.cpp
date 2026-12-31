@@ -210,7 +210,7 @@ namespace {
       WindowGeometry& geometry = window->geometry;
       // Windows the game sizes to the whole screen (map, video, wait screen) keep covering it.
       if (geometry.x == 0 && geometry.y == 0 && geometry.width == oldWidth && geometry.height == oldHeight) {
-        window->SetSize(mode.width, mode.height);
+        window->CreateWithSize(mode.width, mode.height);
         continue;
       }
       const int x = Anchored(geometry.x, geometry.width, oldWidth, mode.width);
@@ -223,7 +223,7 @@ namespace {
 
   // The page's pending change, when it is one this plugin applies live.
   bool LiveChange(GameSettingsUI::CUIGraphicsPage* page, Mode& mode) {
-    if (!page || !page->IsModified()) {
+    if (!page || !page->NeedsRestart()) {
       return false;
     }
     GameSettingsUI::CUIGroupGraphicsAPI* api = page->m_graphicsApi;

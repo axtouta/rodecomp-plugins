@@ -1,7 +1,7 @@
 // Torches (on by default): the map torches' fire drawn anew on DirectX 9 and 12. A map torch is map effect 47
 // (EF_TORCH): CRagEffect launches a PP_3DPARTICLE primitive with effect\torch_01, whose frames are a 64x64 glow
 // (32-bit image 0) the game blows up into a red blotch and seven 128x128 flame frames (images 1-7) drawn at twice
-// their size. CEffectPrim::RenderSegmentSprites2 draws those cells; it is hooked for the primitives of EF_TORCH effects
+// their size. CEffectPrim::Render3DParticle draws those cells; it is hooked for the primitives of EF_TORCH effects
 // only: their cells are read as the original would place them (the quad CRenderObject::DrawQuad would submit), the
 // glow is never drawn, the flame is drawn by the game only with Flame off, and each torch is noted for the pass.
 // Each torch burns as two overlapping effects (launched every 125 ticks, each lasting 250): both sit at the same map
@@ -182,7 +182,7 @@ namespace torchfire {
           const float depth = position.y * m[5] + m[2] * position.x + m[8] * position.z + m[11];
           float screenX, screenY, reciprocalDepth;
           g_renderer->ProjectViewport(&position.x, m, &screenX, &screenY, &reciprocalDepth);
-          float distanceScale = g_renderer->ScaleDistance(reciprocalDepth);
+          float distanceScale = g_renderer->SpriteScaleFromRhw(reciprocalDepth);
           this->ScaleByMaster(distanceScale);
           const ActionFrame& frame = action->Frame(this->render.previousAnimation, this->render.curMotion);
           for (int index = 0; index < frame.cellCount; ++index) {
@@ -331,7 +331,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   PrepareTorches();
   RenderLayer_SetStageDemand(&Stage, [](unsigned, unsigned stage) { return stage == RenderLayerStage_Alpha; });
   enhanced::GraphicsCore_RegisterLightPool();
-  return ro::Hook(host, &CEffectPrim::RenderSegmentSprites2, &PrimHook::RenderSegmentSprites2Detour, g_renderSprites, kName) &&
+  return ro::Hook(host, &CEffectPrim::Render3DParticle, &PrimHook::RenderSegmentSprites2Detour, g_renderSprites, kName) &&
          RenderLayer_AddSnapshot({CaptureTorches, nullptr, ReplayTorches, nullptr, nullptr, nullptr}) &&
          RenderLayer_AddPublishCallback(&Publish, nullptr) && RenderLayer_AddStageCallback(&Stage, nullptr) &&
          RenderLayer_AddWorldCallback(&World, nullptr) && InstallLightmap(host) &&

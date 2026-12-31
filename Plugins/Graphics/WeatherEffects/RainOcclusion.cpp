@@ -150,7 +150,7 @@ namespace enhanced {
       s.width = s.columns * kTexelsPerCell;
       s.height = s.rows * kTexelsPerCell;
       s.texel = ground->cellSize / kTexelsPerCell;
-      // C3dGround::SpatialCell: column = floor(x / cellSize) + width / 2.
+      // C3dGround::WorldToCell: column = floor(x / cellSize) + width / 2.
       s.originX = -static_cast<float>(s.columns / 2) * ground->cellSize;
       s.originZ = -static_cast<float>(s.rows / 2) * ground->cellSize;
       // C3dGround15::WaterLevel divides by these.

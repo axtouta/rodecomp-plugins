@@ -40,7 +40,7 @@ namespace preview {
       static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
       static_cast<unsigned char>(((y & 15) << 4) | 3),
     };
-    game.SpawnStateActor(NPC_MOB_TYPE, kMonsterGid, 0, 200, 0, 0, 0, static_cast<short>(job),
+    game.SpawnStandingActor(NPC_MOB_TYPE, kMonsterGid, 0, 200, 0, 0, 0, static_cast<short>(job),
                          0, 0, 0, 0, 0, 0, 0, 0, 0,  // appearance
                          0, 0, 0, 0, 0, 0, posDir, 1, 1, PCSTATE_STAND,
                          1, 0, -1, -1, 0, "Target", 0);

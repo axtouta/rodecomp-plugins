@@ -10,7 +10,7 @@
 // - CActorPickNode::Clear (hooked) blanks the pool's entries in the tree before the original runs (it skips null
 //   entries and deletes the rest: items' and skills' infos, still allocated by the exe), then recycles the pool.
 //   Nothing keeps an ActorPickInfo past Clear (CGameMode's pick handlers use it within the frame), as with delete.
-// - The minimum rectangle size is the original's function-local static: UiScaleX * 40 at the first call with
+// - The minimum rectangle size is the original's function-local static: ScreenScaleX * 40 at the first call with
 //   trackBounds set, which this detour sees first.
 //
 // - The pick tree's lists: CActorPickNode::Clear also deletes the tree's children each frame, so every info goes to
@@ -134,7 +134,7 @@ namespace {
       float depth = 0.0f;
       if (g_session.IsPlayerJob(job)) {
         if (g_session.GetSiegeMode() != 0) {
-          const bool local = g_session.IsLocalPlayerAid(this->GetGdid()) != 0;
+          const bool local = g_session.IsMyGuildId(this->GetGdid()) != 0;
           depth = inverted ? (local ? 400.0f : 100.0f) : (local ? 100.0f : 400.0f);
         } else {
           depth = inverted ? 400.0f : 100.0f;
@@ -207,7 +207,7 @@ namespace {
     void SetRenderInfoDetour(const float* bounds, float x, float y) {
       if (this->render.trackBounds != 0 && !g_haveMinimum) {
         g_haveMinimum = true;
-        g_minimum = static_cast<int>(g_renderer->UiScaleX() * 40.0f);
+        g_minimum = static_cast<int>(g_renderer->ScreenScaleX() * 40.0f);
       }
       if (!OptimizeSwitch_Enabled()) return (this->*g_setRenderInfo)(bounds, x, y);
       if (g_verify) {

@@ -162,7 +162,7 @@ namespace {
         pan = 0;
         yaw = camera.yaw;
       }
-      // The game's own drag steps and directions (ProcessRightButtonDrag).
+      // The game's own drag steps and directions (ProcessRightButton).
       yaw = static_cast<float>(std::fmod(yaw + dx + 360.0f, 360.0f));
       pitch = std::clamp(pitch - dy * 0.5f, -89.0f, -10.0f);
     }
@@ -388,7 +388,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* api) {
          (!camera || ro::HookVirtual<&CView::Update>(host, &View::UpdateDetour, update, kName)) &&
          (!crowd || ro::HookVirtual<&CView::Render>(host, &View::RenderDetour, render, kName)) &&
          (!interactive || (ro::Hook(host, &CMapInfoMgr::DrawMapName, &MapInfoHook::DrawMapNameDetour, mapName, kName) &&
-                    ro::Hook(host, &CGameMode::ProcessRightButtonDrag, &Mode::RightDragDetour, rightDrag, kName) &&
+                    ro::Hook(host, &CGameMode::ProcessRightButton, &Mode::RightDragDetour, rightDrag, kName) &&
                     ro::Hook(host, &CGameMode::ProcessMouseWheel, &Mode::WheelDetour, wheel, kName) &&
                     ro::Hook(host, &UIWindowMgr::ProcessMouse, &Windows::MouseDetour, mouse, kName))) &&
          (!(hide || interactive) || (ro::Hook(host, &CGameMode::DrawMiniMap, &Mode::MiniMapDetour, minimap, kName) &&

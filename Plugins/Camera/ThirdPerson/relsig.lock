@@ -4,8 +4,8 @@
 ?Collect@WorldViewSpatial@@QAEXMMPBMAAUWorldSpatialTree@@@Z 4cee8c5ce06af4ef
 ?CollectNode@WorldViewSpatial@@QAEXPAUWorldSpatialTree@@H_N@Z 27fd8e91ee45947e
 ?FindRenderObject@@YAPAVCRenderObject@@I@Z 01fbc3edc790f968
+?GetFocusWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
-?GetHoverWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
 ?GetServerTime@CSession@@QAEIXZ 1c041b58986aba55
 ?Height@C3dAttr@@QBEMMM@Z 1a5f8dcafd647238
 ?HitTestWindows@UIWindowMgr@@QAEPAVUIWindow@@HH@Z 5631c0bc8cc4443a
@@ -16,21 +16,21 @@
 ?NextPoint@MovementRouteInterpolation@@QBEHIPAIPAM1@Z ac1dd71fd6b5c964
 ?Pick@CActorPickNode@@QAEPAUActorPickInfo@@Uvector2d@@@Z 0590cc0a1c8a0bdf
 ?PrepareSprite@CRenderObject@@UAE_NHHMABUSpriteFrameCell@@MMPBMMPAM2PBUSpriteRleImage@@PAUSpriteQuad@@PAUtagRECT@@PAIHH_N@Z 11ef4fb03bc42050
-?ProcessGroundClick@CGameMode@@QAEHH@Z 4dde8d0e01b02bcd
-?ProcessInput@CGameMode@@QAEXXZ 32a374eb7088fb3c
-?ProcessKeyDown@UIWindowMgr@@QAE_NHHH@Z b7f5ab64de9d6fc4
-?ProcessMouseWheel@CGameMode@@QAEXH@Z 3974db45f42a60e8
-?ProcessRightButtonDrag@CGameMode@@QAEXXZ 1234b447a38030cd
-?ProcessState@CGameActor@@UAE_NXZ 4f9d3546498adbac
-?Render@CPc@@UAEXH@Z 8ce4a2e1ee0fdf32
+?ProcessGroundClick@CGameMode@@QAEHH@Z c33cd5b5ebc6653b
+?ProcessInput@CGameMode@@QAEXXZ 83fd551dc4c9a28f
+?ProcessKeyDown@UIWindowMgr@@QAE_NHHH@Z bfc3f99dd4cc5236
+?ProcessMouseWheel@CGameMode@@QAEXH@Z 5bba2c4ca189a136
+?ProcessRightButton@CGameMode@@QAEXXZ 1234b447a38030cd
+?ProcessState@CGameActor@@UAE_NXZ 28af80c863a79c0f
+?Render@CPc@@UAEXH@Z 4c9172a440b2567c
 ?RequestPlayerAction@CGameMode@@QAEXIH@Z 3a9b1e45716918e5
-?SendMsg@CGameMode@@UAEHHHHHH@Z e2b7da6ff54da792
+?SendMsg@CGameMode@@UAEHHHHHH@Z cd60dfc134c36a5a
 ?SetSize@CRenderer@@QAEXHH@Z cc5b722dfa4d0103
 ?Update@CMouse@@QAEXXZ b0a6a95a7a37657d
-?Update@CView@@UAEXXZ 37b3e3e9f3122455
+?Update@CView@@UAEXXZ acd66cf0e2a5fe4a
 ?UpdateHpGauge@CGameActor@@QAEXXZ b937e310e6d6529d
 ?WorldSubcell@CGameMode@@QBEXMMAAH000@Z 6409187117b4c2fc
-# source da653b20f246cf6a
+# source 9ad943e11f932efa
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@PAVC3dActor@@@std@@V?$_Vector_val@U?$_Simple_types@PAVC3dActor@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@UAimBox@behind@@@std@@V?$_Vector_val@U?$_Simple_types@UAimBox@behind@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -584,7 +584,7 @@
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _GameControl_GetPanelV1 c3f3701d95c03984
 @ _PreviewSettingV1 c58015ddeea12ad9
-@ _RoPlugin_Init 3216dd900511244a
+@ _RoPlugin_Init d9093faa1a704272
 @ _RoPlugin_Shutdown 631fb6151da6108a
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vswprintf_s_l 97d6eecb9302d0fb
@@ -829,7 +829,7 @@
 @ static:?SendMsgDetour@GameModeHook@?A@@QAEHHHHHH@Z 5ca2b69c345a4e3d
 @ static:?SetOn@?A@@YAXAAVCGameMode@@_N@Z d3e4e1740e12a9a9
 @ static:?StopWalking@?A@@YAXPAVCGameMode@@PAVCPlayer@@PAVC3dAttr@@@Z 17c2cc612aa875ff
-@ static:?Typing@?A@@YA_NXZ 4e996ee25a62cdcc
+@ static:?Typing@?A@@YA_NXZ 80a114a2706f77b2
 @ static:?UpdateDetour@MouseHook@?A@@QAEXXZ 144ccbb93242adf6
 @ static:?UpdateDetour@ViewHook@?A@@QAEXXZ 46b4e50e7b348b3f
 @ static:?UpdateHpGaugeDetour@ActorHook@?A@@QAEXXZ b9b8cf32d7394e9e

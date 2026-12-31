@@ -10,13 +10,13 @@
 //   PCHands -> m_jobSpriteNames (weapon sprite folders, phase 11c);
 //   and at the job id: PCNames -> m_jobNameTable, PCNames_M / PCNames_F -> the per-sex name maps (display names,
 //   renames of stock jobs too, phases 7 and 9c). Empty strings and non-string values leave the game's entry.
-// - CSession::GetSkillFactor / CSession::IsBabyJob: ids in Shrink_Map draw at that scale (hex IEEE float string as in
+// - CSession::GetBabyScale / CSession::IsBabyJob: ids in Shrink_Map draw at that scale (hex IEEE float string as in
 //   WARP's Scales, or a number) and count as baby jobs (phase 5c, which hard-coded two ids).
-// - CSession::IsJobWeaponTypeAllowed: ids from PCPaths above the last official job use Novice's weapon sprite rules
+// - CSession::HasJobWeaponSprite: ids from PCPaths above the last official job use Novice's weapon sprite rules
 //   instead of the default branch (phase 11c.0, GetEquipViewIndexByJob returned Novice's index).
 // WARP's other phases fix its 07-16 exe and need nothing here: this client's sprite tables already hold 28053 entries
 // and names 32003 (phases 3, 4, 5, 5b), resolve every id at a consistent index (8, 9c, 10, 11b: custom ids never take
-// the costume path, IsSecondJob stays 4332..4349), and load Lua through LuaScript (cj_loadfile, error popup: Load
+// the costume path, IsSecondBodyCostume stays 4332..4349), and load Lua through LuaScript (cj_loadfile, error popup: Load
 // shows its own error box); the null actor resource guard (6) patched a crash of WARP's broken table writes.
 // HideLoadFailures (phase 6b): UIWindowMgr::SendNotice drops the three chat lines a missing file (e.g. a custom job's
 // .imf) prints: "Resource File Loading fail", then the requested and the resolved name. The game's reporter is local to
@@ -159,7 +159,7 @@ namespace {
       });
     }
 
-    float GetSkillFactor(int job) const {
+    float GetBabyScale(int job) const {
       const auto found = g_scales.find(job);
       return found != g_scales.end() ? found->second : (this->*g_getSkillFactor)(job);
     }
@@ -168,7 +168,7 @@ namespace {
       return g_scales.count(job) != 0 || (this->*g_isBabyJob)(job);
     }
 
-    bool IsJobWeaponTypeAllowed(int job, std::int64_t weaponType) const {
+    bool HasJobWeaponSprite(int job, std::int64_t weaponType) const {
       return (this->*g_isJobWeaponTypeAllowed)(g_customJobs.count(job) != 0 ? JT_NOVICE : job, weaponType);
     }
   };
@@ -214,7 +214,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     LuaFiles_LoadAfter("Lua Files\\DataInfo\\PCJobNameGender", name.c_str());
   }
   return ro::Hook(host, &CSession::InitJobNameTable, &SessionHook::InitJobNameTable, g_initJobNameTable, kName) &&
-         ro::Hook(host, &CSession::GetSkillFactor, &SessionHook::GetSkillFactor, g_getSkillFactor, kName) &&
+         ro::Hook(host, &CSession::GetBabyScale, &SessionHook::GetBabyScale, g_getSkillFactor, kName) &&
          ro::Hook(host, &CSession::IsBabyJob, &SessionHook::IsBabyJob, g_isBabyJob, kName) &&
-         ro::Hook(host, &CSession::IsJobWeaponTypeAllowed, &SessionHook::IsJobWeaponTypeAllowed, g_isJobWeaponTypeAllowed, kName);
+         ro::Hook(host, &CSession::HasJobWeaponSprite, &SessionHook::HasJobWeaponSprite, g_isJobWeaponTypeAllowed, kName);
 }

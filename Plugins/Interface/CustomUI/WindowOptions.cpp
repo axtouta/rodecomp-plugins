@@ -340,7 +340,7 @@ namespace {
       cui::Set(model, "textures", m_textures, page.m_textureDetailLevel->m_slider->position);
       cui::Set(model, "fullscreen", m_fullscreen, page.m_fullscreen->m_onButton->checked);
       cui::Set(model, "filtering", m_filtering, page.m_trilinear->m_onButton->checked);
-      cui::Set(model, "restart", m_restart, m_canApply && page.IsModified());
+      cui::Set(model, "restart", m_restart, m_canApply && page.NeedsRestart());
     }
 
     void UpdateList(Rml::DataModelHandle model, bool reload) {
@@ -350,7 +350,7 @@ namespace {
         m_entries.clear();
         for (const auto& option : CGameSettingsMgr::GetInstance()->options) {
           if (option.tab == m_tab) {
-            m_entries.push_back({option.id, option.tipBoxId, option.type == 1, IsServiceOption(option.id), false,
+            m_entries.push_back({option.id, option.tipBoxId, option.type == 1, IsInvertedServiceOption(option.id), false,
                                  cui::RichText(option.title.c_str()), cui::RichText(option.description.c_str())});
           }
         }

@@ -4,7 +4,7 @@
 ??1CAllocator@@UAE@XZ bad1bff38e3e564d
 ??1CEffect@@UAE@XZ 414c2f81cc1172e8
 ?ActorExists@CEffect@@QBE_NXZ 21440c75f1a71af8
-?AdvanceFrame@CEffect@@UAEXM@Z 6d2a7422bc832ab4
+?AdvanceByFraction@CEffect@@UAEXM@Z 6d2a7422bc832ab4
 ?AppendXRotation@matrix@@QAEXM@Z 00385f7997dac7e1
 ?AppendYRotation@matrix@@QAEXM@Z 7d5357a16ade31c4
 ?Call@LuaScript@@QAA_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ b40230800cb69eb7
@@ -13,31 +13,31 @@
 ?Compose@matrix@@QAEXABU1@0@Z 5003b75a0b5489a3
 ?CreateParticle@@YAPAVCParticle@@PBUvector3d@@H@Z 74ae83abee017fc4
 ?EnableGroundRender@CEffect@@UAEXXZ a1e928dac7d269cb
-?EnableTimeLimit@CEffect@@UAEXXZ a1e928dac7d269cb
 ?Exists@ResourceMgr@@QAE_NPBD@Z f1059ccdcefec7a3
+?FadeOut@CEffect@@UAEXXZ a1e928dac7d269cb
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?FreeParticle@@YAXPAVCParticle@@@Z 4509e0f00be72b49
 ?Get@ServiceOptions@@SA_NH@Z 653216127b78a451
 ?GetEffectiveJob@CGameActor@@QAEHH@Z d6c62486510304fd
 ?GetFrame@CEffect@@UAEHXZ 2c49700537916762
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
-?GetJobName@CSession@@QAEPBDIH@Z 410010dcb34d5bac
+?GetJobName@CSession@@QAEPBDIH@Z f636738fbf49fa12
 ?GetWindowOffset@CEffect@@UAE?AUvector3d@@XZ 101c71e73b0d0fcf
 ?InitEvents@CEffect@@UAEXXZ a1e928dac7d269cb
 ?InitParticleQuad@CParticle@@QAEXPAURenderVertex@@@Z f5ee62d41d03b58d
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?IsPlayerJob@CSession@@QBEHH@Z f7e52f155a2f7136
-?IsVisible@CEffect@@UAE_NXZ 9f9f500f0ed727b8
+?IsVisible@CEffect@@UAE_NXZ a40727234acc7c17
 ?MakeXRotation@matrix@@QAEXM@Z 8e05b0192a281027
 ?MakeYRotation@matrix@@QAEXM@Z 8006bb56432c7f64
 ?MakeZRotation@matrix@@QAEXM@Z 9d44921ca7c1fba5
 ?Open@CLevel99Effect@@UAEXXZ 899ad35ec5e9ecb9
-?RefreshActorJobEffects@CGameMode@@QAEX_N@Z c55d0ce05e2b36bd
+?RefreshMaxLevelAuras@CGameMode@@QAEX_N@Z de40f14de4e4b2dd
 ?RegisterAllocator@CEffectMgr@@QAE_NHPAUCAllocator@@@Z 7be64d66759250fe
 ?RegisterAllocators@CEffectMgr@@QAE_NXZ e2e17c79e7e462ea
+?RemoveMaxLevelAuras@CGameActor@@QAEXXZ 25f7ff38c38d8292
 ?Render@CParticle@@QAEXABUParticleQuad@@@Z 9de8121a6be49ad0
 ?Render@CParticle@@QAEX_NMMMM00@Z 9026a5788fc08096
-?ResetJobEffects@CGameActor@@QAEXXZ 25f7ff38c38d8292
 ?ResetParticles@CEffect@@UAEXXZ a1e928dac7d269cb
 ?Retire@CEffectMgr@@QAEXPAVCEffect@@E@Z 469b47f9f9f970f8
 ?SetAlpha@CEffect@@UAEXM@Z 6d2a7422bc832ab4
@@ -62,8 +62,8 @@
 ?SetTexture@CParticle@@QAEXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 895b7c35c5ff0e9c
 ?SetWindowOffset@CEffect@@UAEXUvector3d@@HH@Z 9e0c71f839a27b14
 ?SetYaw@CEffect@@UAEXM@Z 6d2a7422bc832ab4
-?UpdateMaxLevelAura@CGameActor@@QAEXXZ c0a675bef048fc90
-# source d4377c5c739c60b5
+?UpdateMaxLevelAura@CGameActor@@QAEXXZ 2c8acd354ae4b890
+# source 9c69707cb411994e
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@PAVCEffect@@@std@@V?$_Vector_val@U?$_Simple_types@PAVCEffect@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@PAVCParticle@@@std@@V?$_Vector_val@U?$_Simple_types@PAVCParticle@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -550,7 +550,7 @@
 @ _GameControl_PanelSettingsV1 21603f659ea79f73
 @ _PreviewAuraLimitV1 e52f1c5a08626f2f
 @ _RoPlugin_Init d4e41e46b7c52055
-@ _RoPlugin_Shutdown 5f45ef71ce8dcfb2
+@ _RoPlugin_Shutdown 30b313ff823d542a
 @ ___local_stdio_printf_options a431d737766799e3
 @ ___local_stdio_scanf_options 96ac3e58925efd67
 @ __vsscanf_s_l dc1fe026e63a3ffe
@@ -647,7 +647,7 @@
 @ static:?SetColor@CostumeAura160@?A@@UAEXFFF@Z 2018f981afe8f070
 @ static:?SetColor@CostumeAura99@?A@@UAEXFFF@Z 938c39fb2622a95f
 @ static:?SetDestinationBlend@CostumeAura160@?A@@UAEXH@Z 16e7b94b5d591732
-@ static:?SetHatEffectDetour@ActorHook@?A@@QAEXH_N@Z 580d884155d3de1f
+@ static:?SetHatEffectDetour@ActorHook@?A@@QAEXH_N@Z 811e4d6cedb72ce9
 @ static:?SetQuadEdge@CostumeAura99@?A@@SAXPAVCParticle@@ABUvector3d@@1_NPAU4@@Z 370264a7dce3e32a
 @ static:?UpdateMaxLevelAura@ActorHook@?A@@QAEXXZ 5bbb3ae1d41182e4
 @ static:?UpdateMaxLevelAuraDetour@ActorHook@?A@@QAEXXZ 1dd8851033263591

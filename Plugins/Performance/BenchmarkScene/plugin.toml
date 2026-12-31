@@ -1,6 +1,6 @@
 name = "BenchmarkScene"
 category = "Performance"
-version = "1.5.2"
+version = "1.5.3"
 unload = "live"
 description = "Keeps the camera, the interface and an optional crowd of standing monsters the same during automated benchmarks. Does nothing during normal play."
 

@@ -104,7 +104,7 @@ namespace {
       if (game) {
         const std::uint16_t header[] = {ID_ZC_NOTIFY_PLAYERCHAT, static_cast<std::uint16_t>(bytes)};
         std::memcpy(packet, header, sizeof(header));
-        game->ReceiveBroadcast(packet);
+        game->ReceivePlayerChat(packet);
       }
       return sent;
     }
@@ -175,7 +175,7 @@ namespace {
   void Weapon(CPc& pc, int item, WeaponType kind) {
     ITEM_DESC& description = EnsureItemDescription(item, g_itemDescriptions);
     if (!description.viewId) description.viewId = kind;
-    pc.SetSprWeapon2(item);
+    pc.SetSprWeaponByItem(item);
   }
 
   // As CGameMode::ReceiveSpriteChange2 does for LOOK_BASE and LOOK_HAIR, on the actor only.
@@ -238,7 +238,7 @@ namespace {
     // Replay position: 10 bits each for x and y, then four for the facing direction.
     const unsigned char posDir[] = {static_cast<unsigned char>(r.x >> 2), static_cast<unsigned char>(((r.x & 3) << 6) | (r.y >> 4)),
                                     static_cast<unsigned char>(((r.y & 15) << 4) | 4)};
-    game.SpawnStateActor(monster ? NPC_MOB_TYPE : PC_TYPE, aid, monster ? 0 : aid, 260, 0, 0, 0, r.job, r.head, r.weapon, 0, 0, 0,
+    game.SpawnStandingActor(monster ? NPC_MOB_TYPE : PC_TYPE, aid, monster ? 0 : aid, 260, 0, 0, 0, r.job, r.head, r.weapon, 0, 0, 0,
                          r.palette, r.palette, 0, 0, 0, 0, 0, 0, 0, r.sex, posDir, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, "",
                          monster ? 0 : r.job);  // the job whose body is drawn
   }
@@ -299,7 +299,7 @@ namespace {
       const Monster& m = kMonsters[i];
       const unsigned char posDir[] = {static_cast<unsigned char>(m.x >> 2), static_cast<unsigned char>(((m.x & 3) << 6) | (m.y >> 4)),
                                       static_cast<unsigned char>(((m.y & 15) << 4) | 4)};
-      game.SpawnStateActor(NPC_MOB_TYPE, kLineup + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, m.job, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      game.SpawnStandingActor(NPC_MOB_TYPE, kLineup + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, m.job, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                            0, 0, 0, 0, posDir, 1, 1, PCSTATE_STAND, 1, 0, 100, m.hp, m.boss, "", 0);
     }
   }
@@ -312,7 +312,7 @@ namespace {
       const short x = kCells[i][0], y = kCells[i][1];
       const unsigned char posDir[] = {static_cast<unsigned char>(x >> 2), static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
                                       static_cast<unsigned char>(((y & 15) << 4) | 4)};
-      game.SpawnStateActor(NPC_MOB_TYPE, kRing + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, 1002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      game.SpawnStandingActor(NPC_MOB_TYPE, kRing + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, 1002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                            0, 0, 0, posDir, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, "", 0);
     }
   }
@@ -325,7 +325,7 @@ namespace {
       const int x = 5 + 2 * (i % kSide), y = 5 + 2 * (i / kSide);
       const unsigned char posDir[] = {static_cast<unsigned char>(x >> 2), static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
                                       static_cast<unsigned char>(((y & 15) << 4) | (i % 8))};
-      game.SpawnStateActor(NPC_MOB_TYPE, kCrowd + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, kJobs[i % std::size(kJobs)], 0, 0, 0, 0,
+      game.SpawnStandingActor(NPC_MOB_TYPE, kCrowd + static_cast<std::uint32_t>(i), 0, 200, 0, 0, 0, kJobs[i % std::size(kJobs)], 0, 0, 0, 0,
                            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, posDir, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, "", 0);
     }
   }
@@ -346,7 +346,7 @@ namespace {
     packet.x = static_cast<std::int16_t>(x);
     packet.y = static_cast<std::int16_t>(y);
     packet.type = static_cast<unsigned char>(type);
-    game.ReceiveGroundSkill8(reinterpret_cast<const unsigned char*>(&packet));
+    game.ReceiveSkillEntry3(reinterpret_cast<const unsigned char*>(&packet));
   }
 
   // A Fire Wall across the view (yaw 45) through a cell. It burns without a pause, unlike a cast spell.
@@ -917,7 +917,7 @@ namespace {
         if (!example || !example(&job, &level)) job = 4054, level = 150;  // no rule: a Rune Knight under the game's own
         int column, row;
         game.WorldCell(player.placement.position.x, player.placement.position.z, column, row);
-        game.SpawnStandingPc(kAuraGid, job, static_cast<short>(column + 2), static_cast<short>(row), 0, 1, 0, 0, 0, 0, 0, 0, 0, "Aura");
+        game.SpawnStoreAssistant(kAuraGid, job, static_cast<short>(column + 2), static_cast<short>(row), 0, 1, 0, 0, 0, 0, 0, 0, 0, "Aura");
         if (CGameActor* actor = world.GetGameActorByAID(kAuraGid)) {
           actor->characterLevel = static_cast<std::uint16_t>(level);
           actor->UpdateMaxLevelAura();

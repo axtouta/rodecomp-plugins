@@ -1,6 +1,6 @@
 name = "Zoom"
 category = "Camera"
-version = "4.0.1"
+version = "4.0.2"
 unload = "live"
 description = "Sets how far the outdoor camera can zoom out, with the game's /zoom option on or off, at map start and for wheel / Ctrl+right-drag zoom."
 

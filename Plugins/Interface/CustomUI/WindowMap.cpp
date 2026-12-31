@@ -7,7 +7,9 @@
 #include "Contents/Navigation/NavigationManager.h"
 #include "Render/DeviceContext/DeviceContext.h"
 #include "Render/Renderer.h"
+#include "UI/Edit/UIEditCtrl.h"
 #include "UI/Lists/UIComboBoxDefWnd.h"
+#include "UI/Navigation/UINavigationV4Wnd.h"
 #include "UI/Navigation/UIRoMapWnd.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/UIWindowMgr.h"
@@ -341,7 +343,7 @@ namespace {
         g_navigationManager.selectedPath = g_navigationManager.selectedPathNode = -1;
         w->m_searchEdit->SetText(query.c_str());
         w->SendMsg(w->m_searchEdit, UM_COMMAND, ID_SEARCH, 0, 0, 0);
-        const int count = g_worldViewMgr.LevelCount();
+        const int count = g_worldViewMgr.SearchResultCount();
         Hint(h, count ? "Matching fields: " + std::to_string(count) + "  |  Open Navigation for details." : "No matching fields.");
       });
     }
@@ -362,7 +364,7 @@ namespace {
       if (click) {
         // A dungeon entrance may represent many floors. Offer the native list at the actual pointer, not at the
         // unzoomed coordinates the game uses to look it up.
-        auto* map = g_worldViewMgr.CurrentWorld()->MapAt(m_mapIndex, x, y);
+        auto* map = g_worldViewMgr.CurrentWorld()->DungeonMapAt(m_mapIndex, x, y);
         if (map && !map->fields.empty()) {
           m_fields.clear();
           for (const auto* field : map->fields) {

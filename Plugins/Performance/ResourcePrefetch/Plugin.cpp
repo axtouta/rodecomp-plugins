@@ -11,7 +11,7 @@
 //   game still chooses the archive (or a loose file) and runs the RagHash check itself. Only wait briefly for a read
 //   already in progress; a file still queued is taken off the queue. Anything else, and the readers' own calls, go to
 //   the original. Every call on a map is remembered (by name, per map) for the journal.
-// - PakRegistry::Add, PakRegistry::ApplyAuxiliary: the only code that changes the archive list and the keys of sealed
+// - PakRegistry::Add, PakRegistry::ApplyNewestArchiveKeyBlock: the only code that changes the archive list and the keys of sealed
 //   entries. Each waits for the readers to finish the file they are reading, forgets every file read ahead (an added
 //   archive may override it) and runs the original alone.
 // - CModeMgr::Run: starts the readers when the game starts (after the CRT) and stops them, waiting for the file being
@@ -839,7 +839,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   return ro::HookSystem(host, "ucrtbase.dll", "exit", &ExitDetour, g_exit, kName) &&
          ro::Hook(host, &CGPak::Extract, &PakHook::ExtractDetour, g_extract, kName) &&
          ro::Hook(host, &PakRegistry::Add, &RegistryHook::AddDetour, g_add, kName) &&
-         ro::Hook(host, &PakRegistry::ApplyAuxiliary, &RegistryHook::ApplyAuxiliaryDetour, g_applyAuxiliary, kName) &&
+         ro::Hook(host, &PakRegistry::ApplyNewestArchiveKeyBlock, &RegistryHook::ApplyAuxiliaryDetour, g_applyAuxiliary, kName) &&
          ro::Hook(host, &CModeMgr::Run, &ModeMgrHook::RunDetour, g_run, kName) &&
          ro::Hook(host, &CModeMgr::Switch, &ModeMgrHook::SwitchDetour, g_switch, kName);
 }

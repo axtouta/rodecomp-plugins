@@ -55,7 +55,7 @@ namespace {
     const char* end = text + std::strlen(text);
     const char* limit = text + width;
     const char* breakAt = text;
-    const char* marker = text + TextContext::Marker(text, static_cast<unsigned>(end - text));
+    const char* marker = text + TextContext::FindCharsetMarker(text, static_cast<unsigned>(end - text));
 
     while (current < end) {
       if (carriageReturns && *current == '\r') {

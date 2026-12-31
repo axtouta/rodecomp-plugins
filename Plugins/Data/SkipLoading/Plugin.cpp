@@ -1,6 +1,6 @@
 // Each switch installs its own hook, only when on; no hook is shared:
 // - SignBoard: CSignBoardMgr::Load (LoadList + Initialize at launch) does nothing, so the SignBoard list is never
-//   loaded and the later per-map CSignBoardMgr::Initialize finds no entries. It is the single launch call site of
+//   loaded and the later per-map CSignBoardMgr::CreateMapSigns finds no entries. It is the single launch call site of
 //   LoadList.
 // - TownInfo: CTownInfoMgr::LoadScript reports success without running System\Towninfo.lub.
 // - ViewPointTable: CSession::LoadMapViewParameters leaves the table empty and reports failure, as when the file is

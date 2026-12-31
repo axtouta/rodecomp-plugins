@@ -7,9 +7,9 @@
 //   fallback (13 / 10) past that. GetAccessoryResourceName looks the style up in the human table without using the name,
 //   so its detour moves an out-of-table style into the table before the original runs (no out-of-bounds read).
 // - ExtraOutfits: GetBodyResourceName, GetRaceBodyResourceName and GetBodyPalName run with the outfit in scope:
-//   CSession::IsSecondJob answers true for it (the costume path), CSession::GetSpriteJob is given the listed job in place
+//   CSession::IsSecondBodyCostume answers true for it (the costume path), CSession::GetSpriteJob is given the listed job in place
 //   of the outfit id, and the costume number replaces the 1 the game puts in costume_1 and the _1 suffix. A custom
-//   outfit keeps its palette number like the stock ones (GetBodyStyle only knows 4332..4349).
+//   outfit keeps its palette number like the stock ones (GetBodyPalette only knows 4332..4349).
 #include "RoPlugin.h"
 
 #include "Client/Session/Session.h"
@@ -115,8 +115,8 @@ namespace {
   struct ResourceHook : CUIResourceMgr {
     std::string GetBodyPalName(int job, int sex, int palette, int costumeJob, int costume, int unused) {
       const OutfitScope scope(FindOutfit(costumeJob));
-      const int style = g_scope ? palette : g_session.GetBodyStyle(job, palette, costumeJob);
-      const bool secondJob = g_session.IsSecondJob(costumeJob);
+      const int style = g_scope ? palette : g_session.GetBodyPalette(job, palette, costumeJob);
+      const bool secondJob = g_session.IsSecondBodyCostume(costumeJob);
       int spriteJob = g_session.GetSpriteJob(job, costumeJob, false);
       if (spriteJob > 3950) {
         spriteJob -= 3950;
@@ -232,7 +232,7 @@ namespace {
   };
 
   struct SessionHook : CSession {
-    bool IsSecondJob(int job) {
+    bool IsSecondBodyCostume(int job) {
       return (g_scope && job == g_scope->id) || (this->*g_isSecondJob)(job);
     }
 
@@ -294,7 +294,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!g_outfits.empty()) {
     ok = ok && ro::Hook(host, &CUIResourceMgr::GetBodyResourceName, &ResourceHook::GetBodyResourceName, g_getBodyResourceName, kName) &&
          ro::Hook(host, &CUIResourceMgr::GetRaceBodyResourceName, &ResourceHook::GetRaceBodyResourceName, g_getRaceBodyResourceName, kName) &&
-         ro::Hook(host, &CSession::IsSecondJob, &SessionHook::IsSecondJob, g_isSecondJob, kName) &&
+         ro::Hook(host, &CSession::IsSecondBodyCostume, &SessionHook::IsSecondBodyCostume, g_isSecondJob, kName) &&
          ro::Hook(host, &CSession::GetSpriteJob, &SessionHook::GetSpriteJob, g_getSpriteJob, kName);
   }
   return ok;

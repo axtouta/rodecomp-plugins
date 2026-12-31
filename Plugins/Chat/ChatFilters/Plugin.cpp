@@ -1,7 +1,7 @@
 // - NoSwearFilter: ForbiddenWords::Load refuses "manner.txt" (its only file), so g_forbiddenWords stays empty and
 //   Contains/Mask never match.
-// - NoLookalikeWarning: CSession::IsDifferentName always answers 1 ("clearly different"); its only callers are
-//   IsFriendNameDifferent and IsGuildMemberNameDifferent, which gate the MSI_ID_WARNING(_GUILD) lines.
+// - NoLookalikeWarning: CSession::IsClearlyDifferentName always answers 1 ("clearly different"); its only callers are
+//   HasSimilarFriendName and HasSimilarGuildMemberName, which gate the MSI_ID_WARNING(_GUILD) lines.
 // Loaded into a running game, NoSwearFilter takes the loaded words out of the list; unloading puts them back, or loads
 // manner.txt when the game never did. The list's readers (Allows, Mask) walk it within one call and keep nothing.
 #include "RoPlugin.h"
@@ -55,7 +55,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   const bool swear = host->SettingBool(kName, "NoSwearFilter");
   const bool lookalike = host->SettingBool(kName, "NoLookalikeWarning");
   if ((swear && !ro::Hook(host, &ForbiddenWords::Load, &ForbiddenWordsHook::LoadDetour, g_load, kName)) ||
-      (lookalike && !ro::Hook(host, &CSession::IsDifferentName, &SessionHook::IsDifferentNameDetour, g_isDifferentName, kName))) {
+      (lookalike && !ro::Hook(host, &CSession::IsClearlyDifferentName, &SessionHook::IsDifferentNameDetour, g_isDifferentName, kName))) {
     return false;
   }
   if (swear && hWnd) {  // the game is running: its words are loaded

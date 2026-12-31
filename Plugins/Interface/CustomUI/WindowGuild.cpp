@@ -642,7 +642,7 @@ namespace {
         if (tab == GUILD_TAB_NOTICE) {
           // OnCreate focuses an edit control even though its window is hidden by CustomUI.
           cui::Defer([] {
-            if (g_windowMgr.guildNoticeWnd && g_windowMgr.hoverWindow && g_windowMgr.hoverWindow->parent == g_windowMgr.guildNoticeWnd)
+            if (g_windowMgr.guildNoticeWnd && g_windowMgr.focusWindow && g_windowMgr.focusWindow->parent == g_windowMgr.guildNoticeWnd)
               g_windowMgr.SetFocus(nullptr);
           });
         }
@@ -850,13 +850,13 @@ namespace {
     void Skills(Handle h) {
       Set(h, "points", m_points, g_session.m_guildSkillPoint);
       cui::Hash hash;
-      for (const auto& s : g_session.m_additionalSkills) {
+      for (const auto& s : g_session.m_guildSkills) {
         hash.Add(s.id); hash.Add(s.level); hash.Add(s.spCost); hash.Add(s.type); hash.Add(s.available); hash.Add(s.upgradable);
       }
       if (hash.value != m_listHash) {
         m_listHash = hash.value;
         m_skills.clear();
-        for (const auto& s : g_session.m_additionalSkills) {
+        for (const auto& s : g_session.m_guildSkills) {
           if (!s.available || (!s.level && !s.upgradable)) continue;
           char path[128];
           g_session.ItemBitmapPath(s.IdName(), path);
@@ -1121,7 +1121,7 @@ namespace {
           else if (op == "mail") game.SendMsg(MM_OPEN_WRITE_RODEX, reinterpret_cast<int>(name.c_str()), 0, 0, 0);
           else if (op == "whisper" && m->online) {
             const char* relation = g_windowMgr.IsFriend(name.c_str()) ? LookupMessage(MSI_FRIEND) : "GuildMember";
-            const auto file = g_session.ShortcutFilename(id);
+            const auto file = g_session.GetCharacterCode(id);
             g_windowMgr.SendNotice(UIM_MAKE_WHISPER_WINDOW, reinterpret_cast<int>(name.c_str()), reinterpret_cast<int>(relation),
                                    reinterpret_cast<int>(file.c_str()), 0, 0);
           }
@@ -1184,18 +1184,18 @@ namespace {
     }
 
     static void Skill(CGameMode& game, int id, const std::string& op) {
-      for (const auto& s : g_session.m_additionalSkills) {
+      for (const auto& s : g_session.m_guildSkills) {
         if (s.id != id || !s.available || id < GD_APPROVAL || id >= GD_LAST) continue;
         if (op == "info") {
           if (UIWindow* w = g_windowMgr.EnsureWindow(WID_SKILLDESCRIBEWND)) w->SendMsg(nullptr, UM_SKILLDESCRIBE, id, 0, 0, 0);
         } else if (op == "raise") {
           if (g_guildInfo.isMaster && s.upgradable && g_session.m_guildSkillPoint > 0 && !game.isReqUpgradeSkillLevel)
             game.SendMsg(MM_UPGRADE_SKILLLEVEL, id, 0, 0, 0);
-        } else if (s.level > 0 && s.type != SKILLTYPE_PASSIVE && static_cast<size_t>(id - GD_APPROVAL) < g_session.extendedSkillLevels.size()) {
+        } else if (s.level > 0 && s.type != SKILLTYPE_PASSIVE && static_cast<size_t>(id - GD_APPROVAL) < g_session.guildSkillUseLevels.size()) {
           int level = g_session.UseLevel(id);
           if (level < 1 || level > s.level) level = s.level;
           if (op == "press") game.BeginDragSkill(DRAG_SKILL, id, s.name, level, -1);
-          else if (op == "use" && g_guildInfo.isMaster && !game.IsMenuWindowOpen())
+          else if (op == "use" && g_guildInfo.isMaster && !game.IsItemWorkWindowOpen())
             game.SendMsg(MM_USING_SKILL, reinterpret_cast<int>(&s), level, 0, 0);
         }
         return;

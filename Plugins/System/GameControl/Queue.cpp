@@ -80,7 +80,7 @@ Json EntryQueueState(CGameMode& game, const Json&) {
   auto* standby = static_cast<UIEntryQueueStandByWnd*>(VisibleWindow(WID_ENTRYQUEUESTANDBYWND));
   Json result(jsoncons::json_object_arg, {{"available", g_entryQueueMgr && !g_entryQueueList.empty()},
     {"open", VisibleWindow(WID_JOINTO_BATTLEFIELDWND) != nullptr}, {"help_open", VisibleWindow(WID_ENTRYQUEUEHELPWND) != nullptr},
-    {"in_battleground", g_session.GetBattleFieldMode() != 0}, {"map_restricted", g_session.GetMapProperty13() == 1},
+    {"in_battleground", g_session.GetBattleFieldMode() != 0}, {"map_restricted", g_session.IsBattleFieldMap() == 1},
     {"apply_delay", game.IsActiveSkillEffectId(EFST_ENTRY_QUEUE_APPLY_DELAY)}, {"queued", g_entryQueueMgr && g_entryQueueMgr->ready},
     {"standby_open", standby != nullptr}, {"admission_open", request != nullptr}});
   if (!g_entryQueueMgr) return result;
@@ -158,7 +158,7 @@ Json EntryQueueApply(CGameMode& game, const Json& args) {
   if (!info || info->id != Int(args, "id")) throw runtime_error("Select that battleground with game_entry_queue_select first.");
   RequireName(*info);
   const int type = Int(args, "type", ENTRYQUEUE_BUTTON_INDIVIDUAL, ENTRYQUEUE_BUTTON_GUILD);
-  if (g_session.GetMapProperty13() == 1) throw runtime_error("This map does not allow battleground applications.");
+  if (g_session.IsBattleFieldMap() == 1) throw runtime_error("This map does not allow battleground applications.");
   if (game.IsActiveSkillEffectId(EFST_ENTRY_QUEUE_APPLY_DELAY)) throw runtime_error("Wait for the battleground application cooldown.");
   if (!MeetsLevel(*info)) throw runtime_error("Your level is outside this battleground's range.");
   if (type == ENTRYQUEUE_BUTTON_PARTY) {

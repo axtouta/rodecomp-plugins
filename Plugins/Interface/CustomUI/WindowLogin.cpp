@@ -34,7 +34,7 @@ namespace {
     std::uint64_t Stamp(UIWindow& w) const override {
       Hash h;
       h.Add(Edit(w, Id())->Length());
-      h.Add(reinterpret_cast<std::uintptr_t>(g_windowMgr.hoverWindow));
+      h.Add(reinterpret_cast<std::uintptr_t>(g_windowMgr.focusWindow));
       if (Id() == WID_LOGINWND) {
         auto& login = static_cast<UILoginWnd&>(w);
         login.idEdit->Text();
@@ -54,7 +54,7 @@ namespace {
         auto& login = static_cast<UILoginWnd&>(w);
         c.Label("Integrated account");
         c.Row(login.idPlaceholder || !login.idEdit->Length() ? "Account ID" : ToUtf8(login.idEdit->Text()),
-              g_windowMgr.hoverWindow == login.idEdit, [](UIWindow& root) { g_windowMgr.SetFocus(Edit(root, WID_LOGINWND, true)); });
+              g_windowMgr.focusWindow == login.idEdit, [](UIWindow& root) { g_windowMgr.SetFocus(Edit(root, WID_LOGINWND, true)); });
         placeholder = login.passwordPlaceholder;
       } else if (id == WID_LOGINOTPWND) {
         c.Label("Enter your 8-digit authorization code.  " + ToUtf8(static_cast<UILoginOTPWnd&>(w).timerText->text.c_str()));
@@ -62,7 +62,7 @@ namespace {
       UIEditCtrl* edit = Edit(w, id);
       const int length = placeholder ? 0 : edit->Length();
       c.Row(length ? std::string(length, '*') : id == WID_LOGINOTPWND ? "Authorization code" : "Password",
-            g_windowMgr.hoverWindow == edit, [id](UIWindow& root) { g_windowMgr.SetFocus(Edit(root, id)); });
+            g_windowMgr.focusWindow == edit, [id](UIWindow& root) { g_windowMgr.SetFocus(Edit(root, id)); });
       if (id == WID_LOGINWND) {
         auto& login = static_cast<UILoginWnd&>(w);
         c.Check("Remember account ID", login.saveId != 0, Command(ID_CHECK, !login.saveId));

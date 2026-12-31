@@ -3,8 +3,8 @@
 //   ServiceKorea (0) and restores it after, so the switch takes case 0, the case the patch jumps to. The switch head is
 //   the function's only g_serviceType read (the rest is g_serviceMode/g_launchServerName, LuaScript::Load/Call and
 //   ShowErrorDialog, none of which read it), and the game runs single-threaded there, so nothing else sees the change.
-// - NoMessageRot (0002): DecodeMessageRot returns its argument unchanged, as the patched jmp over the decode loop does.
-// - ServiceFlags (0003): CSession::SetServiceFlags stores g_serviceFlag05 = first != 0 and g_serviceFlag06 =
+// - NoMessageRot (0002): DecodeMirroredText returns its argument unchanged, as the patched jmp over the decode loop does.
+// - ServiceFlags (0003): CSession::SetNameBalloonStyle stores g_serviceFlag05 = first != 0 and g_serviceFlag06 =
 //   second != 0 for every service type, as the patched jmp to the stores does, and returns g_serviceType like the
 //   original.
 // All three are exported, out-of-line functions with only direct calls (1, 24 and 3), so no call site is missed.
@@ -20,7 +20,7 @@ namespace {
   constexpr const char* kName = "ServiceFixes";
 
   void (CSession::*g_loadExternalSettings)();
-  decltype(&DecodeMessageRot) g_decodeMessageRot;
+  decltype(&DecodeMirroredText) g_decodeMessageRot;
   int (CSession::*g_setServiceFlags)(int, int);
 
   struct SessionHook : CSession {
@@ -57,6 +57,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   return (!koreanExternalSettings ||
           ro::Hook(host, &CSession::LoadExternalSettings, &SessionHook::LoadExternalSettingsDetour, g_loadExternalSettings, kName)) &&
-         (!noMessageRot || ro::Hook(host, &DecodeMessageRot, &DecodeMessageRotDetour, g_decodeMessageRot, kName)) &&
-         (!serviceFlags || ro::Hook(host, &CSession::SetServiceFlags, &SessionHook::SetServiceFlagsDetour, g_setServiceFlags, kName));
+         (!noMessageRot || ro::Hook(host, &DecodeMirroredText, &DecodeMessageRotDetour, g_decodeMessageRot, kName)) &&
+         (!serviceFlags || ro::Hook(host, &CSession::SetNameBalloonStyle, &SessionHook::SetServiceFlagsDetour, g_setServiceFlags, kName));
 }

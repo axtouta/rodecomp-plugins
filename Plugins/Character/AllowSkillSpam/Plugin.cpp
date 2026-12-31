@@ -1,6 +1,6 @@
 // Port of WARP's AllowSkillSpam as it applies to 2026-02-19 (its "modern reorder" path):
 // - UIWindowMgr::ProcessKeyDown runs the hotkey shortcut only on the first WM_KEYDOWN (pressed = 1); key auto-repeat
-//   (pressed = 0) goes straight to ProcessHotkeyAction. WARP swaps the two tests at 0xAA56CF so a repeat of the key
+//   (pressed = 0) goes straight to ProcessFixedKey. WARP swaps the two tests at 0xAA56CF so a repeat of the key
 //   held in g_session.automaticSkillHotkey runs the shortcut too. The detour does the same by passing pressed = 1 for
 //   that key: the original then skips DisableAll (key equals automaticSkillHotkey) and runs ProcessShortcutKey.
 // - WARP hooks the CZ_USE_SKILL2 build in CGameMode::SendMsg(MM_USE_SKILL) (mov eax, 438h at 0xCF884F) to copy

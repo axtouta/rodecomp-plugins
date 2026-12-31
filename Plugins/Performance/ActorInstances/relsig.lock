@@ -5,11 +5,11 @@
 ?Find@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 769212265f7498ab
 ?GetRobeActName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHEH@Z ef9dcc481985389c
 ?GetRobeSprName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHEH@Z b8594bc6efcd088e
-?Insert@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 1993f19d45eab8dd
+?Insert@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z ad5ee5306877cdd1
 ?IsTopLayerRobe@CSession@@QAE_NH@Z 1333044a29e08c5f
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 3d5a2b6cd900fa99
 ?RhwToDepth@@YAMM@Z 072935b8aff29e88
-?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
+?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z c83869d3d8deb365
 # source 97d0ae4d60d7424b
 @ ??$?0$$CBH_N$0A@@?$pair@$$CBH_N@std@@QAE@ABHAB_N@Z 2421e4d885bb61de
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c

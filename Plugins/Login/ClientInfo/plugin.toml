@@ -1,6 +1,6 @@
 name = "ClientInfo"
 category = "Login"
-version = "2.0.1"
+version = "2.0.2"
 unload = "restart"
 description = "Connects the game to your server instead of the official Korean one, with its address, language, GM names and loading screens. It can also offer a list of up to 8 servers, and has settings for the login screen."
 # Technical: Reads clientinfo.xml at start-up instead of Gravity's built-in kRO configuration: server address and

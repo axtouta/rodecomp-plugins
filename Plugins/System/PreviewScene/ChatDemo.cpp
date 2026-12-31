@@ -75,8 +75,8 @@ namespace {
     case ID_ZC_NOTIFY_CHAT: mode.ReceiveActorChat(packet); break;
     case ID_ZC_NOTIFY_CHAT_PARTY: mode.ReceivePartyChat(packet); break;
     case ID_ZC_GUILD_CHAT: mode.ReceiveGuildChat(packet); break;
-    case ID_ZC_ALLY_CHAT: mode.ReceiveBroadcastText(packet); break;
-    case ID_ZC_NOTIFY_PLAYERCHAT: mode.ReceiveBroadcast(packet); break;
+    case ID_ZC_ALLY_CHAT: mode.ReceiveAllyChat(packet); break;
+    case ID_ZC_NOTIFY_PLAYERCHAT: mode.ReceivePlayerChat(packet); break;
     }
   }
 
@@ -247,8 +247,8 @@ namespace {
     g_session.m_autoOpenWhisperWindow = 1;
     g_windowMgr.ShowWhisperFrom(name, text, 0, kOther);
     g_session.m_autoOpenWhisperWindow = previous;
-    auto found = g_windowMgr.namedWindows.find(name);
-    if (found == g_windowMgr.namedWindows.end()) return nullptr;
+    auto found = g_windowMgr.whisperWindows.find(name);
+    if (found == g_windowMgr.whisperWindows.end()) return nullptr;
     auto* window = static_cast<UIWhisperWnd*>(found->second);
     window->Move(g_renderer->viewport.width - window->geometry.width - 12, 42);
     return window;
@@ -317,7 +317,7 @@ namespace {
   }
 
   void ReportFocus() {
-    preview::LiveInfo("chat.focus", g_windowMgr.GetHoverWindow() == g_windowMgr.chatWnd->m_chatEdit ? "@chat.focused" : "@chat.unfocused");
+    preview::LiveInfo("chat.focus", g_windowMgr.GetFocusWindow() == g_windowMgr.chatWnd->m_chatEdit ? "@chat.focused" : "@chat.unfocused");
   }
 
   void Fill(UIEditCtrl* edit) {
@@ -338,8 +338,8 @@ namespace {
     };
     if (!setting[0] || Edited("ChatBox")) preview::LiveInfo("limits.chat", count(g_windowMgr.chatWnd->m_chatEdit));
     preview::LiveInfo("limits.room", g_windowMgr.chatRoomWnd ? count(g_windowMgr.chatRoomWnd->edit) : nullptr);
-    const auto whisper = g_windowMgr.namedWindows.find("Mira");
-    preview::LiveInfo("limits.whisper", whisper != g_windowMgr.namedWindows.end() ?
+    const auto whisper = g_windowMgr.whisperWindows.find("Mira");
+    preview::LiveInfo("limits.whisper", whisper != g_windowMgr.whisperWindows.end() ?
                       count(static_cast<UIWhisperWnd*>(whisper->second)->m_edit) : nullptr);
     preview::LiveInfo("limits.npc", g_windowMgr.npcTextEditDialogWnd ? count(g_windowMgr.npcTextEditDialogWnd->edit) : nullptr);
   }
@@ -413,7 +413,7 @@ namespace {
       const int x = header.cellX + 2, y = header.cellY;
       const unsigned char pos[] = {static_cast<unsigned char>(x >> 2),
           static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)), static_cast<unsigned char>(((y & 15) << 4) | 3)};
-      mode.SpawnStateActor(NPC_PET_TYPE, kPet, 0, 200, 0, 0, 0, JT_PORING,
+      mode.SpawnStandingActor(NPC_PET_TYPE, kPet, 0, 200, 0, 0, 0, JT_PORING,
                            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, pos, 1, 1, PCSTATE_STAND,
                            1, 0, -1, -1, 0, "Poring", 0);
     }
@@ -500,7 +500,7 @@ namespace {
 
   // The game keeps detached chats from map to map, and their tabs with them.
   void CloseDetachedChats() {
-    while (!g_windowMgr.retainedWindows.empty()) g_windowMgr.ReleaseRetainedWindow(g_windowMgr.retainedWindows.begin()->first);
+    while (!g_windowMgr.retainedWindows.empty()) g_windowMgr.CloseSubChatWindow(g_windowMgr.retainedWindows.begin()->first);
     g_session.m_subChatWnds.clear();
   }
 
@@ -560,7 +560,7 @@ namespace preview {
   bool BeginTyping() {
     auto* chat = g_windowMgr.chatWnd;
     if (!chatScene || !chat || !g_windowMgr.modalWindows.empty()) return false;
-    const auto* focus = g_windowMgr.GetHoverWindow();
+    const auto* focus = g_windowMgr.GetFocusWindow();
     if (focus && focus->parent != chat) return false;
     for (const char* row : {"chat.commands", "command.region", "command.answer"}) LiveInfo(row, nullptr);
     g_session.m_partyMembers.emplace_back();  // party routing, as in Submit

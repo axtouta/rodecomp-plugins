@@ -34,67 +34,68 @@
 ?ClearSurface@UIWindow@@QAEXI@Z 90851ea2c2b0ebb6
 ?CloseEnchantWindow@@YAXXZ 21e25d868bca4c93
 ?CloseMiniPartyWindow@UIWindowMgr@@QAEXH@Z 70ba2a5f2da7fd81
-?CloseWindow@UIWindowMgr@@QAE_NH@Z 7763b4328645a858
-?Confirm@UIWindowMgr@@QAEHPBDHHHH0HHE@Z 82fc66e4ac47ab0c
+?CloseWindow@UIWindowMgr@@QAE_NH@Z 2391e149bf8eecb1
+?Confirm@UIWindowMgr@@QAEHPBDHHHH0HHE@Z b308d71fc5ae4ea9
 ?Contains@CPlayerNameDictionary@@QBE_NI@Z 96402e45374cf040
 ?Contains@ForbiddenWords@@QBE_NPBD@Z 540f5c6a7d979a24
-?CountSelectionItems@CSession@@QBEHXZ ee04ad4f326de74a
+?CountMailAttachments@CSession@@QBEHXZ ee04ad4f326de74a
 ?CreateTexture@TextureCache@@QAEPAVCTexture@@IIH_N0@Z 69671d542dbf0499
 ?CurrentWorld@CWorldViewMgr@@QAEPAVCWorldViewWorld@@XZ 5c53ac726b3a862d
 ?Decode@CBitmapRes@@UAE_NPBDPBXH_N@Z 27f2c462048e6cfe
-?DecodeItemLinkFields@UIChatHisBox@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$vector@HV?$allocator@H@std@@@3@@Z 239acfddde18c5db
+?DecodeItemLinkFields@UIChatHisBox@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$vector@HV?$allocator@H@std@@@3@@Z a42bd770fba9874d
 ?DecodePlayerName@CSession@@QBEPBDXZ eaab43d7ba1e46ae
 ?DecodeTextEscapes@@YAXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 1bff6eb9d9bdb1c5
 ?Description@ITEM_INFO@@QBEABV?$vector@PBDV?$allocator@PBD@std@@@std@@XZ e84ab6e398d9ff0c
 ?DisplayName@CSkillInfo@@QBEPBDXZ 77e7c4fa1a454b17
 ?DisplayName@CSkillInfo@@SAPBDH@Z e06557b98c232bd6
 ?DisplayName@ITEM_INFO@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@E@Z c1bdaae7542e6373
-?Draw@FuncDrawWNDChar@@QAEX_N@Z 1f9772215c7bd09f
+?Draw@FuncDrawWNDChar@@QAEX_N@Z 73fad84920c8d42b
 ?DrawBitmap@UIWindow@@QAEXHHPAVCBitmapRes@@H@Z f95ec6250429f855
 ?DrawFilledRoundedOutline@UIWindow@@QAEXHHHHI@Z 96a9bf076c527d0a
 ?DrawMiniMap@CGameMode@@QAEXXZ 5ad2d913c13ccb85
 ?DrawRoundedOutline@UIWindow@@QAEXHHHHI@Z 818432cc0a170d8b
 ?DrawWindows@UIWindowMgr@@QAEXXZ b99d192f528872d5
-?DrawWorld@UIRoMapWnd@@QAEXXZ e3acfa44d59678ed
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?DrawWorld@UIRoMapWnd@@QAEXXZ bb30eafe2145cf89
+?DungeonMapAt@CWorldViewWorld@@QAEPAVCWorldViewMap@@AAIHH@Z 2ebc69064e1bf795
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?EnumerateFileNames@@YAXAAV?$list@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@PBD1@Z 530ccd1c06350d16
 ?Execute@CCashEmotionAction_Play@@UAE_NHH@Z b6fa0224f457b23b
 ?ExpandMessages@CTagMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V23@@Z 098696159d3f634e
 ?Find@CPlayerSkillBundle@@QAEPAVCSkillInfo@@I@Z b1493c5d2a006176
-?FindAchievementRecord@CSession@@QBE?AUSessionRecord6144@@H@Z 561c6006759131f2
+?FindAchievementRecord@CSession@@QBE?AUAchievementRecord@@H@Z bbd1206eec5b14f6
 ?FindBaseEmotions@CCashEmotionMgr@@QAE?AV?$vector@HV?$allocator@H@std@@@std@@PBD@Z 6228ddff95a0f22e
 ?FindExtra@CPlayerSkillBundle@@QAEPAVCSkillInfo@@I@Z eb2dfcc158b19fa7
-?FindGrouped@CPlayerSkillBundle@@QAEPAVCSkillInfo@@I@Z bb82edf6efbf9d5a
 ?FindItemDescription@@YAAAVITEM_DESC@@H@Z 29bf9084c7da5720
 ?FindLatestCompletedAchievements@CSession@@QAEXPAH0@Z 18d2e5a72c9957b1
 ?FindMiniPartyCell@UIWindowMgr@@QAEHXZ 96205a85a43be98d
-?FindMiniPartyRecord@CSession@@QBE?AUSessionRecord0734@@H@Z 191a523ab845b126
+?FindMiniPartyRecord@CSession@@QBE?AUMiniPartyRecord@@H@Z 191a523ab845b126
 ?FindOngoingQuest@CRenewQuestMgr@@QAEPAURenewQuestOngoingInfo@@K@Z 8c44fb89b615031c
 ?FindOption@CGameSettingsMgr@@QAE?AV?$optional@PAUGameSettingsOption@@@std@@H@Z 96155df122c5daa2
 ?FindRecommendedQuest@CRenewQuestMgr@@QAEPAURenewQuestRecommendedInfo@@K@Z 2a8076b6b4513a9c
-?FitDisplayText@UIWindow@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HPBDHHE@Z d2b652c8ba963b4a
+?FindTreeSkill@CPlayerSkillBundle@@QAEPAVCSkillInfo@@I@Z bb82edf6efbf9d5a
+?FitDisplayText@UIWindow@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HPBDHHE@Z dde46032623e8885
 ?FlushPrimitives@UIWindow@@QAEXXZ 24761903f22b5cd9
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a
 ?Get@ServiceOptions@@SA_NH@Z 653216127b78a451
 ?GetAchievement@CAchievementMgr@@QAE_NAAUAchievementInfo@@H@Z 92a847d2f891c7c0
 ?GetAchievementCount@CAchievementMgr@@QAEHHH@Z b32519768f89260c
-?GetAlternateCostumeItemAt@CSession@@QBE?AUITEM_INFO@@H@Z 9e92b179dd055e15
-?GetAlternateEquippedItemAt@CSession@@QBE?AUITEM_INFO@@H@Z 9ae63801ffdf18f0
-?GetCompletedCount@CAchievementMgr@@QAEHHH@Z a5e2c6fd2a1768b1
+?GetCharacterCode@CSession@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z 624bbbd012d63168
+?GetCompletedCount@CAchievementMgr@@QAEHHH@Z ab02e23490860356
 ?GetCurrentSex@CSession@@QAEHXZ 9b050da2bdb8e861
 ?GetDateString@RenewQuestOngoingInfo@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ c5a809a2132c4991
-?GetDecomItem@CRuneSystemMgr@@QBEHI@Z 87e99bc985438fab
+?GetDecomCount@CRuneSystemMgr@@QBEHI@Z 87e99bc985438fab
 ?GetDisplayJob@CSession@@QAEHXZ 11f2ae8a34b6e94b
 ?GetEmblemFilename@CGuildMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z fdb45a6066caff16
 ?GetEmblemVersion@CGuildMgr@@QBEHI@Z e36a1fe36c80092b
 ?GetEmotionName@CCashEmotionMgr@@QAEPBDHH@Z 2edbcded699d5979
 ?GetEquipSlots@CSession@@QAE?AV?$tuple@HHH@std@@H@Z 4729e09d0dc60648
 ?GetEvolutionTargets@CPetEvolutionMgr@@QAE?AU?$pair@_NV?$vector@HV?$allocator@H@std@@@std@@@std@@H@Z ced9bff301de6968
+?GetFocusWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
 ?GetGameActorByAID@CWorld@@QBEPAVCGameActor@@I@Z 96b462e41fed65c6
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
 ?GetGradeFailValue@CRuneSystemMgr@@QAEHPAVRuneSetData@@@Z 124b0cabb84f894a
-?GetGradeValue@RuneSetData@@QBEHXZ 69808b432c5f6c32
+?GetGradeItemListId@RuneSetData@@QBEHXZ 69808b432c5f6c32
 ?GetGroupNames@CReputeMgr@@QBE?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@XZ fef33975af530916
 ?GetGuildWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ e6b7c9fcc87d4485
 ?GetHeadActName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHPAH@Z a317ea45267642de
@@ -103,20 +104,20 @@
 ?GetHotkey@UIHotKeyWnd@@QAE?AUHotkeyEntry@1@HH_N@Z 658e6ce567c24d80
 ?GetHotkeyInfo@CSession@@QBE?AUHotkeyInfo@@HH@Z 96cbca73894ac11f
 ?GetHotkeyText@CUIListPage@GameSettingsUI@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HH@Z 53a5b3e274d903ba
-?GetHoverWindow@UIWindowMgr@@QAEPAVUIWindow@@XZ 00bd37c0b0a9008e
 ?GetHuntText@RenewQuestOngoingInfo@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z c79663c8678f4f78
 ?GetInstance@?$Singleton@VCGameSettingsMgr@@@@SAPAVCGameSettingsMgr@@XZ bff64f2acbc3ab5b
 ?GetInstance@?$Singleton@VCReputeMgr@@@@SAPAVCReputeMgr@@XZ 3c9408988799d0f7
 ?GetInventoryItemCount@CSession@@QBEHH@Z 318575852ae74404
 ?GetItemId@ITEM_INFO@@QBEHXZ 3a2f65f198c3008b
-?GetJobName@CSession@@QAEPBDIH@Z 410010dcb34d5bac
-?GetJobTitleString@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 4ea390a3ae122cf8
+?GetJobName@CSession@@QAEPBDIH@Z f636738fbf49fa12
 ?GetMapDisplayName@CSession@@QAEPBDPBD@Z 4abc41ecec657af3
-?GetMaxBaseLevel@CSession@@QBEHH@Z 97708f2cf2ad432f
-?GetMaxJobLevel@CSession@@QBEHH@Z 751b5c372b81ee8e
+?GetMaxBaseLevel@CSession@@QBEHH@Z 9ee72c661f7dd313
+?GetMaxJobLevel@CSession@@QBEHH@Z e5d490e08fe6e37f
 ?GetNumPurchaseItems@CSession@@QBEHXZ 6d0c0138e605bd9f
 ?GetOngoingQuest@CRenewQuestMgr@@QAEABURenewQuestOngoingInfo@@K@Z 6b532d5d0d9aaa2f
 ?GetOption@CSession@@QBEHH@Z b6ff5137d89e296d
+?GetOtherPlayerCostumeItemAt@CSession@@QBE?AUITEM_INFO@@H@Z 9e92b179dd055e15
+?GetOtherPlayerEquippedItemAt@CSession@@QBE?AUITEM_INFO@@H@Z 9ae63801ffdf18f0
 ?GetPackEmotions@CCashEmotionMgr@@QAE?AV?$vector@HV?$allocator@H@std@@@std@@H@Z 0d027b91cb915b8b
 ?GetPackPrice@CCashEmotionMgr@@QAEHH@Z 2bd6038a670ffa27
 ?GetPackTitle@CCashEmotionMgr@@QAEPBDH@Z 3806b673486a88b1
@@ -130,52 +131,48 @@
 ?GetReward@CCheckAttendanceMgr@@QAE?AU?$pair@HH@std@@H@Z bdd1ebeae072037e
 ?GetSelectedText@UIComboBoxDefWnd@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ f3ed172982f3bb5d
 ?GetServerTime@CCashEmotionMgr@@QAEHXZ 577ac9d277ee846f
-?GetShopItemPriceFactor@CSession@@QBEGABUITEM_INFO@@@Z 5fad03dda9241ce3
-?GetShopItemPriceFactorByItemId@CSession@@QBEGABUITEM_INFO@@@Z cc2d27091ab41d03
+?GetShopItemWeight@CSession@@QBEGABUITEM_INFO@@@Z 5fad03dda9241ce3
+?GetShopItemWeightByItemId@CSession@@QBEGABUITEM_INFO@@@Z cc2d27091ab41d03
 ?GetSiegeMode@CSession@@QBEHXZ 5568b32472e84310
-?GetSwapCostumeItem@CSession@@QBE?AUITEM_INFO@@H@Z c435218df2d2891a
+?GetSwapEquippedItem@CSession@@QBE?AUITEM_INFO@@H@Z c435218df2d2891a
 ?GetTag@CRuneSystemMgr@@QAEPAVCTagData@@H@Z bfff1d8d4e5ae971
 ?GetTip@CTipBoxMgr@@QBEABUTipBoxEntry@@H@Z 42c2ea1c679079f5
+?GetTitleString@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 4ea390a3ae122cf8
 ?GetTraitStat@CSession@@QAEHH@Z 870e5992a4813e54
 ?GetTransBoxInfo@UITransBalloonText@@UAE_NPAX@Z a64ae567bf0a9b85
 ?GetTransBoxInfo@UIWindow@@UAE_NPAX@Z baf3ef37d41e475a
-?GetZeny@UIRodexComposeWnd@@QAE_JXZ fe3428985addd2b3
-?Group@CPlayerSkillBundle@@QAEAAV?$list@VCSkillInfo@@V?$allocator@VCSkillInfo@@@std@@@std@@H@Z d52ae6186df550df
-?GroupSize@CPlayerSkillBundle@@QBEHH@Z 59f6dd3fcfd05451
-?GroupedLevel@CPlayerSkillBundle@@QAEHI@Z a3a31cb8f48afbd8
-?HasSpecialCard@ITEM_INFO@@QBE_NXZ 5170f948491d0411
+?GetZeny@UIRodexComposeWnd@@QAE_JXZ 4c3c36d9ff0aa4a8
+?HasCreatorName@ITEM_INFO@@QBE_NXZ 5170f948491d0411
 ?HasSwapEquipmentItem@CSession@@QBEHI@Z 4b5f3326b6c76b3e
-?HasTrackedAchievement@CSession@@QBE_NH@Z 334f897cbe2d73fe
+?HasTrackedAchievement@CSession@@QBE_NH@Z e5d2990d89b32da3
 ?HomunSkillLevel@CSession@@QBEHH@Z 20873b3c99787502
 ?HotkeyCount@CSession@@QBEHH@Z 063ff9f89a5f158f
 ?IdName@CSkillInfo@@QBEPBDXZ b5ac65f0d2a32e98
-?IncreaseSkillLevel@UINewSkillListWnd@@QAE_NH@Z 5109ec0a812871c4
 ?Instance@Replay@@SAAAV1@XZ 41f8c514f1d1ef08
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?InvalidateAll@UIWindowMgr@@QAEXXZ 890b963babb3b203
+?IsAnimated@CRes@@UAE_NXZ bbc58e31feeae2a8
 ?IsDescendantOf@UIWindow@@QBE_NPBV1@@Z 4cfaae974c9ba54b
+?IsEquippedItemIndex@CSession@@QBE_NI@Z 37d389cb1f43ad30
+?IsFourthJob@CSession@@QBE_NH@Z eaf03eac7c837a9c
 ?IsFriend@UIWindowMgr@@QAEHPBD@Z 5635f2e002407768
 ?IsHomunculusSkill@CSession@@QBEHI@Z 0a2aa75737a06efb
 ?IsIndexedSkill@@YA_NH@Z 2171a572b6e5bf3b
-?IsMenuWindowOpen@CGameMode@@QBE_NXZ 754953e8ed804ec6
-?IsMercenarySkill@CSession@@QBEHI@Z 0b0bf526900369b0
-?IsModified@CUIGraphicsPage@GameSettingsUI@@QAE_NXZ 9177d3d1a442edcc
-?IsNewQuest@CRenewQuestMgr@@QAE_NK@Z f03c99e0ebe15b8a
+?IsInvertedServiceOption@@YA_NH@Z 0bd86ef1c615b325
+?IsItemWorkWindowOpen@CGameMode@@QBE_NXZ 754953e8ed804ec6
+?IsMercenaryOrElementalSkill@CSession@@QBEHI@Z 0b0bf526900369b0
+?IsNextRewardStep@RuneSetData@@QBE_NH@Z 9def18fa6ddc60e2
 ?IsOwnedPack@CCashEmotionMgr@@QAE_NH@Z 9dee0f5c4d76c707
 ?IsPackAvailable@CCashEmotionMgr@@QAE_NIH@Z dd57e09927ac9425
 ?IsPetAccessory@CSession@@QAE_NH@Z 6a90164ebd2c45f6
-?IsRewardStep@RuneSetData@@QBE_NH@Z 9def18fa6ddc60e2
-?IsServiceOption@@YA_NH@Z 0bd86ef1c615b325
-?IsSlotItemIdentity@CSession@@QBE_NI@Z 37d389cb1f43ad30
-?IsTransient@CRes@@UAE_NXZ bbc58e31feeae2a8
-?IsTreeGroupThree@CSession@@QBE_NH@Z eaf03eac7c837a9c
-?IsTreeGroupTwo@CSession@@QBEHH@Z 7dc25f229768beee
+?IsQuestCompleted@CRenewQuestMgr@@QAE_NK@Z f03c99e0ebe15b8a
+?IsThirdJob@CSession@@QBEHH@Z 7dc25f229768beee
 ?ItemBitmapPath@CSession@@QAEXPBDPAD@Z 9e488c68cd7a53a9
 ?ItemFromLinkFields@UIChatHisBox@@QAE_NABV?$vector@HV?$allocator@H@std@@@std@@AAUITEM_INFO@@@Z 2806801f92dffe9f
 ?LayoutButtons@UINewSkillListWnd@@QAEXXZ e62453fb95a9305e
-?Length@UIEditCtrl@@QBEHXZ 376b612a8313ef02
-?LevelCount@CWorldViewMgr@@QAEHXZ 4670628297bc00dd
-?Load@CGuildTip@@QAEHXZ 84105dd389927389
+?Length@UIEditCtrl@@QBEHXZ c156e985453a55fc
+?LinkDisplayName@UIChatHisBox@@QAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV23@@Z 39af78eb42cb0917
+?Load@CGuildTip@@QAEHXZ 1a8445d46a025f75
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?Load@ResourceMgr@@QAEPAVCRes@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 9c1a2207973a75bd
 ?LoadFromBuffer@CRes@@UAE_NHHH@Z ee93a166c8ef3917
@@ -183,50 +180,50 @@
 ?LoadSkillDelayList@CSession@@QAEXHAAV?$vector@V?$map@HJU?$less@H@std@@V?$allocator@U?$pair@$$CBHJ@std@@@2@@std@@V?$allocator@V?$map@HJU?$less@H@std@@V?$allocator@U?$pair@$$CBHJ@std@@@2@@std@@@2@@std@@AAH@Z 8b29af1fc536e6e8
 ?LookupClientItem@CSession@@QBE?AUITEM_INFO@@HE@Z bc1f6d3874d34def
 ?LookupClientItemByIdentity@CSession@@QBE?AUITEM_INFO@@I@Z 8c1fbcce4419027e
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
 ?LookupPlayerName@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z 246d5375facb363e
-?LookupSkill@CSession@@QAE?AVCSkillInfo@@I@Z 239905774ffb0a38
+?LookupSkill@CSession@@QAE?AVCSkillInfo@@I@Z ac253762b5888de6
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
-?MapAt@CWorldViewWorld@@QAEPAVCWorldViewMap@@AAIHH@Z 2ebc69064e1bf795
 ?Mask@ForbiddenWords@@QBEXPADPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 989205f296c30dd1
 ?MatchesShortcut@UIShortCutWnd@@QAE_NABVCSkillInfo@@PBUNormalItemSlot@@@Z 9b092a1f28fc2d2f
 ?MercSkillLevel@CSession@@QBEHH@Z 92cf166777cb3856
 ?MissingFile@CRes@@UAEXPBD@Z 07c665b7f7e7829d
-?Name@UIChatHisBox@@QAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV23@@Z 6a547e75dccdeb0b
+?NeedsRestart@CUIGraphicsPage@GameSettingsUI@@QAE_NXZ 9177d3d1a442edcc
 ?OnProcess@CRes@@UAEXXZ a1e928dac7d269cb
-?OpenMiniPartyWnd@UIMessengerGroupWnd@@QAEXHABUMessengerMember@@@Z 603477547e0a81d8
-?OpenTextButtonLink@@YAXPAVUITextButton@@@Z cb66945c8291c9fe
-?OpenTextButtonNavigation@@YAXPAVUITextButton@@@Z 6c5f52fa3f9562de
-?Paint@CSignBoardWnd@@UAEXXZ 9d950664e61a586c
-?Paint@UINameBalloonText@@UAEXXZ d7d6524db3e385f8
+?OpenMiniPartyWnd@UIMessengerGroupWnd@@QAEXHABUMessengerMember@@@Z cb29ff64a5ad3597
+?OpenTextButtonLink@@YAXPAVUITextButton@@@Z aed062ccf9d64521
+?OpenTextButtonNavigation@@YAXPAVUITextButton@@@Z fbb73580391b0642
+?Paint@CSignBoardWnd@@UAEXXZ dd4a2e838a0ac448
+?Paint@UINameBalloonText@@UAEXXZ 0ad8ff7d3d5c98c7
 ?Paint@UIPlayerGage@@UAEXXZ 051cb2901b815519
 ?Paint@UITransBalloonText@@UAEXXZ 1e158da38e1f1568
 ?Paint@UIVerticalNameBalloonText@@UAEXXZ 5a3ec301dc98c81a
 ?ParseNavigationLink@CTagMgr@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV23@AAH2@Z 21312ae8661884bd
 ?ParseTag@CCreateLineInfo@@QAEHH@Z a39dfc4a7ac74125
+?PlanSkillLevelUp@UINewSkillListWnd@@QAE_NH@Z 4082f55bf03f4bec
 ?PlayerCell@CGameMode@@QBEXPAH0@Z 9b25ad6c6769f017
-?ProcessMouse@UIWindowMgr@@QAEHXZ 945a7e2145ef4e5a
+?ProcessMouse@UIWindowMgr@@QAEHXZ ea1658f0e8914e69
 ?Promote@UIWindowMgr@@QAEXPAVUIWindow@@@Z fafe91f3898e97bf
 ?RecalculateWidths@UITabControl@@QAEXXZ 84dbb8ec187a6a7e
-?RecordDrop@UIWindow@@QAEXHHABUModeDragState@@H@Z e4bd09528012698a
-?RefreshInfo@UIReplayControlWnd@@QAE_NXZ fe51fc56f98c88e6
+?RecordDrop@UIWindow@@QAEXHHABUModeDragState@@H@Z 9b57aa6ed350c33b
+?RefreshInfo@UIReplayControlWnd@@QAE_NXZ 482158c31402d524
 ?RefreshLook@UIEquipWnd@@QAEXXZ 2cde3b17d7b96f97
 ?RefreshMessengerGroupWindow@CSession@@QAEXXZ 517aafd4a39afbac
-?RefreshOption@CUIGameSettingsUI@@QAEXH@Z 973fd1b8f8a78a54
+?RefreshOption@CUIGameSettingsUI@@QAEXH@Z 71df7dc4453b0bef
 ?ReleaseCapture@UIWindowMgr@@QAEXXZ 11119f4382a31da1
 ?RequestAddFriend@UIWindowMgr@@QAEXPBD@Z 5d88d109a1b1668d
 ?RequestPerfectEnchant@CEnchantMgr@@QAEX_KFFH@Z f5ab2ab931af1fd7
 ?RequestRandomEnchant@CEnchantMgr@@QAEX_KFF@Z 0fe7785ac98f0ef0
 ?RequestResetEnchant@CEnchantMgr@@QAEX_KF@Z 7ea848ee2d75d102
-?RequestTextButtonService@@YAXPAVUITextButton@@@Z e06d72efbd7648e9
 ?RequestUpgradeEnchant@CEnchantMgr@@QAEX_KFF@Z 458519b317b4d998
 ?RequestUpgradePerfectEnchant@CEnchantMgr@@QAEX_KFFH@Z 6cfbc38cb0610a6b
 ?RequestUpgradeRandomEnchant@CEnchantMgr@@QAEX_KFF@Z c3757af274e43783
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
-?ResourcePath@ITEM_INFO@@QBEPBDXZ 2463d9a8c0b34a2a
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
+?ResourceName@ITEM_INFO@@QBEPBDXZ 2463d9a8c0b34a2a
 ?RunFunction@CGameSettingsMgr@@QAE_NH@Z 6c1d9e9324086aca
 ?SaveChatLogs@UINewChatWnd@@QAEXXZ be92137d31a0e2b6
 ?Search@CUIProbabilityTable@@QAEXXZ 8833f1e013d09b20
+?SearchResultCount@CWorldViewMgr@@QAEHXZ 4670628297bc00dd
 ?Select@UIComboBoxDefWnd@@QAEXH@Z 1550edcace4e4d4a
 ?Select@UIRuneSetList@@QAEXH@Z 61bfce3dcf5ac7a0
 ?SelectAchievement@UIAchListWnd@@QAEXH@Z 533322a4324280ac
@@ -236,7 +233,7 @@
 ?SelectItem@?$CUIListBox@VCUITab@AdventureGuide@@@@QAEXPAVCUIListItem@@@Z a459b1a4fce76e67
 ?SelectTab@UITabControl@@QAEXH@Z 00b9a15f47e86130
 ?SelectWhisperName@UIWindowMgr@@QAEXPBD@Z de441bd0558a43f7
-?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z e0165756668dddd6
+?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z 9960217d52950cd5
 ?SetChecked@UICheckBox@@QAEXH@Z 69cea4554730410c
 ?SetColor@UIStaticText@@QAEXHHH@Z 990950f8e6e9bda8
 ?SetCursorAction@CMode@@QAEXH@Z debd3f01df07badf
@@ -244,7 +241,7 @@
 ?SetHomunSkillLevel@CSession@@QAEXHH@Z 43af924c8d34236f
 ?SetImageSize@CTexture@@QAEIII@Z 6d63fb37d13b5a39
 ?SetItemId@ITEM_INFO@@QAEXH@Z a7cb6a6ce4a94cba
-?SetMacroText@UIEmotionWnd@@QAEXPBDH@Z 1d0da41ef91ae736
+?SetMacroText@UIEmotionWnd@@QAEXPBDH@Z 5f100f4909a19ee3
 ?SetMercSkillLevel@CSession@@QAEXHH@Z 9183c7b20f44924c
 ?SetOption@CGameSettingsMgr@@QAEXH_N0@Z 8d21e9fc7f89c136
 ?SetOption@CSession@@QAEXH_J@Z f7b6d233a1e6139a
@@ -254,13 +251,13 @@
 ?SetSelected@UIJobSlotButton@@QAEX_N@Z cf57b17deaca0903
 ?SetSelectedIndex@UIChangeMaterialWnd_List@@QAEXH@Z 686d15cc85234512
 ?SetTab@CUIEquipmentPropertiesWnd@@QAEXABH@Z 3c874473cbd1e6c7
-?SetTab@UICashEmotionListWnd@@QAEXD@Z 4ef23148ab395c47
+?SetTab@UICashEmotionListWnd@@QAEXD@Z 25efa32c9a2037a0
 ?SetTabChecked@UIItemStoreWnd@@QAEXH_N@Z 6cfdf75c1462eeeb
 ?SetText@CUIEditBoxEx@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 34fed01fdffd2710
 ?SetText@UIBalloonText@@QAEXPBDH@Z ecb555b5dbe63598
-?ShortcutFilename@CSession@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@I@Z 624bbbd012d63168
-?ShowTextButtonItem@@YAXPAVUITextButton@@@Z 4fbf69d767429904
-?ShowTextButtonTip@@YAXPAVUITextButton@@@Z 963810239e9ce14e
+?ShowTextButtonItem@@YAXPAVUITextButton@@@Z 163e86b2d200a41a
+?ShowTextButtonQuest@@YAXPAVUITextButton@@@Z a8a219eb589a3496
+?ShowTextButtonTip@@YAXPAVUITextButton@@@Z 64ad2d63240486f9
 ?ShowTip@UITipboxWnd@@QAEXH@Z 5a1d33c3e79c3455
 ?SkillLevel@CSession@@QBEHH@Z 4aed8b66857a98f8
 ?SkillUsesPercentSp@CSession@@QBE_NH@Z b59c38262fb0753a
@@ -269,23 +266,26 @@
 ?SortUnownedPacks@CCashEmotionMgr@@QAE?AV?$vector@HV?$allocator@H@std@@@std@@PBD@Z abc414ff772e9504
 ?SplitLinkInfo@CCreateLineInfo@@SA?AV?$tuple@_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@3@H@Z 33c3063ca0327b08
 ?SplitString@CCreateLineInfo@@SA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@3@ABV43@@Z cff8a13b25c4fa9c
-?StartNavigation@CNavigationManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HE_NHHH@Z 3bc64f7e5be299e0
-?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
+?StartNavigation@CNavigationManager@@QAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HE_NHHH@Z 50465738ecd1d3ed
+?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z c83869d3d8deb365
 ?SubmitNormal@CCooltimerMgr@@QAEXXZ d6e96df60849f65c
 ?SuccessRate@UIGradeEnchantWnd@@QAEHXZ ef8e7fc285e86551
-?TargetActorByAid@CGameMode@@QAEXH@Z 5d30b8c43c365c7e
-?Text@UIEditCtrl@@QAEPBDXZ 732e8d2572078e9d
+?TargetActorByAid@CGameMode@@QAEXH@Z 15f7d57375ebd311
+?Text@UIEditCtrl@@QAEPBDXZ 85a1f4ba755492ed
 ?TextWidth@UIWindow@@QAEHPBDIHHEE@Z ae0fcdd4ba883a60
 ?ToItemInfo@BarterMarketEntry@@QBE?AUITEM_INFO@@XZ 8156c93af4bb4317
 ?ToItemInfo@BarterMarketItem@@QBE?AUITEM_INFO@@XZ ee11f12f5192afac
 ?ToScreen@UIWindow@@QBEXAAH0@Z 15f4fd638ecfe281
-?ToggleInput@UINewChatWnd@@QAEXXZ def3566702427651
-?ToggleTrackedAchievement@CSession@@QAE_NH@Z ae7edb651b5b2574
-?Top@UIWindowMgr@@QBEPAVUIWindow@@XZ 8b164100deb52cff
+?ToggleInput@UINewChatWnd@@QAEXXZ 132bee7c83cdc08f
+?ToggleTrackedAchievement@CSession@@QAE_NH@Z e4530f3c34c8acdf
+?TopModalWindow@UIWindowMgr@@QBEPAVUIWindow@@XZ 8b164100deb52cff
+?TreePage@CPlayerSkillBundle@@QAEAAV?$list@VCSkillInfo@@V?$allocator@VCSkillInfo@@@std@@@std@@H@Z d52ae6186df550df
+?TreePageSize@CPlayerSkillBundle@@QBEHH@Z 59f6dd3fcfd05451
+?TreeSkillLevel@CPlayerSkillBundle@@QAEHI@Z 424d0ff867a526c7
 ?TypeName@UIPartyInfoWnd@@SAPBDH@Z 106735fb9b5092c5
 ?Unload@CBitmapRes@@UAEXXZ 3a8d7b1e44818a04
 ?Unload@CRes@@UAEXXZ a1e928dac7d269cb
-?Update@CRoulletteMgr@@QAEXXZ 96973b38f9506834
+?Update@CRoulletteMgr@@QAEXXZ 0b39357057d0c753
 ?UpdateFriendName@CSession@@QAEXIPBD@Z 5d4c0cfe1056353e
 ?UpdateRequiredSkills@UINewSkillListWnd@@QAEXXZ a3030b3dc60994fc
 ?UpdateScroll@UIRenewQuestWnd@@QAEXXZ 9431cf57df6d6853
@@ -293,8 +293,8 @@
 ?UseLevel@CSession@@QBEHH@Z cf9aba28c6025ecc
 ?UseSpAmount@CSkillInfo@@QBEHH@Z 34d9a55daf781e1f
 ?UsesLevel@CSkillInfo@@SA_NH@Z 4ba851961efee0e8
-?WindowProc@@YGJPAUHWND__@@IIJ@Z f922540cbe4b6b37
-# source 14bc850c25e0d4ef
+?WindowProc@@YGJPAUHWND__@@IIJ@Z 0d2863513b3d7204
+# source 5fe9c46bd2795d6c
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCUIGameSettingsUI@@H@Z 33a6ee14a8cf58e4
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAXAAVCUIGameSettingsUI@@H@Z fbd2a63e3d7de907
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAXAAVCUIGameSettingsUI@@H@Z bcc261cbc1e9e275
@@ -4594,7 +4594,7 @@
 @ ?FlushFonts@cui@@YAXXZ a09feb184a5a179b
 @ ?FollowsGame@Window@cui@@UBE_NXZ bbc58e31feeae2a8
 @ ?Fonts@cui@@YAPAVFontEngineInterface@Rml@@XZ e393961bd7d49a2d
-@ ?Frame@cui@@YAXXZ ad64b8a0b97ff860
+@ ?Frame@cui@@YAXXZ 8287a13146feef1f
 @ ?FriendsSheet@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 15a15d17a3ab69ff
 @ ?FromCorners@?$Rectangle@M@Rml@@SA?AV12@V?$Vector2@M@2@0@Z 9809b243bb19f720
 @ ?FromPositionSize@?$Rectangle@M@Rml@@SA?AV12@V?$Vector2@M@2@0@Z 8cb9bef906fdc54c
@@ -4636,7 +4636,7 @@
 @ ?IntersectIfValid@?$Rectangle@M@Rml@@QBE?AV12@V12@@Z 8bdf479d1e7bae8b
 @ ?Item@Controls@cui@@QAEXABUITEM_INFO@@V?$function@$$A6AXAAVUIWindow@@@Z@std@@HH11@Z d023b79c54f3e154
 @ ?ItemDescription@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUITEM_INFO@@@Z df00371ae861e556
-@ ?ItemIcon@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUITEM_INFO@@@Z 3d95d940707d0ee8
+@ ?ItemIcon@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUITEM_INFO@@@Z 711760077b33701c
 @ ?ItemInfoSheet@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 6f7634e610cb792e
 @ ?ItemSlotActive@CSession@@QAEAA_NXZ feb7c27d3ad776ac
 @ ?ItemTitle@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUITEM_INFO@@@Z 6732c14def58b708
@@ -4645,7 +4645,7 @@
 @ ?Label@Controls@cui@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 3094e38ac89b263f
 @ ?Left@?$Rectangle@H@Rml@@QBEHXZ afd9af5832996bc9
 @ ?Left@?$Rectangle@M@Rml@@QBEMXZ 3669a537375323a5
-@ ?Lookup@cui@@YAPAVUIWindow@@H@Z cc80a6574aef53ce
+@ ?Lookup@cui@@YAPAVUIWindow@@H@Z c540c9244e23d948
 @ ?MailInboxSheet@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 888741cba04fbf2b
 @ ?MakeAchievementTracker@cui@@YA?AV?$unique_ptr@VWindow@cui@@U?$default_delete@VWindow@cui@@@std@@@std@@XZ 4d182f691cab8e49
 @ ?MakeAchievements@cui@@YA?AV?$unique_ptr@VWindow@cui@@U?$default_delete@VWindow@cui@@@std@@@std@@XZ 03ea16e75ea3e6db
@@ -5855,9 +5855,9 @@
 @ ?_Unchecked_begin@?$vector@UProhibitionLogEntry@@V?$allocator@UProhibitionLogEntry@@@std@@@std@@QAEPAUProhibitionLogEntry@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@URefiningMaterial@@V?$allocator@URefiningMaterial@@@std@@@std@@QAEPAURefiningMaterial@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@USearchStoreResult@@V?$allocator@USearchStoreResult@@@std@@@std@@QAEPAUSearchStoreResult@@XZ afd9af5832996bc9
-@ ?_Unchecked_begin@?$vector@USessionRecord6178@@V?$allocator@USessionRecord6178@@@std@@@std@@QAEPAUSessionRecord6178@@XZ afd9af5832996bc9
-@ ?_Unchecked_begin@?$vector@USessionRecord6178Entry@@V?$allocator@USessionRecord6178Entry@@@std@@@std@@QBEPBUSessionRecord6178Entry@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@USkillInfoEntry@@V?$allocator@USkillInfoEntry@@@std@@@std@@QBEPBUSkillInfoEntry@@XZ afd9af5832996bc9
+@ ?_Unchecked_begin@?$vector@UTrackedAchievement@@V?$allocator@UTrackedAchievement@@@std@@@std@@QAEPAUTrackedAchievement@@XZ afd9af5832996bc9
+@ ?_Unchecked_begin@?$vector@UTrackedAchievementObjective@@V?$allocator@UTrackedAchievementObjective@@@std@@@std@@QBEPBUTrackedAchievementObjective@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@UTransMenuItem@@V?$allocator@UTransMenuItem@@@std@@@std@@QAEPAUTransMenuItem@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@UVertex@Rml@@V?$allocator@UVertex@Rml@@@std@@@std@@QAEPAUVertex@Rml@@XZ afd9af5832996bc9
 @ ?_Unchecked_begin@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ afd9af5832996bc9
@@ -5978,9 +5978,9 @@
 @ ?_Unchecked_end@?$vector@UProhibitionLogEntry@@V?$allocator@UProhibitionLogEntry@@@std@@@std@@QAEPAUProhibitionLogEntry@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@URefiningMaterial@@V?$allocator@URefiningMaterial@@@std@@@std@@QAEPAURefiningMaterial@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@USearchStoreResult@@V?$allocator@USearchStoreResult@@@std@@@std@@QAEPAUSearchStoreResult@@XZ 78e4fbf1d9d96d3d
-@ ?_Unchecked_end@?$vector@USessionRecord6178@@V?$allocator@USessionRecord6178@@@std@@@std@@QAEPAUSessionRecord6178@@XZ 78e4fbf1d9d96d3d
-@ ?_Unchecked_end@?$vector@USessionRecord6178Entry@@V?$allocator@USessionRecord6178Entry@@@std@@@std@@QBEPBUSessionRecord6178Entry@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@USkillInfoEntry@@V?$allocator@USkillInfoEntry@@@std@@@std@@QBEPBUSkillInfoEntry@@XZ 78e4fbf1d9d96d3d
+@ ?_Unchecked_end@?$vector@UTrackedAchievement@@V?$allocator@UTrackedAchievement@@@std@@@std@@QAEPAUTrackedAchievement@@XZ 78e4fbf1d9d96d3d
+@ ?_Unchecked_end@?$vector@UTrackedAchievementObjective@@V?$allocator@UTrackedAchievementObjective@@@std@@@std@@QBEPBUTrackedAchievementObjective@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@UTransMenuItem@@V?$allocator@UTransMenuItem@@@std@@@std@@QAEPAUTransMenuItem@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@UVertex@Rml@@V?$allocator@UVertex@Rml@@@std@@@std@@QAEPAUVertex@Rml@@XZ 78e4fbf1d9d96d3d
 @ ?_Unchecked_end@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QAEPAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ 78e4fbf1d9d96d3d
@@ -6397,7 +6397,7 @@
 @ ?empty@?$vector@UMacroReporterEntry@@V?$allocator@UMacroReporterEntry@@@std@@@std@@QBE_NXZ f646931cca4daa52
 @ ?empty@?$vector@UNaviCell@@V?$allocator@UNaviCell@@@std@@@std@@QBE_NXZ f646931cca4daa52
 @ ?empty@?$vector@URefiningMaterial@@V?$allocator@URefiningMaterial@@@std@@@std@@QBE_NXZ f646931cca4daa52
-@ ?empty@?$vector@USessionRecord6178@@V?$allocator@USessionRecord6178@@@std@@@std@@QBE_NXZ f646931cca4daa52
+@ ?empty@?$vector@UTrackedAchievement@@V?$allocator@UTrackedAchievement@@@std@@@std@@QBE_NXZ f646931cca4daa52
 @ ?empty@?$vector@UVertex@Rml@@V?$allocator@UVertex@Rml@@@std@@@std@@QBE_NXZ f646931cca4daa52
 @ ?empty@?$vector@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@std@@@std@@QBE_NXZ f646931cca4daa52
 @ ?empty@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QBE_NXZ f646931cca4daa52
@@ -6909,7 +6909,7 @@
 @ ?size@?$vector@URefiningMaterial@@V?$allocator@URefiningMaterial@@@std@@@std@@QBEIXZ cda206343d3a60b0
 @ ?size@?$vector@URenderVertex@@V?$allocator@URenderVertex@@@std@@@std@@QBEIXZ c38ac7a22749d6df
 @ ?size@?$vector@USearchStoreResult@@V?$allocator@USearchStoreResult@@@std@@@std@@QBEIXZ 0a2a19eb4dfd0191
-@ ?size@?$vector@USessionRecord6178Entry@@V?$allocator@USessionRecord6178Entry@@@std@@@std@@QBEIXZ 4a73746e5ecd0a96
+@ ?size@?$vector@UTrackedAchievementObjective@@V?$allocator@UTrackedAchievementObjective@@@std@@@std@@QBEIXZ 4a73746e5ecd0a96
 @ ?size@?$vector@UVertex@Rml@@V?$allocator@UVertex@Rml@@@std@@@std@@QBEIXZ fb0a1fefcb671a01
 @ ?size@?$vector@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@V?$allocator@V?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@@std@@@std@@QBEIXZ 68ebf8d7acc4429f
 @ ?size@?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QBEIXZ 116857a66d01bb8d
@@ -7580,7 +7580,7 @@
 @ static:??$?0ABV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@QAE@ABV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@Z 3cc234d3d6a10010
 @ static:??$?0ABV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@2@ABUMessengerMember@@_NPBVCGameMode@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@QAE@ABV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 21af545b59b14547
-@ static:??$?0ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@QAE@ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z e22893a8b89bb38a
+@ static:??$?0ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@QAE@ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z e22893a8b89bb38a
 @ static:??$?0ABV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@QAE@ABV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@QAE@ABV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z e22893a8b89bb38a
@@ -7630,7 +7630,7 @@
 @ static:??$?0ABV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z e22893a8b89bb38a
 @ static:??$?0ABV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z e22893a8b89bb38a
-@ static:??$?0ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@QAE@ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 21af545b59b14547
+@ static:??$?0ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@QAE@ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@QAE@ABV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 21af545b59b14547
 @ static:??$?0ABV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 8811a052e3817552
 @ static:??$?0ABV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@ABV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 8811a052e3817552
@@ -8751,8 +8751,8 @@
 @ static:??$?0V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@2@ABUMessengerMember@@_NPBVCGameMode@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z 58210cb372f894d1
 @ static:??$?0V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@$$QAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 21af545b59b14547
 @ static:??$?0V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 58210cb372f894d1
-@ static:??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@QAE@$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z e22893a8b89bb38a
-@ static:??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z d70bd8c6c06bd4d2
+@ static:??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@QAE@$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z e22893a8b89bb38a
+@ static:??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z d70bd8c6c06bd4d2
 @ static:??$?0V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@$$QAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 21af545b59b14547
 @ static:??$?0V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 58210cb372f894d1
 @ static:??$?0V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@QAE@$$QAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z 21af545b59b14547
@@ -8851,8 +8851,8 @@
 @ static:??$?0V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z d70bd8c6c06bd4d2
 @ static:??$?0V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@$$QAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z e22893a8b89bb38a
 @ static:??$?0V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z d70bd8c6c06bd4d2
-@ static:??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@QAE@$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 21af545b59b14547
-@ static:??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 58210cb372f894d1
+@ static:??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@QAE@$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 21af545b59b14547
+@ static:??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 58210cb372f894d1
 @ static:??$?0V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@QAE@$$QAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 21af545b59b14547
 @ static:??$?0V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 58210cb372f894d1
 @ static:??$?0V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@QAE@$$QAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 8811a052e3817552
@@ -10150,7 +10150,7 @@
 @ static:??$_Call@AAV<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 210092c265df3b35
 @ static:??$_Call@AAV<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z d7618d7d08acfb79
 @ static:??$_Call@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 80da1da50607bd10
-@ static:??$_Call@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 792c48a8da3a53e4
+@ static:??$_Call@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 5e62d3929729b4e3
 @ static:??$_Call@AAV<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z dbb95f2dbd7dd30a
 @ static:??$_Call@AAV<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@$$QAVDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z 994e779f9b1fa0d6
 @ static:??$_Call@AAV<lambda_1>@?1??Bind@Characters@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Bind@Characters@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@$$QAVDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z 0bb0a982a31a2ce7
@@ -10183,7 +10183,7 @@
 @ static:??$_Call@AAV<lambda_1>@?1??Build@AdventureGuideDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@AdventureGuideDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 73de198ea4a3a1fc
 @ static:??$_Call@AAV<lambda_1>@?1??Build@Applicant@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@Applicant@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 4789ac1c0e514abc
 @ static:??$_Call@AAV<lambda_1>@?1??Build@ChangeMaterial@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@ChangeMaterial@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 300a79af8fcaba75
-@ static:??$_Call@AAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 48c5e7e42932ab83
+@ static:??$_Call@AAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z f99a9d3e6bc3ee12
 @ static:??$_Call@AAV<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 462b754164df56d6
 @ static:??$_Call@AAV<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z d6361b06e92140cb
 @ static:??$_Call@AAV<lambda_1>@?1??Build@MessageFilter@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?1??Build@MessageFilter@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 3be026a53e03955c
@@ -10279,7 +10279,7 @@
 @ static:??$_Call@AAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAVUIWindow@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAVUIWindow@@@Z af97ecc20c91e9d6
 @ static:??$_Call@AAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z d02813cfb7e66af3
 @ static:??$_Call@AAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 436b3bb999fb6aca
-@ static:??$_Call@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@Z 63af20d1950b3593
+@ static:??$_Call@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@Z 63af20d1950b3593
 @ static:??$_Call@AAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z d3726e9fb0128229
 @ static:??$_Call@AAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z 71f948a1eeb35aa3
 @ static:??$_Call@AAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 542849502cdfebb6
@@ -10329,7 +10329,7 @@
 @ static:??$_Call@AAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 01454963d8fb7829
 @ static:??$_Call@AAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z a026ffffef10e61a
 @ static:??$_Call@AAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 7323df771846b663
-@ static:??$_Call@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@Z 276f84953e87f957
+@ static:??$_Call@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@Z 276f84953e87f957
 @ static:??$_Call@AAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$$V@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 96b0ba22deb63f1f
 @ static:??$_Call@AAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z bf629f00fd402011
 @ static:??$_Call@AAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@@?$_Invoker_ret@X$00@std@@SAXAAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z fb9b08a03aa522fe
@@ -11014,7 +11014,7 @@
 @ static:??$_Reset@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@Z 492d4ecdba6aad11
 @ static:??$_Reset@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@?$_Func_class@X$$V@std@@IAEX$$QAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 6de49c7eaf91465f
-@ static:??$_Reset@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 6d0fb0ab52d47af9
+@ static:??$_Reset@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 6d0fb0ab52d47af9
 @ static:??$_Reset@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@?$_Func_class@X$$V@std@@IAEX$$QAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@?$_Func_class@X$$V@std@@IAEX$$QAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z 6d0fb0ab52d47af9
@@ -11064,7 +11064,7 @@
 @ static:??$_Reset@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 6d0fb0ab52d47af9
 @ static:??$_Reset@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 6d0fb0ab52d47af9
-@ static:??$_Reset@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 6de49c7eaf91465f
+@ static:??$_Reset@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@?$_Func_class@X$$V@std@@IAEX$$QAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 6de49c7eaf91465f
 @ static:??$_Reset@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 2dc6b013d4e82f87
 @ static:??$_Reset@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@?$_Func_class@XAAVUIWindow@@@std@@IAEX$$QAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 2dc6b013d4e82f87
@@ -11463,7 +11463,7 @@
 @ static:??$_Test_callable@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@std@@YA_NABV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YA_NABV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
-@ static:??$_Test_callable@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA_NABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z bb71807acaeff016
+@ static:??$_Test_callable@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA_NABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YA_NABV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YA_NABV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z bb71807acaeff016
@@ -11513,7 +11513,7 @@
 @ static:??$_Test_callable@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
-@ static:??$_Test_callable@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA_NABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z bb71807acaeff016
+@ static:??$_Test_callable@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA_NABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YA_NABV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
 @ static:??$_Test_callable@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA_NABV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z bb71807acaeff016
@@ -12004,7 +12004,7 @@
 @ static:??$addressof@$$CBV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@std@@YAPBV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@ABV1?BA@??234@SAX01@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YAPBV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@ABV1?BB@??23@YA_N0123@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?BE@??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$addressof@$$CBV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YAPBV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@ABV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$addressof@$$CBV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YAPBV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@ABV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?BI@??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YAPBV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@ABV1?BM@??234@QAEX0@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAPBV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@ABV1?L@???R2?1??345@UAEX0@Z@QBE@123@Z@@Z 93e56a5b52f24625
@@ -12054,7 +12054,7 @@
 @ static:??$addressof@$$CBV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$addressof@$$CBV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YAPBV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@ABV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$addressof@$$CBV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YAPBV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@ABV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YAPBV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@ABV1?1??234@UAE_NI@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$addressof@$$CBV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAPBV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
@@ -13249,7 +13249,7 @@
 @ static:??$forward@ABV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@std@@YAABV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@ABV1?BA@??234@SAX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YAABV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@ABV1?BB@??23@YA_N0123@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?BE@??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$forward@ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YAABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@ABV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$forward@ABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YAABV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@ABV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?BI@??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YAABV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@ABV1?BM@??234@QAEX0@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAABV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@ABV1?L@???R2?1??345@UAEX0@Z@QBE@123@Z@@Z 93e56a5b52f24625
@@ -13299,7 +13299,7 @@
 @ static:??$forward@ABV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$forward@ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YAABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@ABV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$forward@ABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YAABV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@ABV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YAABV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@ABV1?1??234@UAE_NI@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@ABV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YAABV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@ABV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
@@ -14188,7 +14188,7 @@
 @ static:??$forward@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@std@@YA$$QAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAV1?BA@??234@SAX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YA$$QAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@AAV1?BB@??23@YA_N0123@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?BE@??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$forward@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$forward@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?BI@??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YA$$QAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@AAV1?BM@??234@QAEX0@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YA$$QAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@AAV1?L@???R2?1??345@UAEX0@Z@QBE@123@Z@@Z 93e56a5b52f24625
@@ -14238,7 +14238,7 @@
 @ static:??$forward@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$forward@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$forward@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YA$$QAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@AAV1?1??234@UAE_NI@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$forward@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
@@ -14505,7 +14505,7 @@
 @ static:??$invoke@AAV<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z 210092c265df3b35
 @ static:??$invoke@AAV<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z d7618d7d08acfb79
 @ static:??$invoke@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z 80da1da50607bd10
-@ static:??$invoke@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z 792c48a8da3a53e4
+@ static:??$invoke@AAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z 5e62d3929729b4e3
 @ static:??$invoke@AAV<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z dbb95f2dbd7dd30a
 @ static:??$invoke@AAV<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@std@@YAXAAV<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@$$QAVDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z 994e779f9b1fa0d6
 @ static:??$invoke@AAV<lambda_1>@?1??Bind@Characters@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@std@@YAXAAV<lambda_1>@?1??Bind@Characters@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@$$QAVDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z 0bb0a982a31a2ce7
@@ -14538,7 +14538,7 @@
 @ static:??$invoke@AAV<lambda_1>@?1??Build@AdventureGuideDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@AdventureGuideDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 73de198ea4a3a1fc
 @ static:??$invoke@AAV<lambda_1>@?1??Build@Applicant@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@Applicant@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 4789ac1c0e514abc
 @ static:??$invoke@AAV<lambda_1>@?1??Build@ChangeMaterial@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@ChangeMaterial@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 300a79af8fcaba75
-@ static:??$invoke@AAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 48c5e7e42932ab83
+@ static:??$invoke@AAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z f99a9d3e6bc3ee12
 @ static:??$invoke@AAV<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 462b754164df56d6
 @ static:??$invoke@AAV<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z d6361b06e92140cb
 @ static:??$invoke@AAV<lambda_1>@?1??Build@MessageFilter@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?1??Build@MessageFilter@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 3be026a53e03955c
@@ -14634,7 +14634,7 @@
 @ static:??$invoke@AAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAVUIWindow@@$$V@std@@YAXAAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAVUIWindow@@@Z af97ecc20c91e9d6
 @ static:??$invoke@AAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YAXAAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z d02813cfb7e66af3
 @ static:??$invoke@AAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 436b3bb999fb6aca
-@ static:??$invoke@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@$$V@std@@YAXAAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@Z 63af20d1950b3593
+@ static:??$invoke@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@$$V@std@@YAXAAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@Z 63af20d1950b3593
 @ static:??$invoke@AAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z d3726e9fb0128229
 @ static:??$invoke@AAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YAXAAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z 71f948a1eeb35aa3
 @ static:??$invoke@AAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YAXAAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@@Z 542849502cdfebb6
@@ -14684,7 +14684,7 @@
 @ static:??$invoke@AAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 01454963d8fb7829
 @ static:??$invoke@AAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z a026ffffef10e61a
 @ static:??$invoke@AAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z 7323df771846b663
-@ static:??$invoke@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@$$V@std@@YAXAAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAVUIWindow@@@Z 276f84953e87f957
+@ static:??$invoke@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@$$V@std@@YAXAAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAVUIWindow@@@Z 276f84953e87f957
 @ static:??$invoke@AAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YAXAAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z 7eb939b6ea37b8a8
 @ static:??$invoke@AAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z bf629f00fd402011
 @ static:??$invoke@AAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV7@$$V@std@@YAXAAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@1@Z fb9b08a03aa522fe
@@ -15419,7 +15419,7 @@
 @ static:??$move@AAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@std@@YA$$QAV<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@AAV1?BA@??234@SAX01@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@@std@@YA$$QAV<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@AAV1?BB@??23@YA_N0123@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?BE@??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$move@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$move@AAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA$$QAV<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAV1?BG@??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?BI@??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@std@@YA$$QAV<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@AAV1?BM@??234@QAEX0@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@@std@@YA$$QAV<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@0@@Z@AAV1?L@???R2?1??345@UAEX0@Z@QBE@123@Z@@Z 93e56a5b52f24625
@@ -15469,7 +15469,7 @@
 @ static:??$move@AAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?1??234@UAEX01@Z@@Z 93e56a5b52f24625
-@ static:??$move@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@std@@YA$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@AAV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
+@ static:??$move@AAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@std@@YA$$QAV<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@AAV1?1??234@SAX0H12@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@std@@YA$$QAV<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@AAV1?1??234@UAE_NI@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
 @ static:??$move@AAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@std@@YA$$QAV<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@AAV1?3??234@UAEX01@Z@@Z 93e56a5b52f24625
@@ -15976,7 +15976,7 @@
 @ static:??0<lambda_2>@?1??Build@Shop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QAE@PAV23@AB_N@Z 3e23b4ef5687c15c
 @ static:??0<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QAE@ABH@Z 885aaa5cd55a6a4a
 @ static:??0<lambda_2>@?1??ClipQuad@?A@@YA_NAAURenderCommand@@ABV?$Rectangle@M@Rml@@@Z@QAE@1@Z e8f6a3b3591e8dbb
-@ static:??0<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@QAE@ABH@Z 885aaa5cd55a6a4a
+@ static:??0<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@QAE@ABH@Z 885aaa5cd55a6a4a
 @ static:??0<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@QAE@ABH@Z 885aaa5cd55a6a4a
 @ static:??0<lambda_2>@?1??TextColour@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@III@Z@QAE@AB_N@Z e9d3094045395c3b
 @ static:??0<lambda_2>@?1??Update@Quests@?A@@UAEXVDataModelHandle@Rml@@@Z@QAE@AAUHash@cui@@@Z e8f6a3b3591e8dbb
@@ -17554,7 +17554,7 @@
 @ static:??R<lambda_1>@?1???R0?1??Bind@WorldMap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@PBDH@Z@QBE@VDataModelHandle@5@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z ef843fb58d000a89
 @ static:??R<lambda_1>@?1???R0?1??BindAction@?A@@YAXAAVDataModelConstructor@Rml@@PBDP6AXAAVCUIGameSettingsUI@@H@ZPBH@Z@QBE@VDataModelHandle@4@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ e0fffb338ae8616b
 @ static:??R<lambda_1>@?1???R0?1??BindCommand@?A@@YAXAAVDataModelConstructor@Rml@@PBDW4UIID@@@Z@QBE@VDataModelHandle@4@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ d1cd3304de76e3b0
-@ static:??R<lambda_1>@?1???R0?1??BindLinks@cui@@YAXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@4@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 5301959f10310f40
+@ static:??R<lambda_1>@?1???R0?1??BindLinks@cui@@YAXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@4@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ c1ac5cf17a122a4e
 @ static:??R<lambda_1>@?1???R0?1??Build@Bank@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@H@Z@QBE@1@Z 59c02c7b638b7206
 @ static:??R<lambda_1>@?1???R0?1??Build@Creator@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@XZ@QBE@1@Z 81f5c8a96eb39e57
 @ static:??R<lambda_1>@?1???R0?1??Build@MacroReportDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@PAVCUIRadioButton@@PAVCUIStaticText@@H@Z@QBE@1@Z 1211ab0d85ff8e44
@@ -17602,7 +17602,7 @@
 @ static:??R<lambda_1>@?1???R<lambda_5>@?1??Bind@Chat@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ fbb5e1368d19193b
 @ static:??R<lambda_1>@?1???R<lambda_5>@?1??Bind@Equipment@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 44e135b102732161
 @ static:??R<lambda_1>@?1???R<lambda_5>@?1??Bind@QuestDetail@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 1c5b877dbddd3f0b
-@ static:??R<lambda_1>@?1???R<lambda_5>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 0576e884a4b6a161
+@ static:??R<lambda_1>@?1???R<lambda_5>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 6e497e64cc94fa16
 @ static:??R<lambda_1>@?1???R<lambda_6>@?1??Bind@Equipment@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 2a609e27044d0ea3
 @ static:??R<lambda_1>@?1???R<lambda_6>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 803b46a8a498d860
 @ static:??R<lambda_1>@?1???R<lambda_6>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 27663ab4a84177d4
@@ -17614,7 +17614,7 @@
 @ static:??R<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 8bf09698a44d11e7
 @ static:??R<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ d7618d7d08acfb79
 @ static:??R<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 7132d7c328bd75e8
-@ static:??R<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 4e1959d71e9022e2
+@ static:??R<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 8d736508116a85b6
 @ static:??R<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 89543baa48ae4870
 @ static:??R<lambda_1>@?1??Begin@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HH@Z@QBE@111H@Z 5d14651cc64a8b03
 @ static:??R<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@5@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z e467a3876e5521c1
@@ -17654,7 +17654,7 @@
 @ static:??R<lambda_1>@?1??Build@ChangeName@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBEPAVUIEditCtrl@@1@Z d582c75fe086ef49
 @ static:??R<lambda_1>@?1??Build@Characters@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@PBD@Z 8d11dca6c6a5835f
 @ static:??R<lambda_1>@?1??Build@Creator@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@XZ 36e9423625408d14
-@ static:??R<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 6cca897a2324e9f9
+@ static:??R<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 1e2eae912a7c4f62
 @ static:??R<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z d104ff8cd1ab5993
 @ static:??R<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 77d606fffea4b212
 @ static:??R<lambda_1>@?1??Build@HotkeyGuide@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z ba367f2339c781e9
@@ -17701,7 +17701,7 @@
 @ static:??R<lambda_1>@?1??Pick@WorldMap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 2de90f6005d2c6d4
 @ static:??R<lambda_1>@?1??Place@?A@@YAXAAUDocument@2@@Z@QBE@MM@Z 18e930dd1fc3149c
 @ static:??R<lambda_1>@?1??ProcessDefaultAction@NativeLayer@?A@@UAEXAAVEvent@Rml@@@Z@QBE@XZ b7c1f27c3cb9ab6e
-@ static:??R<lambda_1>@?1??Queue@Friends@?A@@QAEXIW4Action@3@@Z@QBE@XZ 8ba1f9c6768115ac
+@ static:??R<lambda_1>@?1??Queue@Friends@?A@@QAEXIW4Action@3@@Z@QBE@XZ 84a8949e5217d17f
 @ static:??R<lambda_1>@?1??Resize@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ e9e2bbcb7dd6000c
 @ static:??R<lambda_1>@?1??Respond@Choices@?A@@QAEXH@Z@QBE@XZ 6b3b51d7902c36ff
 @ static:??R<lambda_1>@?1??RowCheck@LegacyQuests@?A@@SA?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@I_N0@Z@QBE@AAVUIWindow@@@Z f00e532cd87b7bc9
@@ -17710,7 +17710,7 @@
 @ static:??R<lambda_1>@?1??Save@ReplayRecord@?A@@QBE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@XZ@QBE@AAVUIWindow@@@Z a925c85daef492ce
 @ static:??R<lambda_1>@?1??Search@Quests@?A@@SAXV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z@QBE@XZ 5d94c5df24427896
 @ static:??R<lambda_1>@?1??Search@Reputation@?A@@QBE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@XZ@QBE@AAVUIWindow@@@Z 82f32c3e2eef4f56
-@ static:??R<lambda_1>@?1??Search@WorldMap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 4970e26247dd3ead
+@ static:??R<lambda_1>@?1??Search@WorldMap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@5@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@QBE@XZ 889ae7e313603680
 @ static:??R<lambda_1>@?1??Select@AdventureGuideDoc@?A@@QAE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@PAVCUITab@AdventureGuide@@@Z@QBE@AAVUIWindow@@@Z e8d2714568b26961
 @ static:??R<lambda_1>@?1??Select@LegacyQuests@?A@@SA?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@I@Z@QBE@AAVUIWindow@@@Z 2158edfc81cae563
 @ static:??R<lambda_1>@?1??Send@MacroReportDoc@?A@@QBE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@XZ@QBE@AAVUIWindow@@@Z eb3d32a6ed2fa3b4
@@ -17781,7 +17781,7 @@
 @ static:??R<lambda_1>@?BA@??Update@Menu@?A@@UAEXVDataModelHandle@Rml@@@Z@QBE@ABUTile@3@1@Z d72c43e95949b30c
 @ static:??R<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@2@ABUMessengerMember@@_NPBVCGameMode@@@Z@QBE@XZ 56dcc1fed952f998
 @ static:??R<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 0b710a305e03539e
-@ static:??R<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@QBE@AAVUIWindow@@@Z 657a70b05de4b8a8
+@ static:??R<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@QBE@AAVUIWindow@@@Z 657a70b05de4b8a8
 @ static:??R<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 74e5c328b474f0f3
 @ static:??R<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@QBE@XZ 2ec4882b794ad332
 @ static:??R<lambda_1>@?EE@??Submit@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@AAVCGameMode@@@Z@QBE@ABURow@3@@Z 99ab1183263a1c25
@@ -17841,7 +17841,7 @@
 @ static:??R<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 7a201bccd4441847
 @ static:??R<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@QBE@1@Z 4f2f17e91c10bd2b
 @ static:??R<lambda_2>@?1??ClipQuad@?A@@YA_NAAURenderCommand@@ABV?$Rectangle@M@Rml@@@Z@QBE@ABURenderVertex@@@Z 06369192eeba3ae3
-@ static:??R<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@QBE@AAVUIWindow@@@Z f87fb7b0c722ec71
+@ static:??R<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@QBE@AAVUIWindow@@@Z f87fb7b0c722ec71
 @ static:??R<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@QBE@XZ 9866ddb448bbad92
 @ static:??R<lambda_2>@?1??TextColour@cui@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@III@Z@QBE@II@Z 9675345b6de72783
 @ static:??R<lambda_2>@?1??Update@Quests@?A@@UAEXVDataModelHandle@Rml@@@Z@QBE@IABURenewQuestInfo@@_N@Z 621dfd1430ecb5ac
@@ -18650,7 +18650,7 @@
 @ static:??__Freply@?1??WindowsJson@cui@@YAPBDXZ@YAXXZ 547747e39f11b062
 @ static:??__Freported@?1??ReportNative@?A@@YAXXZ@YAXXZ 25aa6a5e337c25d2
 @ static:?Act@?A@@YAXHIW4Action@1@_N@Z ec3ffe84d8720a68
-@ static:?Action@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@AAVCGameMode@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 5dc51413c6fc3021
+@ static:?Action@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@AAVCGameMode@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z c5ae1d457731dfba
 @ static:?Actions@AdventureGuideDoc@?A@@SAXAAVControls@cui@@V?$function@$$A6AXAAVUIWindow@@@Z@std@@1@Z 97dde0c8fb21be7d
 @ static:?Active@?A@@YAPAVUIChatHisBox@@AAVUINewChatWnd@@@Z 29c4a5d1e03dec91
 @ static:?ActiveId@?A@@YAHXZ d487111394f3728f
@@ -18788,11 +18788,11 @@
 @ static:?Build@MonsterDisplay@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 5a9106cfc6b36bd0
 @ static:?Build@MultiIllust@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z ff8aad944c87693a
 @ static:?Build@NativePrompt@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 7a16e43ebb7a3fbc
-@ static:?Build@Navigation@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z b9351d04c95b7d07
+@ static:?Build@Navigation@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z dc7693a4b231bc8d
 @ static:?Build@Note@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 827d1e781d17a234
 @ static:?Build@Notice@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 5f4930b6cb30e464
 @ static:?Build@OldCashShop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 7fc55599aabb56ba
-@ static:?Build@OtherEquipment@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 8819bc636fa6cc85
+@ static:?Build@OtherEquipment@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z ede6269aa4c9133f
 @ static:?Build@Package@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 750b0a1cff04623b
 @ static:?Build@ParamChange@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 86282ccada87dafe
 @ static:?Build@PartySettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z c80191079c5d49e4
@@ -18820,7 +18820,7 @@
 @ static:?Build@SelectCart@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z b0963b136f2ecdba
 @ static:?Build@SelectReplay@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 5b43f2b83800e4ab
 @ static:?Build@Servers@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 1312169f5f23d651
-@ static:?Build@Shop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 09d99697afcb2f0c
+@ static:?Build@Shop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z d499142d592b6935
 @ static:?Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 69c8a3bfb54ed2b6
 @ static:?Build@SkillDelays@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 7596b169e527838f
 @ static:?Build@SocialForm@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z d25ca05340adcf09
@@ -18828,8 +18828,8 @@
 @ static:?Build@StorageLog@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z b85bce5d37719df6
 @ static:?Build@Store@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 27e789205c2d2bb8
 @ static:?Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 2edbf9d0db76dec8
-@ static:?Build@StylingShop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z db440942114493ec
-@ static:?Build@SwapEquipment@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z fb3889a262053abc
+@ static:?Build@StylingShop@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 11df62c9e6944dde
+@ static:?Build@SwapEquipment@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 3330a8fbd34e2a3e
 @ static:?Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z 43a7161ee07144be
 @ static:?Build@TradeRequest@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z ee61754a04456c6f
 @ static:?Build@Transfer@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z fb3fece3e2c82d68
@@ -18878,7 +18878,7 @@
 @ static:?CompileGeometry@Renderer@?A@@UAEIV?$Span@$$CBUVertex@Rml@@@Rml@@V?$Span@$$CBH@4@@Z a1d54fb0eca50e35
 @ static:?ControlTooltip@Shortcuts@?A@@QBEXHH_N@Z 0b54083d4f519587
 @ static:?Convert@Renderer@?A@@SAXABUGeometry@2@V?$Vector2@M@Rml@@ABUTexture@2@PAURenderVertex@@PAG@Z 4e4e57b4d41cf44b
-@ static:?Cooldown@?A@@YAXIAAUSlotView@1@@Z 94a349693435bb44
+@ static:?Cooldown@?A@@YAXIAAUSlotView@1@@Z a1bb73d7bb4958c3
 @ static:?Copy@Draft@?A@@AAEXAAVUIRodexComposeWnd@@@Z efd3316f16f86934
 @ static:?Copy@RegisterParty@?A@@AAEXAAVUIRegisterPartyWnd@@@Z 9ca4ac55baf1db29
 @ static:?Copy@RoomSettings@?A@@AAEXAAVUIChatRoomMakeWnd@@@Z b19005f6ff4125f3
@@ -18888,7 +18888,7 @@
 @ static:?Current@?A@@YA?AU?$pair@HPAVUIStylingshopTabParentWnd@@@std@@AAVUIStylingShopWnd@@@Z c890620be0311a98
 @ static:?Current@GuildWindow@?A@@QBE_NXZ 129c3bb04d326d1e
 @ static:?Days@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 8d1092356f62a138
-@ static:?Decompose@Runes@?A@@SAXAAVControls@cui@@AAVUIRuneSystemWnd@@_N@Z 6ce8d580da68c8c4
+@ static:?Decompose@Runes@?A@@SAXAAVControls@cui@@AAVUIRuneSystemWnd@@_N@Z ab40656575e9ee7d
 @ static:?DereferencePointer@?$MemberObjectDefinition@UAbility@?A@@H@Rml@@UAEPAXPAX@Z 9071b29d0afaf4b0
 @ static:?DereferencePointer@?$MemberObjectDefinition@UAbility@?A@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Rml@@UAEPAXPAX@Z 9071b29d0afaf4b0
 @ static:?DereferencePointer@?$MemberObjectDefinition@UAbility@?A@@_N@Rml@@UAEPAXPAX@Z 9071b29d0afaf4b0
@@ -18951,7 +18951,7 @@
 @ static:?DereferencePointer@?$MemberObjectDefinition@UTile@?A@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Rml@@UAEPAXPAX@Z 9071b29d0afaf4b0
 @ static:?DereferencePointer@?$MemberObjectDefinition@UTile@?A@@_N@Rml@@UAEPAXPAX@Z 9071b29d0afaf4b0
 @ static:?Description@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 05a58d26b3b9cf4f
-@ static:?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z fb0d9a53eb4efef4
+@ static:?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z 509ddd391b75556c
 @ static:?Details@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUCharacterInfo@@@Z d901b49208067062
 @ static:?Dispatch@?A@@YAXAAVUIWindow@@W4Input@1@HHH@Z 59fc0c90c538fd4a
 @ static:?DisplayName@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV23@@Z f4286a5967897ecb
@@ -18970,7 +18970,7 @@
 @ static:?Edit@SocialForm@?A@@ABEAAVUIEditCtrl@@AAVUIWindow@@@Z baa455afa22dc54c
 @ static:?EditKey@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDABUITEM_INFO@@@Z 6e9d6fc453fd551e
 @ static:?ElementName@?A@@YAPBDH@Z 524cab0513ecd44c
-@ static:?Eligible@?A@@YA_NABUITEM_INFO@@@Z 5c6a666c15200c79
+@ static:?Eligible@?A@@YA_NABUITEM_INFO@@@Z 3cb2d3f98e050b46
 @ static:?Empty@AdventureGuideDoc@?A@@SAXAAVControls@cui@@@Z 592669ac00e54b8e
 @ static:?EnableScissorRegion@Renderer@?A@@UAEX_N@Z d368f0c43bd742a3
 @ static:?Encode@GuildWindow@?A@@QAE_NVDataModelHandle@Rml@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAAV56@@Z 9e812d9335bc2cad
@@ -18981,7 +18981,7 @@
 @ static:?Escape@?A@@YAXAAV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$basic_string_view@DU?$char_traits@D@std@@@3@@Z 6ab071ed089753fb
 @ static:?Event@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDH@Z 3afe4a4c7d77708d
 @ static:?Extent@?A@@YA?AV?$Vector2@M@Rml@@PAVElementDocument@3@@Z 38d9c886af8af0e4
-@ static:?Fill@ItemInfo@?A@@QAEXVDataModelHandle@Rml@@AAVUIItemCollectionWnd@@@Z f706b19032744916
+@ static:?Fill@ItemInfo@?A@@QAEXVDataModelHandle@Rml@@AAVUIItemCollectionWnd@@@Z 5428dd67340a524c
 @ static:?Find@?A@@YAPBURodexMail@@H_J@Z b000a3bf758bde75
 @ static:?Find@?A@@YAPBVCSkillInfo@@H@Z d018a2f405e8de3c
 @ static:?Find@Engine@?A@@QAEABUGlyph@2@AAUFace@2@_U@Z 15c8bf95f85f72fe
@@ -19154,8 +19154,8 @@
 @ static:?Lines@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVUIListBox@@@Z 8827e64aad83bbed
 @ static:?Lines@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@3@@Z 61646e7dbae73fad
 @ static:?Lines@Reader@?A@@QBEABV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@AAVUIWindow@@@Z e5054be87fe046f0
-@ static:?Links@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVUIChatHisBox@@ABV23@@Z 15bcf637955de916
-@ static:?List@Achievements@?A@@SAXAAVControls@cui@@AAVUIAchievementWnd@@@Z 8eedf2835fe0755b
+@ static:?Links@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVUIChatHisBox@@ABV23@@Z c89cb258bbc1f2dc
+@ static:?List@Achievements@?A@@SAXAAVControls@cui@@AAVUIAchievementWnd@@@Z bce2851c064e2c27
 @ static:?List@Choices@?A@@QBEPAVUIListBox@@AAVUIWindow@@@Z 69b0760f02d98530
 @ static:?ListText@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVCUIRenewQuestUI@@ABV23@@Z 1df39634cd47baf5
 @ static:?Load@?A@@YAXAAUDocument@1@@Z d39b20a63718d36e
@@ -19163,7 +19163,7 @@
 @ static:?Load@QuestDetail@?A@@QAEXVDataModelHandle@Rml@@ABUPage@2@@Z a774275c0082f4dd
 @ static:?LoadHover@?A@@YAXXZ 0252670f4fc22efd
 @ static:?LoadIconA@Renderer@?A@@SA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$vector@IV?$allocator@I@std@@@4@AAH2@Z 4d174aed43015150
-@ static:?LoadPixels@Renderer@?A@@SA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$vector@IV?$allocator@I@std@@@4@AAH2@Z 235fad5ea8fddc6e
+@ static:?LoadPixels@Renderer@?A@@SA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAV?$vector@IV?$allocator@I@std@@@4@AAH2@Z 7ad49f74af963c0e
 @ static:?LoadSheet@?A@@YAXXZ f7a77980556a623e
 @ static:?LoadTexture@Renderer@?A@@UAEIAAV?$Vector2@H@Rml@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z baff6e188f14bb5a
 @ static:?Log@?A@@YA_NH@Z 70876e302bca7dbb
@@ -19213,7 +19213,7 @@
 @ static:?Name@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 217a16c1a5ed13a8
 @ static:?NameEdit@Creator@?A@@QBEPAVUIEditCtrl@@AAVUIWindow@@@Z 1f2f265a224a243d
 @ static:?Native@?A@@YAPAVCUIGameSettingsUI@@XZ e569cbe99181b83b
-@ static:?NativeOverlay@?A@@YA_NXZ 1796a5a93b8746bf
+@ static:?NativeOverlay@?A@@YA_NXZ e1d36d2be73ab3ef
 @ static:?NativePosition@Chat@?A@@UBE_NXZ bb71807acaeff016
 @ static:?NativePosition@QuickSlots@?A@@UBE_NXZ bb71807acaeff016
 @ static:?NativePosition@Shortcuts@?A@@UBE_NXZ bb71807acaeff016
@@ -19263,13 +19263,13 @@
 @ static:?PaintDetour@BalloonHook@?A@@QAEXXZ 408990fda5985bcf
 @ static:?PaintDetour@GageHook@?A@@QAEXXZ 6651901ecb0338c4
 @ static:?PaintDetour@NameHook@?A@@QAEXXZ f30849b01b2b6ddb
-@ static:?PaintDetour@SignHook@?A@@QAEXXZ 880783b5e675c087
+@ static:?PaintDetour@SignHook@?A@@QAEXXZ d3d8b5f1666925bf
 @ static:?PaintDetour@VerticalNameHook@?A@@QAEXXZ 1b30111b494bba54
 @ static:?Pair@?A@@YA?AURoute@1@H@Z 102a3f4f4ddd9e23
 @ static:?Payments@StylingShop@?A@@QAEXAAVControls@cui@@PAVUIShowInfoWnd@@@Z 4426b1f47813f73a
 @ static:?PendingName@?A@@YA_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 8c46ba48e45b6843
 @ static:?Percent@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_J0@Z 755d26985997d154
-@ static:?Pick@WorldMap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z abba593985997ea6
+@ static:?Pick@WorldMap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z 5bdad081c29ea243
 @ static:?Place@?A@@YAXAAUDocument@1@@Z 64a88a5a7cec85b6
 @ static:?Place@Engine@?A@@QAE_NHHAAH0@Z bd793fba27434539
 @ static:?Place@Minimap@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z 5032d3f75f691b53
@@ -19281,10 +19281,10 @@
 @ static:?Points@CompanionSkills@?A@@QBEHXZ 5c904c829f12018b
 @ static:?Portrait@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HPBVUIWindow@@H@Z 3b7de6cd3074ea70
 @ static:?Positions@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z 0631777d2161325e
-@ static:?Postage@?A@@YA_J_J@Z 76b1bbaa6607f544
+@ static:?Postage@?A@@YA_J_J@Z 89ca61672eedd01d
 @ static:?PrepareDrop@Shop@?A@@UAEXXZ 90a4f8b1ed7022c9
 @ static:?PrepareFontEffects@Engine@?A@@UAEIIABV?$vector@V?$shared_ptr@$$CBVFontEffect@Rml@@@std@@V?$allocator@V?$shared_ptr@$$CBVFontEffect@Rml@@@std@@@2@@std@@@Z 16a1a889b318491f
-@ static:?PrerequisitesMet@?A@@YA_NABVCSkillInfo@@@Z 8b6eb95420380d56
+@ static:?PrerequisitesMet@?A@@YA_NABVCSkillInfo@@@Z 64b3c8a64fa24b83
 @ static:?Press@?A@@YAXPAVCUICheckBox@@@Z 174c4dcf01de7c3d
 @ static:?Press@?A@@YAXPAVUIButton@@@Z 85e2be67d93e5e33
 @ static:?Price@?A@@YAXAAVControls@cui@@ABUEnchantPerfectInfo@@@Z 0b6251f521ef9087
@@ -19292,7 +19292,7 @@
 @ static:?ProcessMouseDetour@WindowMgrHook@?A@@QAEHXZ d8cb15a0b68c47d5
 @ static:?Put@Renderer@?A@@SAXAAURenderVertex@@MMIMM@Z 5944505e23ff4a97
 @ static:?QuestTitle@AdventureGuideDoc@?A@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 7b32914c97656411
-@ static:?Quests@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z b6a0f0262eeb3df4
+@ static:?Quests@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z 170a4aeb227b77ff
 @ static:?Queue@Friends@?A@@QAEXIW4Action@2@@Z 287398f81b357454
 @ static:?Queue@Renderer@?A@@QAEXPAURenderVertex@@HPAGHABUTexture@2@@Z ac82b610456cbf61
 @ static:?RaceName@?A@@YAPBDH@Z 705130224445a200
@@ -19357,7 +19357,7 @@
 @ static:?Self@SubChat@?A@@ABEPAVUISubChatHisWnd@@XZ 0152c67fd93399d2
 @ static:?Selling@?A@@YA_NH@Z 55e2be0db1cd757f
 @ static:?Send@MacroReportDoc@?A@@QBE?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@XZ 5a0d688fe95728fc
-@ static:?Set@Runes@?A@@SAXAAVControls@cui@@AAVUIRuneSystemWnd@@_N@Z 545777acf0c87107
+@ static:?Set@Runes@?A@@SAXAAVControls@cui@@AAVUIRuneSystemWnd@@_N@Z 33e973839ef75ad8
 @ static:?SetClipboardText@System@?A@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 40664b010a6313fe
 @ static:?SetScissorRegion@Renderer@?A@@UAEXV?$Rectangle@H@Rml@@@Z a7b3cf92d860a05a
 @ static:?SetTransform@Renderer@?A@@UAEXPBV?$Matrix4@MU?$ColumnMajorStorage@M@Rml@@@Rml@@@Z 040367684346fbf8
@@ -19386,12 +19386,12 @@
 @ static:?Size@?$ArrayDefinition@V?$vector@UTab@?A@@V?$allocator@UTab@?A@@@std@@@std@@@Rml@@UAEHPAX@Z 375cc32501e9fc6a
 @ static:?Size@?$ArrayDefinition@V?$vector@UTile@?A@@V?$allocator@UTile@?A@@@std@@@std@@@Rml@@UAEHPAX@Z 97d202ca8d3cd39f
 @ static:?SizeName@?A@@YAPBDH@Z 942d7abeb45e1b99
-@ static:?Skill@GuildWindow@?A@@SAXAAVCGameMode@@HABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z fb5611bf1eaf2b4a
+@ static:?Skill@GuildWindow@?A@@SAXAAVCGameMode@@HABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 784c943560928322
 @ static:?SkillIcon@?A@@YAABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABVCSkillInfo@@@Z d59d4034d450a4fc
 @ static:?Skills@CompanionSkills@?A@@QBEABV?$list@VCSkillInfo@@V?$allocator@VCSkillInfo@@@std@@@std@@XZ 619e6ccbb378a7ae
 @ static:?Skills@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z 2d7ac03a219fc41c
 @ static:?Slot@?A@@YAPAVUIButton@@AAVUINewSelectCharWnd@@H@Z c07a206ec90b2ec9
-@ static:?Slot@OtherEquipment@?A@@SA?AUITEM_INFO@@ABVUIEquipWnd@@H@Z ca31104f5346a3a6
+@ static:?Slot@OtherEquipment@?A@@SA?AUITEM_INFO@@ABVUIEquipWnd@@H@Z 09ed03885b58b795
 @ static:?SnapToCorner@?A@@YAXAAUDocument@1@M@Z de44df509b470ff2
 @ static:?Sort@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z 576a5d34d4183e78
 @ static:?Spend@Runes@?A@@SAXAAVControls@cui@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVUIWindow@@PAVUIBitmapButton@@H_N@Z 823b842ac8dfc39f
@@ -19403,7 +19403,7 @@
 @ static:?Stamp@?$ProductionList@VUIMakeTargetListWnd@@@?A@@UBE_KAAVUIWindow@@@Z 175cbf732e621956
 @ static:?Stamp@?$ProductionList@VUIWeaponRefineWnd@@@?A@@UBE_KAAVUIWindow@@@Z 175cbf732e621956
 @ static:?Stamp@AchievementTracker@?A@@UBE_KAAVUIWindow@@@Z 2f1427319861ed83
-@ static:?Stamp@Achievements@?A@@UBE_KAAVUIWindow@@@Z 9635a002b55b7fe2
+@ static:?Stamp@Achievements@?A@@UBE_KAAVUIWindow@@@Z fd79a6e1f3dd354b
 @ static:?Stamp@AdventureGuideDoc@?A@@UBE_KAAVUIWindow@@@Z 10e3ac64d8a5a761
 @ static:?Stamp@Applicant@?A@@UBE_KAAVUIWindow@@@Z b4966b91be3f1784
 @ static:?Stamp@Application@?A@@UBE_KAAVUIWindow@@@Z 0f7bd22a6c0484a7
@@ -19464,11 +19464,11 @@
 @ static:?Stamp@MonsterDisplay@?A@@UBE_KAAVUIWindow@@@Z de7fe0b8d41c455b
 @ static:?Stamp@MultiIllust@?A@@UBE_KAAVUIWindow@@@Z 3f33a1f604f4b38f
 @ static:?Stamp@NativePrompt@?A@@UBE_KAAVUIWindow@@@Z fd7782c49eec0110
-@ static:?Stamp@Navigation@?A@@UBE_KAAVUIWindow@@@Z 0dc471ac272f3496
+@ static:?Stamp@Navigation@?A@@UBE_KAAVUIWindow@@@Z cbf5f93faecd7411
 @ static:?Stamp@Note@?A@@UBE_KAAVUIWindow@@@Z fb2603bcd05c0528
 @ static:?Stamp@Notice@?A@@UBE_KAAVUIWindow@@@Z c3ba9511675c7811
 @ static:?Stamp@OldCashShop@?A@@UBE_KAAVUIWindow@@@Z 633a8e3b0876b75b
-@ static:?Stamp@OtherEquipment@?A@@UBE_KAAVUIWindow@@@Z f74c2c85436e775d
+@ static:?Stamp@OtherEquipment@?A@@UBE_KAAVUIWindow@@@Z b2addbe7e0137508
 @ static:?Stamp@Package@?A@@UBE_KAAVUIWindow@@@Z d818ffa98e38f839
 @ static:?Stamp@ParamChange@?A@@UBE_KAAVUIWindow@@@Z ecf05e1e5d3ba2a5
 @ static:?Stamp@PartySettings@?A@@UBE_KAAVUIWindow@@@Z 31421a0ebfa2f8b9
@@ -19527,9 +19527,9 @@
 @ static:?Summary@Achievements@?A@@SAXAAVControls@cui@@@Z 93368ffb55e52cd4
 @ static:?Tab@?A@@YAPAVUIStylingshopTabParentWnd@@AAVUIStylingShopWnd@@H@Z 961fc1914ab1745f
 @ static:?TabLabel@AdventureGuideDoc@?A@@SA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVCUITab@AdventureGuide@@@Z a572f32d598eefc2
-@ static:?TabLabels@?A@@YA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@XZ 56c86e8081559941
+@ static:?TabLabels@?A@@YA?AV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@XZ bd28848c895bc47f
 @ static:?TabOf@?A@@YA?AW4Tab@1@ABUITEM_INFO@@@Z f6f16efd9f78dd63
-@ static:?TabSkills@?A@@YAAAV?$list@VCSkillInfo@@V?$allocator@VCSkillInfo@@@std@@@std@@HH@Z 576bef436d30582e
+@ static:?TabSkills@?A@@YAAAV?$list@VCSkillInfo@@V?$allocator@VCSkillInfo@@@std@@@std@@HH@Z ed2000fc0540b5e2
 @ static:?Take@Arena@?A@@QAE_NHHAAPAURenderVertex@@AAPAG@Z 172b1eece0dc63b2
 @ static:?Target@?A@@YAXAAVControls@cui@@ABUITEM_INFO@@@Z 8b715b7c2acd961b
 @ static:?Text@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVUITextViewer@@@Z d891277c205b5877
@@ -19546,16 +19546,16 @@
 @ static:?Transfer@?A@@YA?AV?$function@$$A6AXAAVUIWindow@@@Z@std@@HABUITEM_INFO@@_N@Z 8fbb70a630c6350a
 @ static:?Typing@?A@@YA_NXZ 0b418d0a7432af55
 @ static:?Under@Search@?1??Lookup@cui@@YAPAVUIWindow@@H@Z@SA_NPBV4@0@Z 0b0ed3b0ce6852d4
-@ static:?Update@BasicInfo@?A@@UAEXVDataModelHandle@Rml@@@Z 909fa0d935a6a219
+@ static:?Update@BasicInfo@?A@@UAEXVDataModelHandle@Rml@@@Z 59dc31a35b815cfa
 @ static:?Update@Characters@?A@@UAEXVDataModelHandle@Rml@@@Z 2febaa1690c05740
 @ static:?Update@Chat@?A@@UAEXVDataModelHandle@Rml@@@Z ce88d24567b221c8
 @ static:?Update@ChatRoom@?A@@UAEXVDataModelHandle@Rml@@@Z 831da1542f1eae10
 @ static:?Update@Choices@?A@@UAEXVDataModelHandle@Rml@@@Z d2e5c2b162737243
 @ static:?Update@Creator@?A@@UAEXVDataModelHandle@Rml@@@Z 36ddff4061642561
 @ static:?Update@Dialogue@?A@@UAEXVDataModelHandle@Rml@@@Z b0b2cd2fea57880d
-@ static:?Update@Draft@?A@@UAEXVDataModelHandle@Rml@@@Z c1378daa6ed776ad
+@ static:?Update@Draft@?A@@UAEXVDataModelHandle@Rml@@@Z 9e84a86ca21754ca
 @ static:?Update@Equipment@?A@@UAEXVDataModelHandle@Rml@@@Z 9ee93488115f0634
-@ static:?Update@EscOption@?A@@UAEXVDataModelHandle@Rml@@@Z c3ae337870c5bd83
+@ static:?Update@EscOption@?A@@UAEXVDataModelHandle@Rml@@@Z 1b78cbaa1cc9de52
 @ static:?Update@Friends@?A@@UAEXVDataModelHandle@Rml@@@Z 28d0f8571d7b8fef
 @ static:?Update@GuildWindow@?A@@UAEXVDataModelHandle@Rml@@@Z fe3f49de15b71b3a
 @ static:?Update@History@?A@@QAE_NAAVElementDocument@Rml@@AAVElement@4@AAVUIChatHisBox@@@Z 802719c2a54f10ea
@@ -19565,7 +19565,7 @@
 @ static:?Update@Minimap@?A@@UAEXVDataModelHandle@Rml@@@Z d709ebd22fc82570
 @ static:?Update@MinimapZoom@?A@@UAEXVDataModelHandle@Rml@@@Z d88f860c287cca2a
 @ static:?Update@Mirror@?A@@QAEXVDataModelHandle@Rml@@PBDAAVUIEditCtrl@@1_N@Z 11f540691e920872
-@ static:?Update@Options@?A@@UAEXVDataModelHandle@Rml@@@Z 8293686357e64d65
+@ static:?Update@Options@?A@@UAEXVDataModelHandle@Rml@@@Z 09632a92fdc937c4
 @ static:?Update@PreviewEquip@?A@@UAEXVDataModelHandle@Rml@@@Z cd47cc36a15ef504
 @ static:?Update@QuestDetail@?A@@UAEXVDataModelHandle@Rml@@@Z db605c04650a8279
 @ static:?Update@Quests@?A@@UAEXVDataModelHandle@Rml@@@Z f24b325c67f0ab48
@@ -19582,16 +19582,16 @@
 @ static:?Update@WorldMap@?A@@UAEXVDataModelHandle@Rml@@@Z 1d654c20432d2d3f
 @ static:?UpdateGeneral@Options@?A@@QAEXVDataModelHandle@Rml@@AAVCUIBasicPage@GameSettingsUI@@_N@Z 80bc8f535b3e5123
 @ static:?UpdateGoals@QuestDetail@?A@@QAEXVDataModelHandle@Rml@@ABUPage@2@@Z d447c8823b5c0b0a
-@ static:?UpdateGraphics@Options@?A@@QAEXVDataModelHandle@Rml@@AAVCUIGraphicsPage@GameSettingsUI@@_N@Z 26b63d3bb53e06d6
+@ static:?UpdateGraphics@Options@?A@@QAEXVDataModelHandle@Rml@@AAVCUIGraphicsPage@GameSettingsUI@@_N@Z daea426debb582d6
 @ static:?UpdateHealth@?A@@YA_NAAUMember@1@PBVCGameMode@@@Z e2977859b0c07a49
 @ static:?UpdateHint@Options@?A@@QAEXAAVCUIGameSettingsUI@@@Z 1cd24a7ceb04d9cb
-@ static:?UpdateList@Options@?A@@QAEXVDataModelHandle@Rml@@_N@Z 91e1af0dfc363281
+@ static:?UpdateList@Options@?A@@QAEXVDataModelHandle@Rml@@_N@Z d6c37a56d4d9e210
 @ static:?UpdateList@Skills@?A@@QAEXVDataModelHandle@Rml@@@Z 97eb5951e5db45d1
-@ static:?UpdateMember@?A@@YA_NAAUMember@1@ABUMessengerMember@@_NPBVCGameMode@@@Z 43d6e0a8a4d2d7b7
+@ static:?UpdateMember@?A@@YA_NAAUMember@1@ABUMessengerMember@@_NPBVCGameMode@@@Z b20d30e2b09dcf64
 @ static:?UpdatePins@Minimap@?A@@QAEXVDataModelHandle@Rml@@ABVUIMiniMapWnd@@ABVCGameMode@@@Z 549c4b73679d9583
 @ static:?UpdatePlayer@?$MiniBase@$00@?A@@QAE_NVDataModelHandle@Rml@@AAVCGameMode@@@Z 1a5aea04a6a20c7c
 @ static:?UpdatePlayer@?$MiniBase@$0A@@?A@@QAE_NVDataModelHandle@Rml@@AAVCGameMode@@@Z 1a5aea04a6a20c7c
-@ static:?UpdateTree@Skills@?A@@QAEXVDataModelHandle@Rml@@@Z 950e19aea4a8a6d8
+@ static:?UpdateTree@Skills@?A@@QAEXVDataModelHandle@Rml@@@Z 47751608d16ac30d
 @ static:?Usable@?A@@YA_NABVCSkillInfo@@@Z eb11025faec52cf3
 @ static:?UseLevel@CompanionSkills@?A@@QBEHH@Z 56daef1be6b12e72
 @ static:?Viewer@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAVUITextViewer@@@Z 8827e64aad83bbed
@@ -19927,7 +19927,7 @@
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 97f424ec7227d995
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EBEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
-@ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
+@ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EBEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EBEPAV?$_Func_base@X$$V@2@PAX@Z 7f900f806aacb3d0
@@ -19977,7 +19977,7 @@
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
-@ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
+@ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EBEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7ef2370000f1ec11
 @ static:?_Copy@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7ef2370000f1ec11
@@ -20371,7 +20371,7 @@
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z b2b25ad58e8f993e
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 3e6451b2f8454905
-@ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 3e6451b2f8454905
+@ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEX_N@Z 3e6451b2f8454905
@@ -20421,7 +20421,7 @@
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 3e6451b2f8454905
-@ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 3e6451b2f8454905
+@ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EAEX_N@Z 3e6451b2f8454905
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 75d32befb6c4b5d8
 @ static:?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 75d32befb6c4b5d8
@@ -20712,7 +20712,7 @@
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1???R<lambda_8>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ 59f0b7f6092365f5
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1???R<lambda_8>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ d7618d7d08acfb79
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1???R<lambda_9>@?1??Bind@GuildWindow@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ 6513ff86399379ce
-@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ 5f9a5589e73e99fb
+@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1???R<lambda_9>@?1??Bind@Skills@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ dd071f157c36cb8b
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Add@Friends@?A@@QAEXVDataModelHandle@Rml@@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ fa872815a05025c6
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Bind@BasicInfo@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@XVDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@std@@EAEX$$QAVDataModelHandle@Rml@@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@2@@Z 4b5fe0e8225a9c2b
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Bind@Characters@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@XVDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@std@@EAEX$$QAVDataModelHandle@Rml@@AAVEvent@4@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@2@@Z f531fd008a2ef69a
@@ -20745,7 +20745,7 @@
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@AdventureGuideDoc@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z d29a5ecb2ea7af2c
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@Applicant@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z d2ef501033126756
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@ChangeMaterial@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 893e57928ad88871
-@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 82f72ef4ee651297
+@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@Draft@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z bcf362f5dba70454
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@EmotionMacros@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z e9c23da30fa8b0f9
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@Graffiti@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z ce31728bfc8ae71c
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?1??Build@MessageFilter@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 92f42c269e6acc29
@@ -20841,7 +20841,7 @@
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EAEXAAVUIWindow@@@Z c7ac6951de838359
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EAEXXZ fcc81805bd2960da
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 204e83c6a92f8547
-@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEXAAVUIWindow@@@Z 657a70b05de4b8a8
+@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEXAAVUIWindow@@@Z 657a70b05de4b8a8
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 10a49ee0f8130ef0
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EAEXXZ c3b9c5db4db2a0a5
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEXXZ 542849502cdfebb6
@@ -20891,7 +20891,7 @@
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 4f1e0828896c6b79
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 7a201bccd4441847
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 4f2f17e91c10bd2b
-@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEXAAVUIWindow@@@Z f06951d5bb1518f1
+@ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEXAAVUIWindow@@@Z f06951d5bb1518f1
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EAEXXZ d653429692392987
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z dce3613b35a92581
 @ static:?_Do_call@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEXAAVUIWindow@@@Z 2644063e0397df1e
@@ -21283,7 +21283,7 @@
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
-@ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEPBXXZ ac38132482d10229
+@ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EBEPBXXZ ac38132482d10229
@@ -21333,7 +21333,7 @@
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
-@ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEPBXXZ ac38132482d10229
+@ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
 @ static:?_Get@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEPBXXZ ac38132482d10229
@@ -22102,7 +22102,7 @@
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7941d5780665b7d6
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EAEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
-@ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
+@ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EAEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEPAV?$_Func_base@X$$V@2@PAX@Z 7f900f806aacb3d0
@@ -22152,7 +22152,7 @@
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7f900f806aacb3d0
-@ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
+@ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EAEPAV?$_Func_base@X$$V@2@PAX@Z 84bddce325b88bad
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7ef2370000f1ec11
 @ static:?_Move@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEPAV?$_Func_base@XAAVUIWindow@@@2@PAX@Z 7ef2370000f1ec11
@@ -22616,7 +22616,7 @@
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EBEABVtype_info@@XZ ab6781848af17250
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EBEABVtype_info@@XZ e4ce7bda22768d2d
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 0098d96957646ffc
-@ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEABVtype_info@@XZ 649e77fd693678b8
+@ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEABVtype_info@@XZ 84db86cad818ab02
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 45840c340b7e3cc5
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EBEABVtype_info@@XZ 2481307b083df4b8
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EBEABVtype_info@@XZ a8fccb390ced1480
@@ -22666,7 +22666,7 @@
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 76f6d247e1ac3ffd
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 4e93306090008082
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 7ad4e29b6cda842d
-@ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EBEABVtype_info@@XZ ef322ec00846e33a
+@ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EBEABVtype_info@@XZ 22affd91b02ec455
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EBEABVtype_info@@XZ 8cbf93f992c660bd
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ f28c037ca6cd4298
 @ static:?_Target_type@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EBEABVtype_info@@XZ 9bc72700ae353170
@@ -24206,7 +24206,7 @@
 @ static:__ehhandler$??$?0V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@Z 57e7ff00781fc196
 @ static:__ehhandler$??$?0V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@2@ABUMessengerMember@@_NPBVCGameMode@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z e7d70067d08e37d1
 @ static:__ehhandler$??$?0V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
-@ static:__ehhandler$??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 3fbaf7b5329937b3
+@ static:__ehhandler$??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z e7d70067d08e37d1
 @ static:__ehhandler$??$?0V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z e7d70067d08e37d1
@@ -24257,7 +24257,7 @@
 @ static:__ehhandler$??$?0V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
-@ static:__ehhandler$??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z 3fbaf7b5329937b3
+@ static:__ehhandler$??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z e7d70067d08e37d1
 @ static:__ehhandler$??$?0V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
 @ static:__ehhandler$??$?0V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z 3fbaf7b5329937b3
@@ -27891,7 +27891,7 @@
 @ static:__ehhandler$?DescribeItem@cui@@YAXABUITEM_INFO@@@Z 28bcacdb1625e146
 @ static:__ehhandler$?Description@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 7740125f0391b010
 @ static:__ehhandler$?Destroy_@?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAEXXZ f97bbd9f308638c0
-@ static:__ehhandler$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z fcd4ea25ab29749a
+@ static:__ehhandler$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z fcd4ea25ab29749a
 @ static:__ehhandler$?Details@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUCharacterInfo@@@Z 151b3cdcd32ffc40
 @ static:__ehhandler$?DisplayName@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABV23@@Z 32bae3fe61cd8606
 @ static:__ehhandler$?Dock@?A@@YAXAAUDocument@1@@Z e2340a23528dfbf1
@@ -28771,7 +28771,7 @@
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z a1c219e1083b06dc
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@3@ABUMessengerMember@@_NPBVCGameMode@@@Z@X$$V@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
-@ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 181c3af07ec6dfac
+@ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@X$$V@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@7@AAVEvent@7@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@X$$V@std@@EAEX_N@Z 181c3af07ec6dfac
@@ -28821,7 +28821,7 @@
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
-@ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 181c3af07ec6dfac
+@ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@XAAVUIWindow@@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@X$$V@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
 @ static:__ehhandler$?_Delete_this@?$_Func_impl_no_alloc@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@XAAV7@@std@@EAEX_N@Z 181c3af07ec6dfac
@@ -29887,7 +29887,7 @@
 @ static:__unwindfunclet$??$?0V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BA@??Items@AdventureGuideDoc@?A@@SAXAAVControls@cui@@AAVCUIAdventureGuide@@@Z@@Z$5 57e7ff00781fc196
 @ static:__unwindfunclet$??$?0V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@2@ABUMessengerMember@@_NPBVCGameMode@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?BB@??UpdateMember@?A@@YA_NAAUMember@4@ABUMessengerMember@@_NPBVCGameMode@@@Z@@Z$0 e7d70067d08e37d1
 @ static:__unwindfunclet$??$?0V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BE@??Build@?$Lapine@VUILapineBoxWnd@@@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
-@ static:__unwindfunclet$??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z$0 3fbaf7b5329937b3
+@ static:__unwindfunclet$??$?0V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BG@??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_1>@?BI@??Build@Refining@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?BM@??Members@GuildWindow@?A@@QAEXVDataModelHandle@Rml@@@Z@@Z$0 e7d70067d08e37d1
 @ static:__unwindfunclet$??$?0V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@6@AAVEvent@6@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@std@@@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_1>@?L@???R<lambda_3>@?1??Bind@Minimap@?A@@UAEXAAVDataModelConstructor@Rml@@@Z@QBE@VDataModelHandle@8@AAVEvent@8@ABV?$vector@VVariant@Rml@@V?$allocator@VVariant@Rml@@@std@@@1@@Z@@Z$0 e7d70067d08e37d1
@@ -29944,7 +29944,7 @@
 @ static:__unwindfunclet$??$?0V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@SignIn@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@StoreSearch@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Build@Trade@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
-@ static:__unwindfunclet$??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z@@Z$0 3fbaf7b5329937b3
+@ static:__unwindfunclet$??$?0V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?1??Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@$0A@@?$function@$$A6AXXZ@std@@QAE@V<lambda_2>@?1??OnKey@Characters@?A@@UAE_NI@Z@@Z$0 e7d70067d08e37d1
 @ static:__unwindfunclet$??$?0V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?3??Build@RegisterParty@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
 @ static:__unwindfunclet$??$?0V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@$0A@@?$function@$$A6AXAAVUIWindow@@@Z@std@@QAE@V<lambda_2>@?3??Build@RoomSettings@?A@@UAEXAAVControls@cui@@AAVUIWindow@@@Z@@Z$0 3fbaf7b5329937b3
@@ -45012,60 +45012,60 @@
 @ static:__unwindfunclet$?Destroy_@?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAEXXZ$0 f97bbd9f308638c0
 @ static:__unwindfunclet$?Destroy_@?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAEXXZ$1 f97bbd9f308638c0
 @ static:__unwindfunclet$?Destroy_@?$basic_json@DUorder_preserving_policy@jsoncons@@V?$allocator@D@std@@@jsoncons@@AAEXXZ$2 f97bbd9f308638c0
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$0 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$1 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$12 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$18 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$19 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$20 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$21 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$22 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$23 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$24 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$25 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$26 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$27 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$28 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$29 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$30 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$31 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$32 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$33 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$34 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$35 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$36 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$37 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$38 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$39 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$4 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$40 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$41 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$42 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$43 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$44 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$45 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$46 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$47 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$48 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$49 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$5 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$50 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$51 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$52 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$53 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$54 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$55 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$56 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$57 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$58 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$59 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$6 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$60 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$61 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$62 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$63 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$64 fcd4ea25ab29749a
-@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUSessionRecord6144@@@Z$65 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$0 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$1 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$12 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$18 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$19 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$20 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$21 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$22 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$23 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$24 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$25 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$26 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$27 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$28 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$29 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$30 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$31 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$32 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$33 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$34 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$35 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$36 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$37 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$38 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$39 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$4 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$40 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$41 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$42 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$43 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$44 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$45 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$46 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$47 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$48 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$49 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$5 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$50 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$51 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$52 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$53 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$54 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$55 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$56 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$57 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$58 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$59 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$6 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$60 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$61 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$62 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$63 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$64 fcd4ea25ab29749a
+@ static:__unwindfunclet$?Detail@Achievements@?A@@SAXAAVControls@cui@@HABUAchievementInfo@@ABUAchievementRecord@@@Z$65 fcd4ea25ab29749a
 @ static:__unwindfunclet$?Details@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUCharacterInfo@@@Z$0 151b3cdcd32ffc40
 @ static:__unwindfunclet$?Details@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUCharacterInfo@@@Z$1 151b3cdcd32ffc40
 @ static:__unwindfunclet$?Details@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@ABUCharacterInfo@@@Z$13 151b3cdcd32ffc40

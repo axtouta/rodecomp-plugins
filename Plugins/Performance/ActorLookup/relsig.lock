@@ -8,14 +8,14 @@
 ?HasPendingDamage@CGameActor@@QAE_NXZ 6cb9d610a7c49f3b
 ?InsertModel@WorldSpatialTree@@QAEXPAVC3dActor@@H@Z 2c64db4598bcd1c6
 ?OnProcess@CWorld@@QAEXXZ 75e10170e49322d9
+?RemoveGameActorByAID@CWorld@@QAE_NI@Z 02e67e7c4debc086
 ?RemoveGroundItem@CWorld@@QAE_NI@Z 47a431b79ae07a25
-?RemoveItem@CWorld@@QAE_NI@Z 02e67e7c4debc086
 ?RemovePcPos@CWorld@@QAEXI_N@Z cbef0ff434972037
 ?RemovePcPosForMove@CWorld@@QAEXI_N@Z 0a2ac67f9fbd4515
 ?Render@CView@@UAEXXZ 37903a80aaf08814
 ?Update@BinkMovies@@QAEXXZ ae9de65ab7051d09
 ?Update@CEffectMgr@@QAEXXZ 05efda1d187ce258
-# source 08cbe0b56651e0cf
+# source bdb1959453bcbec1
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0AAPAPBVCGameObject@@AAPAPBV0@$0A@@?$pair@PAPBVCGameObject@@PAPBV1@@std@@QAE@AAPAPBVCGameObject@@0@Z be5f43db2daf3062
 @ ??$?0ABI@?$_List_node_emplace_op2@V?$allocator@U?$_List_node@IPAX@std@@@std@@@std@@QAE@AAV?$allocator@U?$_List_node@IPAX@std@@@1@ABI@Z 69f29a6223a42490
@@ -534,7 +534,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init e09cbb657b812a80
+@ _RoPlugin_Init b815ce7be195c31b
 @ _RoPlugin_Shutdown a1e928dac7d269cb
 @ _ceilf 3f7ca043c092eda6
 @ _wmemcpy 5bcc5c06d718b520
@@ -694,8 +694,8 @@
 @ static:?Lookup@?A@@YAPAVCGameActor@@ABVCWorld@@I@Z 9cd7b02447cdf047
 @ static:?MembersFresh@?A@@YA_NABVCWorld@@I@Z 59cb7bf9205bb0ad
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?OnProcessDetour@WorldProcessHook@?A@@QAEXXZ a57a6d29a2679614
-@ static:?PrefetchObject@?A@@YAXPBVCGameObject@@@Z 4faa012a5b0d38e7
+@ static:?OnProcessDetour@WorldProcessHook@?A@@QAEXXZ 2ee76ca1182b2aa1
+@ static:?PrefetchObject@?A@@YAXPBVCGameObject@@@Z f751e260b12a7b38
 @ static:?Rebuild@?A@@YAXABVCWorld@@W4Reason@1@@Z b79478a957c86775
 @ static:?Refresh@?A@@YAXABVCWorld@@@Z db64028faff24d01
 @ static:?RemoveGroundItemDetour@WorldHook@?A@@QAE_NI@Z e87ce68c887fbbd2

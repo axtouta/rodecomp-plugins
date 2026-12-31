@@ -93,7 +93,7 @@ namespace {
   // The end of both Paints (PaintCooldowns): this frame's cooldown overlays, from the icons the last Paint listed.
   void DrawCooldowns(const std::list<ShortcutCooldownIcon>& icons, std::list<CooldownState> ShortcutCooldownRecord::* values, int limit, int x, int y) {
     const std::uint32_t now = CooldownNow();
-    for (auto entry = g_session.m_requestTimers.begin(); entry != g_session.m_requestTimers.end();) {
+    for (auto entry = g_session.m_skillCooldowns.begin(); entry != g_session.m_skillCooldowns.end();) {
       if (entry->end > now) {
         std::list<CooldownState>& states = (*entry).*values;
         for (auto icon = icons.begin(); icon != icons.end(); ++icon) {
@@ -104,7 +104,7 @@ namespace {
             }
           }
 
-          if ((g_session.IsHomunculusSkill(icon->id) || g_session.IsMercenarySkill(icon->id)) && entry->id == 9999) {
+          if ((g_session.IsHomunculusSkill(icon->id) || g_session.IsMercenaryOrElementalSkill(icon->id)) && entry->id == 9999) {
             const auto previous = std::find_if(states.begin(), states.end(), [&](const CooldownState& state) { return state.slot == icon->slot; });
             if (previous == states.end()) {
               states.push_back(CooldownState(icon->slot, icon->x, icon->y, entry->duration, entry->end - entry->duration, 0, 0));
@@ -118,7 +118,7 @@ namespace {
 
         ++entry;
       } else {
-        entry = g_session.m_requestTimers.erase(entry);
+        entry = g_session.m_skillCooldowns.erase(entry);
       }
     }
   }

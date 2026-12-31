@@ -324,7 +324,7 @@ static void DrawLightmappedRuns(PluginRenderer& renderer, const std::vector<Comm
       if (command->vertexCount <= 0) return;
       device.state.SetTexture(0, renderer.Texture(command->texture));
       device.state.SetTexture(1, renderer.Texture(command->lightmap));
-      renderer.DrawAuxiliaryPrimitive(static_cast<LightmappedCommand*>(command));
+      renderer.DrawMultiTexturePrimitive(static_cast<LightmappedCommand*>(command));
     },
     [&](std::size_t first, const QueueBatch::Batch<LightmappedVertex>& batch, unsigned commands) {
       device.state.SetTexture(0, renderer.Texture(queue[first]->texture));
@@ -353,7 +353,7 @@ static void DrawTextureRuns(PluginRenderer& renderer, const std::vector<RenderCo
     });
 }
 
-void PluginRenderer::DrawAuxiliaryQueue() {
+void PluginRenderer::DrawMultiTextureQueue() {
   auto& queue = this->m_queues->auxiliary;
 
   if (queue.empty()) {
@@ -430,7 +430,7 @@ void PluginRenderer::DrawQueues(PluginFrameQueues& queues) {
   this->device->state.SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
   {
     const StageScope stage(RendererStageAuxiliary);
-    this->DrawAuxiliaryQueue();
+    this->DrawMultiTextureQueue();
   }
   this->device->Mark("auxiliary");
   // The opaque world is drawn, nothing translucent yet (CRendererDX9::DrawQueues has the same order).
@@ -689,7 +689,7 @@ void PluginRenderer::DrawOpaqueQueues() {
   DrawTextureRuns(*this, this->m_queues->secondaryOpaque);
 }
 
-void PluginRenderer::DrawBaseQueue() {
+void PluginRenderer::DrawGroundBaseQueue() {
   ScopedDeviceStateDX12 restore(this->device->state);
   SortByTexture(this->m_queues->preOpaque);
   DrawTextureRuns(*this, this->m_queues->preOpaque);
@@ -710,7 +710,7 @@ void PluginRenderer::DrawGroundQueues() {
 
       this->device->state.SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
     } else {
-      this->DrawBaseQueue();
+      this->DrawGroundBaseQueue();
       ScopedDeviceStateDX12 restoreLightmap(this->device->state);
       this->device->state.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
       this->device->state.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
@@ -722,7 +722,7 @@ void PluginRenderer::DrawGroundQueues() {
       DrawTextureRuns(*this, this->m_queues->postOpaque);
     }
   } else {
-    this->DrawBaseQueue();
+    this->DrawGroundBaseQueue();
   }
 
   this->device->state.SetRenderState(D3DRS_AMBIENT, 0);

@@ -5,7 +5,7 @@
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?Remove@ResourceMgr@@QAEXPAVCRes@@@Z 0f63af569aaf3198
-?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z e0165756668dddd6
+?SendNotice@UIWindowMgr@@QAEHHHHHHH@Z 9960217d52950cd5
 # source 3b9f59375bf5f8b7
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAHAAVCGameMode@@@Z 23cabb89eed6f91a
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAXAAVCGameMode@@H@Z fe34d49f6af1a748

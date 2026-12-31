@@ -2,15 +2,15 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ??0RenderCommand@@QAE@XZ 2a96596905097a57
 ?Acquire@RenderVertexPool@@QAEPAURenderVertex@@I@Z bb4fc822e5dcb825
-?ApplyStatusChange@CGameMode@@QAEXIEHIHHHEI@Z 89d10e4a5164e313
+?ApplyStatusChange@CGameMode@@QAEXIEHIHHHEI@Z 6f03cec5dc3f1f04
 ?FrameCount@CActRes@@QBEHI@Z 60971df1290e320b
 ?GetGameActorByAID@CWorld@@QBEPAVCGameActor@@I@Z 96b462e41fed65c6
-?IsScreenShakeActive@CSession@@QAE_NXZ 8fecce4710d8a948
+?IsIllusionActive@CSession@@QAE_NXZ 8fecce4710d8a948
 ?QueueQuad@SpriteLayerRenderer@@QAEXHPBUSpriteQuad@@PBIH@Z ffa3c7a1f3030368
-?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 7e2fcb0e9cc987b3
+?Render@SpriteLayerRenderer@@QAEXPBMHD@Z 3d5a2b6cd900fa99
 ?RhwToDepth@@YAMM@Z 072935b8aff29e88
-?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
-# source 73ba72dcbb5c97fe
+?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z c83869d3d8deb365
+# source 041fef29325c1e2a
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0ABI$0A@@?$tuple@ABI@std@@QAE@ABI@Z e8f6a3b3591e8dbb
 @ ??$?0ABI@?$_Tuple_val@ABI@std@@QAE@ABI@Z e8f6a3b3591e8dbb
@@ -404,7 +404,7 @@
 @ static:??__Fg_endows@?A@@YAXXZ d8efa3cc1ca2c9a2
 @ static:?BuildIndices@?A@@YAXXZ 4933e4be67a382d1
 @ static:?Color@?A@@YAIH@Z 29ea1d33129f2483
-@ static:?DrawArc@?A@@YAXABVSpriteLayerRenderer@@ABUSpriteQuad@@H@Z 8bb44d83fe4a00b2
+@ static:?DrawArc@?A@@YAXABVSpriteLayerRenderer@@ABUSpriteQuad@@H@Z 861398b92dbd62cd
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Phase@?A@@YAMABURenderObjectState@@@Z 71a8b51a5adeda31
 @ static:?QueueDetour@LayerHook@?A@@QAEXHPBUSpriteQuad@@PBIH@Z 6c6b738d3cf4d854

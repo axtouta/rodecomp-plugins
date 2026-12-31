@@ -407,7 +407,7 @@ void PluginTexture::ReleaseDC(HDC dc) {
   this->Commit(dirty);
 }
 
-void PluginTexture::Update(const RECT*) {
+void PluginTexture::UpdateMipmaps(const RECT*) {
 }
 
 void PluginTexture::Fill(const RECT* rectangle, std::uint32_t color) {

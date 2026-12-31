@@ -1,5 +1,5 @@
 // GroundLightmapSet::Build decodes each map's lightmaps into a 32-bit (A8R8G8B8) 256x256 atlas, then uploads it with
-// TextureCache::Upload(..., format 1 = A4R4G4B4, ...), so the ground's light and shadow keep only 4 bits per channel
+// TextureCache::CreateFromPixels(..., format 1 = A4R4G4B4, ...), so the ground's light and shadow keep only 4 bits per channel
 // and show banding. While Build runs, the Upload detour asks for format 4 (A8R8G8B8) instead, as WARP IncrMapQuality
 // changes the push 1.
 #include "RoPlugin.h"
@@ -50,5 +50,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     return true;
   }
   return ro::Hook(host, &GroundLightmapSet::Build, &LightmapHook::BuildDetour, g_build, kName) &&
-         ro::Hook(host, &TextureCache::Upload, &TextureCacheHook::UploadDetour, g_upload, kName);
+         ro::Hook(host, &TextureCache::CreateFromPixels, &TextureCacheHook::UploadDetour, g_upload, kName);
 }

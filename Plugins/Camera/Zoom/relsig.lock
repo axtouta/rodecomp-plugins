@@ -4,11 +4,11 @@
 ?InitializeCamera@CGameMode@@QAEXXZ 312b1a346e4eeff3
 ?LookAt@matrix@@QAEXABUvector3d@@00@Z 517f69df7e42b909
 ?MakeInverse@matrix@@QAEXABU1@@Z 9bfe029218e6e3ed
-?ProcessMouseWheel@CGameMode@@QAEXH@Z 3974db45f42a60e8
-?ProcessRightButtonDrag@CGameMode@@QAEXXZ 1234b447a38030cd
+?ProcessMouseWheel@CGameMode@@QAEXH@Z 5bba2c4ca189a136
+?ProcessRightButton@CGameMode@@QAEXXZ 1234b447a38030cd
 ?SetSize@CRenderer@@QAEXHH@Z cc5b722dfa4d0103
-?Update@CView@@UAEXXZ 37b3e3e9f3122455
-# source aeb27eb7865a17ba
+?Update@CView@@UAEXXZ acd66cf0e2a5fe4a
+# source b6d76fed39b8f1ef
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$Address@P8CGameMode@@AEXH@Z@ro@@YAPAXP8CGameMode@@AEXH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CGameMode@@AEXXZ@ro@@YAPAXP8CGameMode@@AEXXZ@Z 93e56a5b52f24625
@@ -120,7 +120,7 @@
 @ _GameControl_GetPanelV1 2ce8fc850fb6da82
 @ _GameControl_PageV1 e5bc19724684f609
 @ _PreviewSettingV1 1dc516dc2fbaca65
-@ _RoPlugin_Init 1ee024f726fd3e07
+@ _RoPlugin_Init a6d27144ccb6101c
 @ _RoPlugin_Shutdown d6b998d22c85b08b
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vswprintf_s_l 97d6eecb9302d0fb
@@ -147,7 +147,7 @@
 @ static:?InitializeCamera@GameModeHook@?A@@QAEXXZ cf8dd93a8d12296c
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?ProcessMouseWheel@GameModeHook@?A@@QAEXH@Z 3455466125ad86ec
-@ static:?ProcessRightButtonDrag@GameModeHook@?A@@QAEXXZ 2ec361f9c63d63fa
+@ static:?ProcessRightButton@GameModeHook@?A@@QAEXXZ 2ec361f9c63d63fa
 @ static:?RestoreProjection@?A@@YAXXZ a17060d3319a1b5f
 @ static:?SaveDistances@?A@@YAXXZ eb66931406c17ab8
 @ static:?SetDistance@?A@@YAXAAVCGameMode@@M@Z a658a2cd42b56439
@@ -165,7 +165,7 @@
 @ static:__ehhandler$??_Gbad_array_new_length@std@@UAEPAXI@Z 07e7236f23239636
 @ static:__ehhandler$??_Gexception@std@@UAEPAXI@Z 2a69b55f23d4da86
 @ static:__ehhandler$?ProcessMouseWheel@GameModeHook@?A@@QAEXH@Z 21173d2166b2afbd
-@ static:__ehhandler$?ProcessRightButtonDrag@GameModeHook@?A@@QAEXXZ 21173d2166b2afbd
+@ static:__ehhandler$?ProcessRightButton@GameModeHook@?A@@QAEXXZ 21173d2166b2afbd
 @ static:__ehhandler$?_Tidy_deallocate@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ 2a69b55f23d4da86
 @ static:__ehhandler$?_Tidy_init@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXXZ 181c3af07ec6dfac
 @ static:__ehhandler$?conv_error_category@jsoncons@@YAABVerror_category@std@@XZ 7c89924b3103d654
@@ -183,6 +183,6 @@
 @ static:__unwindfunclet$??_Gbad_array_new_length@std@@UAEPAXI@Z$0 07e7236f23239636
 @ static:__unwindfunclet$??_Gbad_array_new_length@std@@UAEPAXI@Z$1 07e7236f23239636
 @ static:__unwindfunclet$?ProcessMouseWheel@GameModeHook@?A@@QAEXH@Z$0 21173d2166b2afbd
-@ static:__unwindfunclet$?ProcessRightButtonDrag@GameModeHook@?A@@QAEXXZ$0 21173d2166b2afbd
+@ static:__unwindfunclet$?ProcessRightButton@GameModeHook@?A@@QAEXXZ$0 21173d2166b2afbd
 @ static:__unwindfunclet$?conv_error_category@jsoncons@@YAABVerror_category@std@@XZ$0 7c89924b3103d654
 @ static:__unwindfunclet$?message@conv_error_category_impl@detail@jsoncons@@UBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z$0 32bae3fe61cd8606

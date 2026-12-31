@@ -1,6 +1,6 @@
 name = "InterfaceFixes"
 category = "Interface"
-version = "1.0.0"
+version = "1.0.1"
 unload = "restart"
 description = "Fixes small bugs in the game's own windows: hotkeys, guild, quests, chat rooms, NPC dialogs, item merging, equipment viewing and grade enchanting. Every fix is on by default except closing the hotkey window on Cancel."
 

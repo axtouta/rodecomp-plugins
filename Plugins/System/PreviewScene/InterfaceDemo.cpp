@@ -50,6 +50,7 @@
 #include "Render/DeviceContext/DCSurface.h"
 #include "Render/Primitives/AlphaRectangle.h"
 #include "Render/Renderer.h"
+#include "Render/DX9/DeviceOwnerDX9.h"
 #include "Resource/MSGSTRINGID.h"
 #include "Resource/ResourceMgr.h"
 #include "Script/LuaScript.h"
@@ -163,7 +164,7 @@ namespace {
       using Resize = long (*)(CRenderSystemBase*, unsigned, unsigned, bool);
       const HMODULE core = GetModuleHandleA("RendererCore.dll");
       const auto resize = core ? reinterpret_cast<Resize>(GetProcAddress(core, "RendererCore_Resize")) : nullptr;
-      return resize && SUCCEEDED(resize(&system, width, height, system.IsWindowed()));
+      return resize && SUCCEEDED(resize(&system, width, height, system.IsFullscreen()));
     }
     // As LiveResolution: the back buffer's reference goes first, and the reset's render states are the game's again.
     DeviceOwnerDX9& owner = static_cast<CRenderSystemDX9&>(system).Device();
@@ -279,7 +280,7 @@ namespace {
   bool ResizesGame(const char* text) {
     if (text != LookupMessage(MSI_GRAPHIC_SETTING_WARNING_RESTART) && text != LookupMessage(MSI_GRAPHIC_SETTING_APPLY)) return false;
     auto* settings = static_cast<CUIGameSettingsUI*>(g_windowMgr.LookupWindow(WID_GAMESETTINGSUI));
-    return settings && settings->m_graphicsPage && settings->m_graphicsPage->IsModified();
+    return settings && settings->m_graphicsPage && settings->m_graphicsPage->NeedsRestart();
   }
 
   struct NamePreview : UIWindowMgr {
@@ -580,7 +581,7 @@ namespace {
     if (Edited("HideProbability")) {
       // The help button is only for the packages this client's probability tables list.
       auto* paid = NEO_PACKAGEITEM::CPaidPackageItemMgr::GetInstance();
-      const auto found = paid ? std::find_if(paid->m_items.begin(), paid->m_items.end(), [paid](int id) { return paid->IsPaidItem(id); })
+      const auto found = paid ? std::find_if(paid->m_items.begin(), paid->m_items.end(), [paid](int id) { return paid->IsPaidPackage(id); })
                               : std::set<int>::iterator{};
       if (!paid || found == paid->m_items.end()) {
         LiveInfo("item.probability", "@item.none");
@@ -637,7 +638,7 @@ namespace {
   void Shop(CGameMode* mode, bool search) {
     if (!search && Edited("PreviewInTrader")) {
       TraderHat packet;
-      mode->ReceivePendingItem1718List(reinterpret_cast<const unsigned char*>(&packet));
+      mode->ReceiveCashPointItemList(reinterpret_cast<const unsigned char*>(&packet));
       ExplainHat(g_session.m_shopItems);
       return;
     }
@@ -645,10 +646,10 @@ namespace {
     if (!search && (Edited("MoveIcon") || Edited("IconX") || Edited("IconY"))) return;
     if (!search && Edited("PreviewInShop")) {
       ShopHat packet;
-      mode->ReceiveTypedItemList(reinterpret_cast<const unsigned char*>(&packet));
+      mode->ReceiveSchedulerCashItemList(reinterpret_cast<const unsigned char*>(&packet));
     }
     for (int i = 0; i < 9; ++i) {
-      auto& product = AddItem(g_session.inventoryCategories[0], supplies[i]);
+      auto& product = AddItem(g_session.cashShopItems[0], supplies[i]);
       product.price = product.realPrice = 120 + 50 * i;
       product.quantity = 1;
       // Include a case-sensitive hit too: the empty-result path runs a blocking Confirm loop.
@@ -667,9 +668,9 @@ namespace {
       shop->m_searchEdit->SetText("potion");
       shop->SendMsg(nullptr, UM_COMMAND, ID_SEARCH, 0, 0, 0);
     } else if (Edited("PreviewInShop")) {
-      ExplainHat(g_session.inventoryCategories[0]);
+      ExplainHat(g_session.cashShopItems[0]);
     } else if (Edited("BuyLimit")) {
-      const auto item = reinterpret_cast<std::intptr_t>(&g_session.inventoryCategories[0].front());
+      const auto item = reinterpret_cast<std::intptr_t>(&g_session.cashShopItems[0].front());
       validating = true;
       shop->m_cart->SendMsg(nullptr, UM_ADDITEM, item, 1, 0, 0);
       shop->m_cart->SendMsg(nullptr, UM_ADDITEM, item, 149, 0, 0);
@@ -743,7 +744,7 @@ namespace {
     case 0:
       if (step == 1) {
         for (int tab : {0, kChosen}) {
-          auto& items = g_session.inventoryCategories[tab];
+          auto& items = g_session.cashShopItems[tab];
           items.clear();
           for (int i = 0; i < 6; ++i) {
             auto& product = AddItem(items, supplies[tab * 3 + i]);
@@ -805,11 +806,11 @@ namespace {
   }
 
   void Storage() {
-    for (int id : supplies) AddItem(g_session.m_cartItems, id);
+    for (int id : supplies) AddItem(g_session.m_storageItems, id);
     auto* store = static_cast<UIItemStoreWnd*>(g_windowMgr.EnsureWindow(WID_ITEMSTOREWND));
     if (!store) return;
     store->m_hideCapacity = 1;  // the server's list has arrived; until then the window shows its loading notice
-    store->SendMsg(nullptr, UM_SETCOUNTINFO, g_session.m_cartItems.size(), 600, 0, 0);
+    store->SendMsg(nullptr, UM_SETCOUNTINFO, g_session.m_storageItems.size(), 600, 0, 0);
     store->SendMsg(nullptr, UM_REFRESHITEM, 0, 0, 0, 0);
     Center(store, -170);
     if (auto* find = static_cast<UIItemStoreFindWnd*>(g_windowMgr.EnsureWindow(WID_ITEMSTOREFINDWND))) {
@@ -898,7 +899,7 @@ namespace {
     mail->m_recipientEdit->SetText("Avery");
     mail->m_titleEdit->SetText("Supplies for the road");
     mail->m_zeny->SetText("10000");
-    for (int i = 0; i < 3; ++i) g_session.selectionItems[i] = AddItem(mail->m_items, 501 + i);
+    for (int i = 0; i < 3; ++i) g_session.mailAttachments[i] = AddItem(mail->m_items, 501 + i);
     Center(mail);
   }
 
@@ -1028,7 +1029,7 @@ namespace {
         LiveInfo("hint.keys.esc", "");
         Cutin(mode);
         if (g_windowMgr.illustWnd) next = due + 2000;
-      } else if (!UserInControl()) g_windowMgr.ProcessHotkeyAction(VK_ESCAPE, 1);
+      } else if (!UserInControl()) g_windowMgr.ProcessFixedKey(VK_ESCAPE, 1);
     } else if (Edited("AgencyLevelsBelow") || Edited("AgencyLevelsAbove")) Agency();
     else {
       Mail();
@@ -1116,7 +1117,7 @@ namespace {
       menu.length = 8 + sizeof(colors);
       std::memcpy(menu.text, colors, sizeof(colors));
     } else std::memcpy(menu.text, options, sizeof(options));
-    mode->ReceiveWindow17Entries(reinterpret_cast<const unsigned char*>(&menu));
+    mode->ReceiveMenuList(reinterpret_cast<const unsigned char*>(&menu));
   }
 
   // Where the NPC windows were before the demo moved them: the session keeps both placements from scene to scene.
@@ -1205,8 +1206,8 @@ namespace {
     mode->achievementBalloonTick = timeGetTime();
     if (mode->achievementBalloon) return;
     auto* balloon = mode->achievementBalloon = new UIAchBalloonText();
-    balloon->SetSize(Width(), 50);
-    g_windowMgr.AddRenderedFront(balloon);
+    balloon->CreateWithSize(Width(), 50);
+    g_windowMgr.AddRenderedAtBack(balloon);
     balloon->WrapText("Achievement complete: First steps", 72);
     balloon->m_fontHeight = 20;
     balloon->m_textColor = 0xFFFFFF;
@@ -1296,7 +1297,7 @@ namespace {
         packet.item = drop.item;
         packet.x = static_cast<std::int16_t>(header.cellX + (mirrored ? drop.y : drop.x));
         packet.y = static_cast<std::int16_t>(header.cellY + (mirrored ? drop.x : drop.y));
-        mode->ReceiveItemFallEntry(reinterpret_cast<const unsigned char*>(&packet));
+        mode->ReceiveItemEntry(reinterpret_cast<const unsigned char*>(&packet));
       }
     }
   }
@@ -1307,7 +1308,7 @@ namespace {
     const int x = header.cellX + dx, y = header.cellY + dy;
     const unsigned char position[] = {static_cast<unsigned char>(x >> 2), static_cast<unsigned char>(((x & 3) << 6) | (y >> 4)),
                                       static_cast<unsigned char>(((y & 15) << 4) | 3)};
-    mode->SpawnStateActor(type, aid, 0, 200, 0, 0, 0, job, type == PC_TYPE ? 1 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    mode->SpawnStandingActor(type, aid, 0, 200, 0, 0, 0, job, type == PC_TYPE ? 1 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                           type == PC_TYPE ? 1 : 0, position, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, name, type == PC_TYPE ? job : 0);
   }
 
@@ -1574,7 +1575,7 @@ void StartInterfaceDemo(const char* plugin) {
   if (Is(plugin, "FlagEmotes")) viewDistance = 150, viewRise = 14;
   else if (Is(plugin, "ClickArea")) viewDistance = 200, viewTilt = 45;
   else if (Is(plugin, "GuildFlags")) viewDistance = 285, viewRise = 12;  // the whole banner
-  // What the previous demo left where CLoginMode::Initialize does not reset it. Its UIWindowMgr::Shutdown deletes the
+  // What the previous demo left where CLoginMode::Initialize does not reset it. Its UIWindowMgr::DestroyAllWindows deletes the
   // rename window without clearing changeNameWnd, since the game never leaves the login screen with that window open.
   g_windowMgr.CloseWindow(WID_CHANGENAMEWND);
   std::erase_if(g_activeSkillEffects, [](const ActiveSkillEffect& effect) { return effect.id == EFST_BERSERK; });
@@ -1687,7 +1688,7 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
       struct { std::int16_t type; unsigned char result; int item; } offer{0, INVENTORY_EXPANSION_SUCCESS, 25793};
 #pragma pack(pop)
       validating = true;
-      mode->ReceiveExtraInventoryResult(reinterpret_cast<const unsigned char*>(&offer));
+      mode->ReceiveInventoryExpansionOffer(reinterpret_cast<const unsigned char*>(&offer));
       validating = false;
     }
   } else if (Is(plugin, "InputLimits") && Edited("GuildNameSpaces")) {
@@ -1802,7 +1803,7 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
     if (UserInControl()) return;  // the flags are the user's from now on
     const FlagService service;
     const unsigned turn = elapsedMs / 2700;  // a missed flag leaves nothing behind
-    g_windowMgr.SendFlagEffect(HK_FLAG_1 + 200 + static_cast<int>(turn % 9));
+    g_windowMgr.SendFlagEmotion(HK_FLAG_1 + 200 + static_cast<int>(turn % 9));
     next = (turn + 1) * 2700;
   } else if (Is(plugin, "GuildFlags")) {
     // On both sides of the player on screen, not behind.
@@ -1838,7 +1839,7 @@ void InterfaceDemo(CGameMode* mode, const char* plugin, unsigned elapsedMs) {
       LiveInfo("hint.keys.esc", "");
       if (step % 2 == 0) {
         if (!g_windowMgr.roulletteWnd) Roulette();
-      } else if (!UserInControl()) g_windowMgr.ProcessHotkeyAction(VK_ESCAPE, 1);
+      } else if (!UserInControl()) g_windowMgr.ProcessFixedKey(VK_ESCAPE, 1);
       next = due + (step++ % 2 ? 2400 : 1600);
     } else if (EditsCost()) {
       if (!UserInControl()) {

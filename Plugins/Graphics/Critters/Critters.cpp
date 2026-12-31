@@ -128,7 +128,7 @@ namespace critters {
       ResourceMgr& resources = ResourceMgr::Instance();
       {
         CSyncObject lock(&resources.m_lock);
-        if (auto* bitmap = static_cast<CBitmapRes*>(resources.Load(Resolve(texture->m_name)))) {
+        if (auto* bitmap = static_cast<CBitmapRes*>(resources.Load(ResolveUiFileName(texture->m_name)))) {
           const BitmapImage& image = bitmap->image;
           const size_t n = image.pixels && image.width > 0 && image.height > 0 ? size_t(image.width) * image.height : 0;
           double sr = 0.0, sg = 0.0, sb = 0.0, saturation = 0.0;

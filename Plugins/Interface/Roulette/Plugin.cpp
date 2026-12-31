@@ -1,11 +1,11 @@
 // Roulette window tweaks (NEMO ChangeRouletteSpeed, ChangeRoulette{Gold,Silver,Bronze}Limit, AllowCloseRoulletteByEsc).
 // - SpinDelay: CRoulletteMgr::StartSpin sets m_interval (35 ms, the delay between wheel frames, which then grows by a
 //   third every cycle); after it, m_interval is the setting.
-// - Gold/Silver/BronzeCost: UIRoulletteWnd::UpdateButtons (the Start button) and CoinType (which coin a spin uses)
+// - Gold/Silver/BronzeCost: UIRoulletteWnd::UpdateButtons (the Start button) and NextStageOffset (which coin a spin uses)
 //   test m_goldPoint >= 10, m_silverPoint >= 10 and m_bronzePoint > 0 (1). While they run, each count is scaled so
 //   those tests mean ">= the configured cost" and is put back afterwards. The server decides what a spin costs: set
 //   the same costs there.
-// - CloseOnEsc: UIWindowMgr::ProcessHotkeyAction(VK_ESCAPE) closes the roulette window when it is open, before the
+// - CloseOnEsc: UIWindowMgr::ProcessFixedKey(VK_ESCAPE) closes the roulette window when it is open, before the
 //   game's Esc handling, which leaves it open.
 #include "RoPlugin.h"
 
@@ -103,6 +103,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   return (!speed || ro::Hook(host, &CRoulletteMgr::StartSpin, &RouletteHook::StartSpinDetour, g_startSpin, kName)) &&
          (!costs || (ro::Hook(host, &UIRoulletteWnd::UpdateButtons, &WindowHook::UpdateButtonsDetour, g_updateButtons, kName) &&
-                     ro::Hook(host, &UIRoulletteWnd::CoinType, &WindowHook::CoinTypeDetour, g_coinType, kName))) &&
-         (!esc || ro::Hook(host, &UIWindowMgr::ProcessHotkeyAction, &WindowMgrHook::ProcessHotkeyActionDetour, g_processHotkeyAction, kName));
+                     ro::Hook(host, &UIRoulletteWnd::NextStageOffset, &WindowHook::CoinTypeDetour, g_coinType, kName))) &&
+         (!esc || ro::Hook(host, &UIWindowMgr::ProcessFixedKey, &WindowMgrHook::ProcessHotkeyActionDetour, g_processHotkeyAction, kName));
 }

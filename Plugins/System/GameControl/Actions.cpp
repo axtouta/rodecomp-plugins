@@ -67,7 +67,7 @@ namespace {
 }
 
 bool AddCharacterVitals(Json& result) {
-  const bool hasTraits = g_session.IsTreeGroupThree(g_session.GetDisplayJob());
+  const bool hasTraits = g_session.IsFourthJob(g_session.GetDisplayJob());
   result.insert_or_assign("hp", g_session.hp);
   result.insert_or_assign("max_hp", g_session.maxHp);
   result.insert_or_assign("sp", g_session.m_sp);
@@ -400,7 +400,7 @@ namespace {
       entry.insert_or_assign("height", window->geometry.height);
       list.push_back(std::move(entry));
     }
-    return Json(jsoncons::json_object_arg, {{"modal", g_windowMgr.Top() != nullptr}, {"windows", std::move(list)}});
+    return Json(jsoncons::json_object_arg, {{"modal", g_windowMgr.TopModalWindow() != nullptr}, {"windows", std::move(list)}});
   }
 
   Json Member(const MessengerMember& member) {
@@ -429,7 +429,7 @@ namespace {
     for (const ITEM_INFO& item : g_session.m_exchangeItems) {
       if (item.quantity != 0) mine.push_back(ItemJson(item));
     }
-    for (const ITEM_INFO& item : g_session.m_itemSlots) {
+    for (const ITEM_INFO& item : g_session.m_otherExchangeItems) {
       if (item.quantity != 0) theirs.push_back(ItemJson(item));
     }
     Json result(jsoncons::json_object_arg);
@@ -721,7 +721,7 @@ namespace {
     CPlayer& player = Player(game);
     const int state = player.render.state;
     if (state != ST_SIT && state != ST_STAND) throw runtime_error("The character must be standing still or sitting.");
-    // Insert and /sit end in RequestPlayerAction31 -> AM_REQ_SIT, a toggle.
+    // Insert and /sit end in RequestSitStand -> AM_REQ_SIT, a toggle.
     if ((state == ST_SIT) != sit) player.SendMsg(nullptr, AM_REQ_SIT, 0, 0, 0, 0, 0, 0);
     return Json(jsoncons::json_object_arg, {{"ok", true}, {"changed", (state == ST_SIT) != sit}});
   }
@@ -894,11 +894,11 @@ namespace {
         text.find("<NAVIL>") != text.npos || text.find("</NAVIL>") != text.npos) {
       throw invalid_argument("Chat links require an item or destination selected in the client.");
     }
-    if (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(text.c_str())) {
+    if (g_serviceType == ServiceAmerica && !g_session.IsAsciiText(text.c_str())) {
       throw invalid_argument("The client rejected this text for the current service language.");
     }
     // Allow room for the name, prefix, separator and terminator in the smallest channel buffer.
-    if (std::strlen(g_session.DecodePlayerName()) + 3 + std::strlen(g_serverLanguage->Prefix(false)) + text.size() >= 0x169) {
+    if (std::strlen(g_session.DecodePlayerName()) + 3 + std::strlen(g_serverLanguage->CharsetPrefix(false)) + text.size() >= 0x169) {
       throw invalid_argument("text is too long with the character name and language prefix.");
     }
 
@@ -987,7 +987,7 @@ Json RunForm(Tool tool, const Json& args) {
   auto* login = dynamic_cast<UILoginWnd*>(root);
   const auto secret = [login](UIEditCtrl* edit) { return edit->mask || (login && edit == login->passwordEdit); };
   const bool inspect = tool == Tool::Form;
-  if (!inspect && (g_windowMgr.Top() || id == WID_NOTICECONFIRMWND || id == WID_SAYDIALOGWND ||
+  if (!inspect && (g_windowMgr.TopModalWindow() || id == WID_NOTICECONFIRMWND || id == WID_SAYDIALOGWND ||
       dynamic_cast<UIMessageBox*>(root) || dynamic_cast<UINormalMB*>(root)))
     throw runtime_error("Use game_dialog_answer or the dedicated NPC command.");
   const auto path = inspect ? std::string() : Text(args, "control", 512);
@@ -1059,7 +1059,7 @@ Json RunForm(Tool tool, const Json& args) {
   if (!button || button->Disabled() || !button->parent || button->geometry.id != Int(args, "id", INT_MIN))
     throw runtime_error("No matching enabled button; refresh game_form.");
   auto* owner = button->parent;
-  if (!g_windowMgr.WindowPolicy(3, owner->geometry.id)) throw runtime_error("Window does not accept commands.");
+  if (!g_windowMgr.GetReplayPolicy(3, owner->geometry.id)) throw runtime_error("Window does not accept commands.");
   if (button->geometry.id == ID_OK || button->geometry.id == ID_SEARCH) owner->RecordEditTexts();
   owner->SendMsg(button, UM_COMMAND, button->geometry.id, button->m_argument, 0, 0);
   return Json(jsoncons::json_object_arg, {{"submitted", true}});

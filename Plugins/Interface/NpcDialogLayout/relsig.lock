@@ -3,11 +3,11 @@
 ?Capture@UIWindowMgr@@QBEPAVUIWindow@@XZ 8513b38e52a4f749
 ?IsValid@ChooseWndInfo@@QBEHXZ 37c574eca2d21eac
 ?IsValid@SayDialogWndInfo@@QBEHXZ b516aa905f14d25f
-?OnMouseMove@UIFrameWnd@@UAEXHH@Z 2d51abdc22efd64a
-?ReceiveWindow17Entries@CGameMode@@QAEXPBE@Z dc6f3f8822d1f5f9
-?SendMsg@UISayDialogWnd@@UAEHPAVUIWindow@@HHHHH@Z 4c15e2c74db46ff8
-?SendMsg@UITagTextViewer@@UAEHPAVUIWindow@@HHHHH@Z 4acc7fc9e3ed4d36
-# source 791665ebeb13433a
+?OnMouseMove@UIFrameWnd@@UAEXHH@Z 7df7a3bd87c9bfac
+?ReceiveMenuList@CGameMode@@QAEXPBE@Z dc6f3f8822d1f5f9
+?SendMsg@UISayDialogWnd@@UAEHPAVUIWindow@@HHHHH@Z de1d0651e3edf20f
+?SendMsg@UITagTextViewer@@UAEHPAVUIWindow@@HHHHH@Z 484986eeb75c9457
+# source 61aede2827b20788
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__2@@CAHAAVCGameMode@@@Z 77fb50db519b0deb
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__3@@CAXAAVCGameMode@@H@Z 2753cc5af3a02772
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__4@@CAHAAVCGameMode@@@Z 15f61b9bf433157c
@@ -125,7 +125,7 @@
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _GameControl_GetPanelV1 3f285d01d7e63b48
-@ _RoPlugin_Init a6513554f13670b5
+@ _RoPlugin_Init 9f3330f220750450
 @ _RoPlugin_Shutdown 9a5bf77941c5ef09
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vswprintf_s_l 97d6eecb9302d0fb

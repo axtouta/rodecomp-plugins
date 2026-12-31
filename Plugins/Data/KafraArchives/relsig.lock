@@ -9,11 +9,11 @@
 ?Extract@PakAuxiliary@@QAE_NV?$basic_string_view@DU?$char_traits@D@std@@@std@@V?$span@$$CBE$0PPPPPPPP@@3@1V?$span@E$0PPPPPPPP@@3@_N@Z cc3ba76171dc4029
 ?Find@CGPak@@QBE_NABVPakName@myGPack@@PAUPakEntry@3@@Z 8a0ee77b47e75d9e
 ?Open@CGPak@@QAE_NPAVCPakFile@@@Z e587691a889b92a3
-?Open@CGPakUpdate@myGPack@@QAE_NPBD@Z 521c6f6263cc05b6
+?Open@CGPakUpdate@myGPack@@QAE_NPBD@Z 64d3228d62bfebd7
 ?Open@CMemMapPakFile@@QAE_NPBD@Z 36ea1b65e72ef0d8
-?ReadAuxiliary@CGPak@@QAEXAAV?$vector@EV?$allocator@E@std@@@std@@PA_J@Z dacf93e4f3813d32
-?ReadAuxiliaryIdentifier@@YA_JV?$span@$$CBE$0PPPPPPPP@@std@@@Z 5c6ceb076562bcf9
-# source 4e39f31e1d54dc21
+?ReadArchiveKeyBlock@CGPak@@QAEXAAV?$vector@EV?$allocator@E@std@@@std@@PA_J@Z 81279137c6958308
+?ReadArchiveKeyBlockIdentifier@@YA_JV?$span@$$CBE$0PPPPPPPP@@std@@@Z 5c6ceb076562bcf9
+# source 86f138b9787d2a2a
 @ ??$?0$$QAPBVCGPak@@$$Z$$V@?$pair@QBVCGPak@@PAUKafra@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAPBVCGPak@@@1@V?$tuple@$$V@1@@Z d5d9a958c60b9a03
 @ ??$?0$$QAPBVCPakFile@@$$Z$$V@?$pair@QBVCPakFile@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAPBVCPakFile@@@1@V?$tuple@$$V@1@@Z 763399b5eab2d069
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
@@ -625,7 +625,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init 88541aaf5022d95d
+@ _RoPlugin_Init 77f99f0b1ad9cf1e
 @ _ceilf 3f7ca043c092eda6
 @ _wmemcpy 5bcc5c06d718b520
 @ _wmemset 1d9180b527567bab
@@ -654,7 +654,7 @@
 @ static:?OpenDetour@FileHook@?A@@QAE_NPBD@Z 6e2d40bf470a6cba
 @ static:?OpenDetour@PakHook@?A@@QAE_NPAVCPakFile@@@Z bc4dd890f05b40ff
 @ static:?OpenDetour@UpdateHook@?A@@QAE_NPBD@Z 67679d347cb2e0bf
-@ static:?ReadAuxiliaryDetour@PakHook@?A@@QAEXAAV?$vector@EV?$allocator@E@std@@@std@@PA_J@Z 768849aae5abaa71
+@ static:?ReadAuxiliaryDetour@PakHook@?A@@QAEXAAV?$vector@EV?$allocator@E@std@@@std@@PA_J@Z 784d1561cab79b94
 @ static:?ToUtf8@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDI@Z 11b0614d65e9b66c
 @ static:__catch$??$_Resize_reallocate@U_Value_init_tag@std@@@?$vector@EV?$allocator@E@std@@@std@@AAEXIABU_Value_init_tag@1@@Z$0 63cde960ec0a583f
 @ static:__ehhandler$??$?0$$QAPBVCPakFile@@$$Z$$V@?$pair@QBVCPakFile@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAPBVCPakFile@@@1@V?$tuple@$$V@1@@Z a32a6b4de1a776de

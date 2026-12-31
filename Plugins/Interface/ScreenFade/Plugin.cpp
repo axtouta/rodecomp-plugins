@@ -58,7 +58,7 @@ namespace {
       while (elapsed < g_delay) {
         DrawAlphaRectangle(0, 0, g_renderer->viewport.width, g_renderer->viewport.height, Alpha(elapsed) << 24);
         if (showLogo != 0) {
-          CBitmapRes* logo = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve("rag_logo.bmp")));
+          CBitmapRes* logo = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName("rag_logo.bmp")));
           g_windowMgr.DrawBitmapResource(g_renderer->viewport.width - 192, g_renderer->viewport.height - 122, logo);
         }
         if (g_renderer->Draw()) {

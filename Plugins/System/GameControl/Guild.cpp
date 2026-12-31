@@ -6,6 +6,7 @@
 #include "Contents/Actors/Pc.h"
 #include "Contents/Configuration/ServiceConfiguration.h"
 #include "Contents/Configuration/ServiceEnums.h"
+#include "Contents/Tables/ForbiddenWords.h"
 #include "Contents/World/World.h"
 #include "Network/Packets/NoticeEnums.h"
 #include "UI/Acceptance/UIJoinPartyAcceptWnd.h"
@@ -120,7 +121,7 @@ namespace {
   const CSkillInfo& GuildSkill(const Json& args) {
     RequireMaster();
     const int id = Int(args, "skill", 10000, 10019);
-    for (const auto& skill : g_session.m_additionalSkills) {
+    for (const auto& skill : g_session.m_guildSkills) {
       if (skill.id == id && skill.available) return skill;
     }
     throw runtime_error("Guild skill unavailable; refresh guild skills.");
@@ -181,7 +182,7 @@ Json GuildState(CGameMode&, const Json&) {
   for (const auto& ban : guild.bannedMembers) {
     bans.push_back(Json(jsoncons::json_object_arg, {{"name", Utf8(ban.name)}, {"reason", Utf8(ban.reason)}}));
   }
-  for (const auto& skill : g_session.m_additionalSkills) {
+  for (const auto& skill : g_session.m_guildSkills) {
     if (skill.available && (skill.upgradable || skill.level)) {
       skills.push_back(Json(jsoncons::json_object_arg, {{"id", skill.id}, {"name", Utf8(skill.DisplayName())}, {"level", skill.level},
           {"upgradable", skill.upgradable != 0}, {"type", skill.type}}));
@@ -357,9 +358,9 @@ Json GuildRaiseSkill(CGameMode& game, const Json& args) {
 
 Json GuildUseSkill(CGameMode& game, const Json& args) {
   const auto& skill = GuildSkill(args);
-  if (skill.level <= 0 || skill.type == SKILLTYPE_PASSIVE || static_cast<size_t>(skill.id - 10000) >= g_session.extendedSkillLevels.size())
+  if (skill.level <= 0 || skill.type == SKILLTYPE_PASSIVE || static_cast<size_t>(skill.id - 10000) >= g_session.guildSkillUseLevels.size())
     throw runtime_error("Choose a learned active guild skill.");
-  if (g_replayAnimationScaling || game.scene->player->isRiding || game.IsMenuWindowOpen() || g_windowMgr.merchantItemMyShopWnd ||
+  if (g_replayAnimationScaling || game.scene->player->isRiding || game.IsItemWorkWindowOpen() || g_windowMgr.merchantItemMyShopWnd ||
       g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND)) throw runtime_error("Cannot use a guild skill now.");
   const int level = g_session.UseLevel(skill.id);
   if (level < 1 || level > skill.level) throw runtime_error("Invalid selected guild skill level.");

@@ -5,13 +5,13 @@
 ?GetEffectiveJob@CGameActor@@QAEHH@Z d6c62486510304fd
 ?GetSiegeMode@CSession@@QBEHXZ 5568b32472e84310
 ?IsCompanionJob@CSession@@QBEHI@Z e6dd99ab3cd4105a
-?IsLocalPlayerAid@CSession@@QBEHI@Z 286eb6bda9112c36
 ?IsMonsterClass@CSession@@QAE_NH@Z de7a9425ac540bb5
+?IsMyGuildId@CSession@@QBEHI@Z 286eb6bda9112c36
 ?IsNpcJob@CSession@@QBE_NH@Z a66305d964acc213
 ?IsPlayerJob@CSession@@QBEHH@Z f7e52f155a2f7136
-?SetRenderInfo@CGameActor@@UAEXPBMMM@Z 2c4a8871c9605663
-?UiScaleX@CRenderer@@QBEMXZ be4ae968fb69777b
-# source 9446e586c9f277ef
+?ScreenScaleX@CRenderer@@QBEMXZ be4ae968fb69777b
+?SetRenderInfo@CGameActor@@UAEXPBMMM@Z 73c34f707322fcfa
+# source 10d472292da9e916
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$_List_node@PAUActorPickInfo@@PAX@std@@@std@@V?$_List_val@U?$_List_simple_types@PAUActorPickInfo@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z bc64e68c235b440f
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@std@@V?$_Vector_val@U?$_Simple_types@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -270,13 +270,13 @@
 @ static:?AddPickInfoDetour@PickNodeHook@?A@@QAEXPAUActorPickInfo@@@Z fb3b3e908664815c
 @ static:?Blank@?A@@YAXAAVCActorPickNode@@@Z 8be308553d903fa1
 @ static:?ClearDetour@PickNodeHook@?A@@QAEXXZ 1af01e29af8cf564
-@ static:?Fill@ActorHook@?A@@QAE_NPBMAAUActorPickInfo@@@Z 02f0b54c60a4e90d
+@ static:?Fill@ActorHook@?A@@QAE_NPBMAAUActorPickInfo@@@Z 7ed11628c9aff8a3
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?Owns@Pool@?A@@QBE_NPBUActorPickInfo@@@Z 508b5512d0dd6619
-@ static:?PickDepth@ActorHook@?A@@QAEMH@Z 0965a8355b329af7
+@ static:?PickDepth@ActorHook@?A@@QAEMH@Z 8c952c229c150d51
 @ static:?RemovePooled@?A@@YAXAAVCActorPickNode@@@Z e8cd0e495d4115e5
 @ static:?Report@?A@@YAXPBUActorPickInfo@@0I@Z 9a5b651d874e1dac
-@ static:?SetRenderInfoDetour@ActorHook@?A@@QAEXPBMMM@Z 80013119ca1572fa
+@ static:?SetRenderInfoDetour@ActorHook@?A@@QAEXPBMMM@Z 775c4857d7af892b
 @ static:__catch$??$_Emplace_reallocate@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@?$vector@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@V?$allocator@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@2@@std@@QAEPAV?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@1@QAV21@$$QAV21@@Z$0 9284324a668aaeb2
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??$_Emplace_reallocate@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@?$vector@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@V?$allocator@V?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@std@@@2@@std@@QAEPAV?$unique_ptr@$$BY0A@UActorPickInfo@@U?$default_delete@$$BY0A@UActorPickInfo@@@std@@@1@QAV21@$$QAV21@@Z e143a9f658939dbc

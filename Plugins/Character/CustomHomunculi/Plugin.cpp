@@ -62,7 +62,7 @@ namespace {
         return;
       }
       this->render.spriteJob = 0;
-      this->render.shadowScale = g_session.GetNpcLocationRadius(job, false);
+      this->render.shadowScale = g_session.GetShadowFactor(job, false);
       char spriteName[128];
       char actionName[128];
       std::sprintf(spriteName, "homun\\%s.spr", g_session.GetJobName(job, -1));

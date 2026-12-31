@@ -1,6 +1,6 @@
 name = "SkipLoading"
 category = "Data"
-version = "3.0.6"
+version = "3.0.7"
 unload = "restart"
 description = "Lets the game start without some of its data files, so that a client that lacks them shows no error."
 # Technical: Skips loading the SignBoard list, System\Towninfo.lub, ViewPointTable.txt and/or the map sign script,

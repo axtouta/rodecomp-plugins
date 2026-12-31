@@ -24,7 +24,7 @@ namespace {
   constexpr int kPageSize = 6;
 
   void NoModal() {
-    if (g_windowMgr.Top()) throw runtime_error("Dismiss the modal dialog first.");
+    if (g_windowMgr.TopModalWindow()) throw runtime_error("Dismiss the modal dialog first.");
   }
 
   void Confirm(const Json& args) {
@@ -129,7 +129,7 @@ namespace {
 
   long long Fee(long long zeny) {
     // UIRodexComposeWnd::Paint caches this only when redrawn.
-    return g_session.CountSelectionItems() * 2500 + zeny * 2 / 100;
+    return g_session.CountMailAttachments() * 2500 + zeny * 2 / 100;
   }
 
   const ITEM_INFO& Inventory(int index) {
@@ -140,7 +140,7 @@ namespace {
   }
 
   void CanTransfer(CGameMode& game) {
-    if (game.IsMenuWindowOpen()) throw runtime_error("Close the item modification window first.");
+    if (game.IsItemWorkWindowOpen()) throw runtime_error("Close the item modification window first.");
   }
 
   Json Claim(CGameMode& game, bool items) {
@@ -172,7 +172,7 @@ namespace {
         return;
       }
       if (claim) box.RequestMailAttachments(type, id);
-      else if (!box.RequestMailAction(type, id)) {
+      else if (!box.RequestDeleteMail(type, id)) {
         ++skipped;
         return;
       }
@@ -372,14 +372,14 @@ Json MailDelete(CGameMode&, const Json& args) {
   Confirm(args);
   const int id = Int(args, "id", 1), type = Int(args, "type", 0, 2);
   Letter(type, id);
-  if (!g_windowMgr.rodexInboxWnd || !g_windowMgr.rodexInboxWnd->RequestMailAction(type, id))
+  if (!g_windowMgr.rodexInboxWnd || !g_windowMgr.rodexInboxWnd->RequestDeleteMail(type, id))
     throw runtime_error("Cannot delete this letter; claim attachments first.");
   return Ok();
 }
 
 Json MailCompose(CGameMode&, const Json&) {
   auto& box = Inbox();
-  if (g_windowMgr.HasNavigationBlocker()) throw runtime_error("Close the conflicting window before composing mail.");
+  if (g_windowMgr.IsBarterWindowOpen()) throw runtime_error("Close the conflicting window before composing mail.");
   box.SendMsg(box.writeButton, UM_COMMAND, ID_SEND_MAIL, 0, 0, 0);
   return Ok();
 }
@@ -387,7 +387,7 @@ Json MailCompose(CGameMode&, const Json&) {
 Json MailReply(CGameMode& game, const Json& args) {
   const auto& mail = Letter(MAIL_INBOX_NORMAL, Int(args, "id", 1));
   if ((mail.type & MAIL_TYPE_NPC) || mail.sender.empty() || mail.sender.size() >= 24 ||
-      GetNavigationLinkParser()->RemoveLineBreakTag(mail.title).first) throw runtime_error("Cannot reply to this letter.");
+      GetNavigationLinkParser()->RemoveNoReplyTag(mail.title).first) throw runtime_error("Cannot reply to this letter.");
   game.SendMsg(MM_OPEN_WRITE_RODEX, reinterpret_cast<int>(mail.sender.c_str()), 0, 0, 0);
   return Ok();
 }
@@ -442,7 +442,7 @@ Json MailLinkTip(CGameMode&, const Json&) {
   if (!g_windowMgr.tipboxWnd || !g_itemTagOwner || !g_itemTagOwner->m_entries.count(g_itemTagOwner->currentTipId))
     throw runtime_error("Open the tip to link first.");
   const auto count = wnd.m_tagCtrl ? wnd.m_tagCtrl->tags.size() : 0;
-  wnd.InsertSkillTag(g_itemTagOwner->currentTipId);
+  wnd.InsertTipTag(g_itemTagOwner->currentTipId);
   if (!wnd.m_tagCtrl || wnd.m_tagCtrl->tags.size() <= count) throw runtime_error("The client refused the tip link.");
   return Ok();
 }

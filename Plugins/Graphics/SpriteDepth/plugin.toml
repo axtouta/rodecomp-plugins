@@ -1,6 +1,6 @@
 name = "SpriteDepth"
 category = "Graphics"
-version = "1.1.5"
+version = "1.1.6"
 unload = "live"
 description = "Characters and monsters stand upright in the world so grass and nearby scenery can hide parts of them naturally. On by default when enabled."
 

@@ -146,7 +146,7 @@ namespace {
       c.BeginRow();
       const int tabIds[] = {ID_BASE, STYLINGSHOP_TAB_ACCESSORY, STYLINGSHOP_LAYOUT_2ND_COSTUME, STYLINGSHOP_TAB_COSTUME_CHANGE, STYLINGSHOP_TAB_FAVORITE};
       const char* tabNames[] = {"Hair & dye", "Accessories", "Costume", "Costume", "My styles"};
-      const bool costumeAllowed = g_session.IsTreeGroupThree(g_session.GetDisplayJob()) || g_session.IsTreeGroupTwo(g_session.GetDisplayJob());
+      const bool costumeAllowed = g_session.IsFourthJob(g_session.GetDisplayJob()) || g_session.IsThirdJob(g_session.GetDisplayJob());
       for (int i = 0; i < 5; ++i) {
         if (!Tab(shop, tabIds[i])) continue;
         if (tabIds[i] == STYLINGSHOP_TAB_COSTUME_CHANGE && !costumeAllowed) continue;

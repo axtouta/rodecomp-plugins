@@ -1,6 +1,6 @@
 // Enabled: CGameMode::Update and CLoginMode::Update handle MCP commands before each mode's frame work.
 // WindowProc toggles the developer panel with Pause/Break. The same updates service its controls.
-// CGameMode::ReceiveBroadcast observes the map server's @monsterignore confirmation for game_character.
+// CGameMode::ReceivePlayerChat observes the map server's @monsterignore confirmation for game_character.
 //
 // Game tools run on the game thread between frames and end in the call a player's click or key ends in
 // (evidence per action: GameActions-survey.md; rodecomp paths below):
@@ -382,7 +382,7 @@ namespace {
   void (CGameMode::*g_gameUpdate)();
   void (CWorld::*g_worldOnProcess)();
   void (CLoginMode::*g_loginUpdate)();
-  decltype(&CGameMode::ReceiveBroadcast) g_receiveBroadcast;
+  decltype(&CGameMode::ReceivePlayerChat) g_receiveBroadcast;
   std::optional<bool> g_monsterImmunity;
 
   bool GameReady(const CGameMode* mode) {
@@ -555,7 +555,7 @@ namespace {
       AddCharacterVitals(result);
       result.insert_or_assign("dead", game->isPlayerDead != 0);
       result.insert_or_assign("actors", game->scene->actors.size());
-      result.insert_or_assign("modal_open", g_windowMgr.Top() != nullptr);
+      result.insert_or_assign("modal_open", g_windowMgr.TopModalWindow() != nullptr);
       result.insert_or_assign("options_open", IsOpen(WID_ESCOPTIONWND) || IsOpen(WID_GAMESETTINGSUI));
     }
     return result;
@@ -571,7 +571,7 @@ namespace {
     if (line.empty() || line.size() > 361) {
       throw std::invalid_argument("Chat text must be 1 to 361 bytes in the client's encoding.");
     }
-    if (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(line.c_str())) {
+    if (g_serviceType == ServiceAmerica && !g_session.IsAsciiText(line.c_str())) {
       throw std::invalid_argument("The client rejected this text for the current service language.");
     }
     if (auto* chat = g_windowMgr.chatWnd; chat && line.front() != '/' && chat->m_whisperEdit->Length() != 0) {
@@ -590,7 +590,7 @@ namespace {
   }
 
   Json Dialog(const CLoginMode* login, const Json* reply) {
-    auto* box = g_windowMgr.Top();
+    auto* box = g_windowMgr.TopModalWindow();
     const bool warning = !box && login && login->cursorType == LOGIN_STATE_WARNING;
     const bool license = !box && login && login->cursorType == LOGIN_STATE_LICENSE;
     if (warning) box = g_windowMgr.LookupWindow(WID_NOTICECONFIRMWND);
@@ -603,7 +603,7 @@ namespace {
     if ((!viewer && !(say && say->m_viewer && !say->m_responsePending)) ||
         (!warning && !license && (g_windowMgr.modalResponse || g_windowMgr.modalCloseResponse))) {
       if (reply) throw std::runtime_error("No answerable message box.");
-      return Json(jsoncons::json_object_arg, {{"open", g_windowMgr.Top() != nullptr}, {"answerable", false}});
+      return Json(jsoncons::json_object_arg, {{"open", g_windowMgr.TopModalWindow() != nullptr}, {"answerable", false}});
     }
     std::string text;
     auto append = [&](const auto& lines) {
@@ -650,7 +650,7 @@ namespace {
   }
 
   std::optional<Json> CloseDialogs(Request& request) {
-    if (UIWindow* modal = g_windowMgr.Top()) {
+    if (UIWindow* modal = g_windowMgr.TopModalWindow()) {
       if (auto* message = dynamic_cast<UIMessageBox*>(modal); message && message->protectedMessage) {
         throw std::runtime_error("This message requires manual input.");
       }
@@ -669,7 +669,7 @@ namespace {
 
   void Respawn(CGameMode& mode) {
     if (!mode.isPlayerDead) throw std::runtime_error("The player is not dead.");
-    if (g_windowMgr.Top()) throw std::runtime_error("Close the modal message box before respawning.");
+    if (g_windowMgr.TopModalWindow()) throw std::runtime_error("Close the modal message box before respawning.");
     // The death menu's confirmed save-point action, not the distinct MM_REBIRTH resurrection action.
     mode.SendMsg(MM_RESTART, 0, 0, 0, 0);
     for (const WindowId id : {WID_RESTARTWND, WID_REBIRTHWND, WID_ESCOPTIONWND}) {
@@ -704,7 +704,7 @@ namespace {
   }
 
   Json ManageCharacter(Request& request, CLoginMode* login) {
-    if (!login || g_windowMgr.Top() || g_frozen.load()) throw std::runtime_error("Resume the clock and open character selection without a dialog.");
+    if (!login || g_windowMgr.TopModalWindow() || g_frozen.load()) throw std::runtime_error("Resume the clock and open character selection without a dialog.");
     if (request.tool == Tool::BackToLogin) {
       if (login->cursorType == LOGIN_STATE_SELECT_SERVER) login->SendMsg(LMM_CANCEL, 0, 0, 0, 0);
       else if (login->cursorType == LOGIN_STATE_SELECT_CHARACTER && g_session.m_loginModeFlag == 1) login->SendMsg(LMM_GOTO_LOGIN, 0, 0, 0, 0);
@@ -760,8 +760,8 @@ namespace {
     const auto text = TextArgument(args, "name", 92);
     const auto name = FromUtf8(text, g_textCodePage);
     if (name.size() < 4 || name.size() > 23 || ToUtf8(name, g_textCodePage) != text || name.find_first_of("<>") != name.npos ||
-        g_session.HasControlCharacter(name) || g_session.IsBlankString(name.c_str()) || !g_forbiddenWords.Allows(name.c_str()) ||
-        (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(name.c_str()))) throw std::invalid_argument("Invalid character name.");
+        g_session.HasControlCharacter(name) || g_session.IsEmptyOrHasEdgeSpace(name.c_str()) || !g_forbiddenWords.Allows(name.c_str()) ||
+        (g_serviceType == ServiceAmerica && !g_session.IsAsciiText(name.c_str()))) throw std::invalid_argument("Invalid character name.");
     if (rename) {
       SelectSlot(*window, slot);
       window->SendMsg(nullptr, UM_COMMAND, ID_CHANGE_NAME, 0, 0, 0);
@@ -820,7 +820,7 @@ namespace {
   std::optional<Json> Login(Request& request, CGameMode* game, CLoginMode* login) {
     // CMode::FadeOutMode spins on timeGetTime between modes; a pinned clock would strand the game thread there.
     if (g_frozen.load(std::memory_order_relaxed)) throw std::runtime_error("Resume the game clock before changing characters or modes.");
-    if (g_windowMgr.Top()) throw std::runtime_error("Close the client dialog before logging in, logging out or switching characters.");
+    if (g_windowMgr.TopModalWindow()) throw std::runtime_error("Close the client dialog before logging in, logging out or switching characters.");
     if (game) {
       if (request.loginStep == LoginStep::EnteringGame) {
         if (!GameReady(game)) return std::nullopt;
@@ -1025,7 +1025,7 @@ namespace {
         for (const auto& line : lines) entries.push_back(ToUtf8(line, g_textCodePage));
         return Json(jsoncons::json_object_arg, {{"choices", std::move(entries)}});
       }
-      if (g_frozen.load() || g_windowMgr.Top()) throw std::runtime_error("Resume the clock and close dialogs first.");
+      if (g_frozen.load() || g_windowMgr.TopModalWindow()) throw std::runtime_error("Resume the clock and close dialogs first.");
       if (request.number >= lines.size()) throw std::invalid_argument("No such selection row.");
       window->m_serverList->SendMsg(nullptr, UM_SETCURITEM, request.number, 0, 0, 0);
       window->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
@@ -1096,7 +1096,7 @@ namespace {
     }
 
     if (request.tool == Tool::CloseDialogs && login) {
-      if (!g_windowMgr.Top()) return Json(jsoncons::json_object_arg, {{"closed", request.closed}});
+      if (!g_windowMgr.TopModalWindow()) return Json(jsoncons::json_object_arg, {{"closed", request.closed}});
       return CloseDialogs(request);
     }
     if (!GameReady(game)) throw std::runtime_error("No game world is running; enter the game first.");
@@ -1104,7 +1104,7 @@ namespace {
       throw std::runtime_error("Resume the clock before leaving the current mode.");
     }
     if (request.tool == Tool::CloseDialogs) return CloseDialogs(request);
-    if (g_windowMgr.Top()) throw std::runtime_error("Resolve the open dialog first with game_dialog and game_dialog_answer.");
+    if (g_windowMgr.TopModalWindow()) throw std::runtime_error("Resolve the open dialog first with game_dialog and game_dialog_answer.");
     if (request.tool >= Tool::Extensions && request.tool <= Tool::Query) return RunGeneric(request.tool, request.arguments, *game);
     if (request.tool == Tool::Chat) Chat(*game, request.text);
     else if (request.tool == Tool::Respawn) Respawn(*game);
@@ -1143,7 +1143,7 @@ namespace {
       if (request->tool == Tool::CloseDialogs || request->tool == Tool::DialogAnswer) return;
       // WaitModal pumps Update recursively. Release the single HTTP worker so the caller
       // can inspect and answer the prompt without timing out or repeating the action.
-      if (g_windowMgr.Top()) {
+      if (g_windowMgr.TopModalWindow()) {
         Json pending(jsoncons::json_object_arg, {{"pending_dialog", true}});
         AcquireSRWLockExclusive(&g_lock);
         request->result = std::move(pending);
@@ -1370,7 +1370,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
                         g_getSystemTimePreciseAsFileTime, kName) &&
          ro::Hook(host, &CGameMode::SendSyncRequest, &SyncHook::SendSyncRequestDetour, g_sendSyncRequest, kName) &&
          ro::Hook(host, &CLoginMode::SendKeepalive, &KeepaliveHook::SendKeepaliveDetour, g_sendKeepalive, kName) &&
-         ro::Hook(host, &CGameMode::ReceiveBroadcast, &GameHook::ReceiveBroadcastDetour, g_receiveBroadcast, kName) &&
+         ro::Hook(host, &CGameMode::ReceivePlayerChat, &GameHook::ReceiveBroadcastDetour, g_receiveBroadcast, kName) &&
          ro::HookVirtual<&CGameMode::Update>(host, &GameHook::UpdateDetour, g_gameUpdate, kName) &&
          ro::Hook(host, &CWorld::OnProcess, &WorldHook::OnProcessDetour, g_worldOnProcess, kName) &&
          ro::HookVirtual<&CLoginMode::Update>(host, &LoginHook::UpdateDetour, g_loginUpdate, kName) &&

@@ -3,12 +3,12 @@
 ??0PakName@myGPack@@QAE@PBD@Z 7f2f7c15be62187a
 ??0PakName@myGPack@@QAE@XZ ff458fe01ddd7c3e
 ?Add@PakRegistry@@QAE_NPBD@Z 8cf8f91d348ab4e9
-?ApplyAuxiliary@PakRegistry@@QAEXV?$span@$$CBE$0PPPPPPPP@@std@@@Z e2d582ec5929a1e2
+?ApplyNewestArchiveKeyBlock@PakRegistry@@QAEXV?$span@$$CBE$0PPPPPPPP@@std@@@Z 6c838ddcd8fa7ed4
 ?Extract@CGPak@@QAE_NPBUPakEntry@myGPack@@PAX@Z 9540705e6d2fda0c
 ?Find@CGPak@@QBE_NABVPakName@myGPack@@PAUPakEntry@3@@Z 8a0ee77b47e75d9e
 ?Run@CModeMgr@@QAEXHPBD@Z 7d598dca5e915b04
 ?Switch@CModeMgr@@QAEXHPBD@Z df21a3ffb23cd354
-# source 7d3ebb85292b58ba
+# source 7eb40ee3f7780b5b
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD@std@@@std@@V?$_Vector_val@U?$_Simple_types@U?$pair@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBD@std@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -658,7 +658,7 @@
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _ResourcePrefetch_ChangeArchives 73b39221ba5dffce
 @ _ResourcePrefetch_Stats ae90d347bb12bcc3
-@ _RoPlugin_Init 33bb3565d8b3bc91
+@ _RoPlugin_Init 9913a0a70501655a
 @ _ceilf 3f7ca043c092eda6
 @ _wmemcpy 5bcc5c06d718b520
 @ _wmemset 1d9180b527567bab

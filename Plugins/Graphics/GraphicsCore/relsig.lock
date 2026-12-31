@@ -9,7 +9,7 @@
 ??1CUIFrameWnd@@UAE@XZ f3dd55bc058dc4e9
 ??1CUITitleBar@@UAE@XZ 6ffd1aef675d9b5a
 ??1UIFrameWnd@@UAE@XZ d73493458066ffb2
-??1UIWindow@@UAE@XZ 39ee55bd0d1b66d3
+??1UIWindow@@UAE@XZ 6e3a792b5e0775b7
 ?AddChild@UIWindow@@QAEXPAV1@@Z 2911dab4c7887028
 ?ApplySkin@CUIControl@@UAEX_N@Z cce951275b111409
 ?ApplySkin@UIWindow@@UAEX_N@Z 6d2a7422bc832ab4
@@ -18,17 +18,19 @@
 ?CanHitTest@UIWindow@@UAE_NXZ bb71807acaeff016
 ?Capture@UIWindowMgr@@QBEPAVUIWindow@@XZ 8513b38e52a4f749
 ?ClearSurface@UIWindow@@QAEXI@Z 90851ea2c2b0ebb6
-?CloseWindow@UIWindowMgr@@QAE_NH@Z 7763b4328645a858
+?CloseWindow@UIWindowMgr@@QAE_NH@Z 2391e149bf8eecb1
 ?Color@UIWindow@@UAEIXZ c7a9258eea2ac8de
 ?Create@CUIBasicButton@@QAEXHH@Z d2d4fa76f135ccea
+?CreateWithSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?DragAndDrop@CUIControl@@UAEXHHH@Z 7c02367badb3c6b0
 ?DragAndDrop@UIWindow@@UAEXHHH@Z 9dac24548544c946
 ?DrawBitmap@UIWindow@@QAEXHHPAVCBitmapRes@@H@Z f95ec6250429f855
+?DrawOnTop@UIWindow@@UAEXXZ 3df36258f54d5b76
 ?DrawPrimitive@UIWindow@@UAEPAURenderPrimitive@@XZ 20de3e1644b8cbfe
 ?DrawRectOutline@UIWindow@@QAEXHHHHI@Z 240b3e5230a2f315
 ?DrawTextAt@UIWindow@@QAEXHHPBDHHHIEE@Z 7bcefe6d1782c54d
 ?DrawTransBox@UIWindow@@UAEXXZ a1e928dac7d269cb
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?FillRegion@UIWindow@@QAEXHHHHI@Z d7070a7539613005
 ?GetCustomTransBoxInfo@UIWindow@@UAE_NPAX@Z baf3ef37d41e475a
 ?GetEditWindow@UIWindow@@UAEPAV1@XZ 03ca90960a9ca28f
@@ -51,7 +53,7 @@
 ?IsFrameWnd@UIWindow@@UAE_NXZ bbc58e31feeae2a8
 ?IsPointInside@CUIControl@@QAE_NHH@Z 900854673270323a
 ?IsTransmitMouseInput@UIWindow@@UAE_NXZ bbc58e31feeae2a8
-?LoadBitmapResource@CUIControl@@QAEPAVCBitmapRes@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z 5d2b3dc735f93f4d
+?LoadBitmapResource@CUIControl@@QAEPAVCBitmapRes@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_N@Z b01e135636876049
 ?LoadSkin@CUIControl@@UAEX_N@Z 6d2a7422bc832ab4
 ?LoadSkin@CUITitleBar@@UAEX_N@Z 640cd81ce820279a
 ?Lock@CRes@@QAEIXZ 88c173b6f05eb5aa
@@ -64,14 +66,14 @@
 ?OnBeginEdit@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?OnCreate@UIWindow@@UAEXHH@Z a4f5248d9b7df8d5
 ?OnDestroy@UIWindow@@UAEXXZ a1e928dac7d269cb
-?OnExitFrame@CWorld@@QAEXXZ 10eae8278f58dce4
+?OnExitFrame@CWorld@@QAEXXZ 2b3b0d7f8051152b
 ?OnFinishEdit@UIWindow@@UAEX_N@Z 6d2a7422bc832ab4
 ?OnInit@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?OnInvalidate@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?OnLBtnDblClk@CUIControl@@UAEXHH@Z a7539ca9521683b7
 ?OnLBtnDblClk@UIWindow@@UAEXHH@Z a4f5248d9b7df8d5
 ?OnLBtnDown@CUIControl@@UAEXHH@Z b127414d954c61d2
-?OnLBtnDown@UIFrameWnd@@UAEXHH@Z e26045c6a520bdbc
+?OnLBtnDown@UIFrameWnd@@UAEXHH@Z 6998f71783e51665
 ?OnLBtnUp@CUIControl@@UAEXHH@Z b736715349564c3c
 ?OnLBtnUp@UIFrameWnd@@UAEXHH@Z 6d16b05c6872ef74
 ?OnMouseCheck@UIWindow@@UAEXHH@Z a4f5248d9b7df8d5
@@ -80,7 +82,7 @@
 ?OnMouseHover@UIFrameWnd@@UAEXHH@Z a4f5248d9b7df8d5
 ?OnMouseLeave@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?OnMouseMove@CUIControl@@UAEXHH@Z c1023f418155a23d
-?OnMouseMove@UIFrameWnd@@UAEXHH@Z 2d51abdc22efd64a
+?OnMouseMove@UIFrameWnd@@UAEXHH@Z 7df7a3bd87c9bfac
 ?OnProcess@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?OnRBtnDblClk@CUIControl@@UAEXHH@Z 60cee8c4ab81b643
 ?OnRBtnDblClk@UIWindow@@UAEXHH@Z a4f5248d9b7df8d5
@@ -96,12 +98,12 @@
 ?Paint@CUITitleBar@@UAEXXZ bfd438f0bb1196b1
 ?Paint@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?ProjectViewport@CRenderer@@QAEPAMPBM0PAM11@Z f563b876a4c8111d
-?RefreshSnap@UIFrameWnd@@UAEXXZ a1db6ab983f5dc02
+?RefreshSnap@UIFrameWnd@@UAEXXZ f5a3ccd8895c466b
 ?RefreshSnap@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?Register@CUIRegisterMgr@@QAEXHV?$function@$$A6APAVCUIFrameWnd@@XZ@std@@@Z 5a73557d3a6cb165
 ?ReleaseCapture@UIWindowMgr@@QAEXXZ 11119f4382a31da1
 ?Render@CView@@UAEXXZ 37903a80aaf08814
-?RenderAniClip@CRagEffect@@QAEXPAUEZeffectClip@@PBUEZeffectTransform@@HABUmatrix@@@Z d19f6cf9feeabfc1
+?RenderAniClip@CRagEffect@@QAEXPAUEZeffectClip@@PBUEZeffectTransform@@HABUmatrix@@@Z e030c16552766840
 ?ResetCursor@CUIControl@@UAEXHH@Z 306815dcc769d71f
 ?ResetCursor@UIWindow@@UAEXHH@Z 30897e5d2fe14b6d
 ?Resize@CUITitleBar@@UAEXHH@Z 108f4f09c037c9fb
@@ -112,26 +114,24 @@
 ?SetAutoWidth@CUIBasicButton@@QAEX_N@Z c21d750c1da5a914
 ?SetBold@CUIStaticText@@QAEXE@Z d7e802d11be7a5bf
 ?SetCapture@UIWindowMgr@@QAEXPAVUIWindow@@@Z 35b8314e4f7d4453
+?SetCloseButton@CUITitleBar@@QAEXPAVCUIButton@@@Z 0f8ab171f4c8c49a
 ?SetColor@CUIStaticText@@QAEXI@Z 38b58a45668b572c
 ?SetFitText@CUIStaticText@@QAEX_N@Z 5f0db6a0510a20c0
 ?SetFontHeight@CUIStaticText@@QAEXH@Z bc7d94ff7a5586d4
 ?SetImages@CUIImageButton@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@000@Z b59a906e1670d07e
 ?SetImages@CUITitleBar@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@00@Z f90cc846ee3a8743
-?SetSecondButton@CUITitleBar@@QAEXPAVCUIButton@@@Z 0f8ab171f4c8c49a
 ?SetShadow@CUIStaticText@@QAEX_NI@Z 16765ec8903d9b52
-?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?SetSkinColors@CUIFrameWnd@@QAEXHHHH@Z aee48de857dda6f2
 ?SetText@CUIStaticText@@QAEXV?$basic_string_view@DU?$char_traits@D@std@@@std@@@Z d7037b9c33708958
 ?SetText@CUITextButton@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ec6594e1ca95aecf
 ?StoreInfo@UIWindow@@UAEXXZ a1e928dac7d269cb
 ?StoreMoveOrigin@UIFrameWnd@@UAEXXZ 49ce61101bdcac2f
 ?StoreMoveOrigin@UIWindow@@UAEXXZ a1e928dac7d269cb
-?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
+?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z c83869d3d8deb365
 ?TextWidth@UIWindow@@QAEHPBDIHHEE@Z ae0fcdd4ba883a60
 ?Unlock@CRes@@QAEIXZ 99c2d17fceb46550
 ?Update@UIWindow@@UAE_NH@Z de812a3fe5e6a0bd
-?VisitChildren@UIWindow@@UAEXXZ 3df36258f54d5b76
-# source b695f803784da446
+# source 7ccfabaecb366da2
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCGameMode@@H@Z 277263c1107b46f4
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__11@@CAHAAVCGameMode@@@Z 9f40deb969a8c12b
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__12@@CAXAAVCGameMode@@H@Z aab450b80fe69191
@@ -1987,7 +1987,7 @@
 @ static:??__Fnames@?8???$MakeControl@$0N@@?A@enhanced@@YA?AUPanelControl@gamecontrol@@XZ@YAXXZ 05ce6011c9922f36
 @ static:??__Fnames@?8???$MakeControl@$0O@@?A@enhanced@@YA?AUPanelControl@gamecontrol@@XZ@YAXXZ 05ce6011c9922f36
 @ static:??__Fnames@?8???$MakeControl@$0P@@?A@enhanced@@YA?AUPanelControl@gamecontrol@@XZ@YAXXZ 05ce6011c9922f36
-@ static:?Arrow@GraphicsPanel@?A@enhanced@@QAEPAVCUIImageButton@@HHPBDH@Z 3d3736f01c0fbcf5
+@ static:?Arrow@GraphicsPanel@?A@enhanced@@QAEPAVCUIImageButton@@HHPBDH@Z 8ea3977fbc9712d2
 @ static:?Backend@?A@enhanced@@YAHXZ 67fcbcb494c17214
 @ static:?Button@GraphicsPanel@?A@enhanced@@QAEPAVCUIBasicButton@@PBDHV?$function@$$A6AXXZ@std@@@Z be81d720f8cc65c1
 @ static:?Clip@SpellHook@?A@enhanced@@QAEXPAUEZeffectClip@@PBUEZeffectTransform@@HABUmatrix@@@Z 38d562c7d2938e5d
@@ -2007,7 +2007,7 @@
 @ static:?MapTowards@?A@enhanced@@YAXQAM@Z 71d5bd859cd56e7b
 @ static:?MeasureFocus@?A@enhanced@@YAXABVCView@@PBM@Z 1aba4770b420eba3
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
-@ static:?OnCreate@GraphicsPanel@?A@enhanced@@UAEXHH@Z dfa558ad52881a2d
+@ static:?OnCreate@GraphicsPanel@?A@enhanced@@UAEXHH@Z 6a7f6fb0f0268708
 @ static:?OnExitFrameDetour@WorldHook@?A@enhanced@@QAEXXZ f81ffdea101d29b1
 @ static:?OnLBtnDown@GraphicsPanel@?A@enhanced@@UAEXHH@Z b65c316d9388e8c3
 @ static:?OnLBtnDown@Slider@?A@enhanced@@UAEXHH@Z de86896cd9244b4a

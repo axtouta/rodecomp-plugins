@@ -3,16 +3,16 @@
 ?AcquirePrimitive@CRenderer@@QAEPAURenderPrimitive@@XZ 8a516a2f0ef39cd4
 ?Clear@SpriteAtlas@@QAEXXZ 2023a5d2775a1988
 ?Clear@TextureCache@@QAEXXZ 5b867c1eb32c9e42
+?CreateFromPixels@TextureCache@@QAEPAVCTexture@@HHPBIHH_N11@Z 67b20febe4a359ea
 ?DrawFlippedQuad@CRenderObject@@QAEXAAUSpriteQuad@@PBIHMMH@Z ea64178c568b342f
 ?DrawQuad@CRenderObject@@QAEXABUSpriteQuad@@PBIHMMH@Z 28c88e0bc780c580
-?IsScreenShakeActive@CSession@@QAE_NXZ 8fecce4710d8a948
+?IsIllusionActive@CSession@@QAE_NXZ 8fecce4710d8a948
 ?ProjectViewport@CRenderer@@QAEPAMPBM0PAM11@Z f563b876a4c8111d
 ?Render@CMsgEffect@@UAEXH@Z ce2786b107d50477
 ?RhwToDepth@@YAMM@Z 072935b8aff29e88
-?ScaleDistance@CRenderer@@QBEMM@Z 9022ab13d91e79e0
-?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z 831d4e19d08812d8
-?Upload@TextureCache@@QAEPAVCTexture@@HHPBIHH_N11@Z 67b20febe4a359ea
-# source 62317506e06f8fcb
+?SpriteScaleFromRhw@CRenderer@@QBEMM@Z 9022ab13d91e79e0
+?Submit@CRenderer@@QAEXPAURenderCommand@@H@Z c83869d3d8deb365
+# source 2b4b8bdf8e6568a2
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__10@@CAXAAVCGameMode@@H@Z 8cf41c6f39883a07
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__5@@CAHAAVCGameMode@@@Z 12fa9d4fd4e1e3e7
 @ ?<lambda_invoker_cdecl>@_Closure_wrapper__6@@CAXAAVCGameMode@@H@Z ff4ae2ea919c5201
@@ -313,7 +313,7 @@
 @ static:?BakeSkin@?A@@YA_NAAUSkin@1@ABUFinish@impact@@_N@Z 5f66f1f423dcdda4
 @ static:?Category@EffectHook@?A@@QBE?AW4Kind@2@XZ 533924ef194072d4
 @ static:?Clear@CacheHook@?A@@QAEXXZ 9bb6674decefa81a
-@ static:?DrawPrism@EffectHook@?A@@QAEXABUSkin@2@MMMMI_N@Z ee44daa9eff0a845
+@ static:?DrawPrism@EffectHook@?A@@QAEXABUSkin@2@MMMMI_N@Z a247728a25062a22
 @ static:?DropCachedDigits@?A@@YAXXZ f4ece93f9123ad56
 @ static:?FinishOf@?A@@YA?AUFinish@impact@@ABUConfig@1@HW4Style@3@@Z ee5f741d0805a1ea
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
@@ -327,7 +327,7 @@
 @ static:?RecoveryAnchor@?A@@YAM_NHH@Z 00cbb5683fede57e
 @ static:?RecoveryDepth@EffectHook@?A@@QBEMXZ 947711f1cebaaa5e
 @ static:?RecoveryLift@EffectHook@?A@@QBEMPBMM@Z 78f381ccf8a6ccf1
-@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 4a39ea5b477ef45f
+@ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 58eb1dd40528aec2
 @ static:?Restore@?A@@YAXAAVCGameMode@@H@Z fb1db4c0b9dbcfa7
 @ static:?Set@?A@@YA_NAAUConfig@1@PBDH@Z 058e04d52c518d4d
 @ static:?StyleOf@?A@@YA?AW4Style@impact@@ABUConfig@1@H@Z 43d81d772ca9a53f

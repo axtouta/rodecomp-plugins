@@ -12,6 +12,7 @@
 #include "Contents/Camera/Camera.h"
 #include "Contents/Clan/ClanInfo.h"
 #include "Contents/CashEmotion/CashEmotionMgr.h"
+#include "Contents/Repute/ReputeMgr.h"
 #include <timeapi.h>
 #include "Contents/Sound/SoundMgr.h"
 #include "UI/Repute/UIReputeWnd.h"
@@ -69,7 +70,7 @@ namespace {
 
   Json Transfer(CGameMode& game, const Json& args, bool deposit) {
     auto& bank = static_cast<UIBank_NewWnd&>(RequireWindow(WID_BANK_NEWWND));
-    if (game.IsMenuWindowOpen() || !bank.m_amountEdit) throw runtime_error("Bank transactions are blocked.");
+    if (game.IsItemWorkWindowOpen() || !bank.m_amountEdit) throw runtime_error("Bank transactions are blocked.");
     const int amount = Int(args, "amount", 1);
     const long long source = deposit ? g_session.m_zeny : g_session.m_bankBalance;
     const long long destination = deposit ? g_session.m_bankBalance : g_session.m_zeny;
@@ -489,7 +490,7 @@ static unsigned PlayerTarget(CGameMode& game, const Json& args) {
   const auto aid = static_cast<unsigned>(Integer(args, "target", 1, UINT_MAX));
   auto* actor = game.scene->GetGameActorByAID(aid);
   if (g_replayAnimationScaling || g_windowMgr.itemStoreWnd || !actor || actor->objectType != PC_TYPE || aid == g_session.m_aid ||
-      actor->storedActorEntry == 1 || !g_session.IsPlayerJob(actor->job) || g_session.IsAllyActor(aid, actor->job) == 1 ||
+      actor->storedActorEntry == 1 || !g_session.IsPlayerJob(actor->job) || g_session.IsNpcActor(aid, actor->job) == 1 ||
       !game.nameCard.Contains(aid) || game.ActorName(aid).empty()) throw runtime_error("Choose an available player in sight.");
   return aid;
 }
@@ -517,14 +518,14 @@ Json InspectedEquipment(CGameMode&, const Json&) {
   };
   const auto& name = g_session.m_equipViewName;
   return Json(jsoncons::json_object_arg, {{"name", Utf8(std::string(name, strnlen(name, sizeof name)))},
-    {"equipment", slots(g_session.alternateEquippedItems)}, {"costume", slots(g_session.alternateCostumeItems)}});
+    {"equipment", slots(g_session.otherPlayerEquippedItems)}, {"costume", slots(g_session.otherPlayerCostumeItems)}});
 }
 
 Json CloseInspection(CGameMode&, const Json&) { return Command(WID_EQUIPWND_VIEWOTHER_1, ID_CLOSE); }
 
 Json AdoptInvite(CGameMode& game, const Json& args) {
   const auto aid = PlayerTarget(game, args);
-  if (!g_session.IsPartyRecommendTarget(aid)) throw runtime_error("The client does not offer adoption for this player.");
+  if (!g_session.CanAdopt(aid)) throw runtime_error("The client does not offer adoption for this player.");
   game.SendMsg(MM_REQ_JOIN_BABY, static_cast<int>(aid), 0, 0, 0);
   return Ok();
 }

@@ -19,11 +19,12 @@
 ?ClearFrame@CRenderer@@QAEXXZ d715f832c9baee1d
 ?CollectNode@WorldViewSpatial@@QAEXPAUWorldSpatialTree@@H_N@Z 27fd8e91ee45947e
 ?CopyBounds@WorldSpatialTree@@QAEXHABU1@@Z 89ecfd4ed1d5d815
+?CreateFromPixels@TextureCache@@QAEPAVCTexture@@HHPBIHH_N11@Z 67b20febe4a359ea
 ?DecodeSprite@@YAXABUSpriteRleImage@@PBIPAXH@Z 00f2ed40444c67ca
 ?DefaultRenderBackend@CSession@@QAEHXZ a6d15f099eb9a6e5
 ?Draw@CTexture@@UAEXHHHHI@Z b7d21fddcbbe2d17
 ?Draw@UIRPData@@QAEXHHPAVCTexture@@IHH_N@Z 8c6876ca418b147c
-?DrawSprite@CRenderObject@@QAEXH_NM@Z cec6edd469040d91
+?DrawSprite@CRenderObject@@QAEXH_NM@Z 1a32b5cf3464d7d3
 ?DrawWindows@UIWindowMgr@@QAEXXZ b99d192f528872d5
 ?EnumerateAdaptersDX7@@YA?AV?$vector@URenderAdapterInfo@@V?$allocator@URenderAdapterInfo@@@std@@@std@@XZ a9b767d05359f823
 ?EnumerateAdaptersDX9@@YA?AV?$vector@URenderAdapterInfo@@V?$allocator@URenderAdapterInfo@@@std@@@std@@XZ f4d79ac3b96746ed
@@ -37,22 +38,21 @@
 ?GetOptionInteger@CSession@@QAEHPBDH@Z 90ac9828f0a588c5
 ?Height@CTexture@@UAEIXZ dd3bc0f2a0b9cae2
 ?Initialize@RenderSystemHolder@@QAEJHPAUHWND__@@@Z dd38b8f310415194
-?IsModified@CUIGraphicsPage@GameSettingsUI@@QAE_NXZ 9177d3d1a442edcc
-?Load@TextureCache@@QAEPAVCTexture@@PBDH_N11@Z 4d366775207d17c2
+?Load@TextureCache@@QAEPAVCTexture@@PBDH_N11@Z 77ec0130736a2f77
 ?Matches@RenderAdapterInfo@@QBE_NABU1@@Z c2faf9cf6a3a09c6
+?NeedsRestart@CUIGraphicsPage@GameSettingsUI@@QAE_NXZ 9177d3d1a442edcc
 ?RefreshBounds@WorldSpatialTree@@QAEXH@Z e7bd206253685e9d
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
 ?SelectedRenderAdapter@@YA?AURenderAdapterInfo@@XZ c699e35e0e9ae058
 ?SetImageSize@CTexture@@QAEIII@Z 6d63fb37d13b5a39
 ?SetSize@CRenderer@@QAEXHH@Z cc5b722dfa4d0103
 ?Stretch@CTexture@@UAEXHHHH@Z 6cc5b48642cc7364
 ?Subdivide@WorldSpatialTree@@QAEXH@Z 62dce6eeca52b5b9
-?UpdateApplyButton@CUIGameSettingsUI@@QAEXXZ f1b441fa533a5e06
-?Upload@TextureCache@@QAEPAVCTexture@@HHPBIHH_N11@Z 67b20febe4a359ea
+?UpdateApplyButton@CUIGameSettingsUI@@QAEXXZ 6b158cc2d79bbdbc
 ?Width@CTexture@@UAEIXZ 14f7f5722e261c4a
 ?Write@CFile@@QAE_NPBXI@Z 87fefc0dddbbcd29
 ?WriteOptionInteger@CSession@@QAEXAAVCFile@@PBDH@Z f4467a057e133eba
-# source 539abbc68377f928
+# source ad1ab04a5137419f
 @ ??$?0$$V@?$_Compressed_pair@U?$default_delete@UPluginFrameQueues@@@std@@PAUPluginFrameQueues@@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 6c36e2d8d3aa11d5
 @ ??$?0$$V@?$_Compressed_pair@U?$default_delete@VPluginTexture@@@std@@PAVPluginTexture@@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 6c36e2d8d3aa11d5
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
@@ -1488,7 +1488,6 @@
 @ ?Allocate@PluginSurface@@QAE_NXZ 85b54186fc0fd0b9
 @ ?ApplyFog@PluginRenderer@@QAEXXZ 629532e2f4f9ac65
 @ ?BackBufferSurface@PluginRenderSystem@@UAE?AV?$shared_ptr@VCSurface@@@std@@XZ e663f5c7daf29094
-@ ?BackBufferTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ f9dc85a7c0484272
 @ ?Backend@PluginRenderSystem@@UAEHXZ dbc10ce76e7d8efa
 @ ?Begin@DeviceStateDX12@@QAEXXZ 619156304b789058
 @ ?BitsPerPixel@PluginTexture@@QBEHXZ 730035dce0e92810
@@ -1499,8 +1498,7 @@
 @ ?CaptureBackBuffer@PluginRenderer@@UAEXXZ 9282598a1e59dae5
 @ ?CaptureState@PluginRenderer@@QAEXAAUPluginFrameQueues@@@Z 78c4645eee752dc2
 @ ?CapturedWorld@PluginRenderer@@QBEPBUPluginFrameQueues@@_K@Z 9c455e76dbba16c1
-@ ?CleanupTextures@PluginRenderer@@UAEXXZ a1e928dac7d269cb
-@ ?ClearDepth@PluginRenderer@@UAEXH@Z 39415b6b615a75d4
+@ ?Clear@PluginRenderer@@UAEXH@Z 39415b6b615a75d4
 @ ?ClearWorld@PluginRenderer@@UAEXXZ 010a6f0e8f3cad54
 @ ?Clip@PluginTexture@@QBE_NAAUtagRECT@@@Z e9e9158be5896ddd
 @ ?ClipToScene@PluginSurface@@QBE?AUtagRECT@@ABU2@@Z 906fcd044497f3bc
@@ -1519,8 +1517,9 @@
 @ ?CreateRenderTarget@PluginTexture@@QAE_NHH@Z 5a3b7ae8cb1d3f7c
 @ ?CreateRenderer@PluginRenderSystem@@UAEPAVCRenderer@@XZ 66ba4b40424251d1
 @ ?CreateSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z 1ccefc1c839a900d
-@ ?CreateSurfaceOrTexture@PluginRenderSystem@@UAEPAVCSurface@@II@Z ac2865d34f714c98
 @ ?CreateTexture@PluginRenderSystem@@UAEPAVCTexture@@IIH_N0@Z e9d2bce6cc72bf51
+@ ?CreateWallpaperSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z ac2865d34f714c98
+@ ?DefaultTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ f9dc85a7c0484272
 @ ?Deferring@RenderDevice@@QBE_NXZ f5dd4925f1f427e9
 @ ?DeleteNativeWorld@@YAXPAURenderExtensions@@@Z 917085fb0f650ccd
 @ ?DepthOrder@@YAIM@Z 5432e4c2bbd07b2b
@@ -1532,21 +1531,23 @@
 @ ?Draw@RenderDevice@@QAEXW4_D3DPRIMITIVETYPE@@IPBXIIPBGI_N@Z 1de5f5b2e4971adb
 @ ?DrawAlphaQueues@PluginRenderer@@QAEXXZ 0705095601e1d84b
 @ ?DrawAlphaSprites@RenderDevice@@QAE_NPBUSpriteSource@@I@Z 82b52c52e12d9cac
-@ ?DrawAuxiliaryPrimitive@PluginRenderer@@UAEXPAULightmappedCommand@@@Z ed5a00a47e319305
-@ ?DrawAuxiliaryQueue@PluginRenderer@@QAEXXZ 059c47312302395a
-@ ?DrawBaseQueue@PluginRenderer@@QAEXXZ 3abb21ae41f3a37b
 @ ?DrawDepthQueue@PluginRenderer@@QAEX_NAAV?$vector@U?$pair@MPAURenderCommand@@@std@@V?$allocator@U?$pair@MPAURenderCommand@@@std@@@2@@std@@@Z 64c3739b31b07b3c
-@ ?DrawGroundQueues@PluginRenderer@@QAEXXZ 9a13fe87fa7e2eec
+@ ?DrawFPS@PluginRenderer@@UAEXXZ a1e928dac7d269cb
+@ ?DrawGroundBaseQueue@PluginRenderer@@QAEXXZ 3abb21ae41f3a37b
+@ ?DrawGroundQueues@PluginRenderer@@QAEXXZ d1e8d54f7f791c35
 @ ?DrawLightmapped@PluginRenderer@@QAEXPBULightmappedCommand@@@Z beada14598f64892
 @ ?DrawLightmappedPrimitive@PluginRenderer@@UAEXPAULightmappedPrimitive@@@Z ed5a00a47e319305
+@ ?DrawMultiTexturePrimitive@PluginRenderer@@UAEXPAULightmappedCommand@@@Z ed5a00a47e319305
+@ ?DrawMultiTextureQueue@PluginRenderer@@QAEXXZ 059c47312302395a
 @ ?DrawOpaqueQueues@PluginRenderer@@QAEXXZ b6c95eac29615a4c
 @ ?DrawPrimitive@PluginRenderer@@UAEXPAURenderCommand@@@Z bcf5e071fb8141d7
-@ ?DrawQueues@PluginRenderer@@QAEXAAUPluginFrameQueues@@@Z 28a7200dcf26bee4
+@ ?DrawQueues@PluginRenderer@@QAEXAAUPluginFrameQueues@@@Z 78d7c49976a5752b
 @ ?DrawSortedSprites@PluginRenderer@@QAEXAAV?$vector@U?$pair@MPAURenderCommand@@@std@@V?$allocator@U?$pair@MPAURenderCommand@@@std@@@2@@std@@@Z e830704d08248649
 @ ?DrawSpriteRuns@PluginRenderer@@QAEXABV?$vector@U?$pair@MPAURenderCommand@@@std@@V?$allocator@U?$pair@MPAURenderCommand@@@std@@@2@@std@@_N1@Z d738450f8005044f
 @ ?DrawSprites@RenderDevice@@QAE_NPBUSpriteQuad@@I@Z b7479ebf1512a9e0
 @ ?DrawTarget@RenderDevice@@QAEPAUGpuResource@@XZ 4453a9b531ced5a3
 @ ?End@DeviceStateDX12@@QAEXXZ 619156304b789058
+@ ?EvictManagedTextures@PluginRenderSystem@@UAEXXZ a1e928dac7d269cb
 @ ?FPS@PluginRenderer@@UBEMXZ ea20e216e8c3d1a4
 @ ?Fill@PluginSurface@@UAEXPBUtagRECT@@I@Z e8d9783586e94b95
 @ ?Fill@PluginTexture@@UAEXPBUtagRECT@@I@Z ad640e7b058eae7e
@@ -1569,8 +1570,8 @@
 @ ?Initialize@PluginRenderSystem@@UAEJPAUHWND__@@@Z f6bc2e72b616d75b
 @ ?InstallSpatialCache@@YA_NPBURoHostApi@@@Z 3c7fce5b2fe57860
 @ ?InvalidateWorldResources@@YAXXZ f0a958b44d3598e8
+@ ?IsFullscreen@PluginRenderSystem@@UAE_NXZ f8e8f0a6ce37f9dd
 @ ?IsPluginBackend@@YA_NH@Z b301eef66fec1638
-@ ?IsWindowed@PluginRenderSystem@@UAE_NXZ f8e8f0a6ce37f9dd
 @ ?Lock@PluginSurface@@UAE?AUSurfaceLock@@XZ a92d8a312e6566d5
 @ ?Lock@PluginTexture@@UAE?AUSurfaceLock@@XZ 143620e30b0423d3
 @ ?LockBackBuffer@PluginRenderer@@UAEHXZ d0bca26dcd0eab9b
@@ -1600,15 +1601,15 @@
 @ ?Resize@PluginTexture@@UAE_NHH@Z ede8c780d51233be
 @ ?Resource@PluginTexture@@QAEPAUGpuResource@@XZ c700a71eba51b5a8
 @ ?Restart@QueueTimer@@QAEXXZ a5cada56a96c4bda
+@ ?RestoreAfterActivation@PluginRenderSystem@@UAEJXZ 9b8673bbe6a27357
 @ ?RestoreBackBuffer@PluginRenderer@@UAEXXZ 863820c35c3aae8d
-@ ?RestoreDisplayMode@PluginRenderSystem@@UAEXXZ a1e928dac7d269cb
 @ ?Row@PluginTexture@@QAEPAEI@Z 86f6d353428b0829
 @ ?Sample@QueueTimer@@QAEXAA_J@Z 2f504918bb4f48db
-@ ?SaveBitmap@PluginRenderer@@UAEHPBDPAVCBitmapRes@@@Z ccef997f2d5334fe
-@ ?SaveBitmapResource@PluginRenderer@@QAE_NPBDHPAVCBitmapRes@@@Z 429b58508d0f3cc2
-@ ?SaveJpeg@PluginRenderer@@UAEHPBDPAVCBitmapRes@@@Z 5692f760dbfd6ff5
-@ ?SaveLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 6eb799a57a3f3825
+@ ?SaveBitmap@PluginRenderer@@UAEHPBDPAVCBitmapRes@@@Z 2254b3cc387ef4ff
+@ ?SaveBitmapResource@PluginRenderer@@QAE_NPBDHPAVCBitmapRes@@@Z ef93d345c9c16230
+@ ?SaveJpeg@PluginRenderer@@UAEHPBDPAVCBitmapRes@@@Z 5dca67a4ca44ada0
 @ ?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z e5b7f5d6af1101b2
+@ ?SaveScreenshotWithLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z e253f4d16abd6822
 @ ?Scratch@?$Batch@ULightmappedVertex@@@QueueBatch@@SAAAV12@XZ 22f08e49562f817d
 @ ?Scratch@?$Batch@URenderVertex@@@QueueBatch@@SAAAV12@XZ dcdf4dd8553f4d83
 @ ?Sequence@QueueBatch@@YAXPAGIG@Z 2c1872ead09bd192
@@ -1625,7 +1626,6 @@
 @ ?Snapshot@PluginRenderer@@QAEXAAUPluginFrameQueues@@@Z bc1d29d58ca266f7
 @ ?StatsNow@@YA_JXZ 20ce80dfa4fc3290
 @ ?Stretch@PluginSurface@@UAEXHHHH@Z 36b667069031d3b8
-@ ?TestDevice@PluginRenderSystem@@UAEJXZ 9b8673bbe6a27357
 @ ?Texture@PluginRenderer@@QAEPAUGpuResource@@PBVCTexture@@@Z aecbbe1a4ebef111
 @ ?TextureCreated@@YAXII@Z 0a3e42b91a92aa0b
 @ ?TextureRetired@@YAXII@Z 3d0631117274d5b9
@@ -1633,8 +1633,8 @@
 @ ?Unlock@PluginSurface@@UAEXXZ bbe3ca7c697db240
 @ ?Unlock@PluginTexture@@UAEXXZ 70ebf3cd07cc47b5
 @ ?UnlockBackBuffer@PluginRenderer@@UAEXXZ 55f4117066a2a90d
-@ ?Update@PluginTexture@@UAEXPBUtagRECT@@@Z 6d2a7422bc832ab4
-@ ?UpdateOption@PluginRenderSystem@@UAEXXZ a1e928dac7d269cb
+@ ?UpdateMipmapFiltering@PluginRenderSystem@@UAEXXZ a1e928dac7d269cb
+@ ?UpdateMipmaps@PluginTexture@@UAEXPBUtagRECT@@@Z 6d2a7422bc832ab4
 @ ?Upload@PluginSurface@@UAEXHHHHPBIHH@Z 4269e935adc3e9fd
 @ ?Upload@PluginTexture@@UAEXHHHHPBIHH@Z 51ad94dc72cf678d
 @ ?UploadCopy@PluginTexture@@QAE_NHHHHPBIEH@Z b15533b04419d944
@@ -2965,7 +2965,7 @@
 @ static:?TimedWindows@WindowTimer@?A@@QAEXXZ 99149d3eab96f0c4
 @ static:?Timing@NativeWorldExtensions@?A@@UBE_NXZ bbc58e31feeae2a8
 @ static:?ToArgb@?A@@YAIIH@Z 8a2f8306a7f85388
-@ static:?UpdateApplyButton@SettingsHook@?A@@QAEXXZ 313edad792ec6263
+@ static:?UpdateApplyButton@SettingsHook@?A@@QAEXXZ 4d69ca9d84d4cb00
 @ static:?UploadTexture@NativeRenderer@?A@@UAEXAAUGpuResource@@PBIIIIII@Z 84d3009978194207
 @ static:?WaitDrawn@NativeWorldExtensions@?A@@UAEXI@Z 6d2a7422bc832ab4
 @ static:?Walk@?A@@YAXIHABUModelViewPlanes@@I@Z fe4e2c633b3a0f88
@@ -3331,7 +3331,6 @@
 @ static:__ehhandler$?AvailableBackends@?A@@YA?AV?$vector@URenderSystemInfo@@V?$allocator@URenderSystemInfo@@@std@@@std@@XZ 122faadd407f67bc
 @ static:__ehhandler$?AvailableModes@?A@@YA?AV?$vector@URenderResolutionInfo@@V?$allocator@URenderResolutionInfo@@@std@@@std@@HI@Z f201b888aa4dfe47
 @ static:__ehhandler$?BackBufferSurface@PluginRenderSystem@@UAE?AV?$shared_ptr@VCSurface@@@std@@XZ af1c357a8ce49ffa
-@ static:__ehhandler$?BackBufferTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ 3118e1ad1cc68b8c
 @ static:__ehhandler$?Blit@NativeRenderer@?A@@UAEXAAUGpuResource@@ABUtagRECT@@1@Z 69810e7b478ae5ba
 @ static:__ehhandler$?CallerCore@@YAPAUHINSTANCE__@@PAX@Z 1a82aa036b71112a
 @ static:__ehhandler$?CallerModule@ro@@YAPAUHINSTANCE__@@PAX@Z 1a82aa036b71112a
@@ -3342,16 +3341,17 @@
 @ static:__ehhandler$?CollectNodeDetour@SpatialHook@?A@@QAEXPAUWorldSpatialTree@@H_N@Z d2ec733501905b07
 @ static:__ehhandler$?CreateRenderer@PluginRenderSystem@@UAEPAVCRenderer@@XZ 65b7159f417bb551
 @ static:__ehhandler$?CreateSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z c95489d850177f7f
-@ static:__ehhandler$?CreateSurfaceOrTexture@PluginRenderSystem@@UAEPAVCSurface@@II@Z a6cdc018fb798dbb
 @ static:__ehhandler$?CreateTexture@PluginRenderSystem@@UAEPAVCTexture@@IIH_N0@Z c95489d850177f7f
+@ static:__ehhandler$?CreateWallpaperSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z a6cdc018fb798dbb
+@ static:__ehhandler$?DefaultTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ 3118e1ad1cc68b8c
 @ static:__ehhandler$?Defer@NativeWorldExtensions@?A@@UAE_NV?$function@$$A6AXXZ@std@@@Z b259c3201d9a15b3
 @ static:__ehhandler$?Draw@PluginRenderer@@UAE_NXZ d54fe357aef74b69
 @ static:__ehhandler$?Draw@RenderDevice@@QAEXW4_D3DPRIMITIVETYPE@@IPBXIIPBGI_N@Z 9f7981a3e9deee58
 @ static:__ehhandler$?DrawAlphaQueues@PluginRenderer@@QAEXXZ 60e83258a9ab2e98
-@ static:__ehhandler$?DrawAuxiliaryQueue@PluginRenderer@@QAEXXZ ab4d0d4a1c81f0eb
-@ static:__ehhandler$?DrawBaseQueue@PluginRenderer@@QAEXXZ 5900f96e929e98a9
+@ static:__ehhandler$?DrawGroundBaseQueue@PluginRenderer@@QAEXXZ 5900f96e929e98a9
 @ static:__ehhandler$?DrawGroundQueues@PluginRenderer@@QAEXXZ 58afebe75ae9eba6
 @ static:__ehhandler$?DrawLightmapped@PluginRenderer@@QAEXPBULightmappedCommand@@@Z b36ba1bf39b5a779
+@ static:__ehhandler$?DrawMultiTextureQueue@PluginRenderer@@QAEXXZ ab4d0d4a1c81f0eb
 @ static:__ehhandler$?DrawOpaqueQueues@PluginRenderer@@QAEXXZ 5900f96e929e98a9
 @ static:__ehhandler$?DrawPrimitive@PluginRenderer@@UAEXPAURenderCommand@@@Z b36ba1bf39b5a779
 @ static:__ehhandler$?DrawQueues@PluginRenderer@@QAEXAAUPluginFrameQueues@@@Z 205c42a9a7fb854b
@@ -3372,8 +3372,8 @@
 @ static:__ehhandler$?Resize@NativeRenderer@?A@@UAEJII@Z fc6c70348a969396
 @ static:__ehhandler$?Resize@PluginRenderSystem@@QAEJII_N@Z dea11aa4c483d341
 @ static:__ehhandler$?RetireTexture@NativeRenderer@?A@@UAEXPBXPAUGpuResource@@@Z 8e2027def935b3c0
-@ static:__ehhandler$?SaveLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ea107d6c6503aa0a
 @ static:__ehhandler$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z 4546bc0f5fc9e8d6
+@ static:__ehhandler$?SaveScreenshotWithLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z ea107d6c6503aa0a
 @ static:__ehhandler$?Scratch@?$Batch@ULightmappedVertex@@@QueueBatch@@SAAAV12@XZ 617fb23ea1821312
 @ static:__ehhandler$?Scratch@?$Batch@URenderVertex@@@QueueBatch@@SAAAV12@XZ 842bfc161be958d8
 @ static:__ehhandler$?SelectedAdapter@?A@@YA?AURenderAdapterInfo@@XZ 603bcbefb9b6ca17
@@ -3749,8 +3749,6 @@
 @ static:__unwindfunclet$?BackBufferSurface@PluginRenderSystem@@UAE?AV?$shared_ptr@VCSurface@@@std@@XZ$2 af1c357a8ce49ffa
 @ static:__unwindfunclet$?BackBufferSurface@PluginRenderSystem@@UAE?AV?$shared_ptr@VCSurface@@@std@@XZ$3 af1c357a8ce49ffa
 @ static:__unwindfunclet$?BackBufferSurface@PluginRenderSystem@@UAE?AV?$shared_ptr@VCSurface@@@std@@XZ$4 af1c357a8ce49ffa
-@ static:__unwindfunclet$?BackBufferTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ$1 3118e1ad1cc68b8c
-@ static:__unwindfunclet$?BackBufferTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ$2 3118e1ad1cc68b8c
 @ static:__unwindfunclet$?Blit@NativeRenderer@?A@@UAEXAAUGpuResource@@ABUtagRECT@@1@Z$1 69810e7b478ae5ba
 @ static:__unwindfunclet$?CallerCore@@YAPAUHINSTANCE__@@PAX@Z$0 1a82aa036b71112a
 @ static:__unwindfunclet$?CallerCore@@YAPAUHINSTANCE__@@PAX@Z$1 1a82aa036b71112a
@@ -3769,9 +3767,11 @@
 @ static:__unwindfunclet$?CollectNodeDetour@SpatialHook@?A@@QAEXPAUWorldSpatialTree@@H_N@Z$5 d2ec733501905b07
 @ static:__unwindfunclet$?CreateRenderer@PluginRenderSystem@@UAEPAVCRenderer@@XZ$0 65b7159f417bb551
 @ static:__unwindfunclet$?CreateSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z$0 c95489d850177f7f
-@ static:__unwindfunclet$?CreateSurfaceOrTexture@PluginRenderSystem@@UAEPAVCSurface@@II@Z$0 a6cdc018fb798dbb
-@ static:__unwindfunclet$?CreateSurfaceOrTexture@PluginRenderSystem@@UAEPAVCSurface@@II@Z$1 a6cdc018fb798dbb
 @ static:__unwindfunclet$?CreateTexture@PluginRenderSystem@@UAEPAVCTexture@@IIH_N0@Z$0 c95489d850177f7f
+@ static:__unwindfunclet$?CreateWallpaperSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z$0 a6cdc018fb798dbb
+@ static:__unwindfunclet$?CreateWallpaperSurface@PluginRenderSystem@@UAEPAVCSurface@@II@Z$1 a6cdc018fb798dbb
+@ static:__unwindfunclet$?DefaultTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ$1 3118e1ad1cc68b8c
+@ static:__unwindfunclet$?DefaultTexture@PluginRenderSystem@@UAEPAVCTexture@@XZ$2 3118e1ad1cc68b8c
 @ static:__unwindfunclet$?Defer@NativeWorldExtensions@?A@@UAE_NV?$function@$$A6AXXZ@std@@@Z$0 b259c3201d9a15b3
 @ static:__unwindfunclet$?Defer@NativeWorldExtensions@?A@@UAE_NV?$function@$$A6AXXZ@std@@@Z$1 b259c3201d9a15b3
 @ static:__unwindfunclet$?Draw@PluginRenderer@@UAE_NXZ$0 d54fe357aef74b69
@@ -3784,9 +3784,7 @@
 @ static:__unwindfunclet$?Draw@PluginRenderer@@UAE_NXZ$8 d54fe357aef74b69
 @ static:__unwindfunclet$?Draw@RenderDevice@@QAEXW4_D3DPRIMITIVETYPE@@IPBXIIPBGI_N@Z$0 9f7981a3e9deee58
 @ static:__unwindfunclet$?DrawAlphaQueues@PluginRenderer@@QAEXXZ$0 60e83258a9ab2e98
-@ static:__unwindfunclet$?DrawAuxiliaryQueue@PluginRenderer@@QAEXXZ$0 ab4d0d4a1c81f0eb
-@ static:__unwindfunclet$?DrawAuxiliaryQueue@PluginRenderer@@QAEXXZ$1 ab4d0d4a1c81f0eb
-@ static:__unwindfunclet$?DrawBaseQueue@PluginRenderer@@QAEXXZ$0 5900f96e929e98a9
+@ static:__unwindfunclet$?DrawGroundBaseQueue@PluginRenderer@@QAEXXZ$0 5900f96e929e98a9
 @ static:__unwindfunclet$?DrawGroundQueues@PluginRenderer@@QAEXXZ$0 58afebe75ae9eba6
 @ static:__unwindfunclet$?DrawGroundQueues@PluginRenderer@@QAEXXZ$1 58afebe75ae9eba6
 @ static:__unwindfunclet$?DrawGroundQueues@PluginRenderer@@QAEXXZ$2 58afebe75ae9eba6
@@ -3794,6 +3792,8 @@
 @ static:__unwindfunclet$?DrawLightmapped@PluginRenderer@@QAEXPBULightmappedCommand@@@Z$0 b36ba1bf39b5a779
 @ static:__unwindfunclet$?DrawLightmapped@PluginRenderer@@QAEXPBULightmappedCommand@@@Z$1 b36ba1bf39b5a779
 @ static:__unwindfunclet$?DrawLightmapped@PluginRenderer@@QAEXPBULightmappedCommand@@@Z$2 b36ba1bf39b5a779
+@ static:__unwindfunclet$?DrawMultiTextureQueue@PluginRenderer@@QAEXXZ$0 ab4d0d4a1c81f0eb
+@ static:__unwindfunclet$?DrawMultiTextureQueue@PluginRenderer@@QAEXXZ$1 ab4d0d4a1c81f0eb
 @ static:__unwindfunclet$?DrawOpaqueQueues@PluginRenderer@@QAEXXZ$0 5900f96e929e98a9
 @ static:__unwindfunclet$?DrawPrimitive@PluginRenderer@@UAEXPAURenderCommand@@@Z$0 b36ba1bf39b5a779
 @ static:__unwindfunclet$?DrawPrimitive@PluginRenderer@@UAEXPAURenderCommand@@@Z$1 b36ba1bf39b5a779
@@ -3852,7 +3852,6 @@
 @ static:__unwindfunclet$?Resize@NativeRenderer@?A@@UAEJII@Z$0 fc6c70348a969396
 @ static:__unwindfunclet$?Resize@PluginRenderSystem@@QAEJII_N@Z$0 dea11aa4c483d341
 @ static:__unwindfunclet$?RetireTexture@NativeRenderer@?A@@UAEXPBXPAUGpuResource@@@Z$1 8e2027def935b3c0
-@ static:__unwindfunclet$?SaveLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$0 ea107d6c6503aa0a
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$0 4546bc0f5fc9e8d6
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$1 4546bc0f5fc9e8d6
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$2 4546bc0f5fc9e8d6
@@ -3861,6 +3860,7 @@
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$5 4546bc0f5fc9e8d6
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$6 4546bc0f5fc9e8d6
 @ static:__unwindfunclet$?SaveScreenshot@PluginRenderer@@QAE_NPBDHPAVCTexture@@PBUtagRECT@@@Z$7 4546bc0f5fc9e8d6
+@ static:__unwindfunclet$?SaveScreenshotWithLogo@PluginRenderer@@UAE_NV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z$0 ea107d6c6503aa0a
 @ static:__unwindfunclet$?Scratch@?$Batch@ULightmappedVertex@@@QueueBatch@@SAAAV12@XZ$0 617fb23ea1821312
 @ static:__unwindfunclet$?Scratch@?$Batch@URenderVertex@@@QueueBatch@@SAAAV12@XZ$0 842bfc161be958d8
 @ static:__unwindfunclet$?SelectedAdapter@?A@@YA?AURenderAdapterInfo@@XZ$0 603bcbefb9b6ca17

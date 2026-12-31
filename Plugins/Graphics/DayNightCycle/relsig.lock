@@ -195,7 +195,7 @@
 @ static:?SetMode@?A@daynight@@YAXH@Z a964a838b3917a4b
 @ static:?Smooth@?A@daynight@@YAMMMM@Z 2e3a505b3d9f0f0d
 @ static:?SunAt@?A@daynight@@YAMMQAM@Z 5a237bed324b6cee
-@ static:?UpdateSky@?A@daynight@@YA_NAAUSkyFrame@enhanced@@@Z b555312454b1d617
+@ static:?UpdateSky@?A@daynight@@YA_NAAUSkyFrame@enhanced@@@Z 0adfcd3ef71e4ef5
 @ static:?UtcSeconds@?A@daynight@@YANXZ f2e4ff9f920e0dd9
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??0bad_alloc@std@@AAE@QBD@Z c224bd148281feab

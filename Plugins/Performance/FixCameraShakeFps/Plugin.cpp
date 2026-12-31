@@ -1,4 +1,4 @@
-// ReferenceFps: CView::Apply samples the current quake by elapsed time. CView::Update
+// ReferenceFps: CView::ApplyShake samples the current quake by elapsed time. CView::Update
 // removes the previous displacement before Smooth so it cannot feed back into camera
 // follow. The displaced camera stays intact between updates for rendering and picking.
 #include "RoPlugin.h"
@@ -31,7 +31,7 @@ namespace {
                  timedShake ? L"Timed shake" : L"Original shake");
     }};
   decltype(&CView::Update) g_update;
-  decltype(&CView::Apply) g_apply;
+  decltype(&CView::ApplyShake) g_apply;
 
   // The game has one world camera. Restore only components still carrying our exact
   // output: resets and camera controls can replace them between two updates.
@@ -103,5 +103,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   initialRate = g_rate;
   host->Log("%s: %u FPS reference; /optimize off restores original shake",kName,g_rate);
   return ro::HookVirtual<&CView::Update>(host,&ViewHook::UpdateDetour,g_update,kName) &&
-         ro::Hook(host,&CView::Apply,&ViewHook::ApplyDetour,g_apply,kName);
+         ro::Hook(host,&CView::ApplyShake,&ViewHook::ApplyDetour,g_apply,kName);
 }

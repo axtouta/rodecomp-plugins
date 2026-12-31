@@ -5,7 +5,7 @@
 ?Cell@ActionFrame@@QBEABUSpriteFrameCell@@I@Z 1376cf974ca38945
 ?Close@CFile@@QAEXXZ 51c6e2c447ed1c9b
 ?DrawTextAt@UIWindow@@QAEXHHPBDHHHIEE@Z 7bcefe6d1782c54d
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?Exists@ResourceMgr@@QAE_NPBD@Z f1059ccdcefec7a3
 ?Find@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 769212265f7498ab
 ?Frame@CActRes@@QBEABUActionFrame@@II@Z 505d8789a5cefa5a
@@ -16,25 +16,25 @@
 ?GetHeadActName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHPAH@Z a317ea45267642de
 ?GetHeadPalName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHH@Z c910df72d40b2e61
 ?GetHeadSprName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHPAH@Z 1f2b875a256353f7
-?GetLongPoint@CImfRes@@QAE?AUtagPOINT@@HHH@Z 9c0e5ba3f2684d7e
-?Insert@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z 1993f19d45eab8dd
+?Insert@SpriteAtlas@@QAEPAVCTexture@@PBUSpriteRleImage@@PBIAAUSpriteAtlasRecord@@@Z ad5ee5306877cdd1
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?InvalidateChildren@UIWindow@@QAEXXZ b189a59121d1aa96
+?LayerOffset@CImfRes@@QAE?AUtagPOINT@@HHH@Z 9c0e5ba3f2684d7e
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
 ?Load@ResourceMgr@@QAEPAVCRes@@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z 9c1a2207973a75bd
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
-?OnChangeState@CLoginMode@@UAEXH@Z d17246c3e493dcb1
-?OnCreate@UINewMakeCharWnd@@UAEXHH@Z 2157e98bdeb780b8
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
+?OnChangeState@CLoginMode@@UAEXH@Z ff51beed8cf30c09
+?OnCreate@UINewMakeCharWnd@@UAEXHH@Z 27f1a56cab65cd40
 ?Open@CFile@@QAE_NPBDH_N1@Z c39a67280f6965d7
-?Paint@UIBitmapButton@@UAEXXZ ca8f51991db21278
+?Paint@UIBitmapButton@@UAEXXZ 8dfd9663df49c336
 ?Paint@UIDescriptRace@@UAEXXZ c1ec5a9655063de2
 ?SendMsg@UIHairStyleButton@@UAEHPAVUIWindow@@HHHHH@Z 3ae74693b7826a67
-?SendMsg@UINewMakeCharWnd@@UAEHPAVUIWindow@@HHHHH@Z 5916644380644c82
-?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
-?SetBitmap@UIBmpRadioBtn@@QAE_NPBDH@Z d222bd08c3890be7
+?SendMsg@UINewMakeCharWnd@@UAEHPAVUIWindow@@HHHHH@Z 3aa0f0401f1f750b
+?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 18738dcbf35cf1b5
+?SetBitmap@UIBmpRadioBtn@@QAE_NPBDH@Z 760af4812510488b
 ?UpdatePreviewResources@UINewMakeCharWnd@@QAEXXZ 5cea484b7dc20a30
-?WrapPlainText@@YAXPBDAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@H@Z a3eb6b086f765397
-# source 3ac84b9dcde0039c
+?WrapPlainText@@YAXPBDAAV?$vector@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@H@Z 6d589e2b2267718d
+# source d71a9da7967b315e
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@V?$_Vector_val@U?$_Simple_types@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0V?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@$$QAV?$allocator@D@1@@Z 489ac091883789ae
@@ -247,7 +247,7 @@
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnChangeStateDetour@LoginModeHook@?A@@QAEXH@Z dc824decfc744626
 @ static:?OnCreateDetour@MakeCharHook@?A@@QAEXHH@Z 791f740eb19f7b22
-@ static:?PaintDetour@RaceHook@?A@@QAEXXZ 8d3201959e92b1d4
+@ static:?PaintDetour@RaceHook@?A@@QAEXXZ 44a69dcb1989cc03
 @ static:?PaletteExists@MakeCharHook@?A@@QAE_NH@Z dddffce166ef2ac3
 @ static:?RefreshStyles@MakeCharHook@?A@@QAEXXZ 1ded0d39dbfedc75
 @ static:?RefreshSwatches@MakeCharHook@?A@@QAEXXZ 4480d892a0e75669

@@ -6,13 +6,13 @@
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
 ?OnCreate@UIMileageWnd@@UAEXHH@Z 06b2a636d00a6aa1
 ?OnProcess@UIMileageWnd@@UAEXXZ f49b629f9bd87054
-?Paint@UIMileageWnd@@UAEXXZ 7b59cc504e08727b
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
+?Paint@UIMileageWnd@@UAEXXZ 5db29de77ee91152
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
 ?TextWidth@UIWindow@@QAEHPBDIHHEE@Z ae0fcdd4ba883a60
-# source 9febe2c149ddd81c
+# source f2005c313438668c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$Address@P8UIMileageWnd@@AEXHH@Z@ro@@YAPAXP8UIMileageWnd@@AEXHH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8UIMileageWnd@@AEXXZ@ro@@YAPAXP8UIMileageWnd@@AEXXZ@Z 93e56a5b52f24625
@@ -144,7 +144,7 @@
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnCreateDetour@MileageHook@?A@@QAEXHH@Z 984ccbe271deaffa
 @ static:?OnProcessDetour@MileageHook@?A@@QAEXXZ d049f068cf1b6ef8
-@ static:?PaintDetour@MileageHook@?A@@QAEXXZ da1077e5bf9953a3
+@ static:?PaintDetour@MileageHook@?A@@QAEXXZ b177a8cc24f8ff72
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??0bad_alloc@std@@AAE@QBD@Z c224bd148281feab
 @ static:__ehhandler$??0bad_alloc@std@@QAE@ABV01@@Z 1e676d94890876ae

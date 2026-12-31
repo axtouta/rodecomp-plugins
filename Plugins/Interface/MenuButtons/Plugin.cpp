@@ -108,7 +108,7 @@ namespace {
     button->SetBitmap(FormatOwnedString("유저인터페이스\\menu_icon\\bt_%s.bmp", icon).c_str(), 0, 0);
     button->SetBitmap(FormatOwnedString("유저인터페이스\\menu_icon\\bt_%s.bmp", icon).c_str(), 1, 0);
     button->SetBitmap(FormatOwnedString("유저인터페이스\\menu_icon\\bt_%s_press.bmp", icon).c_str(), 2, 0);
-    button->SetSize(button->BitmapWidth(), button->BitmapHeight());
+    button->CreateWithSize(button->BitmapWidth(), button->BitmapHeight());
     button->SetId(id);
     button->Enable(0);
     return button;
@@ -196,14 +196,14 @@ namespace {
       if (message == UM_COMMAND && a >= kCustomBase && a < kCustomBase + static_cast<int>(g_custom.size())) {
         a = g_custom[a - kCustomBase].target;
       }
-      if (g_battle && message == UM_COMMAND && a == MENUICON_BATTLE && !Replay::Instance().AllowsEvent(static_cast<int>(a)) &&
+      if (g_battle && message == UM_COMMAND && a == MENUICON_BATTLE && !Replay::Instance().BlocksMenuCommand(static_cast<int>(a)) &&
           g_entryQueueMgr != nullptr) {
         if (g_entryQueueMgr->ready == 1) {
           SendRankingRequest();
         }
         this->ToggleWindow(WID_JOINTO_BATTLEFIELDWND);
       }
-      if (message == UM_COMMAND && a == ID_SELECT_PARTY_LISTING && !Replay::Instance().AllowsEvent(static_cast<int>(a))) {
+      if (message == UM_COMMAND && a == ID_SELECT_PARTY_LISTING && !Replay::Instance().BlocksMenuCommand(static_cast<int>(a))) {
         this->ToggleWindow(WID_SEEKPARTYWND);
       }
       return (this->*g_sendMsg)(sender, message, a, b, c, d);

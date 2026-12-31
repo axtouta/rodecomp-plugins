@@ -31,7 +31,7 @@ namespace {
   const SpriteLayerRenderer* activeLayers;
   decltype(&CRenderObject::DrawSprite) drawSprite;
   decltype(&CRenderObject::DrawShadow) drawShadow;
-  decltype(&CCharacterRender::DrawShadow) drawCharacterShadow;
+  decltype(&CCharacterRender::BuildShadowPrimitive) drawCharacterShadow;
   bool inShadow;
   decltype(&CRenderObject::PrepareSprite) prepareSprite;
   struct Animation {
@@ -219,7 +219,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CRenderObject::DrawSprite, &Actor::Sprite, drawSprite, kName) &&
          ro::HookVirtual<&CRenderObject::PrepareSprite>(host, &Actor::Prepare, prepareSprite, kName) &&
          ro::Hook(host, &CRenderObject::DrawShadow, &Actor::Shadow, drawShadow, kName) &&
-         ro::Hook(host, &CCharacterRender::DrawShadow, &Character::Shadow, drawCharacterShadow, kName) &&
+         ro::Hook(host, &CCharacterRender::BuildShadowPrimitive, &Character::Shadow, drawCharacterShadow, kName) &&
          ro::Hook(host, &CRenderObject::DrawQuad, &Actor::Draw, drawQuad, kName) &&
          ro::Hook(host, &CCharacterRender::BuildSpriteQuad, &Character::Build, buildQuad, kName) &&
          enhanced::GraphicsCore_RegisterSpriteDepth(Submit);

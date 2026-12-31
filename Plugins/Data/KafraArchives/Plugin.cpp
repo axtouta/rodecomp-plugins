@@ -12,7 +12,7 @@
 // - CGPak::Extract: rebuilds the file (pictures from JPEG XL, sounds from Opus, ...) into the game's buffer. A sealed
 //   entry (GRF flags 0x80: encrypted with keys from the login server's reply) is kept by kafra as the GRF held it, and
 //   goes to the game's own PakAuxiliary::Extract, as CGPak::Extract does for a GRF.
-// - CGPak::ReadAuxiliary: gives PakRegistry::ApplyAuxiliary (called with the login server's reply) the GRF's
+// - CGPak::ReadArchiveKeyBlock: gives PakRegistry::ApplyNewestArchiveKeyBlock (called with the login server's reply) the GRF's
 //   auxiliary block that kafra kept, so the archive's PakAuxiliary gets the sealed entries' keys.
 // - CBitmapRes::DecodeJpeg: kafra gives a JPG back as a BMP, and the game picks its decoder by extension, so a
 //   ".jpg" would go to ijl, which fails on a BMP and then reads pixels from the resource object itself. Data that
@@ -303,7 +303,7 @@ namespace {
       output.resize(kafra_auxiliary(archive, nullptr, 0));
       kafra_auxiliary(archive, output.data(), output.size());
       if (identifier) {
-        *identifier = output.empty() ? -1 : ReadAuxiliaryIdentifier(output);
+        *identifier = output.empty() ? -1 : ReadArchiveKeyBlockIdentifier(output);
       }
     }
   };
@@ -316,7 +316,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CGPak::Find, &PakHook::FindDetour, g_find, kName) &&
          ro::Hook(host, &CGPak::Extract, &PakHook::ExtractDetour, g_extract, kName) &&
          ro::Hook(host, &myGPack::CGPakUpdate::Open, &UpdateHook::OpenDetour, g_updateOpen, kName) &&
-         ro::Hook(host, &CGPak::ReadAuxiliary, &PakHook::ReadAuxiliaryDetour, g_readAuxiliary, kName) &&
+         ro::Hook(host, &CGPak::ReadArchiveKeyBlock, &PakHook::ReadAuxiliaryDetour, g_readAuxiliary, kName) &&
          ro::Hook(host, &CBitmapRes::DecodeJpeg, &BitmapHook::DecodeJpegDetour, g_decodeJpeg, kName) &&
          ro::Hook(host, &CBitmapRes::DecodeTga, &BitmapHook::DecodeTgaDetour, g_decodeTga, kName);
 }

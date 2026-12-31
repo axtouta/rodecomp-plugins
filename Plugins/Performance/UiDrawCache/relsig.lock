@@ -3,7 +3,7 @@
 ??0CDCBitmap@@QAE@HH@Z 0a678d2ebbe02955
 ?RestoreLostSurfaces@DeviceOwnerDX7@@QAEHXZ 34c64e2218e43448
 ?UpdateCache@CDCBitmap@@QAEXXZ c947e83c621ed8b9
-?UploadTexture@CDCBitmap@@QAEXAAPAVCTexture@@@Z 2ec77c1d050b3ba5
+?UploadTexture@CDCBitmap@@QAEXAAPAVCTexture@@@Z ccf476a48bf2b99c
 # source 17446f55d116674f
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@I@std@@V?$_Vector_val@U?$_Simple_types@I@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759

@@ -1,4 +1,4 @@
-// CGameActor/CItem/CSkill::SetRenderInfo widen a pick rectangle smaller than a function-local minimum (UiScaleX * 40
+// CGameActor/CItem/CSkill::SetRenderInfo widen a pick rectangle smaller than a function-local minimum (ScreenScaleX * 40
 // or 34) before CActorPickNode::AddPickInfo. Each SetRenderInfo is hooked to remember its raw bounds and minimum; the
 // AddPickInfo inside it rebuilds the horizontal and vertical extent from the raw bounds, widened to minimum >> Shift.
 // (WARP patches the stores of those statics; they are not exported, so the rectangle is redone instead.)
@@ -52,7 +52,7 @@ namespace {
     void AddPickInfoDetour(ActorPickInfo* info) {
       if (g_pending.active) {
         g_pending.active = false;
-        const int minimum = static_cast<int>(g_renderer->UiScaleX() * g_pending.factor) >> g_shift;
+        const int minimum = static_cast<int>(g_renderer->ScreenScaleX() * g_pending.factor) >> g_shift;
         Fit(info->corners[0].x, info->corners[1].x, g_pending.left, g_pending.right, minimum);
         Fit(info->corners[0].y, info->corners[1].y, g_pending.top, g_pending.bottom, minimum);
       }
@@ -78,8 +78,8 @@ namespace {
   const gamecontrol::ExtensionPanel panel = {L"Click area", L"Minimum pick rectangle of actors, items and skills.", controls,
                                              unsigned(std::size(controls)), [](CGameMode&, wchar_t* text, unsigned size) {
                                                swprintf_s(text, size, L"Actors %d px, items and skills %d px (startup: %ls)",
-                                                          static_cast<int>(g_renderer->UiScaleX() * 40.0f) >> g_shift,
-                                                          static_cast<int>(g_renderer->UiScaleX() * 34.0f) >> g_shift,
+                                                          static_cast<int>(g_renderer->ScreenScaleX() * 40.0f) >> g_shift,
+                                                          static_cast<int>(g_renderer->ScreenScaleX() * 34.0f) >> g_shift,
                                                           kShifts[g_startShift]);
                                              }};
 }

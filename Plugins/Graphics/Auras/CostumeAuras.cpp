@@ -9,7 +9,7 @@
 // Both draw with alpha blending (source 5, destination 6) at full ring / sparkle alpha, and live while their actor
 // exists. The textures must be in the GRF.
 // While an actor wears one of them (CGameActor::SetHatEffect on, its GetHatEffectID result in 1325-1346), its own
-// max-level aura is hidden as WARP's patch does: ResetJobEffects removes it and UpdateMaxLevelAura does nothing for
+// max-level aura is hidden as WARP's patch does: RemoveMaxLevelAuras removes it and UpdateMaxLevelAura does nothing for
 // that actor. When the costume aura comes off, UpdateMaxLevelAura runs again to restore it.
 // Loaded into a running game, the allocators are added at once. Unloading deletes them and every effect they made.
 #include "CostumeAuras.h"
@@ -501,7 +501,7 @@ namespace {
       const std::uint32_t aid = this->render.accountId;
       if (on) {
         if (g_wearing.insert(aid).second) {
-          this->ResetJobEffects();
+          this->RemoveMaxLevelAuras();
         }
       } else if (g_wearing.erase(aid) != 0) {
         this->UpdateMaxLevelAura();

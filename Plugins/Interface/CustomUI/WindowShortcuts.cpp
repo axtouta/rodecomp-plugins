@@ -1,6 +1,6 @@
 // Shortcut bar (WID_SHORTCUTWND, UIShortCutWnd) and quick slots (WID_QUIKSLOTWND, UIQuickSlotWnd).
 // The documents show what the game's Paint draws (skill icon and level, item icon and amount, the normal item row,
-// cooldowns from g_session.m_requestTimers) and hand every input to the game window's own handler at the native
+// cooldowns from g_session.m_skillCooldowns) and hand every input to the game window's own handler at the native
 // coordinates of the slot, so the game's rules apply unchanged:
 // - press: OnLBtnDown (starts the game's skill/item drag, DRAG_SHORTCUT / DRAG_QUICKSLOT);
 // - double click: OnLBtnDblClk (automatic skill cancel, then UM_USE_SHORTEN_ITEM);
@@ -92,10 +92,10 @@ namespace {
   void Cooldown(unsigned id, SlotView& v) {
     const std::uint32_t now = CooldownNow();
     std::uint32_t left = 0, duration = 0;
-    for (const ShortcutCooldownRecord& r : g_session.m_requestTimers) {
+    for (const ShortcutCooldownRecord& r : g_session.m_skillCooldowns) {
       if (r.end <= now || r.duration == 0) continue;
       const bool homun = g_session.IsHomunculusSkill(id) != 0;
-      if (r.id == static_cast<int>(id) || (r.id == 577 && !homun) || (r.id == 9999 && (homun || g_session.IsMercenarySkill(id)))) {
+      if (r.id == static_cast<int>(id) || (r.id == 577 && !homun) || (r.id == 9999 && (homun || g_session.IsMercenaryOrElementalSkill(id)))) {
         if (r.end - now > left) left = r.end - now, duration = r.duration;
       }
     }

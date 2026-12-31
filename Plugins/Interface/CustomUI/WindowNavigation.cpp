@@ -149,12 +149,12 @@ namespace {
       w.searchEdit->Text();
       hash.Add(w.searchEdit->text);
       hash.Add(w.searchEdit->cursor);
-      hash.Add(g_windowMgr.GetHoverWindow() == w.searchEdit);
+      hash.Add(g_windowMgr.GetFocusWindow() == w.searchEdit);
       if (nav.displayMode == NAVIGATION_DISPLAY_SEARCH) {
         hash.Add(w.filterCheck->geometry.state);
         hash.Add(w.summaryLabel->text);
         hash.Add(nav.previewType);
-        for (const auto& line : nav.routeLines) {
+        for (const auto& line : nav.previewLines) {
           hash.Add(line.kind);
           hash.Add(line.text);
         }
@@ -188,7 +188,7 @@ namespace {
       c.EndRow();
       const auto& edit = *w.searchEdit;
       std::string query = edit.text;
-      if (g_windowMgr.GetHoverWindow() == &edit) query.insert(edit.cursor, "|");
+      if (g_windowMgr.GetFocusWindow() == &edit) query.insert(edit.cursor, "|");
       c.BeginRow();
       c.Button(query.empty() ? "Type a name..." : cui::ToUtf8(query.c_str()), [](UIWindow& live) {
         g_windowMgr.SetFocus(static_cast<UINavigationV4Wnd&>(live).searchEdit);
@@ -199,7 +199,7 @@ namespace {
         c.Rich(cui::RichText(w.summaryLabel->text.c_str()));
         BuildRows(c, window, List::Routes);
         c.Rich("<nav-preview class='nav-portrait'/>");
-        for (const auto& line : nav.routeLines) if (line.kind == nav.previewType) c.Rich(cui::RichText(line.text.c_str()));
+        for (const auto& line : nav.previewLines) if (line.kind == nav.previewType) c.Rich(cui::RichText(line.text.c_str()));
         BuildRows(c, window, List::Results);
         c.Check("Use warp services", w.filterCheck->geometry.state != 0, [](UIWindow& live) {
           static_cast<UINavigationV4Wnd&>(live).filterCheck->OnLBtnDown(1, 1);
@@ -227,7 +227,7 @@ namespace {
       c.Button("Compact view", cui::Command(ID_MINI));
       c.Button("Help", cui::Command(ID_HELP));
       c.EndRow();
-      // UINavigationV4Wnd::IsListShown: the game labels this box "Minimize", but it shows the route list.
+      // UINavigationV4Wnd::IsMinimizeChecked: the game labels this box "Minimize", but it shows the route list.
       c.Check("Show route list", w.minimizeCheck->geometry.state != 0, [](UIWindow& live) {
         static_cast<UINavigationV4Wnd&>(live).minimizeCheck->OnLBtnDown(1, 1);
       });

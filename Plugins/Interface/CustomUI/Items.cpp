@@ -185,14 +185,14 @@ void cui::BindLinks(Rml::DataModelConstructor& model) {
       if (kind == "NAVI" && button.m_lines.size() >= 3) OpenTextButtonNavigation(&button);
       else if (kind == "ITEM") ShowTextButtonItem(&button);
       else if (kind == "TIPBOX") ShowTextButtonTip(&button);
-      else if (kind == "QUEST" && g_modeMgr.GetGameMode()) RequestTextButtonService(&button);
+      else if (kind == "QUEST" && g_modeMgr.GetGameMode()) ShowTextButtonQuest(&button);
     });
   });
 }
 
 std::string cui::ItemIcon(const ITEM_INFO& item) {
   char path[80];
-  g_session.ItemBitmapPath(item.ResourcePath(), path);
+  g_session.ItemBitmapPath(item.ResourceName(), path);
   return ResourceSource(path);
 }
 

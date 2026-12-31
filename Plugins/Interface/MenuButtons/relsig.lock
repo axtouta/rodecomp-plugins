@@ -2,19 +2,19 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ??0UIBitmapButton@@QAE@XZ 8a79ebc9410f8ae7
 ?AddChild@UIWindow@@QAEXPAV1@@Z 2911dab4c7887028
-?AllowsEvent@Replay@@QBE_NH@Z 1150aff665e17230
+?BlocksMenuCommand@Replay@@QBE_NH@Z 1150aff665e17230
+?CreateWithSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?GetPacketSize@CRagConnection@@QAEHH@Z e287e26c50c831ed
 ?GetRagConnection@@YAAAVCRagConnection@@XZ 72a2c4eacce2b652
 ?Instance@Replay@@SAAAV1@XZ 41f8c514f1d1ef08
-?OnCreate@UIMenuIconWnd@@UAEXHH@Z 8df97204b005a396
+?OnCreate@UIMenuIconWnd@@UAEXHH@Z 837667f8ec0704bc
 ?RemoveChild@UIWindow@@QAEXPAV1@E@Z 56543916f1875593
 ?Send@CConnection@@QAE_NHPBX@Z 56fc1ea0d0e5dff4
-?SendMsg@UIMenuIconWnd@@UAEHPAVUIWindow@@HHHHH@Z d6f299afa8b46a0f
-?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
-?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
+?SendMsg@UIMenuIconWnd@@UAEHPAVUIWindow@@HHHHH@Z 83f107a43c3126b8
+?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 18738dcbf35cf1b5
 ?ToggleWindow@UIMenuIconWnd@@QAE_NH@Z dac5223d36f2765a
-# source 7c12bed2589ee68a
+# source e8f5391f90f3e21a
 @ ??$?0$$QAH$$Z$$V@?$pair@$$CBHPAVUIButton@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@$$QAH@1@V?$tuple@$$V@1@@Z d5d9a958c60b9a03
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0ABH$$Z$$V@?$pair@$$CBHPAVUIButton@@@std@@QAE@Upiecewise_construct_t@1@V?$tuple@ABH@1@V?$tuple@$$V@1@@Z d5d9a958c60b9a03
@@ -343,13 +343,13 @@
 @ static:??__Fg_hidden@?A@@YAXXZ 74460d7b1a0d07e4
 @ static:?AddSkipped@MenuHook@?A@@QAEXPBDH@Z 41d2d4b51f2fb008
 @ static:?Hidden@?A@@YA_NH@Z 602156dc62e7879e
-@ static:?IdOf@?A@@YAHPBD@Z 194ef0d22d3b8d5b
-@ static:?NewButton@?A@@YAPAVUIBitmapButton@@PBDH@Z b51a12c3b75be118
+@ static:?IdOf@?A@@YAHPBD@Z 8a28b66368031836
+@ static:?NewButton@?A@@YAPAVUIBitmapButton@@PBDH@Z eeae5ad3cb6ac506
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnCreateDetour@MenuHook@?A@@QAEXHH@Z 3465483423f45778
 @ static:?Place@?A@@YAXPAVUIWindow@@H@Z 24acd5bae3ab181e
 @ static:?Remove@MenuHook@?A@@QAEXAAV?$map@HPAVUIButton@@U?$less@H@std@@V?$allocator@U?$pair@$$CBHPAVUIButton@@@std@@@3@@std@@H@Z 3e09e6c4d08b46a4
-@ static:?SendMsgDetour@MenuHook@?A@@QAEHPAVUIWindow@@HHHHH@Z 9b0e7556c231a62e
+@ static:?SendMsgDetour@MenuHook@?A@@QAEHPAVUIWindow@@HHHHH@Z ce5db02873fc2848
 @ static:?SendRankingRequest@?A@@YAXXZ 5b1ad2215a9b0dfe
 @ static:?_Calculate_growth@?$vector@UCustom@?A@@V?$allocator@UCustom@?A@@@std@@@std@@ABEII@Z f33e8a41c5fed0b0
 @ static:?_Change_array@?$vector@UCustom@?A@@V?$allocator@UCustom@?A@@@std@@@std@@AAEXQAUCustom@?A@@II@Z 2feb5b2f5070614d

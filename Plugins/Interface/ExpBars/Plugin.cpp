@@ -122,7 +122,7 @@ namespace {
       DrawValue(context, values[0], values[1], 0, width / 2 - kTextGap);
       DrawValue(context, values[2], values[3], width / 2 + kTextGap, 0);
     }
-    g_text->SetAlpha(static_cast<unsigned char>(0xFF));
+    g_text->SetAlphaFromLuminance(static_cast<unsigned char>(0xFF));
   }
 
   void DrawBottomBar() {
@@ -195,7 +195,7 @@ namespace {
     bool UpdateDetour(int redraw) {
       auto* const info = g_windowMgr.basicInfoWnd;
       if (static_cast<UIWindow*>(this) != info || !g_numbersOn || info->geometry.height != info->expandedHeight ||
-          g_session.IsTreeGroupThree(g_session.GetDisplayJob())) {
+          g_session.IsFourthJob(g_session.GetDisplayJob())) {
         return (this->*g_update)(redraw);
       }
       if (info->baseExpBar->m_dirty || info->jobExpBar->m_dirty) info->m_dirty = 1;

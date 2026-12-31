@@ -234,14 +234,14 @@ namespace {
       }
       c.Button("Equip set", [&info](UIWindow&) { info.SendMsg(nullptr, UM_COMMAND, ID_EQUIP, 0, 0, 0); }, idle && !g_runeSystemMgr->m_curRuneSet);
       if (set->m_grade < 15) {
-        c.Label("Grade " + to_string(set->m_grade) + ". Upgrade cost:\n" + Cost(set->GetGradeValue()));
+        c.Label("Grade " + to_string(set->m_grade) + ". Upgrade cost:\n" + Cost(set->GetGradeItemListId()));
         c.Rich(RichText(FormatGradeFail(set).c_str()));
         Spend(c, "Upgrade grade", &info, info.m_gradeButton, RUNE_BUTTON_GRADE, idle && set != g_runeSystemMgr->m_curRuneSet);
       } else c.Rich(RichText(LookupMessage(MSI_RUNESYSTEM_RUNE_UPGRADEMAXDESC)));
       for (int step = 0; step < 7; ++step) {
         const auto* reward = info.m_rewards[step];
         if (!reward->geometry.visible || !reward->m_itemId) continue;
-        const bool claimable = reward->m_state == 2 && set->IsRewardStep(step);
+        const bool claimable = reward->m_state == 2 && set->IsNextRewardStep(step);
         c.Button("Reward " + to_string(step + 1) + ": " + Name(reward->m_itemId) + (reward->m_state == 3 ? " (received)" : ""),
                  [&info, step](UIWindow&) { info.SendMsg(nullptr, UM_COMMAND, RUNE_BUTTON_REWARD_1 + step, 0, 0, 0); }, idle && claimable);
       }
@@ -267,7 +267,7 @@ namespace {
       c.EndList();
       if (!panel.m_itemId) return;
       for (unsigned type = 0; type < 2; ++type) {
-        c.Check("Use " + to_string(mgr.GetDecomItem(type)) + " at once", panel.m_decomType == type,
+        c.Check("Use " + to_string(mgr.GetDecomCount(type)) + " at once", panel.m_decomType == type,
                 [&panel, type](UIWindow&) { panel.SendMsg(nullptr, UM_COMMAND, ID_RADIOBTN, type, 0, 0); });
       }
       if (panel.m_decomList) {

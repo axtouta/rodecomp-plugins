@@ -1,7 +1,7 @@
 // - MaxWidth/MaxHeight: UIItemWnd::SendMsg(UM_RESIZE, 7) clamps to 320x240; the case is reimplemented with the
 //   configured maximum (the rest of the body is rodecomp's).
 // - ExpandLimit: CGameMode::ReceiveExtraInventorySlots ignores a value above 100; values up to the limit are stored and
-//   the inventory refreshed. The login-mode copy of that packet's handler is inlined in CLoginMode::PollNetworkStatus
+//   the inventory refreshed. The login-mode copy of that packet's handler is inlined in CLoginMode::ProcessIncomingPackets
 //   with the same 100 cap: while it runs, CRagConnection::ReadPacket notes an 0xB18 above 100 and up to the limit, and
 //   the value is stored after the original (WARP CustomInventoryExpandingLimit patches both).
 #include "RoPlugin.h"
@@ -160,7 +160,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
           ro::HookVirtual<&UIItemWnd::SendMsg>(host, &ItemWndHook::SendMsgDetour, g_sendMsg, kName)) &&
          (g_expandLimit == 100 ||
           (ro::Hook(host, &CGameMode::ReceiveExtraInventorySlots, &GameModeHook::ReceiveSlotsDetour, g_receiveSlots, kName) &&
-           ro::Hook(host, &CLoginMode::PollNetworkStatus, &LoginModeHook::PollNetworkStatusDetour, g_pollNetworkStatus, kName) &&
+           ro::Hook(host, &CLoginMode::ProcessIncomingPackets, &LoginModeHook::PollNetworkStatusDetour, g_pollNetworkStatus, kName) &&
            ro::Hook(host, static_cast<bool (CRagConnection::*)(void*, unsigned short*)>(&CRagConnection::ReadPacket),
                     &ConnectionHook::ReadPacketDetour, g_readPacket, kName)));
 }

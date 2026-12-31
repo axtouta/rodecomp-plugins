@@ -74,30 +74,30 @@ namespace {
       result.insert_or_assign("state", setup->suspended ? "placement" : "setup");
       result.insert_or_assign("assistant", setup->itemsSet != 0);
       result.insert_or_assign("slots", setup->slotCount);
-      result.insert_or_assign("eligible", Items(g_session.m_merchantMyShopItems));
-      result.insert_or_assign("selected", Items(g_session.m_merchantPurchaseSavedItems));
+      result.insert_or_assign("eligible", Items(g_session.m_merchantMirrorItems));
+      result.insert_or_assign("selected", Items(g_session.m_shopMakeItems));
     } else if (auto* own = Own(buying)) {
       result.insert_or_assign("state", "own");
       result.insert_or_assign("assistant", own->shopOpen != 0);
       if (own->shopOpen) result.insert_or_assign("assistant_id", static_cast<unsigned>(own->offlineStoreId));
       if (buying) result.insert_or_assign("budget", own->buyingZeny);
-      result.insert_or_assign("items", Items(g_session.m_merchantPurchaseItems));
+      result.insert_or_assign("items", Items(g_session.m_myShopItems));
     } else if (auto* basket = Basket(buying)) {
       result.insert_or_assign("state", "viewing");
       result.insert_or_assign("owner", static_cast<unsigned>(basket->merchantId));
       result.insert_or_assign("store", static_cast<unsigned>(basket->storeId));
-      result.insert_or_assign("items", Items(g_session.m_merchantMirrorItems));
-      result.insert_or_assign("selected", Items(g_session.m_merchantHopeToSellItems));
+      result.insert_or_assign("items", Items(g_session.m_otherShopItems));
+      result.insert_or_assign("selected", Items(g_session.m_shopPurchaseItems));
       if (buying && Offers(true)) {
         result.insert_or_assign("budget", Offers(true)->buyingZeny);
-        result.insert_or_assign("eligible", Items(g_session.m_merchantMyShopItems));
+        result.insert_or_assign("eligible", Items(g_session.m_merchantMirrorItems));
       }
     } else if (auto* confirm = buying ? nullptr : Confirmation()) {
       result.insert_or_assign("state", "confirm");
       result.insert_or_assign("owner", static_cast<unsigned>(confirm->purchaseIndex));
       result.insert_or_assign("store", static_cast<unsigned>(confirm->purchaseAmount));
-      result.insert_or_assign("selected", Items(g_session.m_merchantHopeToSellItems));
-      result.insert_or_assign("total", g_session.GetMerchantHopeToSellItemTotalPrice());
+      result.insert_or_assign("selected", Items(g_session.m_shopPurchaseItems));
+      result.insert_or_assign("total", g_session.GetShopPurchaseItemTotalPrice());
     } else {
       result.insert_or_assign("state", "closed");
     }
@@ -124,11 +124,11 @@ namespace {
     const auto id = buying ? ALL_BUYING_STORE : MC_VENDING;
     const auto* skill = g_session.m_skillBundle.Find(id);
     if (!skill || !skill->available || skill->level <= 0) throw runtime_error("The character cannot use this shop skill.");
-    if (game.scene->player->isRiding || game.scene->player->render.state == ST_SIT || game.IsMenuWindowOpen() ||
+    if (game.scene->player->isRiding || game.scene->player->render.state == ST_SIT || game.IsItemWorkWindowOpen() ||
         g_windowMgr.chatRoomWnd || g_windowMgr.chatRoomMakeWnd || g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND))
       throw runtime_error("Cannot set up a shop in the current state.");
     if (!buying && (g_session.m_sp < 30 || g_session.cartType <= 0)) throw runtime_error("Vending requires a cart and 30 SP.");
-    if (!game.ignoreSkillInterval && !g_session.IsRequestReady(id)) throw runtime_error("Shop skill is on cooldown.");
+    if (!game.ignoreSkillInterval && !g_session.IsSkillReady(id)) throw runtime_error("Shop skill is on cooldown.");
     game.SendMsg(MM_USE_SKILL, id, static_cast<int>(g_session.m_aid), skill->level, 0);
     return Ok();
   }
@@ -149,7 +149,7 @@ namespace {
       if (!Has(args, "items") || !args.at("items").is_array() || args.at("items").empty() ||
           args.at("items").size() > static_cast<unsigned>(slots) || args.at("items").size() > 13)
         throw invalid_argument("Supply a nonempty items array within the shop slot limit.");
-      const auto& source = opening || buying ? g_session.m_merchantMyShopItems : g_session.m_merchantMirrorItems;
+      const auto& source = opening || buying ? g_session.m_merchantMirrorItems : g_session.m_otherShopItems;
       for (const auto& row : args.at("items").array_range()) {
         if (!row.is_object()) throw invalid_argument("Each item must contain index, id, amount and price.");
         const auto index = static_cast<unsigned>(Int(row, "index", 1, USHRT_MAX));
@@ -167,7 +167,7 @@ namespace {
         if (opening && !buying && !it->identified) throw invalid_argument("Cannot vend an unidentified item.");
         if (!opening && it->realPrice != price) throw runtime_error("Price changed; check the current listing.");
         if (!opening && buying) {
-          const auto& offers = g_session.m_merchantMirrorItems;
+          const auto& offers = g_session.m_otherShopItems;
           const auto offer = std::find_if(offers.begin(), offers.end(), [id](const ITEM_INFO& item) { return item.GetItemId() == id; });
           if (offer == offers.end() || amount > offer->quantity || offer->realPrice != it->realPrice)
             throw runtime_error("The buying store does not request that quantity at this price.");
@@ -180,7 +180,7 @@ namespace {
     void Drop(CGameMode& game, UIWindow& window, bool buying, bool opening) const {
       const int source = opening ? (buying ? DRAG_BUYINGSTORE_SHOP_LIST : DRAG_VENDING_SHOP_LIST)
                                  : (buying ? DRAG_PURCHASE_MIRROR_LIST : DRAG_VENDING_ITEM_SHOP);
-      const auto& selected = opening ? g_session.m_merchantPurchaseSavedItems : g_session.m_merchantHopeToSellItems;
+      const auto& selected = opening ? g_session.m_shopMakeItems : g_session.m_shopPurchaseItems;
       if (!selected.empty()) throw runtime_error("The selection must be empty; cancel and reopen first.");
       for (int i = 0; i < count; ++i) {
         const auto& line = lines[i];
@@ -210,7 +210,7 @@ namespace {
     if (buying && (order.total > shop->buyingZeny || order.total + g_session.m_zeny > INT_MAX)) throw runtime_error("Sale exceeds buyer budget or your Zeny limit.");
     if (!buying && order.total > g_session.m_zeny) throw runtime_error("Not enough Zeny.");
     order.Drop(game, *basket, buying, false);
-    if (g_session.GetMerchantHopeToSellItemTotalPrice() != order.total) throw runtime_error("Unexpected shop total; cancel the selection.");
+    if (g_session.GetShopPurchaseItemTotalPrice() != order.total) throw runtime_error("Unexpected shop total; cancel the selection.");
     basket->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
     if (!buying && !Confirmation()) throw runtime_error("The purchase confirmation did not open.");
     return Json(jsoncons::json_object_arg, {{"ok", true}, {"total", order.total}, {"confirmation_required", !buying}});
@@ -238,7 +238,7 @@ namespace {
     const bool assistant = setup->itemsSet != 0;
     setup->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
     if (assistant && (!Setup(buying) || !Setup(buying)->suspended)) throw runtime_error("Shop setup did not enter placement mode.");
-    if (!assistant && !buying && !g_session.m_merchantPurchaseSavedItems.empty()) throw runtime_error("Vending setup was not submitted.");
+    if (!assistant && !buying && !g_session.m_shopMakeItems.empty()) throw runtime_error("Vending setup was not submitted.");
     if (!assistant && buying && g_session.storeTitle != title) throw runtime_error("Buying store setup was not submitted.");
     return Json(jsoncons::json_object_arg, {{"ok", true}, {"placement_required", assistant}});
   }
@@ -296,9 +296,9 @@ Json BuyingStoreClose(CGameMode&, const Json&) { return Close(true); }
 Json VendingConfirm(CGameMode& game, const Json& args) {
   RequireIdle(game);
   auto* confirm = Confirmation();
-  if (!confirm || g_session.m_merchantHopeToSellItems.empty()) throw runtime_error("No purchase awaits confirmation.");
+  if (!confirm || g_session.m_shopPurchaseItems.empty()) throw runtime_error("No purchase awaits confirmation.");
   CheckStore(args, confirm->purchaseIndex, confirm->purchaseAmount);
-  if (Int(args, "total", 0, g_session.m_zeny) != g_session.GetMerchantHopeToSellItemTotalPrice()) throw runtime_error("Purchase total changed.");
+  if (Int(args, "total", 0, g_session.m_zeny) != g_session.GetShopPurchaseItemTotalPrice()) throw runtime_error("Purchase total changed.");
   confirm->SendMsg(nullptr, UM_COMMAND, ID_OK, 0, 0, 0);
   return Ok();
 }
@@ -306,13 +306,13 @@ Json VendingConfirm(CGameMode& game, const Json& args) {
 Json ShopAssistantPlace(CGameMode& game, const Json& args) {
   RequireIdle(game);
   auto* setup = Setup(Bool(args, "buying", false));
-  if (!setup || !setup->itemsSet || !setup->suspended || g_session.m_merchantPurchaseSavedItems.empty()) throw runtime_error("No assistant awaits placement.");
+  if (!setup || !setup->itemsSet || !setup->suspended || g_session.m_shopMakeItems.empty()) throw runtime_error("No assistant awaits placement.");
   const int x = Int(args, "x", 0, SHRT_MAX), y = Int(args, "y", 0, SHRT_MAX);
   if (!game.scene->terrain || !game.scene->terrain->Walkable(x, y)) throw invalid_argument("Select a walkable shop cell.");
-  // ProcessGroundClick passes the picked column and row to SetSelection in this order.
-  setup->SetSuspended(0);
-  setup->SetSelection(static_cast<short>(x), static_cast<short>(y));
-  setup->SendShopRequest();
+  // ProcessGroundClick passes the picked column and row to SetShopPosition in this order.
+  setup->SetChoosingPosition(0);
+  setup->SetShopPosition(static_cast<short>(x), static_cast<short>(y));
+  setup->SendOfflineShopRequest();
   return Ok();
 }
 

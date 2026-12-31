@@ -192,7 +192,7 @@ namespace torchfire {
           }
           k = next;
           if (atlas < static_cast<int>(set.lightmapTextures.size()) && set.lightmapTextures[atlas]) {
-            // As TextureCache::Upload fills it when the map loads (option 0).
+            // As TextureCache::CreateFromPixels fills it when the map loads (option 0).
             set.lightmapTextures[atlas]->Upload(0, 0, kAtlasSide, kAtlasSide, pixels.data(), 0, 0);
             g_unbaked.atlases.emplace_back(atlas, original);
             ++atlases;

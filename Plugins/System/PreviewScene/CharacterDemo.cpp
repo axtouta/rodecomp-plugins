@@ -141,7 +141,7 @@ namespace {
     Remove(mode, aid);
     const Position pos(At(dx, dy), look.direction);
     const long long weapon = static_cast<unsigned>(look.weapon) | (static_cast<long long>(look.shield) << 32);
-    mode.SpawnStateActor(PC_TYPE, aid, aid, static_cast<short>(speed), 0, 0, look.effectState, look.job, look.head, weapon, 0, 0, 0,
+    mode.SpawnStandingActor(PC_TYPE, aid, aid, static_cast<short>(speed), 0, 0, look.effectState, look.job, look.head, weapon, 0, 0, 0,
                          look.headPalette, look.bodyPalette, 0, 0, look.guild, look.guild ? 1 : 0, 0, 0, 0, look.sex, pos.bytes, 5, 5,
                          PCSTATE_STAND, 1, look.font, 100, 100, 0, name, look.outfit ? look.outfit : look.job);  // the body's job
     // The server's answer to the name request: without it the game shows no name under the mouse.
@@ -154,7 +154,7 @@ namespace {
            unsigned char state = PCSTATE_STAND) {
     Remove(mode, aid);
     const Position pos(At(dx, dy), 4);
-    mode.SpawnStateActor(type, aid, 0, 150, 0, 0, 0, job, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, pos.bytes, 1, 1, state, 1, 0,
+    mode.SpawnStandingActor(type, aid, 0, 150, 0, 0, 0, job, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, pos.bytes, 1, 1, state, 1, 0,
                          100, 100, 0, name, 0);
   }
 
@@ -688,7 +688,7 @@ namespace {
     const int button = g_mouse.buttons[0];
     g_mouse.buttons[0] = MOUSE_BUTTON_PRESSED;
     int handled = MOUSE_INPUT_UNHANDLED;
-    mode.ProcessActorPick(handled, &pick, mira);
+    mode.ProcessHoveredPlayer(handled, &pick, mira);
     g_mouse.buttons[0] = button;
     mode.skillUseType = SUT_NOSKILL;
     preview::LiveInfo("companion.ally", g_skillAnswered ? "@yes" : "@no");
@@ -762,7 +762,7 @@ namespace {
     g_mouse.buttons[1] = MOUSE_BUTTON_PRESSED;
     g_shift = true;
     int handled = MOUSE_INPUT_UNHANDLED;
-    mode.ProcessActorPick(handled, &pick, leader);
+    mode.ProcessHoveredPlayer(handled, &pick, leader);
     g_shift = false;
     g_mouse.buttons[0] = left;
     g_mouse.buttons[1] = right;
@@ -860,7 +860,7 @@ namespace {
     wall->commandMode = 0;
     wall->Assign(*resource);
     wall->occlusionEnabled = 0;
-    wall->Prepare(&g_worldLightDirection.x, &g_worldDiffuse.x, &g_worldAmbient.x);
+    wall->UpdateFaceColors(&g_worldLightDirection.x, &g_worldDiffuse.x, &g_worldAmbient.x);
     // As a model of the map: the world owns it, and the tree's boxes reach its top, where the game looks for models
     // that hide the player.
     CWorld& world = *mode.scene;

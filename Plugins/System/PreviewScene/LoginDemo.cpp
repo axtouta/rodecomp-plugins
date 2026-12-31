@@ -39,6 +39,7 @@
 #include "UI/Dialogs/UIMessageBox.h"
 #include "UI/Edit/UIEditCtrl.h"
 #include "UI/Buttons/UISlotBmpButton.h"
+#include "UI/Login/UIDescriptRace.h"
 #include "UI/Login/UIEmailAddressWnd.h"
 #include "UI/Login/UILoginWnd.h"
 #include "UI/Login/UINewMakeCharWnd.h"
@@ -356,7 +357,7 @@ namespace {
 
   // A job the client can draw; the lists indexed by it have no entry below 0.
   bool Drawable(int job, int sex) {
-    return job >= 0 && job < JT_2004_JOB_LAST && !g_session.IsListedId(job, sex) &&
+    return job >= 0 && job < JT_2004_JOB_LAST && !g_session.IsJobOfOtherSex(job, sex) &&
            ResourceMgr::Instance().Exists(g_session.GetBodySprName(job, sex, job, 0).c_str());
   }
 

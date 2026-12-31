@@ -148,14 +148,14 @@ namespace enhanced {
 
       void OnCreate(int, int) override {
         m_titleBar = new CUITitleBar();
-        m_titleBar->SetSize(kWidth, kTitle);
+        m_titleBar->CreateWithSize(kWidth, kTitle);
         m_titleBar->Move(0, 0);
         m_titleBar->SetImages("유저인터페이스\\basic_interface\\titlebar_left.bmp", "유저인터페이스\\basic_interface\\titlebar_mid.bmp",
                               "유저인터페이스\\basic_interface\\titlebar_right.bmp");
         this->AddChild(m_titleBar);
 
         CUIStaticText* title = new CUIStaticText();
-        title->SetSize(kWidth - 40, kTitle);
+        title->CreateWithSize(kWidth - 40, kTitle);
         title->Move(8, 0);
         title->SetText("Graphics");
         title->SetFitText(false);
@@ -168,19 +168,19 @@ namespace enhanced {
         m_titleBar->AddChild(title);
 
         CUIImageButton* close = new CUIImageButton();
-        close->SetSize(11, 11);
+        close->CreateWithSize(11, 11);
         close->Move(kWidth - 14, 3);
         close->SetOnClick([] { g_windowMgr.CloseWindow(kPanelId); });
         close->SetImages("유저인터페이스\\basic_interface\\sys_close_off.bmp", "유저인터페이스\\basic_interface\\sys_close_on.bmp",
                          "유저인터페이스\\basic_interface\\sys_close_on.bmp", "유저인터페이스\\basic_interface\\sys_close_off.bmp");
-        m_titleBar->SetSecondButton(close);
+        m_titleBar->SetCloseButton(close);
 
         for (int i = 0; i < kSettingCount; ++i) {
           const SettingInfo& info = kSettingInfo[i];
           const int y = kTop + (i % kPageSize) * kRow + (kRow - kControlHeight) / 2;
           if (info.kind == Kind::Amount) {
             Slider* slider = new Slider(i, [this] { this->InvalidateChildren(); });
-            slider->SetSize(kControlWidth, kControlHeight);
+            slider->CreateWithSize(kControlWidth, kControlHeight);
             slider->Move(kControlX, y);
             slider->LoadSkin(false);
             m_controls[i][0] = slider;
@@ -189,7 +189,7 @@ namespace enhanced {
             m_controls[i][1] = this->Arrow(i, 1, "유저인터페이스\\scroll1right.bmp", y);
           } else {
             CUICheckBox* box = new CUICheckBox();
-            box->SetSize(10, 10);
+            box->CreateWithSize(10, 10);
             box->Move(kControlX, y + 1);
             box->SetOnCheck([this, i](bool checked) {
               SetSetting(i, checked ? 1.0f : 0.0f);
@@ -275,7 +275,7 @@ namespace enhanced {
 
       CUIImageButton* Arrow(int setting, int step, const char* image, int y) {
         CUIImageButton* arrow = new CUIImageButton();
-        arrow->SetSize(kControlHeight, kControlHeight);
+        arrow->CreateWithSize(kControlHeight, kControlHeight);
         arrow->SetOnClick([this, setting, step] {
           const int count = kSettingInfo[setting].count;
           SetSetting(setting, static_cast<float>((static_cast<int>(GetSetting(setting)) + step + count) % count));

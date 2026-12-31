@@ -2,19 +2,19 @@
 # relsig-id v3-msvc14.29.30133-51ad3900cbd4
 ?FormatOwnedString@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PBDZZ 1d16c390ae70b467
 ?GetAccessoryResourceName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 2aaeea0e201d3939
-?GetBodyPalName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHHH@Z 3de718b81a997ea7
+?GetBodyPalName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHHH@Z 26952c29fb676402
+?GetBodyPalette@CSession@@QAEHHHH@Z 1c7ed8e05227781d
 ?GetBodyRacePrefix@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 6bc2b6becf384d4f
-?GetBodyResourceName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 49b25e8fe6fbc2df
-?GetBodyStyle@CSession@@QAEHHHH@Z e511c86950124b02
+?GetBodyResourceName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 48cad37d636030d5
 ?GetHeadName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHPAH@Z a7c27a559bcbcbca
 ?GetHeadPalName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHH@Z 71d51d88c09430a7
-?GetRaceBodyResourceName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z e7b052a3334a6b38
+?GetRaceBodyResourceName@CUIResourceMgr@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 3775c2b0d43ae8d5
 ?GetSexName@CSession@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@H@Z 43b4b8e42fc32083
-?GetSpriteJob@CSession@@QAEHHH_N@Z 00ef7264e1c4749b
+?GetSpriteJob@CSession@@QAEHHH_N@Z 604aa7f38f38240c
 ?IsDoramJob@CSession@@QBE_NH@Z 8177c5c615e711d0
-?IsSecondJob@CSession@@QAE_NH@Z badadd49793e4f39
+?IsSecondBodyCostume@CSession@@QAE_NH@Z badadd49793e4f39
 ?NormalizeHead@CSession@@QAEXPAHH@Z 371787f822a639db
-# source 7e691286c28b72dd
+# source 3f82d01e0c02e565
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0AAV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@AAV?$allocator@D@1@@Z 489ac091883789ae
 @ ??$?0ABV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@ABV?$allocator@D@1@@Z 489ac091883789ae
@@ -180,7 +180,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init 1f4c8d5ab591f2f9
+@ _RoPlugin_Init c4094bbd57472eb2
 @ _RoPlugin_Shutdown a1e928dac7d269cb
 @ ___local_stdio_scanf_options 96ac3e58925efd67
 @ __vsscanf_s_l dc1fe026e63a3ffe
@@ -223,7 +223,7 @@
 @ static:?ClampHair@?A@@YAH_NH@Z afc3b605944b4d2b
 @ static:?FindOutfit@?A@@YAPBUOutfit@1@H@Z 1acd4f08e297c2e9
 @ static:?GetAccessoryResourceName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 7b391c1ab61ab736
-@ static:?GetBodyPalName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHHH@Z 83b337a2aeee7aed
+@ static:?GetBodyPalName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHHH@Z 1efd869989b444c8
 @ static:?GetBodyResourceName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHHH@Z 559f34abcec8ae4a
 @ static:?GetHeadName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHPAH@Z 52f8bacec5804c71
 @ static:?GetHeadPalName@ResourceHook@?A@@QAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@HHHH@Z dd3a892d2829a9f7
@@ -231,7 +231,7 @@
 @ static:?GetSpriteJob@SessionHook@?A@@QAEHHH_N@Z 38e1695e1e705608
 @ static:?HairName@?A@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@_NHH@Z 2b92e4dac03032c2
 @ static:?HairTable@?A@@YAABV?$vector@PBDV?$allocator@PBD@std@@@std@@_NH@Z 02c147c7fec76edc
-@ static:?IsSecondJob@SessionHook@?A@@QAE_NH@Z 5137c06583be8d11
+@ static:?IsSecondBodyCostume@SessionHook@?A@@QAE_NH@Z 5137c06583be8d11
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?ParseShare@?A@@YAHPBD@Z 02d11b640cea509a
 @ static:?ReadOutfits@?A@@YA_NPBURoHostApi@@@Z cfa6ccdf92b3b341

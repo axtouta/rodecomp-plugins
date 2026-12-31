@@ -30,9 +30,9 @@
 #include <timeapi.h>
 
 // Exported service-option callbacks (ServiceOptionActions.cpp has no corresponding header).
-void EnableWhisperBlock();
-void DisableWhisperBlock();
-void SendWhisperBlockPacket();
+void AcceptAllWhispers();
+void BlockAllWhispers();
+void RequestWhisperBlockList();
 
 namespace gamecontrol {
 namespace {
@@ -96,8 +96,8 @@ namespace {
   }
 
   UIWhisperWnd& Conversation(const std::string& name) {
-    const auto found = g_windowMgr.namedWindows.find(name);
-    if (found == g_windowMgr.namedWindows.end() || found->second->geometry.id != WID_WHISPERWND) {
+    const auto found = g_windowMgr.whisperWindows.find(name);
+    if (found == g_windowMgr.whisperWindows.end() || found->second->geometry.id != WID_WHISPERWND) {
       throw runtime_error("No open conversation with that name.");
     }
     return *static_cast<UIWhisperWnd*>(found->second);
@@ -129,7 +129,7 @@ namespace {
 
   void ReadRoom(const Json& args, ChatRoomTitleInfo& setting) {
     setting.title = Line(args, "title", 36);
-    if (g_forbiddenWords.Contains(setting.title.c_str()) || (g_serviceType == ServiceAmerica && !g_session.ValidateCharacterName(setting.title.c_str()))) {
+    if (g_forbiddenWords.Contains(setting.title.c_str()) || (g_serviceType == ServiceAmerica && !g_session.IsAsciiText(setting.title.c_str()))) {
       throw invalid_argument("The client rejects this title.");
     }
     setting.memberLimit = Int(args, "limit", 2, 20);
@@ -286,14 +286,14 @@ Json WhisperFilter(CGameMode& game, const Json& args) {
 
 Json WhisperFilterAll(CGameMode&, const Json& args) {
   if (!g_whisperBlockMgr) throw runtime_error("Whisper filters unavailable.");
-  // TT_EX_WHISPER_ALL_BLOCK maps to DisableWhisperBlock (state 0); accepting all clears the saved names.
-  if (RequiredBool(args, "block")) DisableWhisperBlock();
-  else EnableWhisperBlock();
+  // TT_EX_WHISPER_ALL_BLOCK maps to BlockAllWhispers (state 0); accepting all clears the saved names.
+  if (RequiredBool(args, "block")) BlockAllWhispers();
+  else AcceptAllWhispers();
   return Ok();
 }
 
 Json WhisperRequestList(CGameMode&, const Json&) {
-  SendWhisperBlockPacket();
+  RequestWhisperBlockList();
   return Ok();
 }
 

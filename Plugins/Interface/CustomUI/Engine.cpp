@@ -461,7 +461,7 @@ namespace {
   }
 
   bool NativeOverlay() {
-    if (auto* top = g_windowMgr.Top()) {
+    if (auto* top = g_windowMgr.TopModalWindow()) {
       const int id = ModalId(top);
       return id == -1 || !Registered(id);
     }
@@ -854,7 +854,7 @@ void cui::FinishDrop() {
 
 UIWindow* cui::Lookup(int id) {
   if (id == kModalId || id == kAutoReturnId) {
-    auto* top = g_windowMgr.Top();
+    auto* top = g_windowMgr.TopModalWindow();
     return top && ModalId(top) == id ? top : nullptr;
   }
   // The game nulls only some of its typed window pointers on close (loginWnd stays set after the window is freed),
@@ -865,7 +865,7 @@ UIWindow* cui::Lookup(int id) {
   if (std::find(retired.begin(), retired.end(), window) != retired.end()) return nullptr;
   const auto& rendered = g_windowMgr.rendered;
   if (std::find(rendered.begin(), rendered.end(), window) != rendered.end()) return window;
-  for (const auto& [key, overlay] : g_windowMgr.overlays) {
+  for (const auto& [key, overlay] : g_windowMgr.bottomWindows) {
     if (overlay == window) return window;
   }
   // Mini party windows are drawn outside `rendered`.
@@ -918,7 +918,7 @@ void cui::Frame() {
   }
   Reload();
   // The world map owns the viewport. Keep its Navigation strip free of floating HUD panels.
-  UIWindow* top = g_windowMgr.Top();
+  UIWindow* top = g_windowMgr.TopModalWindow();
   const bool worldMap = Visible(WID_ROMAPWND) && !top;
   Document* modal = nullptr;
   for (Document& d : g_documents) {

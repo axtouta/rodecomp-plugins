@@ -1,6 +1,6 @@
 name = "CustomHomunculi"
 category = "Character"
-version = "1.2.2"
+version = "1.2.3"
 unload = "live"
 description = "Lets a server add its own homunculus and mercenary types, with their own names and looks."
 # Technical: Homunculus ids from 6001 up to MaxId get their sprite names from the jobName Lua's ReqJobName, like

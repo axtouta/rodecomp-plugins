@@ -142,8 +142,8 @@ namespace {
   }
 
   void CheckSkill(CGameMode& game, int id) {
-    if (g_replayAnimationScaling || game.IsMenuWindowOpen() || g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND) ||
-        g_windowMgr.merchantItemMyShopWnd || g_windowMgr.chatRoomWnd || !g_session.IsRequestReady(id))
+    if (g_replayAnimationScaling || game.IsItemWorkWindowOpen() || g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND) ||
+        g_windowMgr.merchantItemMyShopWnd || g_windowMgr.chatRoomWnd || !g_session.IsSkillReady(id))
       throw runtime_error("Cannot use the skill now; check cooldowns and open windows.");
   }
 
@@ -253,7 +253,7 @@ namespace {
 
   int ClassMount() {
     const auto flags = g_session.m_jobFlags;
-    // UIEquipWnd::UpdateCharacterView's uninstallation choices (zero is not a mount).
+    // UIEquipWnd::RequestOptionOff's uninstallation choices (zero is not a mount).
     if (IsRidingPeco(flags)) return 4;
     if (IsRidingMadogear(flags)) return 3;
     if (IsRidingGreenDragon(flags) || IsRidingBrownDragon(flags) || IsRidingGrayDragon(flags) ||
@@ -283,7 +283,7 @@ Json Companions(CGameMode& game, const Json&) {
     }
     result.insert_or_assign("pet", Json(jsoncons::json_object_arg, {{"id", g_session.petGid}, {"name", Utf8(g_session.petName)}, {"job", g_session.petJob},
       {"level", g_session.petLevel}, {"food", g_session.GetPetFood(g_session.petJob)}, {"hunger", g_session.petHunger}, {"intimacy", g_session.m_petFriendly},
-      {"accessory", g_session.petAccessory}, {"auto_feed", g_session.m_petAutoFeed}, {"can_auto_feed", egg > 0 && g_petEvolutionMgr && g_petEvolutionMgr->IsAutoFeeding(egg)},
+      {"accessory", g_session.petAccessory}, {"auto_feed", g_session.m_petAutoFeed}, {"can_auto_feed", egg > 0 && g_petEvolutionMgr && g_petEvolutionMgr->CanAutoFeed(egg)},
       {"egg", egg}, {"evolutions", std::move(recipes)}}));
   }
   if (g_session.homunAlive) {
@@ -334,7 +334,7 @@ Json PetAutoFeed(CGameMode& game, const Json& arguments) {
   RequirePet(game);
   const bool enabled = RequiredBool(arguments, "enabled");
   const int egg = PetEgg();
-  if (enabled && (!g_petEvolutionMgr || egg <= 0 || !g_petEvolutionMgr->IsAutoFeeding(egg))) throw runtime_error("This pet cannot use auto-feeding.");
+  if (enabled && (!g_petEvolutionMgr || egg <= 0 || !g_petEvolutionMgr->CanAutoFeed(egg))) throw runtime_error("This pet cannot use auto-feeding.");
   g_session.SendPetAutoFeedOption(enabled);
   return Ok();
 }

@@ -31,6 +31,7 @@
 #include "UI/Quest/UIRenewQuestUI.h"
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/UIWindowMgr.h"
+#include "UI/Navigation/UINavigationV4Wnd.h"
 
 // UIEditctrlWnd.cpp owns both formats. UIMiniMapWnd::SaveMemos is inlined in its confirmation handler.
 extern const char* g_miniMapMemoPath;
@@ -51,7 +52,7 @@ namespace {
   }
 
   void Interactive() {
-    if (g_replayAnimationScaling || g_windowMgr.Top()) throw runtime_error("Close any modal dialog and enter a live game first.");
+    if (g_replayAnimationScaling || g_windowMgr.TopModalWindow()) throw runtime_error("Close any modal dialog and enter a live game first.");
   }
 
   void Connected() {
@@ -205,11 +206,11 @@ namespace {
       [id](const auto& item) { return item.id == id; });
   }
 
-  bool Claimable(const ::AchievementInfo& info, const SessionRecord6144& progress) {
+  bool Claimable(const ::AchievementInfo& info, const AchievementRecord& progress) {
     return progress.completed == 1 && !progress.rewarded && (info.reward.itemId > 0 || info.reward.titleId > 0 || info.reward.buffId > 0);
   }
 
-  Json AchievementEntry(int id, const ::AchievementInfo& info, const SessionRecord6144& progress, bool details) {
+  Json AchievementEntry(int id, const ::AchievementInfo& info, const AchievementRecord& progress, bool details) {
     Json entry(jsoncons::json_object_arg, {{"id", id}, {"name", Utf8(info.title)}, {"points", info.points},
       {"completed", progress.completed == 1}, {"completed_at", progress.completedAt}, {"rewarded", progress.rewarded != 0},
       {"claimable", Claimable(info, progress)}, {"tracked", Tracked(id)}});
@@ -263,7 +264,7 @@ namespace {
 
   void NavigationReady() {
     Interactive();
-    if (!g_session.IsNavigationAllowed() || !g_session.IsNavigationActive() || g_navigationManager.data.destinations.empty())
+    if (!g_session.IsMinimapAllowed() || !g_session.CanOpenCashShop() || g_navigationManager.data.maps.empty())
       throw runtime_error("Navigation is unavailable on this map or with the current windows open.");
   }
 
@@ -283,7 +284,7 @@ namespace {
   };
 
   void ValidateLocation(const Location& location) {
-    auto* info = g_navigationManager.FindObject(location.map.c_str());
+    auto* info = g_navigationManager.FindMap(location.map.c_str());
     if (!info || location.map.size() >= 30) throw invalid_argument("Unknown navigation map. Use the map name without extension.");
     if (location.x == -1 && location.y == -1) return;
     if (location.x < 0 || location.y < 0 || location.x >= info->cellX || location.y >= info->cellY)
@@ -315,7 +316,7 @@ namespace {
     }
     if (object) {
       result.insert_or_assign("name", Utf8(object->name));
-      result.insert_or_assign("id", object->GetIndex());
+      result.insert_or_assign("id", object->GetJobId());
     }
     if (kind == NAVIGATION_TARGET_NPC || kind == NAVIGATION_TARGET_ROUTE_NODE || (kind == NAVIGATION_TARGET_CELL && target.cell.first >= 0)) {
       const auto& cell = object ? object->cell : target.cell;
@@ -358,12 +359,12 @@ namespace {
     result.insert_or_assign("query", Utf8(nav.searchText));
     Json rows(jsoncons::json_array_arg);
     int total = 0;
-    for (std::size_t group = 0; group < nav.nodePaths.size(); ++group) {
-      const auto& path = nav.nodePaths[group];
+    for (std::size_t group = 0; group < nav.resultGroups.size(); ++group) {
+      const auto& path = nav.resultGroups[group];
       const int begin = (std::max)(0, offset - total);
       total += static_cast<int>(path.size());
       for (std::size_t index = begin; index < path.size() && rows.size() < static_cast<std::size_t>(limit); ++index) {
-        Json row = Target(nav.states[path[index]]);
+        Json row = Target(nav.searchResults[path[index]]);
         row.insert_or_assign("group", group);
         row.insert_or_assign("index", index);
         rows.push_back(std::move(row));
@@ -514,7 +515,7 @@ Json Achievements(CGameMode&, const Json& args) {
     if (entries.size() == static_cast<std::size_t>(limit)) { more = true; break; }
     entries.push_back(AchievementEntry(id, info, progress, false));
   }
-  for (int id : g_session.jobTitles) titles.push_back(Json(jsoncons::json_object_arg, {{"id", id}, {"name", Utf8(g_session.GetJobTitleString(id))}}));
+  for (int id : g_session.jobTitles) titles.push_back(Json(jsoncons::json_object_arg, {{"id", id}, {"name", Utf8(g_session.GetTitleString(id))}}));
   return Json(jsoncons::json_object_arg, {{"score", g_session.achievementScore}, {"level", g_session.achievementLevel},
     {"level_points", g_session.achievementCompleted}, {"next_level_points", g_session.achievementTotal}, {"titles", std::move(titles)},
     {"current_title", g_session.jobTitle}, {"achievements", std::move(entries)}, {"more", more}});
@@ -668,7 +669,7 @@ Json NavigationSearch(CGameMode&, const Json& args) {
     kind == "monster" ? NAVIGATION_SEARCH_MOB : -1;
   if (type < 0) throw invalid_argument("kind must be all, map, npc or monster.");
   auto& window = Navigator();
-  // RefreshLayout indexes nodePaths using selectedPath, even after the result set shrinks.
+  // RefreshLayout indexes resultGroups using selectedPath, even after the result set shrinks.
   g_navigationManager.selectedPath = g_navigationManager.selectedPathNode = -1;
   window.searchType->Select(type);
   window.SendMsg(window.searchType, UM_COMBOBOX_SELECTED, type, 0, 0, 0);
@@ -679,17 +680,17 @@ Json NavigationSearch(CGameMode&, const Json& args) {
 
 Json NavigationSelect(CGameMode&, const Json& args) {
   auto& nav = g_navigationManager;
-  if (nav.nodePaths.empty()) throw runtime_error("Search for a destination or load a route first.");
-  const int group = Int(args, "group", 0, nav.nodePaths.size() - 1);
-  const auto& path = nav.nodePaths[group];
+  if (nav.resultGroups.empty()) throw runtime_error("Search for a destination or load a route first.");
+  const int group = Int(args, "group", 0, nav.resultGroups.size() - 1);
+  const auto& path = nav.resultGroups[group];
   const int index = Has(args, "index") ? Int(args, "index", 0, path.size() - 1) : 0;
   auto& window = Navigator();
   nav.displayMode = NAVIGATION_DISPLAY_SEARCH;
   window.roadList->selected = group;
-  window.SelectRoute(group);
+  window.SelectResultGroup(group);
   window.RefreshLayout();
   window.SelectRouteNode(index);
-  if (nav.selectedPathNode != index || !nav.currentTarget.object || nav.currentTarget.object != nav.states[path[index]].object)
+  if (nav.selectedPathNode != index || !nav.currentTarget.object || nav.currentTarget.object != nav.searchResults[path[index]].object)
     throw runtime_error("The client could not select this navigation target.");
   return Route();
 }
@@ -698,7 +699,7 @@ Json NavigationPreview(CGameMode&, const Json& args) {
   NavigationReady();
   const auto point = Destination(args);
   ValidateLocation(point);
-  if (!g_navigationManager.SetDestinationMap(point.map, point.x < 0 ? 1000 : point.x, point.y < 0 ? 1000 : point.y) || !Visible(WID_NAVIGATIONV4WND))
+  if (!g_navigationManager.ShowMapLocation(point.map, point.x < 0 ? 1000 : point.x, point.y < 0 ? 1000 : point.y) || !Visible(WID_NAVIGATIONV4WND))
     throw runtime_error("The client could not preview this location.");
   return Route();
 }
@@ -776,7 +777,7 @@ Json NavigationLoad(CGameMode&, const Json& args) {
   if (it == window.routeFiles.end()) throw invalid_argument("Choose a file listed by game_navigation_files.");
   auto& nav = g_navigationManager;
   nav.selectedPath = nav.selectedPathNode = -1;
-  if (!window.LoadRoute(static_cast<int>(it - window.routeFiles.begin())) || nav.states.empty()) throw runtime_error("No valid waypoints could be loaded.");
+  if (!window.LoadRoute(static_cast<int>(it - window.routeFiles.begin())) || nav.searchResults.empty()) throw runtime_error("No valid waypoints could be loaded.");
   nav.ResetCurrentTarget();
   nav.displayMode = NAVIGATION_DISPLAY_SEARCH;
   window.RefreshLayout();
@@ -811,7 +812,7 @@ Json PrivateAirship(CGameMode& game, const Json& args) {
   Connected();
   NavigationReady();
   if (!Visible(WID_NAVIGATIONV4WND) || g_windowMgr.LookupWindow(WID_WAITWND) || game.scene->player->render.state == ST_DEAD ||
-      !g_privateAirplaneItems || g_navigationManager.displayMode != NAVIGATION_DISPLAY_SEARCH || g_navigationManager.GetCurrentTargetName() != name)
+      !g_privateAirplaneItems || g_navigationManager.displayMode != NAVIGATION_DISPLAY_SEARCH || g_navigationManager.GetCurrentTargetMapName() != name)
     throw runtime_error("Select the destination in Navigation while alive and not waiting for another operation.");
   const auto destination = name + ".gat";
   auto origin = game.MapName();
@@ -829,7 +830,7 @@ Json MapState(CGameMode& game, const Json&) {
   int x, y;
   game.PlayerCell(&x, &y);
   Json result(jsoncons::json_object_arg, {{"map", Utf8(g_session.m_navigationPlayerMap)}, {"name", Utf8(g_session.GetPlayerMapDisplayName())},
-    {"width", game.TerrainWidth()}, {"height", game.TerrainHeight()}, {"x", x}, {"y", y}, {"navigation_allowed", g_session.IsNavigationAllowed()},
+    {"width", game.TerrainWidth()}, {"height", game.TerrainHeight()}, {"x", x}, {"y", y}, {"navigation_allowed", g_session.IsMinimapAllowed()},
     {"world_map", g_windowMgr.roMapWnd != nullptr}, {"local_map", g_windowMgr.miniMapWnd != nullptr}, {"zoom", g_windowMgr.minimapZoom},
     {"minimap", !g_windowMgr.minimapZoomWnd ? "hidden" : g_windowMgr.minimapColor == 0xFFFFFFFFu ? "opaque" : "translucent"},
     {"markers_visible", g_windowMgr.minimapMarkersVisible != 0}});
@@ -922,7 +923,7 @@ Json LocalMap(CGameMode& game, const Json& args) {
     Close(WID_MINIMAPWND);
     return Ok();
   }
-  if (!game.canRotateView || !g_session.IsNavigationAllowed()) throw runtime_error("Local map unavailable here.");
+  if (!game.canRotateView || !g_session.IsMinimapAllowed()) throw runtime_error("Local map unavailable here.");
   auto& window = Open<UIMiniMapWnd>(WID_MINIMAPWND);
   const bool towns = Bool(args, "towns", window.townCheckBox->geometry.state != 0);
   const bool quests = Bool(args, "quests", window.questCheckBox->geometry.state != 0);

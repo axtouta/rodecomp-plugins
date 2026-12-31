@@ -5,13 +5,13 @@
 //   never launched. After the original, a song unit without an effect launches its EF_BOTTOM_* effect and keeps it
 //   alive exactly as the Land Protector case does (WARP's patch routes those units into that case with the song's id).
 // - FrostJoke / Scream: removes the chat line and caster animation, as the mod's emptied MM_SONG_TALK path and
-//   BA_FROSTJOKE / DC_SCREAM cases do. CRagEffect::NotifyGameMode sends MM_SONG_TALK with value 1 for Frost Joke only
+//   BA_FROSTJOKE / DC_SCREAM cases do. CRagEffect::SayRandomLine sends MM_SONG_TALK with value 1 for Frost Joke only
 //   and value 0 for Scream only, so those values are dropped there. CGameMode::ReceiveSkillUse's cases are inside a
 //   large function whose head must still run: the detour marks a use of the skill by its caster's account id, and the
 //   callees the case reaches are skipped for that caster while the mark is set: SetFrameSequence with the case's exact
 //   arguments, LaunchEffect(EF_TALK_FROSTJOKE / EF_TALK_SCREAM) and, Frost Joke only, SetSequenceInterval(10). A call
 //   with the same arguments on the caster from elsewhere during that ReceiveSkillUse would be skipped too.
-// - Earthquake: blocks CView::Start and CView::SetAmplitudes, whose only callers are CGameMode::SendMsg's MM_QUAKE and
+// - Earthquake: blocks CView::StartShake and CView::SetAmplitudes, whose only callers are CGameMode::SendMsg's MM_QUAKE and
 //   MM_SETQUAKEINFO cases, which the mod emptied.
 // - Blindness: hooks the virtual CGameActor::SendMsg (CPc and CPlayer forward AM_STATUS_CHANGE to it):
 //   EFST_HANDICAPSTATE_DEEPBLIND runs the mod's replacement case; every other message goes to the original.
@@ -27,7 +27,7 @@
 //   NEMO EnableEffects (effects on whatever /effect says) has no counterpart: this client draws them by the option.
 // Shared hooks, one detour each:
 // - CGameActor::SendMsg (Blindness or Hallucination).
-// - NotifyGameMode (FrostJoke or Scream): drops value 1 when FrostJoke is on, value 0 when Scream is on.
+// - SayRandomLine (FrostJoke or Scream): drops value 1 when FrostJoke is on, value 0 when Scream is on.
 // - ReceiveSkillUse (FrostJoke or Scream): marks BA_FROSTJOKE only when FrostJoke is on, DC_SCREAM only when Scream is on.
 // - SetFrameSequence (FrostJoke or Scream) / SetSequenceInterval (FrostJoke): skip by the marked skill's exact arguments.
 // - CAbleToMakeEffect::LaunchEffect (FrostJoke, Scream or Blindness): skips the marked skill's talk effect for its caster, and
@@ -82,7 +82,7 @@ namespace {
   CRagEffect* (CAbleToMakeEffect::*g_originalLaunchEffect)(int, vector3d, float);
 
   struct RagEffectHook : CRagEffect {
-    void NotifyGameMode(char value) {
+    void SayRandomLine(char value) {
       if ((g_frostJoke && value == 1) || (g_scream && value == 0)) {
         return;
       }
@@ -145,7 +145,7 @@ namespace {
   };
 
   bool HookSkillTalk(const RoHostApi* host) {
-    return ro::Hook(host, &CRagEffect::NotifyGameMode, &RagEffectHook::NotifyGameMode, g_originalNotifyGameMode, kName) &&
+    return ro::Hook(host, &CRagEffect::SayRandomLine, &RagEffectHook::SayRandomLine, g_originalNotifyGameMode, kName) &&
            ro::Hook(host, &CGameMode::ReceiveSkillUse, &GameModeHook::ReceiveSkillUse, g_originalReceiveSkillUse, kName) &&
            ro::Hook(host, &CRenderObject::SetSequenceInterval, &RenderObjectHook::SetSequenceInterval, g_originalSetSequenceInterval, kName) &&
            ro::Hook(host, &CRenderObject::SetFrameSequence, &RenderObjectHook::SetFrameSequence, g_originalSetFrameSequence, kName);
@@ -175,7 +175,7 @@ namespace {
   };
 
   bool HookEarthquake(const RoHostApi* host) {
-    return ro::Hook(host, &CView::Start, &ViewHook::Start, g_originalStart, kName) &&
+    return ro::Hook(host, &CView::StartShake, &ViewHook::Start, g_originalStart, kName) &&
            ro::Hook(host, &CView::SetAmplitudes, &ViewHook::SetAmplitudes, g_originalSetAmplitudes, kName);
   }
 
@@ -196,7 +196,7 @@ namespace {
       }
       const bool on = c != 0;
       if (this->render.accountId == g_session.m_aid) {
-        if (this->HasId(EF_BLIND) == true) {
+        if (this->HasEffect(EF_BLIND) == true) {
           this->SendMsg(nullptr, AM_DELETE_EFFECT, EF_BLIND, 0, 0, 0, 0, 0);
         }
         g_overrideColor = 0;

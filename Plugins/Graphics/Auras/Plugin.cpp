@@ -170,7 +170,7 @@ RO_PLUGIN_EXPORT void RoPlugin_Shutdown(const RoHostApi*) {
   RemoveCostumeAuras();
   CGameMode* mode = g_modeMgr.GetGameMode();
   if (mode != nullptr && mode->scene != nullptr && mode->scene->player != nullptr) {
-    mode->RefreshActorJobEffects(false);
+    mode->RefreshMaxLevelAuras(false);
   }
 }
 

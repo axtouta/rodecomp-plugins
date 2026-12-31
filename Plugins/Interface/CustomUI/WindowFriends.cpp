@@ -390,8 +390,8 @@ namespace {
         case Action::Talk:
           if (!PendingName(member->name)) {
             window->SendMsg(nullptr, UM_COMMAND, ID_TALK, 0, 0, 0);
-            auto chat = g_windowMgr.namedWindows.find(member->name);
-            if (chat != g_windowMgr.namedWindows.end()) {
+            auto chat = g_windowMgr.whisperWindows.find(member->name);
+            if (chat != g_windowMgr.whisperWindows.end()) {
               g_windowMgr.Promote(chat->second);
               PlaceBeside(chat->second, true);
             }

@@ -209,12 +209,12 @@ namespace {
       static constexpr short kJobs[] = {JT_KNIGHT, JT_PRIEST, JT_WIZARD, JT_HUNTER};
       static constexpr short kGarments[] = {1, 2, 3, 12};  // wings and bags with a sprite for each of these jobs
       const short job = kJobs[index % std::size(kJobs)];
-      game.SpawnStateActor(PC_TYPE, aid, aid, 150, 0, 0, 0, job, static_cast<short>(1 + index % 12), 0, 0, 0, 0, 0, 0, 0,
+      game.SpawnStandingActor(PC_TYPE, aid, aid, 150, 0, 0, 0, job, static_cast<short>(1 + index % 12), 0, 0, 0, 0, 0, 0, 0,
                            kGarments[index / std::size(kJobs) % std::size(kGarments)], 0, 0, 0, 0, 0, 1, posDir, 5, 5, PCSTATE_STAND, 1, 0,
                            -1, -1, 0, "", job);
     } else {
       static constexpr short kJobs[] = {1002, 1031, 1113, 1063, 1049};  // Poring, Poporing, Drops, Lunatic, Picky
-      game.SpawnStateActor(NPC_MOB_TYPE, aid, 0, 200, 0, 0, 0, kJobs[index % std::size(kJobs)], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      game.SpawnStandingActor(NPC_MOB_TYPE, aid, 0, 200, 0, 0, 0, kJobs[index % std::size(kJobs)], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                            0, posDir, 1, 1, PCSTATE_STAND, 1, 0, -1, -1, 0, "", 0);
     }
   }
@@ -260,7 +260,7 @@ namespace {
   void Learn() {
     if (g_skills) return;
     g_skills = true;
-    g_session.m_skillBundle.ClearGroups();
+    g_session.m_skillBundle.ClearTree();
     for (int i = 0; i < 36; ++i) {
       CSkillInfo skill;
       skill.id = SM_SWORD + i;
@@ -269,7 +269,7 @@ namespace {
       skill.spCost = skill.upgradable = skill.range = skill.canPlanLevel = 0;
       skill.treePosition = i;
       skill.name = CSkillInfo::IdName(skill.id);
-      g_session.m_skillBundle.AddGrouped(0, skill);
+      g_session.m_skillBundle.AddTreeSkill(0, skill);
       g_session.m_skillBundle.Add(skill);
       const NormalItemSlot slot{1, static_cast<std::uint32_t>(skill.id), 10};
       g_session.m_shortcutSlots[i] = slot;
@@ -418,7 +418,7 @@ namespace preview {
     g_fixedEffects = false;
     if (std::exchange(g_silenced, false)) ServiceOptions::Set(TT_EFFECT_SOUND_ON_OFF, g_effectSound);
     if (std::exchange(g_skills, false)) {
-      g_session.m_skillBundle.ClearGroups();
+      g_session.m_skillBundle.ClearTree();
       for (int i = 0; i < 36; ++i) g_session.m_skillBundle.Remove(SM_SWORD + i);
       for (NormalItemSlot& slot : g_session.m_shortcutSlots) slot = {};
       for (NormalItemSlot& slot : g_session.m_normalItemSlots) slot = {};

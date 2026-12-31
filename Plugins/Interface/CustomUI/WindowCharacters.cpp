@@ -8,6 +8,7 @@
 #include "Render/Primitives/RenderQueues.h"
 #include "Render/Renderer.h"
 #include "Render/Textures/Texture.h"
+#include "UI/Buttons/UIBmpTextButton.h"
 #include "UI/Buttons/UICheckBox.h"
 #include "UI/Buttons/UISlotBmpButton.h"
 #include "UI/Items/UISecondCostumeWnd.h"
@@ -20,6 +21,7 @@
 #include "UI/Login/UINewMakeCharWnd.h"
 #include "UI/Login/UISelCharForUServerWnd.h"
 #include "UI/Window/UIEnums.h"
+#include "UI/Window/UIWindowMgr.h"
 #include "UI/Window/WindowId.h"
 #include <algorithm>
 #include <cstring>
@@ -425,7 +427,7 @@ namespace {
       auto* name = NameEdit(w);
       name->Text();
       h.Add(name->text);
-      h.Add(g_windowMgr.hoverWindow == name);
+      h.Add(g_windowMgr.focusWindow == name);
       if (Id() == WID_NEWMAKECHARWND) {
         auto& win = static_cast<UINewMakeCharWnd&>(w);
         h.Add(win.m_race); h.Add(win.m_character.sex); h.Add(win.m_character.head); h.Add(win.m_character.headPalette);
@@ -438,7 +440,7 @@ namespace {
     void Build(Controls& c, UIWindow& root) override {
       auto* edit = NameEdit(root);
       auto nameField = [&] {
-        c.Row(edit->Length() ? ToUtf8(edit->Text()) : "Character name", g_windowMgr.hoverWindow == edit,
+        c.Row(edit->Length() ? ToUtf8(edit->Text()) : "Character name", g_windowMgr.focusWindow == edit,
               [this](UIWindow& w) { g_windowMgr.SetFocus(NameEdit(w)); });
       };
       if (Id() == WID_NEWMAKECHARWND) {

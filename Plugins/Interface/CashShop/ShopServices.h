@@ -4,11 +4,11 @@
 // - MoveIcon: UIWindowMgr::EnsureWindow, for WID_NCASH_CALLWND when it creates the icon window (nCashCallWnd was
 //   null), moves it to IconX, IconY after the original; a negative coordinate counts from the right/bottom edge of the
 //   viewport, as WARP's does.
-// - PreviewInShop: CGameMode::ReceiveTypedItemList (ZC_ACK_SCHEDULER_CASHITEM) reads 8-byte records (item id, price).
+// - PreviewInShop: CGameMode::ReceiveSchedulerCashItemList (ZC_ACK_SCHEDULER_CASHITEM) reads 8-byte records (item id, price).
 //   With the setting the detour parses the packet itself, with WARP's 14-byte records that add the view sprite (+8) and
 //   the equip location (+0Ah), stored in the item (sprite, location) for the equipment preview. The original is
 //   not called: its stride would misread the packet.
-// - PreviewInTrader: CGameMode::ReceivePendingItem1718List (ZC_PC_CASH_POINT_ITEMLIST) reads 0x0D-byte records. With
+// - PreviewInTrader: CGameMode::ReceiveCashPointItemList (ZC_PC_CASH_POINT_ITEMLIST) reads 0x0D-byte records. With
 //   the setting the detour parses WARP's 0x19-byte records, which add the sprite (+0Dh) and location (+0Fh). They go
 //   into RawItemBasic, which CSession::AddShopItem copies into the shop item. (WARP writes them into an unnamed list at
 //   0x015D4818 instead; Gravity's source has no name for it.) The original is not called.
@@ -124,7 +124,7 @@ namespace {
         item.GetIdDisplayName(name, capacity, 0);
         item.SetName(name);
         if (static_cast<unsigned int>(packet->type) <= 10) {
-          g_session.inventoryCategories[packet->type].push_back(item);
+          g_session.cashShopItems[packet->type].push_back(item);
         }
       }
     }
@@ -136,7 +136,7 @@ namespace {
         (this->*g_receivePendingItem1718List)(data);
         return;
       }
-      g_session.ClearTradeItems();
+      g_session.ClearNpcShopLists();
       const int count = (packet->packetLength - 12) / static_cast<int>(sizeof(PreviewTraderItem));
       for (int i = 0; i < count; ++i) {
         const PreviewTraderItem& entry = packet->items[i];
@@ -231,9 +231,9 @@ bool installShopServices(const RoHostApi* host, bool sample) {
   const bool buyLimit = g_buyLimit > 0 && g_buyLimit != 100;
   return (!moveIcon ||
           ro::Hook(host, &UIWindowMgr::EnsureWindow, &WindowMgrHook::EnsureWindowDetour, g_ensureWindow, kName)) &&
-         (!previewShop || ro::Hook(host, &CGameMode::ReceiveTypedItemList, &GameModeHook::ReceiveTypedItemListDetour,
+         (!previewShop || ro::Hook(host, &CGameMode::ReceiveSchedulerCashItemList, &GameModeHook::ReceiveTypedItemListDetour,
                                    g_receiveTypedItemList, kName)) &&
-         (!previewTrader || ro::Hook(host, &CGameMode::ReceivePendingItem1718List,
+         (!previewTrader || ro::Hook(host, &CGameMode::ReceiveCashPointItemList,
                                      &GameModeHook::ReceivePendingItem1718ListDetour, g_receivePendingItem1718List, kName)) &&
          (!buyLimit || ro::HookVirtual<&UICashShopWnd_Cart::SendMsg>(host, &CartHook::SendMsgDetour,
                                        g_cartSendMsg, kName));

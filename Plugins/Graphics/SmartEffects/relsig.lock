@@ -4,15 +4,15 @@
 ?FindRenderObject@@YAPAVCRenderObject@@I@Z 01fbc3edc790f968
 ?GetGameActorByAidIncludeMe@CWorld@@QBEPAVCGameActor@@I@Z cd555a574c0618d4
 ?GetGameMode@CModeMgr@@QAEPAVCGameMode@@XZ bc7a35d21756db8c
-?HasId@CAbleToMakeEffect@@QBE_NH@Z 47aece004a947217
+?HasEffect@CAbleToMakeEffect@@QBE_NH@Z 47aece004a947217
 ?IsCloaking@@YA_NI@Z d299ada483704d47
 ?IsHiding@@YA_NI@Z 154a54a6a6aab816
 ?IsInvisible@@YA_NI@Z 8d84483f5e8e4e54
 ?IsPartyMember@CSession@@QAEHI_N@Z c04a32bbe1cc3936
 ?QueueQuad@SpriteLayerRenderer@@QAEXHPBUSpriteQuad@@PBIH@Z ffa3c7a1f3030368
-?Render@CBlurPC@@UAEXH@Z 102240eebcb571fc
+?Render@CBlurPC@@UAEXH@Z 7604cede2487ccc8
 ?Render@CEZ2STREffect@@UAEXXZ 3eb225fae833869a
-?Render@CEffectPrim@@UAEXH@Z 97ce7a9476c230f5
+?Render@CEffectPrim@@UAEXH@Z d8ffcc799bae7ae2
 ?Render@CFootprintEffect@@UAEXXZ 77b67cd3fadbfc3f
 ?Render@CFootprintStrEffect@@UAEXXZ a6483f336285046c
 ?Render@CHealEffect@@UAEXXZ fc3163f4bcf6b46f
@@ -21,8 +21,8 @@
 ?Render@CLevel99Effect@@UAEXXZ f56c605f1fef9cc7
 ?Render@CLevel99Orb1Effect@@UAEXXZ 614a245ea051effe
 ?Render@CLevel99Orb2Effect@@UAEXXZ 614a245ea051effe
-?Render@CRagEffect@@UAEXH@Z 1b088bcea35a7539
-# source 7e8417d94be017c8
+?Render@CRagEffect@@UAEXH@Z 6c4672e0995c7046
+# source 96125a4bcaf3a10e
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@USaved@ParticleColors@smart@@@std@@V?$_Vector_val@U?$_Simple_types@USaved@ParticleColors@smart@@@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0AAPAHAAPAH$0A@@?$pair@PAHPAH@std@@QAE@AAPAH0@Z be5f43db2daf3062
@@ -460,10 +460,10 @@
 @ static:?DrawDetour@?$ParticleHook@VCLevel99Orb1Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ 15585de53109b523
 @ static:?DrawDetour@?$ParticleHook@VCLevel99Orb2Effect@@$MPQ1@V?$vector@PAVCParticle@@V?$allocator@PAVCParticle@@@std@@@std@@0BIM@@?A@@QAEXXZ c2d1d58996c8d34c
 @ static:?DrawDetour@FootprintStrHook@?A@@QAEXXZ 7b0006badc6dd905
-@ static:?DrawTintDetour@TintHook@?A@@QAEXAAUSpriteQuad@@FFFPBI@Z bfefc2a8c4843ad7
+@ static:?DrawTintDetour@TintHook@?A@@QAEXAAUSpriteQuad@@FFFPBI@Z 50950b246ad5e41c
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?QueueDetour@WeaponHook@?A@@QAEXHPBUSpriteQuad@@PBIH@Z c63f5f151f72b982
-@ static:?RenderDetour@BlurHook@?A@@QAEXH@Z cd8302173386f0ca
+@ static:?RenderDetour@BlurHook@?A@@QAEXH@Z 9bcb0dedc7ff605b
 @ static:?RenderDetour@EffectHook@?A@@QAEXH@Z 4c9eb3d5abeae2c8
 @ static:?RenderDetour@HatHook@?A@@QAEXXZ a8e1c6dacc88059d
 @ static:?RenderDetour@HealHook@?A@@QAEXXZ cfb824d4d8b35383

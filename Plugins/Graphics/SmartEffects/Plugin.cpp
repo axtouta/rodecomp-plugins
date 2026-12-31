@@ -247,7 +247,7 @@ struct PrimHook : CEffectPrim {
     if (p >= 100)
       return (this->*renderPrim)(argument);
     if (this->count == PP_GUMGANG || this->count == PP_DOUBLEGUMGANG ||
-        this->count == PP_RISING_FAN || this->count == PP_SOULPARTICLE) {
+        this->count == PP_HALO_LAYERS || this->count == PP_SOULPARTICLE) {
       smart::AuraColors aura(this->slots, this->count, p);
       return (this->*renderPrim)(argument);
     }
@@ -271,7 +271,7 @@ struct TintHook : CRenderObject {
     const int p = (red || blue) ? percent(this, overrides.get(red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY, categories.tints)) : 100;
     if (p < 100) {
       auto* owner = ownerOf(render.accountId);
-      if (owner == static_cast<CRenderObject*>(this) && !(red && owner->HasId(EF_EARTHSHAKER_BODY))) {
+      if (owner == static_cast<CRenderObject*>(this) && !(red && owner->HasEffect(EF_EARTHSHAKER_BODY))) {
         for (auto* fx : owner->effectList) {
           if (fx && !protectedId(fx->type) && fx->type == (red ? EF_REDLIGHTBODY : EF_BLUELIGHTBODY) &&
               fx->parent == owner && !fx->forceRender && !fx->visibilityFlags) {
@@ -296,9 +296,9 @@ struct BlurHook : CBlurPC {
     if (owner && owner == blurSource) {
       // Copies have no originating effect ID. Preserve the whole trail if
       // any active source is protected.
-      if ((protectedId(EF_MAKEBLUR) && owner->HasId(EF_MAKEBLUR)) ||
-          (protectedId(EF_BUNSINJYUTSU) && owner->HasId(EF_BUNSINJYUTSU)) ||
-          (protectedId(EF_BUNSINJYUTSU2) && owner->HasId(EF_BUNSINJYUTSU2)))
+      if ((protectedId(EF_MAKEBLUR) && owner->HasEffect(EF_MAKEBLUR)) ||
+          (protectedId(EF_BUNSINJYUTSU) && owner->HasEffect(EF_BUNSINJYUTSU)) ||
+          (protectedId(EF_BUNSINJYUTSU2) && owner->HasEffect(EF_BUNSINJYUTSU2)))
         return (this->*renderBlur)(arg);
       // Shared copies cannot be separated. Use the brightest eligible source.
       int amount = -1;

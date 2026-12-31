@@ -1,4 +1,4 @@
-// The AP bar is laid out where the basic info window and the player gauge ask CSession::IsTreeGroupThree (4th job)
+// The AP bar is laid out where the basic info window and the player gauge ask CSession::IsFourthJob (4th job)
 // for the displayed job. While one of those runs it answers true (Mode AllJobs) or false (Mode Never, NEMO
 // SetAlwaysHidePlayerApBar: no job gets the bar):
 // - UIWindowMgr::EnsureWindow(WID_BASICINFOWND): the window's constructor and its first size;
@@ -54,7 +54,7 @@ namespace {
   };
 
   struct SessionHook : CSession {
-    bool IsTreeGroupThree(int job) const {
+    bool IsFourthJob(int job) const {
       return g_force > 0 ? g_show : (this->*g_isTreeGroupThree)(job);
     }
     int GetMaxBaseLevel(int job) const {
@@ -112,7 +112,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     g_show = mode == nullptr || std::strcmp(mode, "Never") != 0;
   }
   host->Log("%s: AP bar %s", kName, g_show ? "for every job" : "for no job");
-  return ro::Hook(host, &CSession::IsTreeGroupThree, &SessionHook::IsTreeGroupThree, g_isTreeGroupThree, kName) &&
+  return ro::Hook(host, &CSession::IsFourthJob, &SessionHook::IsFourthJob, g_isTreeGroupThree, kName) &&
          ro::Hook(host, &CSession::GetMaxBaseLevel, &SessionHook::GetMaxBaseLevel, g_getMaxBaseLevel, kName) &&
          ro::Hook(host, &CSession::GetMaxJobLevel, &SessionHook::GetMaxJobLevel, g_getMaxJobLevel, kName) &&
          ro::Hook(host, &UIWindowMgr::EnsureWindow, &WindowMgrHook::EnsureWindow, g_ensureWindow, kName) &&

@@ -7,25 +7,25 @@
 ?AddTextStyle@UIBmpTextButton@@QAEXHHIEEHH@Z 282a08756101b2a3
 ?Close@CFile@@QAEXXZ 51c6e2c447ed1c9b
 ?Connect@CConnection@@UAE_NABUConnectionEndpoint@@@Z 33a7677e8159144b
+?CreateWithSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
 ?FindChild@XmlNode@@QAEPAU1@PBD@Z 32dc233ab21e6ec0
 ?FindSibling@XmlNode@@QAEPAU1@PBD@Z 0c55d5e671a72972
 ?GetClientType@@YAHXZ bc5fb395323d436b
 ?InitializeServiceStrings@@YAXPAD@Z f1905b415ab92205
-?LookupMessage@@YAPBDH@Z ebb8629d006d01d2
+?LookupMessage@@YAPBDH@Z 0354f74c48116541
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
-?OnChangeState@CLoginMode@@UAEXH@Z d17246c3e493dcb1
-?OnCreate@UILoginWnd@@UAEXHH@Z e1a39d989e81634c
+?OnChangeState@CLoginMode@@UAEXH@Z ff51beed8cf30c09
+?OnCreate@UILoginWnd@@UAEXHH@Z 8a0545ca6da9d825
 ?Open@CFile@@QAE_NPBDH_N1@Z c39a67280f6965d7
 ?Parse@XmlDocument@@QAE_NPBD0@Z 460724de074e759d
-?ReceiveLoginError@CLoginMode@@QAEXPBULoginErrorPacket@@@Z 1221d490812d4c9d
-?ReceiveLoginErrorDetail@CLoginMode@@QAEXPBULoginErrorDetailPacket@@@Z 097509dbe9f3a3b9
+?ReceiveTcResult2@CLoginMode@@QAEXPBULoginErrorDetailPacket@@@Z d2520ca0f505c4d3
+?ReceiveTcResult@CLoginMode@@QAEXPBULoginErrorPacket@@@Z b18c973620cde0df
 ?Send@CConnection@@QAE_NHPBX@Z 56fc1ea0d0e5dff4
 ?SendExecutableDigest@CLoginMode@@QAEXXZ 4746ec7f147f0548
-?SendMsg@CLoginMode@@UAEHHHHHH@Z de845a9a75798e19
-?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 4a03e8b4eedfd93a
-?SetSize@UIWindow@@QAEXHH@Z 70127c9b5401140a
+?SendMsg@CLoginMode@@UAEHHHHHH@Z 116771bba9648232
+?SetBitmap@UIBitmapButton@@QAE_NPBDHE@Z 18738dcbf35cf1b5
 ?Text@XmlNode@@QAEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 20e1fe3ba60f9096
-# source 2f2f9d37b36b0d09
+# source 450544b10f29a283
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0AAV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@AAV?$allocator@D@1@@Z 489ac091883789ae
 @ ??$?0ABV?$allocator@D@std@@$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_One_then_variadic_args_t@1@ABV?$allocator@D@1@@Z 489ac091883789ae
@@ -354,7 +354,7 @@
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
 @ _ClientInfo_LoginServer cc75f61537aa1492
-@ _RoPlugin_Init c9ab63ad7d3d2695
+@ _RoPlugin_Init 0123bbba2cd9283a
 @ ___local_stdio_printf_options a431d737766799e3
 @ __vsprintf_s_l 862b47106529c4bd
 @ _sprintf_s d0ed2abd08f7642b
@@ -390,7 +390,7 @@
 @ static:?LoadDocument@?A@@YAXXZ 72526aa70b850fe4
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:?OnChangeStateDetour@LoginModeHook@?A@@QAEXH@Z e25a250786466d33
-@ static:?OnCreateDetour@LoginWndHook@?A@@QAEXHH@Z 08a32dc9398d4a0f
+@ static:?OnCreateDetour@LoginWndHook@?A@@QAEXHH@Z 0b0aac41a77329d1
 @ static:?ParseAddress@?A@@YAIABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z db42944cc49282bd
 @ static:?PreviewServerList@?A@@YA_NXZ 62a7a4bff6afd735
 @ static:?ReadClientInfoTags@?A@@YAXPAUXmlNode@@@Z 47cf1ed67423f3d1

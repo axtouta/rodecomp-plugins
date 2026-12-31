@@ -5,11 +5,11 @@
 ?DrawFadeIn@CMode@@QAEXXZ b60b31ed429ff643
 ?FadeIn@CSoundMgr@@QAEXXZ 15d341d8e37643ae
 ?FadeOut@CSoundMgr@@QAEXXZ 644c9aa64060fffa
-?FadeOutMode@CMode@@QAEIH@Z a51c14f08d70e2c6
+?FadeOutMode@CMode@@QAEIH@Z ffd837ac2230eeda
 ?Instance@ResourceMgr@@SAAAV1@XZ 5590d0e9fb60c3ec
 ?Load@ResourceMgr@@QAEPAVCRes@@PBD@Z 08171ef8c3083379
-?Resolve@@YAPBDPBD@Z 540e17f5dea25f65
-# source 245b78d37171b944
+?ResolveUiFileName@@YAPBDPBD@Z a8160566ecbfea80
+# source 2935991cc79c0c01
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$Address@P8CMode@@AEIH@Z@ro@@YAPAXP8CMode@@AEIH@Z@Z 93e56a5b52f24625
 @ ??$Address@P8CMode@@AEXXZ@ro@@YAPAXP8CMode@@AEXXZ@Z 93e56a5b52f24625
@@ -135,7 +135,7 @@
 @ static:??__Eg_bound@?A@@YAXXZ ec61d4c9c9663221
 @ static:?Alpha@?A@@YAII@Z 3b88b2a7059caf17
 @ static:?DrawFadeInDetour@ModeHook@?A@@QAEXXZ 577fc02ba28a2547
-@ static:?FadeOutDetour@ModeHook@?A@@QAEIH@Z c93272a88e3ad4d5
+@ static:?FadeOutDetour@ModeHook@?A@@QAEIH@Z 441aa0b9f2606037
 @ static:?Notify@?A@@YGP6GHXZIPAUDelayLoadInfo@@@Z f31d600602b3b2d7
 @ static:__ehhandler$??$_Deallocate@$07$0A@@std@@YAXPAXI@Z 181c3af07ec6dfac
 @ static:__ehhandler$??0bad_alloc@std@@AAE@QBD@Z c224bd148281feab

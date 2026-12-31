@@ -77,7 +77,7 @@ namespace {
       button->SetBitmap((prefix + "btn_replay.bmp").c_str(), 0, 0);
       button->SetBitmap((prefix + "btn_replay_a.bmp").c_str(), 1, 0);
       button->SetBitmap((prefix + "btn_replay_b.bmp").c_str(), 2, 0);
-      button->SetSize(button->BitmapWidth(), button->BitmapHeight());
+      button->CreateWithSize(button->BitmapWidth(), button->BitmapHeight());
       if (g_modeMgr.GetLoginMode()->cursorType == 30) {
         button->Move(-100, -100);
       } else {

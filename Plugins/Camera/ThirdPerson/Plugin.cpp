@@ -20,7 +20,7 @@
 //   crosshair, then the next.
 // - CGameMode::ProcessMouseWheel (hooked): the wheel moves the camera 22 to 100 units behind the head (45 at the
 //   start, a notch the game's 24.3 of its 300); with Ctrl or a skill being aimed, the game's own wheel runs.
-// - CGameMode::ProcessRightButtonDrag (hooked): skipped while the camera is on (the mouse already turns it).
+// - CGameMode::ProcessRightButton (hooked): skipped while the camera is on (the mouse already turns it).
 // - CGameMode::ProcessInput (hooked): free walking with the W A S D key positions (scan codes: Z Q S D on AZERTY)
 //   relative to the camera, MM_REQUEST_MOVE for each new cell; standing still, the character turns where the camera
 //   looks (Face: MM_CHANGE_DIRECTION, as /bangbang) 2 s after its last fight, unless Shift orbits.
@@ -209,7 +209,7 @@ namespace {
   // Keys go to a text field when the window with the keyboard can be typed in. The game gives the chat box the keyboard
   // on entering a map even when the chat input is closed (moved off screen): typing into it is not typing.
   bool Typing() {
-    UIWindow* focus = g_windowMgr.GetHoverWindow();
+    UIWindow* focus = g_windowMgr.GetFocusWindow();
     if (!focus || !focus->IsEditable()) {
       return false;
     }
@@ -1066,7 +1066,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CGameMode::ProcessInput, &GameModeHook::ProcessInputDetour, g_processInput, kName) &&
          ro::Hook(host, &CGameMode::ProcessGroundClick, &GameModeHook::ProcessGroundClickDetour, g_processGroundClick, kName) &&
          ro::HookVirtual<&CGameMode::SendMsg>(host, &GameModeHook::SendMsgDetour, g_sendMsg, kName) &&
-         ro::Hook(host, &CGameMode::ProcessRightButtonDrag, &GameModeHook::ProcessRightButtonDragDetour, g_processRightButtonDrag, kName) &&
+         ro::Hook(host, &CGameMode::ProcessRightButton, &GameModeHook::ProcessRightButtonDragDetour, g_processRightButtonDrag, kName) &&
          ro::Hook(host, &CGameMode::ProcessMouseWheel, &GameModeHook::ProcessMouseWheelDetour, g_processMouseWheel, kName) &&
          ro::Hook(host, &CGameMode::InitializeCamera, &GameModeHook::InitializeCameraDetour, g_initializeCamera, kName);
 }

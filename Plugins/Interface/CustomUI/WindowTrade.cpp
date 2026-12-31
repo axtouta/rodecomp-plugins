@@ -71,7 +71,7 @@ namespace {
       h.Add(w.firstList->layoutFlag); h.Add(w.secondList->layoutFlag);
       h.Add(w.lockButton->disabled); h.Add(w.tradeButton->disabled); h.Add(w.cancelButton->disabled);
       h.Add(g_session.exchangeMoney); h.Add(g_session.otherExchangeMoney); h.Add(g_session.m_zeny);
-      HashItems(h, g_session.m_exchangeItems); HashItems(h, g_session.m_itemSlots);
+      HashItems(h, g_session.m_exchangeItems); HashItems(h, g_session.m_otherExchangeItems);
       return h.value;
     }
     bool DropPosition(int& x, int& y) const override {
@@ -109,7 +109,7 @@ namespace {
       };
       c.Raw("<div class='trade-cols'>");
       column("You", g_session.m_exchangeItems, g_session.exchangeMoney, mineLocked, true);
-      column(partner.empty() ? "Partner" : partner, g_session.m_itemSlots, g_session.otherExchangeMoney, theirsLocked, false);
+      column(partner.empty() ? "Partner" : partner, g_session.m_otherExchangeItems, g_session.otherExchangeMoney, theirsLocked, false);
       c.Raw("</div>");
 
       // What happens next, in one line, and one primary action for the current step (goal gradient, Hick's law).

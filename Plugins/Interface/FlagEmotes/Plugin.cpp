@@ -1,4 +1,4 @@
-// Hooks UIWindowMgr::SendFlagEffect: hotkey HK_FLAG_n + 200 sends MM_CASH_EMOTION with the configured name.
+// Hooks UIWindowMgr::SendFlagEmotion: hotkey HK_FLAG_n + 200 sends MM_CASH_EMOTION with the configured name.
 #include "RoPlugin.h"
 
 #include "Client/Mode/CMode.h"
@@ -51,5 +51,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   if (!any) {
     return true;
   }
-  return ro::Hook(host, &UIWindowMgr::SendFlagEffect, &WindowMgrHook::SendFlagDetour, g_sendFlag, kName);
+  return ro::Hook(host, &UIWindowMgr::SendFlagEmotion, &WindowMgrHook::SendFlagDetour, g_sendFlag, kName);
 }

@@ -1,5 +1,5 @@
 // Skill window (WID_SKILLLISTWND). Default: the skill tree as UINewSkillListWnd::DrawSkillTree draws it, one tab per
-// job group (m_skillBundle.Group, filled by the InitSkillTreeView script through c_AddSkillList) plus the extra skills,
+// job group (m_skillBundle.TreePage, filled by the InitSkillTreeView script through c_AddSkillList) plus the extra skills,
 // each skill at column treePosition % 7, row treePosition / 7. "List" is the game's own simplified list toggle
 // (ID_MINI, g_session.m_simplifiedSkillList, saved by the game as Simplicity_SkillList): every learned skill
 // (g_session.m_skillBundle), with icon, level, SP cost. Both show the skill points left.
@@ -118,7 +118,7 @@ namespace {
 
   // The job group (tab) holding a tree skill, or -1.
   int GroupOf(std::uint32_t id) {
-    for (const auto& [group, skills] : g_session.m_skillBundle.groups) {
+    for (const auto& [group, skills] : g_session.m_skillBundle.treePages) {
       for (const CSkillInfo& skill : skills) {
         if (skill.id == static_cast<std::int32_t>(id)) {
           return group;
@@ -149,7 +149,7 @@ namespace {
   }
 
   // The job tabs and the "etc" tab, as UINewSkillListWnd::InitTabs names them (JobSkillTab_GetTabName, MSI_ETC): the
-  // game window's own labels. Tab t shows m_skillBundle.Group(t); the last one the extra skills (SkillList).
+  // game window's own labels. Tab t shows m_skillBundle.TreePage(t); the last one the extra skills (SkillList).
   std::vector<std::string> TabLabels() {
     std::vector<std::string> labels;
     if (g_windowMgr.skillListWnd && g_windowMgr.skillListWnd->m_tabs) {
@@ -158,7 +158,7 @@ namespace {
       }
     }
     if (labels.empty()) {
-      for (int group = 0; group < 4 && g_session.m_skillBundle.GroupSize(group) > 0; ++group) {
+      for (int group = 0; group < 4 && g_session.m_skillBundle.TreePageSize(group) > 0; ++group) {
         labels.push_back("Job " + std::to_string(group + 1));
       }
       labels.push_back(cui::ToUtf8(LookupMessage(MSI_ETC)));
@@ -167,14 +167,14 @@ namespace {
   }
 
   std::list<CSkillInfo>& TabSkills(int tab, int tabCount) {
-    return tab == tabCount - 1 ? g_session.m_skillBundle.extra : g_session.m_skillBundle.Group(tab);
+    return tab == tabCount - 1 ? g_session.m_skillBundle.extra : g_session.m_skillBundle.TreePage(tab);
   }
 
   // A tree skill's prerequisites (c_AddNeedSkillList, SkillTreeScript.cpp:43) against the learned levels.
   bool PrerequisitesMet(const CSkillInfo& skill) {
     for (const SkillInfoEntry& need : skill.entries) {
       const CSkillInfo* learned = Find(static_cast<int>(need.skillId));
-      const int level = std::max(g_session.m_skillBundle.GroupedLevel(need.skillId), learned ? learned->level : 0);
+      const int level = std::max(g_session.m_skillBundle.TreeSkillLevel(need.skillId), learned ? learned->level : 0);
       if (level < static_cast<int>(need.requiredLevel)) {
         return false;
       }
@@ -287,7 +287,7 @@ namespace {
         m_selected = arguments.empty() ? 0 : arguments[0].Get<int>();
         m_hash = 0;
       });
-      // "+": UINewSkillListWnd's ID_LVLUPn (UINewSkillListWnd.cpp:1415) on the selected cell: IncreaseSkillLevel plans
+      // "+": UINewSkillListWnd's ID_LVLUPn (UINewSkillListWnd.cpp:1415) on the selected cell: PlanSkillLevelUp plans
       // the skill one level up, with its missing prerequisites, out of the window's m_skillPoints.
       // "-": takes one planned level back (the game has no such button; its Reset drops the whole plan).
       c.BindEventCallback("plan", [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& arguments) {
@@ -299,7 +299,7 @@ namespace {
         const int tab = m_tab;
         cui::Defer([id, step, tab] {
           UINewSkillListWnd* window = NativeWindow();
-          const CSkillInfo* skill = g_session.m_skillBundle.FindGrouped(static_cast<std::uint32_t>(id));
+          const CSkillInfo* skill = g_session.m_skillBundle.FindTreeSkill(static_cast<std::uint32_t>(id));
           if (!skill) {
             // Extra-tab skills are outside the tree plan (ApplySkillPoints only walks grouped skills): raise directly.
             const CSkillInfo* extra = g_session.m_skillBundle.FindExtra(static_cast<std::uint32_t>(id));
@@ -316,7 +316,7 @@ namespace {
               return;
             }
             SelectNative(*window, tab, static_cast<int>(skill->treePosition));
-            if (window->IncreaseSkillLevel(id)) {
+            if (window->PlanSkillLevelUp(id)) {
               window->m_locked = 1;
               window->LayoutButtons();
               window->Invalidate();
@@ -366,7 +366,7 @@ namespace {
         cui::Defer([id] {
           const CSkillInfo* skill = Find(id);
           if (!skill) {
-            skill = g_session.m_skillBundle.FindGrouped(static_cast<std::uint32_t>(id));
+            skill = g_session.m_skillBundle.FindTreeSkill(static_cast<std::uint32_t>(id));
           }
           if (skill && skill->upgradable && g_session.m_skillPoint > 0 && g_modeMgr.currentMode) {
             g_modeMgr.currentMode->SendMsg(MM_UPGRADE_SKILLLEVEL, id, 0, 0, 0);
@@ -405,7 +405,7 @@ namespace {
 
     void Update(Rml::DataModelHandle h) override {
       cui::Set(h, "listView", m_listView, g_session.m_simplifiedSkillList != 0);
-      // The tree shows the points the plan leaves (the game window's m_skillPoints, ResetLists/IncreaseSkillLevel).
+      // The tree shows the points the plan leaves (the game window's m_skillPoints, ResetLists/PlanSkillLevelUp).
       const UINewSkillListWnd* native = NativeWindow();
       const bool planned = !m_listView && native && !native->m_plannedSkillLevels.empty();
       cui::Set(h, "planned", m_planned, planned);
@@ -486,7 +486,7 @@ namespace {
         hash.Add(static_cast<std::uint64_t>(skill.treePosition));
         hash.Add(skill.upgradable);
         for (const SkillInfoEntry& need : skill.entries) {
-          hash.Add(static_cast<std::uint64_t>(g_session.m_skillBundle.GroupedLevel(need.skillId)));
+          hash.Add(static_cast<std::uint64_t>(g_session.m_skillBundle.TreeSkillLevel(need.skillId)));
         }
       }
       if (hash.value == m_hash) {
@@ -505,7 +505,7 @@ namespace {
         while (!pending.empty()) {
           const std::uint32_t id = pending.back();
           pending.pop_back();
-          const CSkillInfo* skill = g_session.m_skillBundle.FindGrouped(id);
+          const CSkillInfo* skill = g_session.m_skillBundle.FindTreeSkill(id);
           if (!skill) {
             continue;
           }
@@ -522,7 +522,7 @@ namespace {
         for (const auto& [id, level] : required) {
           const int group = GroupOf(id);
           const int planned = native ? PlannedLevel(*native, static_cast<int>(id)) : 0;
-          if (group >= 0 && group < count && group != m_tab && std::max(g_session.m_skillBundle.GroupedLevel(id), planned) < level) {
+          if (group >= 0 && group < count && group != m_tab && std::max(g_session.m_skillBundle.TreeSkillLevel(id), planned) < level) {
             marked[group] = true;
           }
         }

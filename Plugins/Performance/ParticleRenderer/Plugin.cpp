@@ -1,7 +1,7 @@
 // Cheaper skill-effect drawing, on every renderer, without touching effect timing (OnProcess always runs).
 //
 // - CullOffscreen: CRenderer::SubmitTriangle (hooked) queues each effect triangle as its own RenderCommand, depth fog
-//   computed per vertex (ApplyDepthAlpha). Its vertices are already in screen space (XYZRHW), so a triangle whose three
+//   computed per vertex (ApplyFogFactor). Its vertices are already in screen space (XYZRHW), so a triangle whose three
 //   vertices are in front of the camera (rhw above zero, the game's own visibility test) and all lie beyond one edge of
 //   the viewport (1-pixel margin) covers no pixel on any renderer: it is not queued. The command,
 //   its fog and its draw are saved; the picture, destination alpha included, is the same. Sprite cells

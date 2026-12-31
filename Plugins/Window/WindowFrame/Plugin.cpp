@@ -10,7 +10,7 @@
 //   with AdjustWindowRect is grown by the new frame's extra border). WindowProc (hooked only for SysMenu):
 //   - WM_GETMINMAXINFO: the original pins both the minimum and the maximum track size to InitApp's window rectangle
 //     (Rect). In a window the default maximum is kept, so maximize can work; with a sizing callback (a dependent
-//     plugin resizes the game) the minimum is the callback's too. RenderSystemHolder::IsWindowed() answers true in
+//     plugin resizes the game) the minimum is the callback's too. RenderSystemHolder::IsFullscreen() answers true in
 //     *full screen* (CRenderSystemDX9: presentation.Windowed == 0), hence FullScreen() / InWindow() here.
 //   - SC_MINIMIZE/SC_MOUSEMENU/SC_RESTORE/SC_MONITORPOWER: the original swallows them in full screen; there they are
 //     handed to DefWindowProcA (minimizing a full-screen client). In a window the original already passes them on.
@@ -70,15 +70,15 @@ namespace {
     }
   }
 
-  // The game's own name for it is IsWindowed(), but it answers true in full screen (see the header comment).
+  // The game's own name for it is IsFullscreen(), but it answers true in full screen (see the header comment).
   bool FullScreen() {
     RenderSystemHolder* holder = g_getRenderSystemHolder();
-    return holder && holder->IsWindowed();
+    return holder && holder->IsFullscreen();
   }
 
   bool InWindow() {
     RenderSystemHolder* holder = g_getRenderSystemHolder();
-    return holder && holder->system && !holder->IsWindowed();
+    return holder && holder->system && !holder->IsFullscreen();
   }
 
   HWND WINAPI CreateWindowExHook(

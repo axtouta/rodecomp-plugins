@@ -1,6 +1,6 @@
 name = "HideFeatures"
 category = "Interface"
-version = "2.3.1"
+version = "2.3.2"
 unload = "live"
 description = "Disables the Cash Shop and/or the Roulette: their windows are never created and their buttons and hotkey do nothing; hides the login screen's Gravity logo, age rating and ads."
 

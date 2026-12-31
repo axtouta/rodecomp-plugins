@@ -5,17 +5,17 @@
 ?Close@DeviceOwnerDX9@@QAEJXZ 83538b01daf93ba4
 ?CreateRenderer@RenderSystemHolder@@QAEPAVCRenderer@@XZ eeeb8757c890ce52
 ?DrawAlphaQueues@CRendererDX9@@QAEXXZ 3d74178bcfe74687
-?DrawAuxiliaryPrimitive@CRendererDX9@@UAEXPAULightmappedCommand@@@Z 536c682d78f7142f
-?DrawAuxiliaryQueue@CRendererDX9@@QAEXXZ 8a6a19d71e7af8ff
 ?DrawDepthQueue@CRendererDX9@@QAEX_NAAV?$vector@U?$pair@MPAURenderCommand@@@std@@V?$allocator@U?$pair@MPAURenderCommand@@@std@@@2@@std@@@Z aae07767c3246bc6
 ?DrawLightmappedPrimitive@CRendererDX9@@UAEXPAULightmappedPrimitive@@@Z 536c682d78f7142f
+?DrawMultiTexturePrimitive@CRendererDX9@@UAEXPAULightmappedCommand@@@Z 536c682d78f7142f
+?DrawMultiTextureQueue@CRendererDX9@@QAEXXZ 8a6a19d71e7af8ff
 ?DrawPrimitive@CRendererDX9@@UAEXPAURenderCommand@@@Z 58dcbd93ff03efc4
-?DrawQueues@CRendererDX9@@QAEXXZ c690a1937cde55c2
-?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 0aac385420966af3
+?DrawQueues@CRendererDX9@@QAEXXZ e3ab5282230e288f
+?EnsureWindow@UIWindowMgr@@QAEPAVUIWindow@@H@Z 524d77eb1b1fb56e
 ?LookupWindow@UIWindowMgr@@QAEPAVUIWindow@@W4WindowId@@@Z 5aa58ca86c078d9a
 ?SelectIndex@CUITab@@QAE_NI@Z 703c85e99169b9b4
 ?SetPosition@CUIVScrollBar@@QAEXH@Z f75c0bb21429d513
-# source 1893e6e7b3ca98af
+# source 8289b703c38037cc
 @ ??$?0$$V@?$_Compressed_pair@U?$default_delete@Vcodegen@reshadefx@@@std@@PAVcodegen@reshadefx@@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 6c36e2d8d3aa11d5
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@I@std@@V?$_Vector_val@U?$_Simple_types@I@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
@@ -1271,7 +1271,7 @@
 @ ?HasDrawCallbacks@renderlayer@@YA_NXZ b858aa81f0530f9b
 @ ?HasStageCallbacks@renderlayer@@YA_NXZ cb713c46c57f91af
 @ ?HasWorldCallbacks@renderlayer@@YA_NXZ c627e703e9fe0faa
-@ ?InstallLayerDX9@renderlayer@@YA_NPBURoHostApi@@@Z a8ca42714c70bdf6
+@ ?InstallLayerDX9@renderlayer@@YA_NPBURoHostApi@@@Z dd2b15bb68e80b80
 @ ?InstallShaderCache@renderlayer@@YA_NPBURoHostApi@@@Z c371b43390685f72
 @ ?InternalAddRef@?$ComPtr@UID3D12DescriptorHeap@@@WRL@Microsoft@@QBEXXZ 52e89524e750147d
 @ ?InternalRelease@?$ComPtr@UID3D12DescriptorHeap@@@WRL@Microsoft@@QAEKXZ 5a4eb632e64c116f

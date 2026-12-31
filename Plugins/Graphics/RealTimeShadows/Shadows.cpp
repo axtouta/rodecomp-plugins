@@ -21,7 +21,7 @@
 // The setting turns the ground's lightmap on and off in the game, and is never faked: the ground is built and drawn
 // with it, and must see one value. The game's own shadows are left out instead:
 // - the round blots under actors and items (CRenderObject::DrawShadow, hooked) and under NPCs that are drawn as
-//   characters (CCharacterRender::DrawShadow, hooked: returns no primitive);
+//   characters (CCharacterRender::BuildShadowPrimitive, hooked: returns no primitive);
 // - the shadows painted on the ground, when the map loads: CGndRes::Lightmap (hooked) decodes each 8x8 lightmap tile
 //   for GroundLightmapSet::Build; its first 64 bytes are the shadow mask (255 lit, 0 shadowed), which is cleared. The
 //   tile's coloured lighting is untouched. Decided per map load: a map loaded without these shadows keeps its own.
@@ -770,7 +770,7 @@ namespace enhanced {
            ro::HookVirtual<&CMsgEffect::Render>(host, &MsgEffectHook::RenderDetour, g_renderEffect, kName) &&
            ro::Hook(host, &CRenderObject::DrawQuad, &RenderObjectHook::DrawQuadDetour, g_drawQuad, kName) &&
            ro::Hook(host, &CRenderObject::DrawShadow, &RenderObjectHook::DrawShadowDetour, g_objectShadow, kName) &&
-           ro::Hook(host, &CCharacterRender::DrawShadow, &CharacterRenderHook::DrawShadowDetour, g_characterShadow, kName) &&
+           ro::Hook(host, &CCharacterRender::BuildShadowPrimitive, &CharacterRenderHook::DrawShadowDetour, g_characterShadow, kName) &&
            RenderLayer_AddPublishCallback(&Publish, nullptr) && RenderLayer_AddStageCallback(&Stage, nullptr) &&
            RenderLayer_AddReleaseCallback(&Release, nullptr);
   }

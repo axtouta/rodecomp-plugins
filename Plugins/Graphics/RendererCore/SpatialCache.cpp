@@ -173,7 +173,7 @@ namespace {
   };
 
   // Node lifetime and bounds: map load (Subdivide, RefreshBounds/CopyBounds), map exit and world teardown (the
-  // destructor, through CWorld::ClearChildren or ~CWorld).
+  // destructor, through CWorld::ClearSpatialChildren or ~CWorld).
   struct TreeHook : WorldSpatialTree {
     void DestroyDetour() {
       Invalidate();

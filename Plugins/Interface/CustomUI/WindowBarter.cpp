@@ -89,7 +89,7 @@ namespace {
       c.EndList();
       if (!basket_) return;
       c.BeginRow();
-      // ID_OK: UIBarterItemPurchaseWnd::SendMsg / UIExpandedBarterItemPurchaseWnd::SendMsg call Purchase(), send the
+      // ID_OK: UIBarterItemPurchaseWnd::SendMsg / UIExpandedBarterItemPurchaseWnd::SendMsg call ValidatePurchase(), send the
       // purchase message and MM_RELEASE_QUEST, then clear the manager.
       c.Button("Exchange", Command(ID_OK)); c.Button("Cancel", Command(ID_CANCEL));
       c.EndRow();

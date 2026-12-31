@@ -27,8 +27,8 @@ void RotatePlayerDirection(bool clockwise);
 namespace gamecontrol {
 namespace {
   int PreferredLevel(const CSkillInfo& skill) {
-    if ((skill.id > 0 && skill.id <= 0x1F3E && static_cast<unsigned>(skill.id) < g_session.m_skillBundle.skillValues.size()) ||
-        (skill.id > 10000 && static_cast<unsigned>(skill.id - 10000) < g_session.extendedSkillLevels.size())) {
+    if ((skill.id > 0 && skill.id <= 0x1F3E && static_cast<unsigned>(skill.id) < g_session.m_skillBundle.useLevels.size()) ||
+        (skill.id > 10000 && static_cast<unsigned>(skill.id - 10000) < g_session.guildSkillUseLevels.size())) {
       const int level = g_session.UseLevel(skill.id);
       if (level > 0 && level <= skill.level) return level;
     }
@@ -43,9 +43,9 @@ namespace {
   void CheckSkill(CGameMode& game, const CSkillInfo& skill) {
     if (!skill.available || skill.level <= 0 || !skill.type) throw runtime_error("That skill is not active and learned.");
     if (game.isPlayerDead || game.scene->player->isRiding || game.scene->player->render.state == ST_SIT ||
-        game.IsMenuWindowOpen() || g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND) || g_windowMgr.merchantItemMyShopWnd || g_windowMgr.chatRoomWnd)
+        game.IsItemWorkWindowOpen() || g_windowMgr.LookupWindow(WID_COLLECTIONSYSTEMWND) || g_windowMgr.merchantItemMyShopWnd || g_windowMgr.chatRoomWnd)
       throw runtime_error("The current character or window state prevents skill use.");
-    if (!g_session.IsRequestReady(skill.id)) throw runtime_error("The skill is on cooldown.");
+    if (!g_session.IsSkillReady(skill.id)) throw runtime_error("The skill is on cooldown.");
     if (skill.id == MC_VENDING || skill.id == MC_CHANGECART) {
       if (g_session.cartType <= 0) throw runtime_error("This skill requires an equipped cart.");
       if (g_session.m_sp < (skill.id == MC_VENDING ? 30 : 40)) throw runtime_error("Not enough SP.");
@@ -61,7 +61,7 @@ namespace {
 
   Json Activate(CGameMode& game, int id, const Json& args) {
     const CSkillInfo skill = g_session.LookupSkill(id);
-    if (skill.id != id || g_session.IsHomunculusSkill(id) || g_session.IsMercenarySkill(id)) throw runtime_error("Not a character skill.");
+    if (skill.id != id || g_session.IsHomunculusSkill(id) || g_session.IsMercenaryOrElementalSkill(id)) throw runtime_error("Not a character skill.");
     CheckSkill(game, skill);
     const int level = Has(args, "level") ? Int(args, "level", 1, skill.level) : PreferredLevel(skill);
     if (level != skill.level && !CSkillInfo::UsesLevel(id)) throw invalid_argument("This skill has a fixed use level.");
@@ -136,7 +136,7 @@ Json Skills(CGameMode& game, const Json&) {
       {"upgradable", skill.upgradable != 0}, {"type", skill.type}, {"range", skill.range}, {"sp_cost", skill.spCost}, {"ap_cost", skill.apCost}, {"additional", additional}}));
   };
   for (const auto& skill : g_session.m_skillBundle.skills) append(skill, false);
-  for (const auto& skill : g_session.m_additionalSkills) append(skill, true);
+  for (const auto& skill : g_session.m_guildSkills) append(skill, true);
   Json result(jsoncons::json_object_arg, {{"skill_points", g_session.m_skillPoint}, {"targeting", TargetState(game)}, {"casting", game.scene->player->actorWindows[3] != 0}});
   result.insert_or_assign("skills", std::move(skills));
   return result;
@@ -147,7 +147,7 @@ Json SetSkillLevel(CGameMode&, const Json& args) {
   const CSkillInfo* skill = g_session.m_skillBundle.Find(id);
   if (!skill || !skill->available || skill->level <= 0 || !CSkillInfo::UsesLevel(id)) throw runtime_error("Not an adjustable learned skill.");
   const int level = Int(args, "level", 1, skill->level);
-  g_session.m_skillBundle.SetSkillValue(id, level);
+  g_session.m_skillBundle.SetUseLevel(id, level);
   if (auto* window = g_windowMgr.skillListWnd) {
     window->m_needsRedraw = 1;
     window->Invalidate();

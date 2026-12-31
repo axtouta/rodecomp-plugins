@@ -1,4 +1,4 @@
-// CGameMode::ShowRestrictedNotice(grade) is the one check every chat path (public, party, guild, whisper, ...) runs
+// CGameMode::RefuseRepeatedChat(grade) is the one check every chat path (public, party, guild, whisper, ...) runs
 // with CGameMode::sameChatRepeatCount: it refuses the line when grade >= 2. The detour returns false (allowed) below
 // the configured limit and otherwise calls the original with a grade of at least 2, so the game's own exceptions
 // (service mode 3, Germany) and its notice are kept. Unlimited never refuses.
@@ -16,7 +16,7 @@ namespace {
 
   bool (*g_showRestrictedNotice)(int);
 
-  bool ShowRestrictedNotice(int grade) {
+  bool RefuseRepeatedChat(int grade) {
     if (g_unlimited || grade < g_limit) {
       return false;
     }
@@ -43,5 +43,5 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     host->Log("%s: Mode is Default, nothing to do", kName);
     return true;
   }
-  return ro::Hook(host, &CGameMode::ShowRestrictedNotice, &ShowRestrictedNotice, g_showRestrictedNotice, kName);
+  return ro::Hook(host, &CGameMode::RefuseRepeatedChat, &RefuseRepeatedChat, g_showRestrictedNotice, kName);
 }

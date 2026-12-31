@@ -45,7 +45,7 @@ namespace {
 
   void Ready(CGameMode& game) {
     if (game.isPlayerDead || game.isInitializing) throw runtime_error("The character cannot shop now.");
-    if (game.drag.source != DRAG_NONE || g_windowMgr.Top() || g_windowMgr.LookupWindow(WID_EXCHANGEUI))
+    if (game.drag.source != DRAG_NONE || g_windowMgr.TopModalWindow() || g_windowMgr.LookupWindow(WID_EXCHANGEUI))
       throw runtime_error("Finish the current drag, trade or modal dialog first.");
   }
 
@@ -104,7 +104,7 @@ namespace {
 
   void CheckSale(const ITEM_INFO& item, int amount) {
     const auto owned = g_session.LookupClientItemByIdentity(item.itemIndex);
-    if (!owned.itemIndex || owned.itemId != item.itemId || owned.quantity < amount || g_session.IsSlotItemIdentity(item.itemIndex) ||
+    if (!owned.itemIndex || owned.itemId != item.itemId || owned.quantity < amount || g_session.IsEquippedItemIndex(item.itemIndex) ||
         (owned.placeEtcTab && g_session.hotkeyAndSortOptions[10])) throw runtime_error("Item no longer available for sale.");
   }
 
@@ -114,7 +114,7 @@ namespace {
     const Shop shop = CurrentShop();
     if (sale ? shop.kind != Kind::Sell : shop.kind != Kind::Buy && shop.kind != Kind::Point && shop.kind != Kind::Market)
       throw runtime_error("Open the corresponding NPC shop first.");
-    const auto& basket = sale ? g_session.m_storageItems : g_session.m_purchaseItems;
+    const auto& basket = sale ? g_session.m_itemsToSell : g_session.m_purchaseItems;
     const int id = sale && !remove ? 0 : Int(args, "item", 1);
     const int index = sale || Has(args, "index") ? Int(args, "index", 1, USHRT_MAX) : 0;
     const auto& source = remove ? basket : g_session.m_shopItems;
@@ -128,7 +128,7 @@ namespace {
       if ((remove || sale || shop.kind == Kind::Market) && item.quantity != -1 && amount > item.quantity)
         throw invalid_argument("Quantity exceeds available amount.");
       const auto count = [&] {
-        if (sale) return g_session.GetStorageItemNum(index);
+        if (sale) return g_session.GetItemToSellNum(index);
         if (index) return g_session.GetPurchaseItemNum(index);
         for (const auto& row : basket) if (row.GetItemId() == id) return row.quantity;
         return 0;
@@ -147,7 +147,7 @@ namespace {
           if (shop.kind == Kind::Market) {
             long long weight = static_cast<long long>(item.priceFactor) * amount;
             for (const auto& row : basket)
-              weight += static_cast<long long>(row.quantity) * (row.uniqueItem ? g_session.GetShopItemPriceFactor(row) : g_session.GetShopItemPriceFactorByItemId(row));
+              weight += static_cast<long long>(row.quantity) * (row.uniqueItem ? g_session.GetShopItemWeight(row) : g_session.GetShopItemWeightByItemId(row));
             if (weight + g_session.m_weight > g_session.m_maxWeight) throw runtime_error("Market basket exceeds the weight limit.");
           }
         }
@@ -173,13 +173,13 @@ namespace {
     Ready(game);
     const Shop shop = CurrentShop();
     if (shop.kind != kind) throw runtime_error("The requested shop is not open.");
-    const auto& basket = kind == Kind::Sell ? g_session.m_storageItems : g_session.m_purchaseItems;
+    const auto& basket = kind == Kind::Sell ? g_session.m_itemsToSell : g_session.m_purchaseItems;
     if (basket.empty()) throw runtime_error("The basket is empty.");
     const long long total = Total(basket);
     // GameMode::SendMsg silently discards packets beyond its 2 KiB buffer.
     if (kind == Kind::Sell) {
       for (const auto& item : basket) CheckSale(item, item.quantity);
-      if (basket.size() > 511 || !g_session.HasRequiredItems()) throw runtime_error("Sale exceeds available inventory or packet size.");
+      if (basket.size() > 511 || !g_session.HasAllItemsToSell()) throw runtime_error("Sale exceeds available inventory or packet size.");
     } else if (kind == Kind::Point) {
       if (basket.size() > 10 || total > INT_MAX) throw runtime_error("Point shop basket exceeds client limits.");
       const int points = SecondaryPoints(args, static_cast<int>(total), g_session.m_cashPoints, g_session.m_kafraPoints);
@@ -200,14 +200,14 @@ namespace {
     const int index = Int(args, "index");
     const bool expanded = shop.kind == Kind::Expanded;
     if (!expanded && shop.kind != Kind::Barter) throw runtime_error("No barter market is open.");
-    const auto count = [&] { return expanded ? g_expandedBarterMarketItemMgr->GetValueById(index) : g_barterMarketItemMgr->GetAllItemValueById(index); };
+    const auto count = [&] { return expanded ? g_expandedBarterMarketItemMgr->GetPurchaseQuantity(index) : g_barterMarketItemMgr->GetPurchaseQuantity(index); };
     const int before = count();
     const int amount = Has(args, "amount") ? Int(args, "amount", 1, 30000) : remove ? before : 1;
     if (remove ? !amount || amount > before : amount + before > 30000) throw invalid_argument("Invalid barter quantity.");
     const auto validate = [&](int type, int stock) {
       if (remove) return;
       if (stock != -1 && amount > stock) throw invalid_argument("Insufficient offer stock.");
-      if (amount + before > 1 && (g_session.IsEquipItemType(type) || g_session.IsShadowItemType(type)))
+      if (amount + before > 1 && (g_session.IsEquipItemType(type) || g_session.IsCashPointItemType(type)))
         throw invalid_argument("Exchange equipment one at a time.");
     };
     if (expanded) {
@@ -284,7 +284,7 @@ Json ShopList(CGameMode&, const Json&) {
         offers.push_back(std::move(entry));
       }
     }
-    const auto& rows = shop.kind == Kind::Receipt ? g_windowMgr.paraResultWnd->items : shop.kind == Kind::Sell ? g_session.m_storageItems : g_session.m_purchaseItems;
+    const auto& rows = shop.kind == Kind::Receipt ? g_windowMgr.paraResultWnd->items : shop.kind == Kind::Sell ? g_session.m_itemsToSell : g_session.m_purchaseItems;
     for (const auto& item : rows) basket.push_back(ShopProduct(item, false));
     total = Total(rows);
   }
@@ -309,11 +309,11 @@ Json BarterRemove(CGameMode& game, const Json& args) { return ChangeBarter(game,
 Json BarterBuy(CGameMode& game, const Json&) {
   Ready(game);
   const Shop shop = CurrentShop();
-  // Purchase() performs the native inventory/slot/refinement checks, cancelling the shop on failure.
+  // ValidatePurchase() performs the native inventory/slot/refinement checks, cancelling the shop on failure.
   if (shop.kind == Kind::Barter) {
     auto& mgr = *g_barterMarketItemMgr;
     if (mgr.allItems.empty() || mgr.allItems.size() > (2048 - 4) / 14) throw runtime_error("Empty or oversized barter basket.");
-    if (!g_windowMgr.barterItemPurchaseWnd->Purchase()) throw runtime_error("The client cancelled the exchange.");
+    if (!g_windowMgr.barterItemPurchaseWnd->ValidatePurchase()) throw runtime_error("The client cancelled the exchange.");
     game.SendMsg(MM_NPC_BARTER_MARKET_PURCHASE, 0, 0, 0, 0);
     game.SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
     mgr.Clear();
@@ -321,7 +321,7 @@ Json BarterBuy(CGameMode& game, const Json&) {
     auto& mgr = *g_expandedBarterMarketItemMgr;
     if (mgr.entries.empty() || mgr.entries.size() > (2048 - 4) / 12 || mgr.total > g_session.m_zeny)
       throw runtime_error("Empty, oversized or unaffordable expanded barter basket.");
-    if (!g_windowMgr.expandedBarterItemPurchaseWnd->Purchase()) throw runtime_error("The client cancelled the exchange.");
+    if (!g_windowMgr.expandedBarterItemPurchaseWnd->ValidatePurchase()) throw runtime_error("The client cancelled the exchange.");
     game.SendMsg(MM_NPC_EXPANDED_BARTER_MARKET_PURCHASE, 0, 0, 0, 0);
     game.SendMsg(MM_RELEASE_QUEST, 0, 0, 0, 0);
     mgr.Clear();
@@ -339,7 +339,7 @@ Json ShopClose(CGameMode& game, const Json&) {
 
 Json CashShopOpen(CGameMode& game, const Json&) {
   Ready(game);
-  if (!g_windowMgr.basicInfoWnd || g_windowMgr.cashShopWnd || !g_session.IsNavigationActive()) throw runtime_error("Cannot open the Cash Shop right now.");
+  if (!g_windowMgr.basicInfoWnd || g_windowMgr.cashShopWnd || !g_session.CanOpenCashShop()) throw runtime_error("Cannot open the Cash Shop right now.");
   game.SendMsg(MM_REQUEST_CASH_SHOP, 0, 0, 0, 0);
   return Ok();
 }
@@ -375,7 +375,7 @@ Json CashShopSearch(CGameMode& game, const Json& args) {
   const auto query = Text(args, "text", shop.m_searchEdit->maximum);
   // Avoid the blocking 'nothing found' modal: the client's search only covers categories 0 through 7.
   for (int tab = CASHSHOP_TAB_NEW; tab <= CASHSHOP_TAB_ETC; ++tab) {
-    for (const auto& item : g_session.inventoryCategories[tab]) {
+    for (const auto& item : g_session.cashShopItems[tab]) {
       if (item.displayName.find(query) == std::string::npos) continue;
       shop.m_searchEdit->SetText(query.c_str());
       Command(&shop, ID_SEARCH);

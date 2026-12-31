@@ -145,7 +145,7 @@ namespace {
     const float lead = std::atan2(dy + std::sin(sweep) * reach, dx + std::cos(sweep) * reach);
     const float span = (std::min)(1.75f, (phase - 0.08f) * 4.0f);
     const float thickness = (std::min)(radius * 0.38f, 13.0f * scale);
-    const float flip = g_session.IsScreenShakeActive() ? -1.0f : 1.0f;
+    const float flip = g_session.IsIllusionActive() ? -1.0f : 1.0f;
     const auto color = Tint(*layers.pc);
     auto* command = g_renderer->AcquireCommand();
     command->vertexCount = 3 * (kSegments + 1);

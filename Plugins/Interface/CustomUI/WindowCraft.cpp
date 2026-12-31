@@ -274,7 +274,7 @@ namespace {
     using ControlsWindow::ControlsWindow;
     std::uint64_t Stamp(UIWindow&) const override {
       Hash h; h.Add(g_session.swapArrowIndex);
-      for (int i = 0; i < 10; ++i) { h.Add(g_session.swapCostumeItems[i].itemIndex); h.Add(g_session.swapEquippedItems[i].itemIndex); }
+      for (int i = 0; i < 10; ++i) { h.Add(g_session.swapEquippedItems[i].itemIndex); h.Add(g_session.swapCostumeItems[i].itemIndex); }
       return h.value;
     }
     void Build(Controls& c, UIWindow&) override {
@@ -291,9 +291,9 @@ namespace {
           if (auto* mode = g_modeMgr.GetGameMode()) mode->SendMsg(MM_TAKE_OFF_SWAP_EQUIP, slot, page, 0, 0);
         });
       };
-      for (int i = 0; i < 10; ++i) show(g_session.swapCostumeItems[i], i, 0);
-      if (g_session.swapArrowIndex) show(g_session.GetSwapCostumeItem(15), 15, 0);
-      for (int i = 0; i < 10; ++i) show(g_session.swapEquippedItems[i], i, 1);
+      for (int i = 0; i < 10; ++i) show(g_session.swapEquippedItems[i], i, 0);
+      if (g_session.swapArrowIndex) show(g_session.GetSwapEquippedItem(15), 15, 0);
+      for (int i = 0; i < 10; ++i) show(g_session.swapCostumeItems[i], i, 1);
       c.BeginActions();
       c.Button("Close", Command(ID_CANCEL));
       c.Primary("Swap entire set", Command(SWAPEQUIP_BUTTON_SWAP));

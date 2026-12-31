@@ -1,5 +1,5 @@
 // Fixes for bugs of the original client's windows. Per setting:
-// - HotkeyData: Capture, HasUserAssignments (CUserHotkeyMgr) and UIHotKeyWnd::ReloadHotkeys build std::strings from
+// - HotkeyData: Capture, HasUserAssignments (CUserHotkeyMgr) and UIHotKeyWnd::ResetHotkeys build std::strings from
 //   the Lua results of Get*HotKeyInfo, which are null when the script returns nil. While one of them runs,
 //   lua_tolstring answers "" for a null result read the way LuaScript::Call reads it (negative index, no length; the
 //   Lua library's own argument checks use positive indexes and still see null). LoadUserHotkeyTab applies saved entries
@@ -15,7 +15,7 @@
 // - ShowChatRoomLimit: UIChatRoomChangeWnd::SendMsg(UM_SETINFO) always writes the last label; the right one is set after.
 // - ReplaceNpcButtons: UISayDialogWnd::SendMsg adds a button on each UM_ENABLENEXTBUTTON/UM_ENABLECLOSEBUTTON; the
 //   previous one (both use ID_NEXT) is deleted first.
-// - KeepMergeOpen: ReceiveWindow227Result closes the merge window whatever the result; refusals only show their message.
+// - KeepMergeOpen: ReceiveMergeItemResult closes the merge window whatever the result; refusals only show their message.
 //   CMergeItemWnd::SendMsg(UM_REFRESH) is skipped for an item no longer in the inventory.
 // - RefreshViewedEquipment: the six ReceiveEquipWindowMicroscope* toggle the window (CloseWindow, else EnsureWindow).
 //   While one runs CloseWindow leaves that window alone, so EnsureWindow shows it, and it is redrawn. The four older
@@ -75,7 +75,7 @@ namespace {
   decltype(&CUserHotkeyMgr::Capture) g_capture;
   decltype(&CUserHotkeyMgr::HasUserAssignments) g_hasAssignments;
   decltype(&CUserHotkeyMgr::ChangeUserHotkey) g_changeHotkey;
-  decltype(&UIHotKeyWnd::ReloadHotkeys) g_reloadHotkeys;
+  decltype(&UIHotKeyWnd::ResetHotkeys) g_reloadHotkeys;
   decltype(&CAccountLinkedUserDataMgr::ExportUserHotkey) g_exportHotkeys;
   decltype(&CAccountLinkedUserDataMgr::LoadUserHotkeyTab) g_loadHotkeyTab;
 
@@ -423,7 +423,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
          ro::Hook(host, &CUserHotkeyMgr::Capture, &HotkeyMgrHook::CaptureDetour, g_capture, kName) &&
          ro::Hook(host, &CUserHotkeyMgr::HasUserAssignments, &HotkeyMgrHook::HasUserAssignmentsDetour, g_hasAssignments, kName) &&
          ro::Hook(host, &CUserHotkeyMgr::ChangeUserHotkey, &HotkeyMgrHook::ChangeUserHotkeyDetour, g_changeHotkey, kName) &&
-         ro::Hook(host, &UIHotKeyWnd::ReloadHotkeys, &HotkeyWndHook::ReloadDetour, g_reloadHotkeys, kName) &&
+         ro::Hook(host, &UIHotKeyWnd::ResetHotkeys, &HotkeyWndHook::ReloadDetour, g_reloadHotkeys, kName) &&
          ro::Hook(host, &CAccountLinkedUserDataMgr::ExportUserHotkey, &UserDataHook::ExportDetour, g_exportHotkeys, kName) &&
          ro::Hook(host, &CAccountLinkedUserDataMgr::LoadUserHotkeyTab, &UserDataHook::LoadTabDetour, g_loadHotkeyTab, kName);
   }
@@ -450,17 +450,17 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     ok = ok && ro::HookVirtual<&UISayDialogWnd::SendMsg>(host, &SayDialogHook::SendMsgDetour, g_saySendMsg, kName);
   }
   if (enabled("KeepMergeOpen")) {
-    ok = ok && ro::Hook(host, &CGameMode::ReceiveWindow227Result, &GameModeHook::ReceiveMergeDetour, g_receiveMerge, kName) &&
+    ok = ok && ro::Hook(host, &CGameMode::ReceiveMergeItemResult, &GameModeHook::ReceiveMergeDetour, g_receiveMerge, kName) &&
          ro::HookVirtual<&CMergeItemWnd::SendMsg>(host, &MergeWndHook::SendMsgDetour, g_mergeSendMsg, kName);
   }
   if (enabled("RefreshViewedEquipment")) {
     ok = ok && ro::Hook(host, &UIWindowMgr::CloseWindow, &WindowMgrHook::CloseWindowDetour, g_closeWindow, kName) &&
          HookEquipment<0, false>(host, &CGameMode::ReceiveEquipWindowMicroscope) &&
          HookEquipment<1, false>(host, &CGameMode::ReceiveEquipWindowMicroscope2) &&
-         HookEquipment<2, false>(host, &CGameMode::ReceiveEquipWindowMicroscope3) &&
-         HookEquipment<3, false>(host, &CGameMode::ReceiveEquipWindowMicroscope4) &&
-         HookEquipment<4, true>(host, &CGameMode::ReceiveEquipWindowMicroscope5) &&
-         HookEquipment<5, true>(host, &CGameMode::ReceiveEquipWindowMicroscope6);
+         HookEquipment<2, false>(host, &CGameMode::ReceiveEquipWindowMicroscopeV5) &&
+         HookEquipment<3, false>(host, &CGameMode::ReceiveEquipWindowMicroscopeV6) &&
+         HookEquipment<4, true>(host, &CGameMode::ReceiveEquipWindowMicroscopeV7) &&
+         HookEquipment<5, true>(host, &CGameMode::ReceiveEquipWindowMicroscopeV8);
   }
   if (enabled("KeepEnchantInfo")) {
     ok = ok && ro::Hook(host, &UIGradeEnchantWnd::SetEnchantInfo, &EnchantHook::SetEnchantInfoDetour, g_setEnchantInfo, kName) &&

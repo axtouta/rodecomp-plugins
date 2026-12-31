@@ -26,7 +26,7 @@ namespace {
     void PaintDetour() {
       this->ClearSurface(0xFF00FF);
       std::string text = FormatOwnedString("유저인터페이스\\basic_interface\\mileage_bg%d.bmp", this->m_bonus);
-      this->DrawBitmap(0, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(text.c_str()))), true);
+      this->DrawBitmap(0, 0, static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(text.c_str()))), true);
       if (this->m_point >= g_max) {
         text = "-- : --";
       } else {

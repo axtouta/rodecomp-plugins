@@ -132,7 +132,7 @@ namespace {
       Set(h, "spRatio", m.spRatio, Ratio(g_session.m_sp, g_session.m_maxSp));
       Set(h, "hpLow", m.hpLow, g_session.maxHp > 0 && g_session.hp * 4 < g_session.maxHp);
       Set(h, "spLow", m.spLow, g_session.m_maxSp > 0 && g_session.m_sp * 4 < g_session.m_maxSp);
-      const bool fourth = g_session.IsTreeGroupThree(job);
+      const bool fourth = g_session.IsFourthJob(job);
       Set(h, "hasAp", m.hasAp, fourth);
       if (fourth) {
         const int ap = g_session.GetTraitStat(kTraitAp), maxAp = g_session.GetTraitStat(kTraitMaxAp);

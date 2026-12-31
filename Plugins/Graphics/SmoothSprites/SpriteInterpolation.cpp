@@ -458,7 +458,7 @@ namespace enhanced {
         if (g_layerBody < 0) {
           const auto body = this->layers.find(SPRITE_LAYER_BODY);
           const auto view = this->layerViews.find(SPRITE_LAYER_BODY);
-          const unsigned bodyCell = view != this->layerViews.end() && g_session.IsSpecialMonsterJob(view->second) ? 1u : 0u;
+          const unsigned bodyCell = view != this->layerViews.end() && g_session.IsHeadReplacingHeadgear(view->second) ? 1u : 0u;
           g_layerBody = body != this->layers.end() && body->second.sprite && body->second.action &&
                         FindPair(*body->second.sprite, *body->second.action, anim, current, g_layerNext, bodyCell, pc->render.motionType == MT_LOOP);
         }
@@ -473,9 +473,9 @@ namespace enhanced {
         anchors.Add(action, anim, current, next, share);
         anchors.Add(static_cast<const CActRes*>(pc->GetEquipAction(0)), anim, current, next, share);
         anchors.Add(static_cast<const CActRes*>(pc->GetEquipAction(1)), anim, current, next, share);
-        // The cell DrawLayer draws: GetSlotLayer gives 1 for the head (and for every layer of a special monster
+        // The cell DrawLayer draws: GetLayerCellIndex gives 1 for the head (and for every layer of a special monster
         // costume), 0 otherwise; the shield draws them all.
-        const unsigned cellIndex = layer == SPRITE_LAYER_HEAD || g_session.IsSpecialMonsterJob(this->layerViews[layer]) ? 1u : 0u;
+        const unsigned cellIndex = layer == SPRITE_LAYER_HEAD || g_session.IsHeadReplacingHeadgear(this->layerViews[layer]) ? 1u : 0u;
         const bool whole = layer != SPRITE_LAYER_SHIELD || frame->cellCount == 1;
         const Pair* pair = whole ? FindPair(*sprite, *action, anim, current, g_layerNext, cellIndex, pc->render.motionType == MT_LOOP) : nullptr;
         if (pair) {

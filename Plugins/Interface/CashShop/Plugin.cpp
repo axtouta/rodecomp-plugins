@@ -233,7 +233,7 @@ struct PageLabel : UIWindow {
 
 struct ShopHook : UICashShopWnd {
   void ProcessDetour() {
-    if (g_windowMgr.GetHoverWindow() != m_searchEdit || *m_searchEdit->Text()) {
+    if (g_windowMgr.GetFocusWindow() != m_searchEdit || *m_searchEdit->Text()) {
       (this->*processShop)();
       return;
     }
@@ -268,7 +268,7 @@ struct ShopHook : UICashShopWnd {
 
   void attach(UIWindow* control, int id, int x, int y, int width, int height) {
     control->SetId(id);
-    control->SetSize(width, height);
+    control->CreateWithSize(width, height);
     control->Move(x, y);
     AddChild(control);
   }
@@ -280,7 +280,7 @@ struct ShopHook : UICashShopWnd {
     const std::string prefix = "유저인터페이스\\basic_interface\\rodexsystem\\renewal\\btn_search_";
     const std::string states[] = {prefix + "out.bmp", prefix + "over.bmp", prefix + "press.bmp"};
     for (const auto& path : states) {
-      if (!ResourceMgr::Instance().Load(Resolve(path.c_str()))) {
+      if (!ResourceMgr::Instance().Load(ResolveUiFileName(path.c_str()))) {
         api->Log("%s: missing search button artwork, retaining Cash Shop skin", kName);
         return;
       }
@@ -409,7 +409,7 @@ struct ShopHook : UICashShopWnd {
     static const std::string regular = "유저인터페이스\\cashshop\\img_shop_bg.bmp";
     static const std::string limited = "유저인터페이스\\cashshop\\img_shop_bg2.bmp";
     const auto& skin = m_selectedTab == CASHSHOP_TAB_ACCOUNT_LIMITED ? limited : regular;
-    auto* bg = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(Resolve(skin.c_str())));
+    auto* bg = static_cast<CBitmapRes*>(ResourceMgr::Instance().Load(ResolveUiFileName(skin.c_str())));
     if (bg && !g_session.m_launchPassCommandLine) paintPointsRow(bg->image);
     if (!tabSearch && !options[0].enabled()) return;
     // Replace only the bitmap's embedded search box with the adjacent skin stripes.
@@ -438,7 +438,7 @@ struct ShopHook : UICashShopWnd {
     m_page = m_pageCount ? std::clamp(index, 0, m_pageCount - 1) : 0;
     if (m_pageCount) {
       m_selectedTab = results.pages[m_page].context;
-      if (!results.materialize(g_session.inventoryCategories, m_page, m_items)) {
+      if (!results.materialize(g_session.cashShopItems, m_page, m_items)) {
         refreshSearch(m_page);
         return;
       }
@@ -457,7 +457,7 @@ struct ShopHook : UICashShopWnd {
 
   void refreshSearch(int page) {
     const auto& q = *applied;
-    results.collect(q, g_session.inventoryCategories, [&q](unsigned id, const ITEM_INFO& item) {
+    results.collect(q, g_session.cashShopItems, [&q](unsigned id, const ITEM_INFO& item) {
       if (q.job && !jobMatches(id, q.job)) return false;
       if (q.level < 0) return true;
       auto [it, inserted] = minimums.try_emplace(id, -1);
@@ -566,14 +566,14 @@ struct ShopHook : UICashShopWnd {
       applied.reset();
       if ((manage || options[0].enabled()) && m_selectedTab == CASHSHOP_TAB_BARGAIN) {
         m_items.clear();
-        for (const auto& item : g_session.inventoryCategories[CASHSHOP_TAB_BARGAIN])
+        for (const auto& item : g_session.cashShopItems[CASHSHOP_TAB_BARGAIN])
           if (item.itemIndex && item.bindOnEquip != 0xffff) m_items.push_back(item);
         layout();
         return 0;
       }
       // A late account update can shrink the last page of a filtered list.
       if (a && m_page > 0 && m_selectedTab >= 0 && m_selectedTab <= CASHSHOP_TAB_SEARCH &&
-          m_page * m_itemsPerPage >= static_cast<int>(g_session.inventoryCategories[m_selectedTab].size())) a = 0;
+          m_page * m_itemsPerPage >= static_cast<int>(g_session.cashShopItems[m_selectedTab].size())) a = 0;
     }
     const int before = m_selectedTab;
     int result = (this->*sendShop)(sender, message, a, b, c, d);

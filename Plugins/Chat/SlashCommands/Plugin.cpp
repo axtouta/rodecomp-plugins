@@ -11,7 +11,7 @@
 //   version, s/n and verification lines. The detour prints those lines itself with the build line empty, as WARP
 //   HideBuildInfo leaves it after blanking the format, date and time strings.
 // WARP EnableShowName needs no hook: the plugin exe's rodecomp patch 0003_always_set_service_flags already makes
-// CSession::SetServiceFlags store the name style flags on every service type.
+// CSession::SetNameBalloonStyle store the name style flags on every service type.
 #include "RoPlugin.h"
 
 #include "Client/Mode/CGameMode.h"

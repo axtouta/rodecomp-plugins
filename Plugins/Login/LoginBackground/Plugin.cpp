@@ -1,6 +1,6 @@
-// CLoginMode::Update and OnUpdateEx call UIWindowMgr::DrawLoginOverlay (then DrawCenteredBackground only in state 0)
+// CLoginMode::Update and OnUpdateEx call UIWindowMgr::DrawLoginBackground (then DrawCenteredBackground only in state 0)
 // on the official service types, and only DrawCenteredBackground elsewhere. On the other service types, a
-// DrawCenteredBackground inside those two functions becomes DrawLoginOverlay, plus the background in state 0.
+// DrawCenteredBackground inside those two functions becomes DrawLoginBackground, plus the background in state 0.
 #include "RoPlugin.h"
 
 #include "Client/Mode/CLoginMode.h"
@@ -49,7 +49,7 @@ namespace {
       }
       CLoginMode* mode = g_mode;
       g_mode = nullptr;
-      this->DrawLoginOverlay();
+      this->DrawLoginBackground();
       if (mode->cursorType == 0) {
         (this->*g_drawCentered)();
       }

@@ -392,7 +392,7 @@ namespace {
         x = RecoveryAnchor(static_cast<unsigned>(m_value) == g_session.m_aid,
                            g_renderer->viewport.clipCenterX,m_owner->render.screenX);
       }
-      const float distance = g_renderer->ScaleDistance(depth);
+      const float distance = g_renderer->SpriteScaleFromRhw(depth);
       if (recovery) {
         // One row: the drawn height of a digit at its largest (the impact pulse), plus a gap.
         const bool prism = skin.style == Prism;
@@ -412,7 +412,7 @@ namespace {
         DrawPrism(skin,x,y,scale,recovery ? 0.f : offset,index,recovery);
       } else {
         if (!skin.texture && !skin.failed) {
-          skin.texture = g_texMgr.Upload(Atlas,Atlas,skin.pixels.data(),A8R8G8B8,0,true,false,false);
+          skin.texture = g_texMgr.CreateFromPixels(Atlas,Atlas,skin.pixels.data(),A8R8G8B8,0,true,false,false);
           if (!skin.texture) {
             skin.failed = true;
             g_host->Log("%s: cannot upload %s, using game digits",kName,keys[kind]);
@@ -425,7 +425,7 @@ namespace {
         const float scale = std::max(distance, 1.65f) * g_config.size;
         const float pulse = age < 12.f ? std::cos(age*.53f)*std::exp(-age*.32f) : 0.f;
         const float size = scale * rest * (1.f + g_config.impact*pulse);
-        const bool flip = g_session.IsScreenShakeActive();
+        const bool flip = g_session.IsIllusionActive();
         const float shift = (flip ? -offset : offset)*size;
         const float unit = size * .078125f;
         // Keep fractional spacing: rounding each digit separately makes the outer
@@ -468,7 +468,7 @@ namespace {
         quad.color = ((recovery ? RecoveryAlpha(color >> 24) : color >> 24) << 24) | 0xFFFFFF;
         if (recovery) quad.topRhw = quad.bottomRhw = RecoveryDepth();
         const int blend = RSF_ALPHA | (!recovery && quad.colorChannels.alpha == 255 ? RSF_DEPTH_SORTED : 0);
-        if (g_session.IsScreenShakeActive()) DrawFlippedQuad(quad,skin.palette.colors,blend,x,y,0);
+        if (g_session.IsIllusionActive()) DrawFlippedQuad(quad,skin.palette.colors,blend,x,y,0);
         else DrawQuad(quad,skin.palette.colors,blend,0,0,0);
       }
     }

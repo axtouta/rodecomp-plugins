@@ -3,7 +3,7 @@
 //
 // The game builds each circle from up to 4 rings of 20 quads. For every quad, CEffectPrim::RenderTeiRect projects 6
 // vertices (CRenderer::Project), then hands each of its 2 triangles separately to CRenderer::SubmitTriangle, which
-// takes a RenderCommand, computes the depth fog of its 3 vertices (RenderCommand::ApplyDepthAlpha) and queues it.
+// takes a RenderCommand, computes the depth fog of its 3 vertices (RenderCommand::ApplyFogFactor) and queues it.
 // A hundred monsters casting at once is some 500 circles and 80,000 triangles per frame, all on the main thread.
 //
 // - Same geometry: the rings are computed with the expressions of Render3DCasting and the 10-argument RenderTeiRect
@@ -15,12 +15,12 @@
 //   The GPU draws a draw's triangles in index order, so blending is unchanged.
 // - Built later, in parallel: the detour copies what the circle is made of (rings, colours, position, view matrix) and
 //   queues the command empty; at the end of CView::Render, before anything draws the queues, worker threads build
-//   every circle into the frame's buffers and apply the depth fog with the exe's own DepthAlpha, as Submit would have.
+//   every circle into the frame's buffers and apply the depth fog with the exe's own FogFactor, as Submit would have.
 //   A circle rendered outside CView::Render is built at once instead.
 // - Only circles bound for an unsorted queue (custom blend, not the depth-sorted no-depth one) are batched; any other,
 //   and a ring under 20 degrees (where the original loops forever), runs the original.
 //
-// Ground auras (CEffectPrim::RenderGroundFog: freezing circles, frost; CEffectPrim::RenderSizedSquare: magic zones,
+// Ground auras (CEffectPrim::RenderFloatingMotes: freezing circles, frost; CEffectPrim::RenderSizedSquare: magic zones,
 // land protector, footprints, ground shake) go the same way. Both draw only through the 18-argument RenderTeiRect:
 // per quad, 6 projections and 2 SubmitTriangle calls. The detour computes the quads with the original's expressions
 // (RenderSizedSquare also stores its corners in the slots, as the original does), queues one empty command, and the
@@ -316,7 +316,7 @@ namespace {
     int vertexCount = 0;
     const int triangles = Build(circle, vertexCount);
     if (circle.fog.supported) {
-      for (int i = 0; i < vertexCount; ++i) circle.vertices[i].specular = DepthAlpha(circle.vertices[i].rhw);
+      for (int i = 0; i < vertexCount; ++i) circle.vertices[i].specular = FogFactor(circle.vertices[i].rhw);
     }
     RenderCommand* command = circle.command;
     command->indexCount = static_cast<std::uint32_t>(triangles) * 3;
@@ -393,7 +393,7 @@ namespace {
     int vertexCount = 0;
     const int triangles = BuildQuads(job, vertexCount);
     if (job.fog.supported) {
-      for (int i = 0; i < vertexCount; ++i) job.vertices[i].specular = DepthAlpha(job.vertices[i].rhw);
+      for (int i = 0; i < vertexCount; ++i) job.vertices[i].specular = FogFactor(job.vertices[i].rhw);
     }
     job.command->indexCount = static_cast<std::uint32_t>(triangles) * 3;
     job.command->vertexCount = triangles ? vertexCount : 0;
@@ -635,7 +635,7 @@ namespace {
     }
   };
 
-  // CGameMode::Update calls DrawMiniMapNumber, then DrawFadeIn (2D only), then CRenderer::Draw, which reads the queues;
+  // CGameMode::Update calls DrawAimedSkillLevel, then DrawFadeIn (2D only), then CRenderer::Draw, which reads the queues;
   // the interface is drawn in between, while the workers build.
   struct GameModeHook : CGameMode {
     void DrawMiniMapNumberDetour() {
@@ -668,7 +668,7 @@ namespace {
       return &quad;
     }
 
-    // RenderGroundFog's alpha for one of a slot's four positions (block 0: vecBPre, 1: vecBNow, 2: vecTPre, 3: vecTNow).
+    // RenderFloatingMotes's alpha for one of a slot's four positions (block 0: vecBPre, 1: vecBNow, 2: vecTPre, 3: vecTNow).
     static int FogAlpha(const EffectPrimitiveSlot& slot, int block, float y) {
       const char kind = slot.flag1[0];
       int alpha;
@@ -697,7 +697,7 @@ namespace {
       return alpha < 0 ? 0 : alpha;
     }
 
-    // RenderGroundFog's RenderTeiRect calls for one position, as quads.
+    // RenderFloatingMotes's RenderTeiRect calls for one position, as quads.
     void FogQuads(Quads& job, const EffectPrimitiveSlot& slot, int block, const vector3d& v1, const vector3d& v2,
                   const vector3d& v3, const vector3d& v4) {
       const CRagEffect& master = *this->master;
@@ -839,7 +839,7 @@ namespace {
       }
     }
 
-    // Shared by both detours: `sized` picks RenderSizedSquare, else RenderGroundFog.
+    // Shared by both detours: `sized` picks RenderSizedSquare, else RenderFloatingMotes.
     void RenderAura(matrix& wtm, bool sized) {
       void (CEffectPrim::*const original)(matrix&) = sized ? g_renderSizedSquare : g_renderGroundFog;
       if (!OptimizeSwitch_Enabled()) return (this->*original)(wtm);
@@ -1086,7 +1086,7 @@ namespace {
   };
 }
 
-// A world snapshot reads command sizes and vertices before DrawMiniMapNumber.
+// A world snapshot reads command sizes and vertices before DrawAimedSkillLevel.
 // Join only when a consumer actually needs the finished geometry this early.
 RO_PLUGIN_EXPORT void BatchedCastingCircles_FinishGeometry() {
   FinishCircles();
@@ -1099,8 +1099,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   g_cull = !g_verify;
   if (!ro::Hook(host, &CEffectPrim::Render3DCasting, &PrimHook::Render3DCastingDetour, g_render3DCasting, kName) ||
       !ro::HookVirtual<&CView::Render>(host, &ViewHook::RenderDetour, g_viewRender, kName) ||
-      !ro::Hook(host, &CGameMode::DrawMiniMapNumber, &GameModeHook::DrawMiniMapNumberDetour, g_drawMiniMapNumber, kName) ||
-      !ro::Hook(host, &CEffectPrim::RenderGroundFog, &AuraHook::RenderGroundFogDetour, g_renderGroundFog, kName) ||
+      !ro::Hook(host, &CGameMode::DrawAimedSkillLevel, &GameModeHook::DrawMiniMapNumberDetour, g_drawMiniMapNumber, kName) ||
+      !ro::Hook(host, &CEffectPrim::RenderFloatingMotes, &AuraHook::RenderGroundFogDetour, g_renderGroundFog, kName) ||
       !ro::Hook(host, &CEffectPrim::RenderSizedSquare, &AuraHook::RenderSizedSquareDetour, g_renderSizedSquare, kName)) {
     return false;
   }

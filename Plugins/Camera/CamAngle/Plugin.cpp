@@ -2,7 +2,7 @@
 // - Pitch: CGameMode::InitializeCamera, the only place the map's starting camera pitch is chosen: after the original,
 //   a map without view parameters (indoor or outdoor) starts at the Pitch setting. Only pitch fields are written.
 // - Range (WARP LowCamAngle / MediumCamAngle / HighCamAngle): those patches replace the 20.0 pitch range of
-//   CGameMode::ProcessRightButtonDrag's Shift+right-drag tilt on rotatable maps. The detour saves the camera's desired
+//   CGameMode::ProcessRightButton's Shift+right-drag tilt on rotatable maps. The detour saves the camera's desired
 //   pitch and distance, runs the original, then redoes that tilt with Range in place of 20 (same inputs, same
 //   clamps: lower bound -45 - range, upper bound range - 45 with Ctrl inside the zoom-out cap, else range - 70).
 //   Hooked only when Range is not the game's 20, or in a preview, where Range can change afterwards.
@@ -79,7 +79,7 @@ namespace {
       SetPitch(*this, g_pitch);
     }
 
-    void ProcessRightButtonDrag() {
+    void ProcessRightButton() {
       const float desiredPitch = this->camera->camera.desiredPitch;
       const float desiredDistance = this->camera->camera.desiredDistance;
       (this->*g_originalProcessRightButtonDrag)();
@@ -148,6 +148,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   else panel.description = L"Tilt range previews the lower outdoor limit. Map views keep their own pitch.";
   host->Log("%s: pitch %.0f, tilt range %.1f", kName, g_pitch, g_range);
   return ro::Hook(host, &CGameMode::InitializeCamera, &GameModeHook::InitializeCamera, g_originalInitializeCamera, kName) &&
-         (!drag || ro::Hook(host, &CGameMode::ProcessRightButtonDrag, &GameModeHook::ProcessRightButtonDrag,
+         (!drag || ro::Hook(host, &CGameMode::ProcessRightButton, &GameModeHook::ProcessRightButton,
                             g_originalProcessRightButtonDrag, kName));
 }

@@ -6,7 +6,7 @@ namespace perf {
   const ZoneInfo kZones[ZoneCount] = {
     {"Window messages", "PumpApplicationMessages", nullptr},
     {"Message handling", "DispatchMessageA (the game window's procedure)", "Window messages"},
-    {"Packets", "CGameMode::ProcessIncomingPackets, CLoginMode::PollNetworkStatus", nullptr},
+    {"Packets", "CGameMode::ProcessIncomingPackets, CLoginMode::ProcessIncomingPackets", nullptr},
     {"Scheduler", "CTimeScheduler::Process", nullptr},
     {"Input", "CGameMode::ProcessInput", nullptr},
     {"Sound", "CSoundMgr::Update", nullptr},

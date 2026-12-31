@@ -7,7 +7,7 @@
 //   The ">= 24" checks see lengths of 4 and more unchanged.
 // - GuildNameSpaces: the virtual CGameMode::SendMsg runs, for MM_REQ_MAKE_GUILD, a copy of the rodecomp case without
 //   the strchr(name, ' ') rejection; every other event goes to the original.
-// - NonAsciiNames: CSession::ValidateCharacterName refuses a name with any byte >= 0x80 (callers check it on
+// - NonAsciiNames: CSession::IsAsciiText refuses a name with any byte >= 0x80 (callers check it on
 //   America, langtype 1: character creation, rename, chat rooms, vending titles...). Its only test is that byte, so
 //   the detour accepts every name, as WARP AlwaysAscii's nop of the jl does.
 // Shared hook: UIEditCtrl::Length (noinline) is hooked once when any of Username, Password or CharacterName is on; it
@@ -216,6 +216,6 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
                            g_changeNameSendMsg, kName))) &&
          (!g_guildNameSpaces || ro::HookVirtual<&CGameMode::SendMsg>(host, &GameModeHook::SendMsgDetour,
                                                 g_gameModeSendMsg, kName)) &&
-         (!nonAscii || ro::Hook(host, &CSession::ValidateCharacterName, &SessionHook::ValidateCharacterNameDetour,
+         (!nonAscii || ro::Hook(host, &CSession::IsAsciiText, &SessionHook::ValidateCharacterNameDetour,
                                 g_validateCharacterName, kName));
 }

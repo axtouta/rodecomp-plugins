@@ -1,6 +1,6 @@
 // Both searches use shlwapi's StrStrIA, as WARP's shared routine does.
 // - Storage: UIItemStoreFindWnd::FilterByName is reimplemented with StrStrIA in place of _mbsstr. (The storage
-//   window's own filters, UIItemStoreWnd::FilterByName and UIItemStoreSubWnd::FilterByName2, are folded into one body
+//   window's own filters, UIItemStoreWnd::FilterByName and UIItemStoreSubWnd::FilterByName, are folded into one body
 //   by /OPT:ICF and cannot be hooked; WARP patches only the _mbsstr search as well.)
 // - CashShop: UICashShopWnd::SendMsg runs a copy of the UM_COMMAND/ID_SEARCH case with StrStrIA in place of
 //   std::string::find; every other message goes to the original.
@@ -53,24 +53,24 @@ namespace {
       if (query.empty() || query.compare(LookupMessage(MSI_ITEM_SEARCH)) == 0) {
         return 0;
       }
-      g_session.ClearInventoryCategoryItems(10);
+      g_session.ClearCashShopList(10);
       for (int list = 0; list < 11; ++list) {
         if (list == 10 || list == 8 || list == 9) {
           continue;
         }
-        for (int index = 0; index < g_session.GetInventoryCategorySize(list); ++index) {
-          ITEM_INFO item = g_session.GetInventoryCategoryItemInfoBySequence(list, index);
+        for (int index = 0; index < g_session.GetNumCashShopItems(list); ++index) {
+          ITEM_INFO item = g_session.GetCashShopItemInfoBySequence(list, index);
           if (StrStrIA(item.displayName.c_str(), query.c_str()) != nullptr &&
-              !g_session.HasInventorySearchItem(std::atoi(item.itemId.c_str()))) {
-            g_session.inventoryCategories[10].push_back(item);
+              !g_session.HasCashShopSearchItem(std::atoi(item.itemId.c_str()))) {
+            g_session.cashShopItems[10].push_back(item);
           }
         }
       }
 
-      if (g_session.GetInventoryCategorySize(10) > 0) {
+      if (g_session.GetNumCashShopItems(10) > 0) {
         this->m_items.clear();
-        for (int index = 0; index < g_session.GetInventoryCategorySize(10); ++index) {
-          this->m_items.push_back(g_session.GetInventoryCategoryItemInfoBySequence(10, index));
+        for (int index = 0; index < g_session.GetNumCashShopItems(10); ++index) {
+          this->m_items.push_back(g_session.GetCashShopItemInfoBySequence(10, index));
         }
         this->m_selectedTab = 10;
         this->m_page = 0;

@@ -3,7 +3,7 @@
 // - CenterDialog: UISayDialogWnd::SendMsg(UM_SETSAYDIALOG) on the NPC dialog (ZC_SAY_DIALOG; the overlay dialog of
 //   ZC_WAIT_DIALOG is another window and is left alone) moves it to ((viewport width - width) / 2,
 //   (viewport height - height) / 2 - 40), clamped to y >= 0.
-// - AttachMenu: the menu is put at (dialog x, dialog bottom + 4) after CGameMode::ReceiveWindow17Entries (ZC_MENU_LIST,
+// - AttachMenu: the menu is put at (dialog x, dialog bottom + 4) after CGameMode::ReceiveMenuList (ZC_MENU_LIST,
 //   which (re)creates it) and after each NPC message. Dragging either window (UIFrameWnd::OnMouseMove while it has the
 //   capture) moves the other to keep that offset. UIFrameWnd::Move is shared with UIChatRoomWnd::Move by /OPT:ICF and
 //   cannot be hooked, so a move by other code (e.g. the saved placement on creation) is followed at the next message
@@ -192,7 +192,7 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
   }
   g_hooked =
     ro::HookVirtual<&UISayDialogWnd::SendMsg>(host, &SayDialogHook::SendMsgDetour, g_sayDialogSendMsg, kName) &&
-    ro::Hook(host, &CGameMode::ReceiveWindow17Entries, &GameModeHook::ReceiveMenuDetour, g_receiveMenu, kName) &&
+    ro::Hook(host, &CGameMode::ReceiveMenuList, &GameModeHook::ReceiveMenuDetour, g_receiveMenu, kName) &&
     ro::HookVirtual<&UIFrameWnd::OnMouseMove>(host, &FrameHook::OnMouseMoveDetour, g_onMouseMove, kName) &&
     ro::HookVirtual<&UITagTextViewer::SendMsg>(host, &ViewerHook::SendMsgDetour, g_viewerSendMsg, kName) &&
     ro::Hook(host, &ChooseWndInfo::IsValid, &ChooseInfoHook::IsValidDetour, g_chooseIsValid, kName) &&

@@ -51,7 +51,7 @@
 //   server, m_loginToken (the token 0x825 sends) holds the typed password for that one packet.
 // - SsoTokenPassword: rAthena's TC_RESULT supplies the literal "token" as the SSO token (TC_RESULT unknown2, error 0),
 //   but logclif_parse_reqauth_sso compares that token to the account password, so login fails with "invalid password".
-//   The LOGIN_ERROR_CONNECT_ACCOUNT_SERVER case of ReceiveLoginErrorDetail/ReceiveLoginError copies the token into
+//   The LOGIN_ERROR_CONNECT_ACCOUNT_SERVER case of ReceiveTcResult2/ReceiveTcResult copies the token into
 //   g_session.m_loginToken, which OnChangeState(LOGIN_STATE_CONNECT_ACCOUNT_SERVER) then broadcasts as the SSO
 //   token. We hook both handlers and overwrite g_session.m_loginToken with CLoginMode::m_password (the plaintext
 //   password typed in the login window) so the SSO login authenticates with the real password.
@@ -255,7 +255,7 @@ namespace {
     g_hasDomain = ReadText(connection, "domain", g_domain) || g_hasDomain;
     // Gravity's InitializeServiceConfiguration (run by InitializeServiceStrings) has filled both lists with kRO's
     // built-in IDs; the kit nopped that call, so only clientinfo.xml's lists may count: <aid> or none, and <yellow>,
-    // else the admin list (IsMonsterJob picks the GM sprite, IsAdminAccount the GM menus).
+    // else the admin list (IsYellowNameAccount picks the GM sprite, IsAdminAccount the GM menus).
     g_adminAccountIds.clear();
     g_monsterJobs.clear();
     if (XmlNode* aid = connection->FindChild("aid")) {
@@ -584,7 +584,7 @@ namespace {
       button->SetBitmap("유저인터페이스\\login_interface\\bt_join_normal.bmp", 0, 0);
       button->SetBitmap("유저인터페이스\\login_interface\\bt_join_over.bmp", 1, 0);
       button->SetBitmap("유저인터페이스\\login_interface\\bt_join_press.bmp", 2, 0);
-      button->SetSize(button->BitmapWidth(), button->BitmapHeight() + 2);
+      button->CreateWithSize(button->BitmapWidth(), button->BitmapHeight() + 2);
       button->Move(161, 104);
       button->SetId(ID_CANCEL);
       button->SetText(LookupMessage(MSI_CANCEL));
@@ -647,8 +647,8 @@ RO_PLUGIN_EXPORT bool RoPlugin_Init(const RoHostApi* host) {
     return false;
   }
   if (g_ssoTokenPassword &&
-      (!ro::Hook(host, &CLoginMode::ReceiveLoginError, &LoginModeHook::ReceiveLoginErrorDetour, g_receiveLoginError, kName) ||
-       !ro::Hook(host, &CLoginMode::ReceiveLoginErrorDetail, &LoginModeHook::ReceiveLoginErrorDetailDetour, g_receiveLoginErrorDetail, kName))) {
+      (!ro::Hook(host, &CLoginMode::ReceiveTcResult, &LoginModeHook::ReceiveLoginErrorDetour, g_receiveLoginError, kName) ||
+       !ro::Hook(host, &CLoginMode::ReceiveTcResult2, &LoginModeHook::ReceiveLoginErrorDetailDetour, g_receiveLoginErrorDetail, kName))) {
     return false;
   }
   if (g_cancelButton &&

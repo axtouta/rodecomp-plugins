@@ -1,6 +1,6 @@
 name = "ChatFilters"
 category = "Chat"
-version = "1.2.1"
+version = "1.2.2"
 unload = "live"
 description = "Turns off the game's own chat filters: the swear word filter and the false look-alike name warnings on whispers."
 # Technical: Turns off client-side chat noise: the manner.txt swear filter and the bogus look-alike name warnings on

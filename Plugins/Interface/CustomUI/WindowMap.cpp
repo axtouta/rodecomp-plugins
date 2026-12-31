@@ -2,6 +2,7 @@
 // Kafra and animated ship routes directly to the renderer. Keep those layers and the game's label surface together
 // in one Rml element, with the same projection for drawing and picking. The strip above them is entirely RML.
 #include "CustomUI.h"
+#include "PrimitiveType.h"
 
 #include "Client/Session/Session.h"
 #include "Contents/Navigation/NavigationManager.h"
@@ -14,8 +15,6 @@
 #include "UI/Window/UIEnums.h"
 #include "UI/Window/UIWindowMgr.h"
 #include "UI/Window/WindowId.h"
-
-#include <d3d9types.h>
 
 #include <algorithm>
 #include <cmath>
@@ -60,7 +59,7 @@ namespace {
       command.vertices[2] = a[3];
       command.vertices[3] = a[2];
     } else {
-      command.primitiveType = D3DPT_TRIANGLELIST;
+      command.primitiveType = ro::kTriangleList;
       command.vertexCount = (n - 2) * 3;
       auto* out = command.vertices = g_renderer->vertices.Acquire(command.vertexCount);
       for (int k = 2; k < n; ++k) {
@@ -415,7 +414,7 @@ void cui::FitMapLayer(Rml::Element& canvas, std::size_t first, float x, float y,
   size_t next = first;
   for (size_t i = first; i < queue.size(); ++i) {
     auto& command = *queue[i].second;
-    if (command.vertexCount != 4 || command.indices || command.primitiveType != D3DPT_TRIANGLESTRIP) {
+    if (command.vertexCount != 4 || command.indices || command.primitiveType != ro::kTriangleStrip) {
       if (next != i) queue[next] = queue[i];
       ++next;
       continue;

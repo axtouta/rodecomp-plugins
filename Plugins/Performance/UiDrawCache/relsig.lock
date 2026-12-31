@@ -4,7 +4,7 @@
 ?RestoreLostSurfaces@DeviceOwnerDX7@@QAEHXZ 34c64e2218e43448
 ?UpdateCache@CDCBitmap@@QAEXXZ c947e83c621ed8b9
 ?UploadTexture@CDCBitmap@@QAEXAAPAVCTexture@@@Z ccf476a48bf2b99c
-# source 17446f55d116674f
+# source a24ef091bb1512f6
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@D@std@@V?$_String_val@U?$_Simple_types@D@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z 27115b73df51de7c
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@I@std@@V?$_Vector_val@U?$_Simple_types@I@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z f6455ede031ef759
 @ ??$?0$$V@?$_Compressed_pair@V?$allocator@U?$_List_node@PBXPAX@std@@@std@@V?$_List_val@U?$_List_simple_types@PBX@std@@@2@$00@std@@QAE@U_Zero_then_variadic_args_t@1@@Z bc64e68c235b440f
@@ -275,7 +275,7 @@
 @ ?value@error_code@std@@QBEHXZ afd9af5832996bc9
 @ ?value@error_condition@std@@QBEHXZ afd9af5832996bc9
 @ ?what@exception@std@@UBEPBDXZ 38bb0eff8d2a3fc6
-@ _RoPlugin_Init 552c5f04f986f356
+@ _RoPlugin_Init 80dd1bbc64ff0512
 @ _RoPlugin_Shutdown 513658243dc5610d
 @ _ceilf 3f7ca043c092eda6
 @ _wmemcpy 5bcc5c06d718b520
@@ -402,7 +402,7 @@
 @ static:?Remember@?A@@YAXAAUStore@1@PBX1ABUBitmapPixels@@@Z f9c01c8f0e68fd3e
 @ static:?Report@?A@@YAXXZ 1909b58cf89a6561
 @ static:?ResetCache@?A@@YAXXZ 513658243dc5610d
-@ static:?RestoreLostSurfacesDetour@DeviceHook@?A@@QAEHXZ 796ba6187ef7a285
+@ static:?RestoreLostSurfacesDetour@DeviceHook@?A@@QAEHXZ 5f26ccd8d0fa3f73
 @ static:?Same@?A@@YA_NABUStore@1@PBX1ABUBitmapPixels@@@Z a9deacfe971fe1dc
 @ static:?Touch@?A@@YAXAAUStore@1@PBX@Z 2b5c144d62979193
 @ static:?UpdateCacheDetour@BitmapHook@?A@@QAEXXZ 0eb082b1954f55e5

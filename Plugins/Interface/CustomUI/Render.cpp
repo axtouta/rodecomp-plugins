@@ -15,6 +15,7 @@
 //   layers (filters) are not supported (RmlUi then draws unclipped / unfiltered).
 // - Released textures are deleted three frames later, once no queued command can still use them.
 #include "CustomUI.h"
+#include "PrimitiveType.h"
 #include "RoPlugin.h"
 
 #include "Render/Primitives/RenderPrimitive.h"
@@ -27,7 +28,6 @@
 #include "Resource/Bitmap/TextureNames.h"
 #include "Resource/ResourceMgr.h"
 
-#include <d3d9types.h>
 #include <windows.h>
 
 extern "C" IMAGE_DOS_HEADER __ImageBase;
@@ -310,7 +310,7 @@ namespace {
       command->indices = indices;
       command->indexCount = static_cast<std::uint32_t>(indexCount);
       command->texture = texture.texture;
-      command->primitiveType = D3DPT_TRIANGLELIST;
+      command->primitiveType = ro::kTriangleList;
       g_renderer->Submit(command, RSF_ALPHA | RSF_NO_DEPTH);
     }
 

@@ -12,7 +12,7 @@ renderer for DirectX 12, OpenGL and Vulkan.
 | `ThirdParty/reshade/` | [ReShade](https://github.com/crosire/reshade) (git submodule, BSD-3-Clause). Read-only here. `RenderLayer` compiles its per-API `reshade::api` implementations and its FX shader compiler into its DLL; ReShade itself (its injection, its overlay) is not used. Of its own submodules only `deps/d3d12`, `deps/utfcpp` and `deps/spirv` are needed. |
 | `loader/RoLoaderEntry.cpp` | the plugin exe's entry point: loads `RoPluginHost.dll`, then starts the CRT. `scripts/plugin_exe.py` links it with rodecomp's objects, an export table and a fixed base. |
 | `Plugins/Host/` | `RoPluginHost.dll`: reads manifests, resolves dependencies, loads plugins, writes `plugins/status.txt`. |
-| `Plugins/SDK/` | `RoPlugin.h` (the `RoHostApi`, file formats) and `RoPluginDelayLoad.cpp` (compiled into every plugin). |
+| `Plugins/SDK/` | `RoPlugin.h` (the `RoHostApi`, file formats), `PrimitiveType.h` (names for `RenderCommand::primitiveType`, without a graphics API header) and `RoPluginDelayLoad.cpp` (compiled into every plugin). |
 | `Plugins/<Category>/<Name>/` | one plugin: `plugin.toml` plus `*.cpp`. Every plugin is in a category. |
 | `scripts/build.py` | builds the exe, the host and every plugin into `build/`, and installs them into a client. |
 | `tools/plugin-manager/` | `ro-plugins`: plugin manager for an installed client, a GUI and a CLI (Rust; see its README). |
@@ -80,7 +80,7 @@ python scripts/build.py --install <client> --exe-name Ragexe.plugins.exe ...
 python scripts/build.py --strict ...                                   # fail when a used exe function changed (CI)
 ```
 
-Two compilers, both as rodecomp pins them:
+Three compilers, all as rodecomp pins them:
 
 - **MSVC 14.29 (v142) + Windows SDK 10.0.19041**, for everything: `--toolchain <dir>` (or `RODECOMP_TOOLCHAIN`), a
   td-layout directory such as one from `td toolchain install`. Without it, `build.py` offers to install them with the
@@ -88,8 +88,13 @@ Two compilers, both as rodecomp pins them:
 - **Visual C++ 2008 SP1 (VC9 x86)**, for the few rodecomp files the original game built with it: set
   `RODECOMP_VC90_TOOLCHAIN` to the kit's root (the folder with `VC/bin/cl.exe`, `VC/include` and `WinSDK/Include`;
   the "Visual C++ for Python 2.7" kit has this layout), or `runners.ragnarok-vc90.toolchainRoot` in rodecomp's
-  `.td/config.json`. Its `cl.exe` must match `rodecomp/data/toolchain.lock.json`; a missing or different kit stops
-  the exe build.
+  `.td/config.json`.
+- **MSVC 14.16.27023 (v141, x86) + Windows SDK 10.0.19041**, for the rodecomp files the original game built with it:
+  set `RODECOMP_VC1416_TOOLCHAIN` to a td-layout directory (the folder with `VC/Tools/MSVC/14.16.27023` and
+  `Program Files/Windows Kits/10`), or `runners.ragnarok-vc1416.toolchainRoot` in rodecomp's `.td/config.json`.
+
+The last two must match the hashes in `rodecomp/data/toolchain.lock.json`; a missing or different kit stops the exe
+build.
 
 `--install` copies the patched exe (as `Ragexe.exe` by default), `RoPluginHost.dll`, `plugins/<Name>.dll/.pdb` and
 `plugins/<Name>.toml` (merged with the installed copy, see below), and deletes a leftover `plugins/<Name>.plugin`.

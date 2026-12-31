@@ -217,7 +217,7 @@ max = 1.0
 
 Add `section = "Combat"` to a setting declaration to show it on a named tab. Tabs follow the order of first
 appearance. Settings without a section stay visible on every tab. The manager marks a tab with a warning
-if a value is invalid or a save failed. The selected tab is temporary and never written to settings or profiles.
+if a visible setting has an invalid value or failed to save. The selected tab is temporary and never written to settings or profiles.
 Use `when` separately to control visibility based on another setting.
 
 For integer settings with both bounds, the manager adds a slider beside the number box when the range spans

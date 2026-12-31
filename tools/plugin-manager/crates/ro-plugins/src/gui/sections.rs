@@ -1,12 +1,23 @@
 //! Section selection is UI state shared by both settings views, never a draft.
-use super::{Setting, Ui};
+use super::{Setting, Ui, Value};
 use eframe::egui;
 
-fn has_error(section: &str, settings: &[Setting], failed: impl Fn(&Setting) -> bool) -> bool {
-    settings.iter().any(|s| s.section == section && (s.error.is_some() || failed(s)))
+fn has_error<'a>(
+    section: &str,
+    settings: &[Setting],
+    value_of: impl Fn(&str) -> Option<&'a Value> + Copy,
+    failed: impl Fn(&Setting) -> bool,
+) -> bool {
+    settings.iter().any(|s| s.section == section && s.is_shown(value_of) && (s.error.is_some() || failed(s)))
 }
 
-pub(super) fn select(ui: &mut Ui, plugin: &str, settings: &[Setting], failed: impl Fn(&Setting) -> bool) -> String {
+pub(super) fn select<'a>(
+    ui: &mut Ui,
+    plugin: &str,
+    settings: &[Setting],
+    value_of: impl Fn(&str) -> Option<&'a Value> + Copy,
+    failed: impl Fn(&Setting) -> bool,
+) -> String {
     let mut names = Vec::new();
     for s in settings {
         if !s.section.is_empty() && !names.contains(&s.section.as_str()) {
@@ -22,7 +33,7 @@ pub(super) fn select(ui: &mut Ui, plugin: &str, settings: &[Setting], failed: im
             for name in names {
                 let key = format!("{plugin}.section.{}", crate::i18n::choice_key(name));
                 let label = crate::i18n::plugin_text(&key, name);
-                let text = if has_error(name, settings, &failed) {
+                let text = if has_error(name, settings, value_of, &failed) {
                     egui::RichText::new(format!("{} {label}", super::icon::WARNING)).color(super::theme::RED)
                 } else {
                     egui::RichText::new(label)
@@ -46,6 +57,21 @@ mod tests {
     use std::path::Path;
 
     #[test]
+    fn hidden_errors_follow_crowd_mode() {
+        let source = include_str!("../../../../../../Plugins/Graphics/SmartEffects/plugin.toml")
+            .replace("[settings.CrowdRadius]", "[settings.CrowdRadius]\nvalue = 0");
+        let manifest = Manifest::parse(Path::new("SmartEffects.toml"), &source).unwrap();
+        let radius = manifest.setting("CrowdRadius").unwrap();
+        assert!(radius.error.is_some());
+        let saved = |key: &str| manifest.setting(key).map(Setting::current);
+        let enabled = Value::Bool(true);
+        let draft = |key: &str| if key == "CrowdMode" { Some(&enabled) } else { saved(key) };
+        assert!(!has_error("Automatic", &manifest.settings, saved, |_| false));
+        assert!(has_error("Automatic", &manifest.settings, draft, |_| false));
+        assert!(!has_error("Automatic", &manifest.settings, saved, |s| s.key == "CrowdRadius"));
+    }
+
+    #[test]
     fn unrelated_plugin_can_mix_grouped_and_shared_controls() {
         let manifest = Manifest::parse(Path::new("Example.toml"), r#"name = "Example"
 category = "Graphics"
@@ -66,9 +92,9 @@ value = "bad"
         let visible = |tab| manifest.settings.iter().filter(|s| includes(tab, s)).map(|s| s.key.as_str()).collect::<Vec<_>>();
         assert_eq!(visible("First"), ["Shared", "A"]);
         assert_eq!(visible("Second"), ["Shared", "B"]);
-        assert!(has_error("Second", &manifest.settings, |_| false));
-        assert!(!has_error("First", &manifest.settings, |_| false));
-        assert!(has_error("First", &manifest.settings, |s| s.key == "A"));
+        assert!(has_error("Second", &manifest.settings, |_| None, |_| false));
+        assert!(!has_error("First", &manifest.settings, |_| None, |_| false));
+        assert!(has_error("First", &manifest.settings, |_| None, |s| s.key == "A"));
     }
 
     #[test]
@@ -86,7 +112,6 @@ value = "bad"
     fn integer_slider_drafts_while_dragging_and_commits_on_release() {
         use super::super::{Edit, egui, setting_field};
         use egui::{Event, Modifiers, PointerButton, RawInput, pos2};
-        use super::super::Value;
         let plugin = Manifest::parse(Path::new("Example.toml"), r#"name = "Example"
 category = "Graphics"
 version = "1.0.0"

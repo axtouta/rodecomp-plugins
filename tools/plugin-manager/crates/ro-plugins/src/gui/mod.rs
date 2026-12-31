@@ -2277,7 +2277,7 @@ impl App {
                 let setting = manifest.settings.iter().find(|setting| setting.key == key)?;
                 Some(self.drafts.get(&(name.clone(), setting.key.clone())).unwrap_or_else(|| setting.current()))
             };
-            let section = sections::select(ui, &name, &manifest.settings, |s| {
+            let section = sections::select(ui, &name, &manifest.settings, value_of, |s| {
                 self.feedback.get(&(name.clone(), Some(s.key.clone()))).is_some_and(|f| f.error.is_some())
             });
             let shown: Vec<&Setting> = display_order(&manifest.settings).into_iter()

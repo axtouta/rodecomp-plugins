@@ -1,6 +1,6 @@
 name = "SmartEffects"
 category = "Graphics"
-version = "1.8.4"
+version = "1.8.5"
 unload = "live"
 description = "Dims skill effects on your character, party, guild and other players, each with its own opacity."
 

@@ -12,7 +12,7 @@ renderer for DirectX 12, OpenGL and Vulkan.
 | `ThirdParty/reshade/` | [ReShade](https://github.com/crosire/reshade) (git submodule, BSD-3-Clause). Read-only here. `RenderLayer` compiles its per-API `reshade::api` implementations and its FX shader compiler into its DLL; ReShade itself (its injection, its overlay) is not used. Of its own submodules only `deps/d3d12`, `deps/utfcpp` and `deps/spirv` are needed. |
 | `loader/RoLoaderEntry.cpp` | the plugin exe's entry point: loads `RoPluginHost.dll`, then starts the CRT. `scripts/plugin_exe.py` links it with rodecomp's objects, an export table and a fixed base. |
 | `Plugins/Host/` | `RoPluginHost.dll`: reads manifests, resolves dependencies, loads plugins, writes `plugins/status.txt`. |
-| `Plugins/SDK/` | `RoPlugin.h` (the `RoHostApi`, file formats) and `RoPluginDelayLoad.cpp` (compiled into every plugin). |
+| `Plugins/SDK/` | `RoPlugin.h` (the `RoHostApi`, file formats), `PrimitiveType.h` (names for `RenderCommand::primitiveType`, without a graphics API header) and `RoPluginDelayLoad.cpp` (compiled into every plugin). |
 | `Plugins/<Category>/<Name>/` | one plugin: `plugin.toml` plus `*.cpp`. Every plugin is in a category. |
 | `scripts/build.py` | builds the exe, the host and every plugin into `build/`, and installs them into a client. |
 | `tools/plugin-manager/` | `ro-plugins`: plugin manager for an installed client, a GUI and a CLI (Rust; see its README). |

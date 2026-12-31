@@ -19,7 +19,6 @@
 #include "RoPlugin.h"
 #include "OptimizeSwitchApi.h"
 
-#include "Render/DX7/DeviceOwnerDX7.h"
 #include "Render/DeviceContext/DCBitmap.h"
 #include "Render/Textures/Texture.h"
 
@@ -29,6 +28,12 @@
 #include <unordered_map>
 #include <vector>
 #include <windows.h>
+
+// Only the function hooked here: rodecomp's header needs DirectX 7's. A changed signature fails the link.
+class DeviceOwnerDX7 {
+public:
+  int RestoreLostSurfaces();  // non-zero while the surfaces are lost, including the call that restores them
+};
 
 namespace {
   constexpr const char* kName = "UiDrawCache";
@@ -285,8 +290,9 @@ namespace {
 
   struct DeviceHook : DeviceOwnerDX7 {
     int RestoreLostSurfacesDetour() {
-      if (this->surfacesLost) ::Clear();
-      return (this->*g_restoreLost)();
+      const int lost = (this->*g_restoreLost)();
+      if (lost) Clear();
+      return lost;
     }
   };
 }

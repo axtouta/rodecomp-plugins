@@ -18,7 +18,12 @@
 
 #include "Client/Application/ApplicationWindow.h"
 #include "Client/Session/Session.h"
-#include "Render/DX7/RenderSystemDX7.h"
+
+// The game's resolution, whichever renderer runs; rodecomp declares it only with its DirectX 7 render system.
+extern int g_configuredScreenWidth;
+extern int g_configuredScreenHeight;
+extern int g_viewportWidth;
+extern int g_viewportHeight;
 
 namespace {
   constexpr const char* kName = "MinResolution";

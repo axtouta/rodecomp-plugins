@@ -1,5 +1,6 @@
 #include "Precipitation.h"
 
+#include "PrimitiveType.h"
 #include "RainOcclusion.h"
 
 #include "Client/Mode/CGameMode.h"
@@ -12,8 +13,6 @@
 #include "Render/Textures/Texture.h"
 #include "Render/Textures/TextureCache.h"
 #include "Resource/World/TerrainResource.h"
-
-#include <d3d9.h>
 
 #include <algorithm>
 #include <chrono>
@@ -181,7 +180,7 @@ namespace enhanced {
       command->texture = texture;
       command->indices = nullptr;
       command->indexCount = 0;
-      command->primitiveType = D3DPT_TRIANGLELIST;
+      command->primitiveType = ro::kTriangleList;
       command->textureMode = TEXTURE_MODE_MODULATE_COLOR_AND_ALPHA;
       command->depthTest = 0;
       command->commandMode = 0;
